@@ -14,7 +14,7 @@ describe('検索から来る人のためのページ', () => {
   });
 
   it('月給・年収のページがすべてある', () => {
-    expect(pages.length).toBe(GEKKYU_LIST.length + NENSHU_LIST.length + TEDORI_LIST.length + 5);
+    expect(pages.length).toBe(GEKKYU_LIST.length + NENSHU_LIST.length + TEDORI_LIST.length + 6);
   });
 
   it('URL は / で終わる（Cloudflare Pages の index.html と canonical をそろえる）', () => {

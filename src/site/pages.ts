@@ -10,6 +10,9 @@ import type { Prefecture, TaxCalculationInput, TaxCalculationResult } from '@dom
 const range = (from: number, to: number, step: number) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
 
+/** 新卒1年目のページで並べる月給（万円） */
+export const SHINSOTSU_LIST = range(18, 30, 1);
+
 /** 月給（万円）のページ。15〜60万円は 1万円ごと、それより上は 5万円ごと */
 export const GEKKYU_LIST = [...range(15, 60, 1), ...range(65, 100, 5)];
 
@@ -22,6 +25,7 @@ export const TEDORI_LIST = [...range(12, 40, 1), ...range(45, 60, 5)];
 export const gekkyuPath = (man: number) => `/tedori/gekkyu-${man}man/`;
 export const nenshuPath = (man: number) => `/tedori/nenshu-${man}man/`;
 export const tedoriPath = (man: number) => `/tedori/tedori-${man}man/`;
+export const SHINSOTSU_PATH = '/tedori/shinsotsu/';
 export const HUB_PATH = '/tedori/';
 export const METHOD_PATH = '/keisan-houhou/';
 export const PRIVACY_PATH = '/privacy/';

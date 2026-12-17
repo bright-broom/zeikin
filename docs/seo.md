@@ -11,6 +11,7 @@
 | `/tedori/gekkyu-{N}man/` | 月給 N 万円の手取り。15〜60万円は 1万円ごと、65〜100万円は 5万円ごと | 54 |
 | `/tedori/nenshu-{N}man/` | 年収 N 万円の手取り。200〜1000万円は 50万円ごと、1100〜2000万円は 100万円ごと | 27 |
 | `/tedori/tedori-{N}man/` | 手取り N 万円に必要な額面（月給）と年収。12〜40万円は 1万円ごと、45〜60万円は 5万円ごと。手取りが N 万円以上になるいちばん低い月給を千円単位で探す（`requiredSalaryFor`） | 33 |
+| `/tedori/shinsotsu/` | 新卒1年目の手取り（住民税なし）と、2年目の6月から減る額。初任給18〜30万円 | 1 |
 | `/keisan-houhou/` | 計算の方法と出典（`content/keisan-houhou.md`） | 1 |
 | `/privacy/` | プライバシー（`content/privacy.md`。App Store の審査でも使う） | 1 |
 | `/support/` | サポート（`content/support.md`。App Store の審査でも使う） | 1 |
@@ -45,8 +46,12 @@ JSON-LD は実行されない `<script type="application/ld+json">` なので、
 
 Cloudflare Pages の環境変数 `VITE_SITE_URL` に新しい URL（例 `https://example.jp`）を入れてビルドし直すと、canonical・OGP・サイトマップ・構造化データがすべて新しい URL になります。古い `zeikin-tedori.pages.dev` からは、Cloudflare の一括リダイレクトで 301 を返してください。
 
+## Bing などへの通知（IndexNow）
+
+`public/<鍵>.txt` に IndexNow の鍵を置いています。ページを足して公開したら `node scripts/indexnow.mjs` を動かすと、サイトマップの全 URL を Bing・Yandex などに知らせます（アカウントは要りません）。
+
 ## 公開したあとにすること
 
-1. Google Search Console にサイトを登録し、`/sitemap.xml` を送る
+1. Google Search Console にサイトを登録し、`/sitemap.xml` を送る（2026-12-17 に登録済み。確認ファイルは `public/google33c90007afe4e968.html`）
 2. Bing Webmaster Tools にも同じく送る（Search Console から読み込める）
 3. 月に 1度、Search Console の「検索パフォーマンス」で、表示はされているのに押されていないページのタイトルと説明を見直す

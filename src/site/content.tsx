@@ -20,6 +20,8 @@ import {
   nenshuPath,
   PRIVACY_PATH,
   requiredSalaryFor,
+  SHINSOTSU_LIST,
+  SHINSOTSU_PATH,
   SUPPORT_PATH,
   TEDORI_LIST,
   tedoriPath,
@@ -626,6 +628,100 @@ const tedoriPage = (man: number): PageSpec => {
   };
 };
 
+/* ───────── 新卒1年目 ───────── */
+
+const shinsotsuPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り早見表', path: HUB_PATH },
+    { name: '新卒1年目の手取り', path: SHINSOTSU_PATH },
+  ];
+  const r25 = calcGekkyu(25).employee;
+  const faqs: Faq[] = [
+    {
+      q: '新卒1年目は手取りが多いのはなぜですか',
+      a: '住民税は前の年の所得にかかるので、学生だった年に所得がなければ、働きはじめた年は住民税が引かれません。2年目の6月から天引きが始まり、手取りがその分だけ減ります。',
+    },
+    {
+      q: '2年目の6月から手取りはいくら減りますか',
+      a: `月給25万円なら、住民税の天引きが始まって毎月の手取りが${yen(r25.residentTax.monthly)}円減ります（${BASE_PREFECTURE}・40歳未満・扶養なしの場合）。昇給があっても、住民税の分で手取りが増えないように見えることがあります。`,
+    },
+    {
+      q: '4月の初任給はもっと多いのはなぜですか',
+      a: '社会保険料は翌月の給与から引く会社が多く、その場合4月の給与からは健康保険・厚生年金が引かれません。5月から引かれはじめます。',
+    },
+  ];
+  return {
+    path: SHINSOTSU_PATH,
+    title: `新卒1年目の手取りはいくら？初任給と2年目の6月から減る額（${YEAR}）｜${SITE_NAME}`,
+    description: `新卒1年目は住民税がかからないため、2年目より手取りが多くなります。初任給18万〜30万円の1年目と2年目6月以降の手取り、減る額を一覧にしました（${YEAR}・${BASE_PREFECTURE}・40歳未満）。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: defaultInputs(25),
+    top: (
+      <>
+        <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
+        <Intro title={`新卒1年目の手取り（${YEAR}）`}>
+          <p className="intro__lead">
+            新卒1年目は住民税が引かれないので、同じ月給でも2年目より手取りが多くなります。初任給25万円なら1年目の手取りは毎月
+            <strong className="num">{yen(r25.takeHome.monthly + r25.residentTax.monthly)}円</strong>
+            、2年目の6月からは{yen(r25.takeHome.monthly)}円です。
+          </p>
+          <p className="intro__note">下の計算機は2年目の6月以降（住民税あり）の金額です。</p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="初任給ごとの手取り（賞与のない月）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <thead>
+                <tr>
+                  <th scope="col">初任給</th>
+                  <th scope="col">1年目の手取り</th>
+                  <th scope="col">2年目6月からの手取り</th>
+                  <th scope="col">減る額</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SHINSOTSU_LIST.map((m) => {
+                  const e = calcGekkyu(m).employee;
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={gekkyuPath(m)}>{m}万円</a>
+                      </th>
+                      <td className="num">{yen(e.takeHome.monthly + e.residentTax.monthly)}円</td>
+                      <td className="num">{yen(e.takeHome.monthly)}円</td>
+                      <td className="num">{yen(e.residentTax.monthly)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            2年目は1年目と同じ月給のままとして計算しています。1年目の所得税は1年分の給与があった場合の額です。4月入社の1年目は9か月分の給与しかないので、年末調整で少し戻ることがあります。
+          </p>
+          <Premise />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連する手取り">
+          <LinkList
+            items={[20, 22, 25, 28, 30].map((m) => ({ href: gekkyuPath(m), label: `月給${m}万円の手取り` }))}
+          />
+          <p>
+            <a href={HUB_PATH}>月給・年収・手取り別の早見表</a>
+          </p>
+        </Section>
+      </article>
+    ),
+  };
+};
+
 /* ───────── 早見表 ───────── */
 
 const hubPage = (): PageSpec => {
@@ -852,6 +948,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...GEKKYU_LIST.map(gekkyuPage),
   ...NENSHU_LIST.map(nenshuPage),
   ...TEDORI_LIST.map(tedoriPage),
+  shinsotsuPage(),
   textPage(
     METHOD_PATH,
     '計算の方法と出典',
