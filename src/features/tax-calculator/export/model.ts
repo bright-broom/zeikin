@@ -78,35 +78,44 @@ export const buildExportDocument = (
   const e = result.employee;
   const r = result.employer;
   const L = texts.labels;
+  const isFreelance = input.workStyle === 'freelance';
 
   const rows: ExportRow[] = [
-    ...row('pay', 'salary', L.salary, e.salary),
+    ...row('pay', 'salary', isFreelance ? L.sales : L.salary, e.salary),
     ...row('pay', 'commuting', L.commuting, e.commuting),
     // 賞与は年に 2回なので「賞与のない月」の月額はない
     ...(e.bonus.annual > 0
       ? [{ section: 'pay' as const, key: 'bonus', label: L.bonus, monthly: null, annual: e.bonus.annual, isTotal: false }]
       : []),
-    ...row('pay', 'grossIncome', texts.slip.payTotal, e.grossIncome, true),
+    ...row('pay', 'grossIncome', isFreelance ? texts.slip.freelancePayTotal : texts.slip.payTotal, e.grossIncome, true),
 
+    ...row('deduction', 'expenses', L.expenses, e.expenses),
     ...row('deduction', 'incomeTax', L.incomeTax, e.incomeTax),
-    ...row('deduction', 'residentTax', L.residentTax, e.residentTax),
-    ...row('deduction', 'healthInsurance', L.healthInsurance, e.healthInsurance),
+    ...row('deduction', 'residentTax', e.residentTaxSeparate ? L.residentTaxSeparate : L.residentTax, e.residentTax),
+    ...row('deduction', 'businessTax', L.businessTax, e.businessTax),
+    ...row('deduction', 'healthInsurance', isFreelance ? L.nationalHealthInsurance : L.healthInsurance, e.healthInsurance),
     ...row('deduction', 'careInsurance', L.careInsurance, e.careInsurance),
     ...row('deduction', 'childSupport', L.childSupport, e.childSupport),
-    ...row('deduction', 'pensionInsurance', L.pensionInsurance, e.pensionInsurance),
-    ...row('deduction', 'employmentInsurance', L.employmentInsurance, e.employmentInsurance),
-    ...row('deduction', 'totalDeductions', texts.slip.deductionTotal, e.totalTax, true),
+    ...row('deduction', 'pensionInsurance', isFreelance ? L.nationalPension : L.pensionInsurance, e.pensionInsurance),
+    ...(!isFreelance ? row('deduction', 'employmentInsurance', L.employmentInsurance, e.employmentInsurance) : []),
+    ...row('deduction', 'totalDeductions', isFreelance ? texts.slip.freelanceDeductionTotal : texts.slip.deductionTotal, e.totalTax, true),
 
     ...row('summary', 'takeHome', texts.exporting.takeHome, e.takeHome, true),
+    ...row('summary', 'residentTaxSeparate', L.residentTaxSeparate, e.residentTaxSeparate),
+    ...row('summary', 'netAfterSeparateResidentTax', texts.exporting.netAfterSeparate, e.netAfterSeparateResidentTax),
 
-    ...row('employer', 'healthInsurance', L.healthInsurance, r.healthInsurance),
-    ...row('employer', 'careInsurance', L.careInsurance, r.careInsurance),
-    ...row('employer', 'childSupport', L.childSupport, r.childSupport),
-    ...row('employer', 'pensionInsurance', L.pensionInsurance, r.pensionInsurance),
-    ...row('employer', 'employmentInsurance', L.employmentInsurance, r.employmentInsurance),
-    ...row('employer', 'workersComp', L.workersComp, r.workersComp),
-    ...row('employer', 'childContribution', L.childContribution, r.childContribution),
-    ...row('employer', 'employerBurden', texts.employer.burden, r.total, true),
+    ...(!isFreelance
+      ? [
+          ...row('employer', 'healthInsurance', L.healthInsurance, r.healthInsurance),
+          ...row('employer', 'careInsurance', L.careInsurance, r.careInsurance),
+          ...row('employer', 'childSupport', L.childSupport, r.childSupport),
+          ...row('employer', 'pensionInsurance', L.pensionInsurance, r.pensionInsurance),
+          ...row('employer', 'employmentInsurance', L.employmentInsurance, r.employmentInsurance),
+          ...row('employer', 'workersComp', L.workersComp, r.workersComp),
+          ...row('employer', 'childContribution', L.childContribution, r.childContribution),
+          ...row('employer', 'employerBurden', texts.employer.burden, r.total, true),
+        ]
+      : []),
   ];
 
   return {
@@ -157,6 +166,20 @@ const extraConditionRows = (c: TaxCalculationInput): [string, string][] => {
   const yen = (v: number) => `${v.toLocaleString('ja-JP')}円`;
   const F = texts.form;
   const rows: [string, string][] = [];
+  if (c.workStyle === 'freelance') {
+    rows.push([F.workStyle.label, F.workStyle.freelance]);
+    if (c.freelance?.annualExpenses) rows.push([F.expenses.label, yen(c.freelance.annualExpenses)]);
+    const br = String(c.freelance?.blueReturnDeduction ?? 650_000) as keyof typeof F.blueReturn.options;
+    rows.push([F.blueReturn.label, F.blueReturn.options[br]]);
+    const bt = String(c.freelance?.businessTaxRate ?? 0.05) as keyof typeof F.businessTax.options;
+    rows.push([F.businessTax.label, F.businessTax.options[bt]]);
+  }
+  if (c.residentTaxPayment && c.residentTaxPayment !== 'special') {
+    rows.push([F.residentTaxPayment.label, F.residentTaxPayment.options[c.residentTaxPayment]]);
+  }
+  if (c.hasEmploymentInsurance === false) {
+    rows.push([F.options.employmentInsurance.title, texts.exporting.no]);
+  }
   if (c.commuting) rows.push([F.commuting.label, yen(c.commuting)]);
   if (c.healthPlan?.kind === 'kumiai') {
     const p = (v: number) => `${(v * 100).toFixed(3).replace(/\.?0+$/, '')}%`;
@@ -182,6 +205,10 @@ const extraConditionRows = (c: TaxCalculationInput): [string, string][] => {
   if (s.workingStudent) rows.push([F.self.student, texts.exporting.yes]);
   const o = c.deductions ?? {};
   if (o.idecoMonthly) rows.push([F.deductions.ideco, yen(o.idecoMonthly)]);
+  if (o.smallBusinessMutualAidMonthly) rows.push([F.deductions.smallBusiness, yen(o.smallBusinessMutualAidMonthly)]);
+  if (o.furusato) rows.push([F.deductions.furusato, yen(o.furusato)]);
+  if (o.housingLoanCredit) rows.push([F.deductions.housingLoan, yen(o.housingLoanCredit)]);
+  if (o.medicalExpenses) rows.push([F.deductions.medical, yen(o.medicalExpenses)]);
   if (o.lifeGeneral || o.lifeMedical || o.lifePension)
     rows.push([F.deductions.life, `一般 ${yen(o.lifeGeneral ?? 0)}・介護医療 ${yen(o.lifeMedical ?? 0)}・個人年金 ${yen(o.lifePension ?? 0)}`]);
   if (o.earthquake) rows.push([F.deductions.earthquake, yen(o.earthquake)]);

@@ -8,6 +8,7 @@ export interface CurvePoint {
   takeHome: number;
   tax: number;
   insurance: number;
+  expenses: number;
   pension: number;
 }
 
@@ -47,7 +48,7 @@ export const buildCurve = (max: number, base: BaseInput): Curve => {
   for (let s = min; s <= max; s += step) points.push(pointAt(s, base));
   if (points[points.length - 1]?.salary !== max) points.push(pointAt(max, base));
 
-  return { points, min, max, pensionCapAt: findPensionCap(points) };
+  return { points, min, max, pensionCapAt: base.workStyle === 'freelance' ? null : findPensionCap(points) };
 };
 
 // 厚生年金は標準報酬月額 65 万円が上限。保険料が最後の値に達した最初の月給を探す
@@ -71,6 +72,8 @@ export const marginalTakeHome = (salary: number, base: BaseInput) => {
     takeHome,
     deductions: next.employee.grossIncome.monthly - now.employee.grossIncome.monthly - takeHome,
     gradeUp:
-      base.hasSocialInsurance && next.basis.standardMonthly !== now.basis.standardMonthly,
+      base.workStyle !== 'freelance' &&
+      base.hasSocialInsurance &&
+      next.basis.standardMonthly !== now.basis.standardMonthly,
   };
 };

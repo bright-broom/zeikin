@@ -7,8 +7,9 @@ export const MAN = 10_000;
 export const takeHomeRate = (takeHome: number, gross: number) =>
   gross > 0 ? Math.round((takeHome / gross) * 1000) / 10 : 0;
 
-/** 本人の控除を「税金（所得税＋住民税）」と「社会保険」に分ける。足すと控除合計になる */
+/** 本人の控除を「税金（所得税＋住民税＋個人事業税）」「社会保険」「経費」に分ける。足すと控除合計になる */
 export const splitDeductions = (employee: TaxCalculationResult['employee'], period: keyof MonthlyAnnual) => {
-  const tax = employee.incomeTax[period] + employee.residentTax[period];
-  return { tax, insurance: employee.totalTax[period] - tax };
+  const tax = employee.incomeTax[period] + employee.residentTax[period] + (employee.businessTax?.[period] ?? 0);
+  const expenses = employee.expenses?.[period] ?? 0;
+  return { tax, insurance: employee.totalTax[period] - tax - expenses, expenses };
 };

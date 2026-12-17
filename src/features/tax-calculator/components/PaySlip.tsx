@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { CSSProperties } from 'react';
 import { splitDeductions, takeHomeRate } from '@domain/tax';
-import type { MonthlyAnnual, TaxCalculationResult } from '@domain/tax';
+import type { MonthlyAnnual, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
 import { formatYen as yen } from '@utils';
 
@@ -9,15 +9,17 @@ export type Period = keyof MonthlyAnnual;
 
 interface PaySlipProps {
   result: TaxCalculationResult;
+  input: TaxCalculationInput;
   period: Period;
   onPeriodChange: (period: Period) => void;
 }
 
-// 内訳の 3 色。CSS の --ai / --shu / --ocher と同じ
+// 内訳の色。CSS の --ai / --shu / --ocher / --ink-faint と同じ
 const COLOR = {
   takeHome: 'var(--ai)',
   tax: 'var(--shu)',
   insurance: 'var(--ocher)',
+  expenses: 'var(--ink-faint)',
 } as const;
 
 const Row = ({ label, value, group }: { label: string; value: number; group?: string }) => (
@@ -27,11 +29,12 @@ const Row = ({ label, value, group }: { label: string; value: number; group?: st
   </div>
 );
 
-export const PaySlip = memo(({ result, period: p, onPeriodChange }: PaySlipProps) => {
+export const PaySlip = memo(({ result, input, period: p, onPeriodChange }: PaySlipProps) => {
   const e = result.employee;
+  const isFreelance = input.workStyle === 'freelance';
   const gross = e.grossIncome[p];
   const takeHome = e.takeHome[p];
-  const { tax, insurance } = splitDeductions(e, p);
+  const { tax, insurance, expenses } = splitDeductions(e, p);
   const rate = takeHomeRate(takeHome, gross);
   const share = (v: number) => (gross > 0 ? (v / gross) * 100 : 0);
 
@@ -39,21 +42,29 @@ export const PaySlip = memo(({ result, period: p, onPeriodChange }: PaySlipProps
     { key: 'takeHome', label: texts.slip.split.takeHome, value: takeHome, color: COLOR.takeHome },
     { key: 'tax', label: texts.slip.split.tax, value: tax, color: COLOR.tax },
     { key: 'insurance', label: texts.slip.split.insurance, value: insurance, color: COLOR.insurance },
+    ...(expenses > 0 ? [{ key: 'expenses', label: texts.slip.split.expenses, value: expenses, color: COLOR.expenses }] : []),
   ];
 
-  const insuranceRows = [
-    { label: texts.labels.healthInsurance, item: e.healthInsurance },
-    { label: texts.labels.careInsurance, item: e.careInsurance },
-    { label: texts.labels.childSupport, item: e.childSupport },
-    { label: texts.labels.pensionInsurance, item: e.pensionInsurance },
-    { label: texts.labels.employmentInsurance, item: e.employmentInsurance },
-  ];
+  const insuranceRows = isFreelance
+    ? [
+        { label: texts.labels.nationalHealthInsurance, item: e.healthInsurance.annual > 0 ? e.healthInsurance : undefined },
+        { label: texts.labels.careInsurance, item: e.careInsurance },
+        { label: texts.labels.childSupport, item: e.childSupport },
+        { label: texts.labels.nationalPension, item: e.pensionInsurance },
+      ]
+    : [
+        { label: texts.labels.healthInsurance, item: e.healthInsurance },
+        { label: texts.labels.careInsurance, item: e.careInsurance },
+        { label: texts.labels.childSupport, item: e.childSupport },
+        { label: texts.labels.pensionInsurance, item: e.pensionInsurance },
+        { label: texts.labels.employmentInsurance, item: e.employmentInsurance.annual > 0 ? e.employmentInsurance : undefined },
+      ];
 
   return (
     <article className="slip" id="slip" aria-labelledby="slip-title">
       <header className="slip__head">
         <h2 className="slip__title" id="slip-title">
-          {texts.slip.title}
+          {isFreelance ? texts.slip.freelanceTitle : texts.slip.title}
         </h2>
         <div className="period" role="group" aria-label={texts.slip.period.label}>
           {(['monthly', 'annual'] as const).map((key) => (
@@ -66,15 +77,26 @@ export const PaySlip = memo(({ result, period: p, onPeriodChange }: PaySlipProps
 
       <div className="net">
         <div>
-          <p className="net__label">{texts.slip.net}</p>
+          <p className="net__label">{isFreelance ? texts.slip.freelanceNet : texts.slip.net}</p>
           <p className="net__amount" aria-live="polite">
             {yen(takeHome)}
             <span className="net__yen">{texts.currency.yen}</span>
           </p>
-          <p className="net__sub">{texts.slip.netSub[p](yen(gross))}</p>
+          <p className="net__sub">
+            {isFreelance ? texts.slip.freelanceNetSub[p](yen(gross)) : texts.slip.netSub[p](yen(gross))}
+          </p>
           <p className="net__rate">
             {texts.slip.rate} <span className="num">{rate.toFixed(1)}%</span>
           </p>
+          {e.residentTaxSeparate && e.netAfterSeparateResidentTax && (
+            <p className="net__separate">
+              {texts.slip.separateResidentNote(
+                yen(e.residentTaxSeparate[p]),
+                yen(e.netAfterSeparateResidentTax[p]),
+                yen(e.residentTaxSeparate.annual),
+              )}
+            </p>
+          )}
         </div>
       </div>
 
@@ -84,7 +106,7 @@ export const PaySlip = memo(({ result, period: p, onPeriodChange }: PaySlipProps
             <div key={s.key} className="split__seg" style={{ flexBasis: `${share(s.value)}%`, background: s.color }} />
           ))}
         </div>
-        <ul className="split__legend">
+        <ul className="split__legend" style={segments.length > 3 ? { gridTemplateColumns: `repeat(${segments.length}, minmax(0, 1fr))` } : undefined}>
           {segments.map((s) => (
             <li key={s.key} style={{ '--c': s.color } as CSSProperties}>
               <span>{s.label}</span>
@@ -98,34 +120,40 @@ export const PaySlip = memo(({ result, period: p, onPeriodChange }: PaySlipProps
       <div className="ledger">
         <section className="ledger__col" aria-labelledby="pay-caption">
           <h3 className="ledger__caption" id="pay-caption">
-            {texts.slip.pay}
+            {isFreelance ? texts.slip.freelancePay : texts.slip.pay}
           </h3>
           <dl className="ledger__rows">
-            <Row label={texts.labels.salary} value={e.salary[p]} />
+            <Row label={isFreelance ? texts.labels.sales : texts.labels.salary} value={e.salary[p]} />
             {e.commuting && <Row label={texts.labels.commuting} value={e.commuting[p]} />}
             {p === 'annual' && e.bonus.annual > 0 && <Row label={texts.labels.bonus} value={e.bonus.annual} />}
           </dl>
           <dl className="ledger__rows ledger__rows--total">
             <div className="row row--total">
-              <dt>{texts.slip.payTotal}</dt>
+              <dt>{isFreelance ? texts.slip.freelancePayTotal : texts.slip.payTotal}</dt>
               <dd className="num">{yen(gross)}</dd>
             </div>
           </dl>
         </section>
         <section className="ledger__col" aria-labelledby="deduction-caption">
           <h3 className="ledger__caption" id="deduction-caption">
-            {texts.slip.deduction}
+            {isFreelance ? texts.slip.freelanceDeduction : texts.slip.deduction}
           </h3>
           <dl className="ledger__rows">
+            {e.expenses && <Row label={texts.labels.expenses} value={e.expenses[p]} group={COLOR.expenses} />}
             <Row label={texts.labels.incomeTax} value={e.incomeTax[p]} group={COLOR.tax} />
-            <Row label={texts.labels.residentTax} value={e.residentTax[p]} group={COLOR.tax} />
+            <Row
+              label={e.residentTaxSeparate ? texts.labels.residentTaxSeparate : texts.labels.residentTax}
+              value={e.residentTax[p]}
+              group={COLOR.tax}
+            />
+            {e.businessTax && <Row label={texts.labels.businessTax} value={e.businessTax[p]} group={COLOR.tax} />}
             {insuranceRows.map(({ label, item }) =>
               item ? <Row key={label} label={label} value={item[p]} group={COLOR.insurance} /> : null,
             )}
           </dl>
           <dl className="ledger__rows ledger__rows--total">
             <div className="row row--total">
-              <dt>{texts.slip.deductionTotal}</dt>
+              <dt>{isFreelance ? texts.slip.freelanceDeductionTotal : texts.slip.deductionTotal}</dt>
               <dd className="num">{yen(e.totalTax[p])}</dd>
             </div>
           </dl>
@@ -133,7 +161,7 @@ export const PaySlip = memo(({ result, period: p, onPeriodChange }: PaySlipProps
       </div>
 
       <p className="slip__foot">
-        <span>{texts.slip.netShort}</span>
+        <span>{isFreelance ? texts.slip.freelanceNetShort : texts.slip.netShort}</span>
         <span className="slip__formula">
           <span className="num">{yen(gross)}</span>
           <span aria-label="ひく"> − </span>

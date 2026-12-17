@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { calculatePay, MAN, TAX_YEAR_LABEL } from '@domain/tax';
+import { calculatePay, furusatoLimitFor, MAN, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
 import { formatYen as yen } from '@utils';
@@ -50,12 +50,18 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
   const lastCalc = useRef<Calculation | null>(null);
 
   const computed = useMemo((): { calc: Calculation | null; error: string | null } => {
-    const salary = Number(inputs.salary);
-    if (!inputs.salary || !Number.isInteger(salary) || salary < 1 || salary > MAX_SALARY_MAN) {
+    const raw = Number(inputs.salary);
+    const maxInput = inputs.extra.inputMode === 'annual' ? MAX_SALARY_MAN * 12 : MAX_SALARY_MAN;
+    if (!inputs.salary || !Number.isInteger(raw) || raw < 1 || raw > maxInput) {
       return { calc: null, error: texts.errors.salary };
     }
-    const bonus = Math.min(Number(inputs.bonus) || 0, MAX_BONUS_MAN);
-    const input: TaxCalculationInput = { ...toBaseInput(inputs, bonus * MAN), monthlySalary: salary * MAN };
+    const isFreelance = inputs.extra.workStyle === 'freelance';
+    const bonusMan = isFreelance ? 0 : Math.min(Number(inputs.bonus) || 0, MAX_BONUS_MAN);
+    const monthlySalary =
+      inputs.extra.inputMode === 'annual'
+        ? Math.max(0, Math.floor(((raw - bonusMan) * MAN) / 12))
+        : raw * MAN;
+    const input: TaxCalculationInput = { ...toBaseInput(inputs, bonusMan * MAN), monthlySalary };
     return { calc: { input, result: calculatePay(input) }, error: null };
   }, [inputs]);
 
@@ -70,8 +76,17 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
   }, []);
 
   const handleSelectSalary = useCallback((salaryMan: number) => {
-    setInputs((prev) => ({ ...prev, salary: String(salaryMan) }));
+    setInputs((prev) => {
+      if (prev.extra.inputMode === 'annual') {
+        const bonus = prev.extra.workStyle === 'freelance' ? 0 : Number(prev.bonus) || 0;
+        return { ...prev, salary: String(salaryMan * 12 + bonus) };
+      }
+      return { ...prev, salary: String(salaryMan) };
+    });
   }, []);
+
+  const isFreelance = inputs.extra.workStyle === 'freelance';
+  const furusatoLimit = useMemo(() => (calc ? furusatoLimitFor(calc.input) : 0), [calc]);
 
   const dockAmount = result?.employee.takeHome[period] ?? 0;
   // 図は、明細に出ている結果と同じ月給・賞与で描く（入力の途中でも食い違わないように）
@@ -103,17 +118,17 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
       )}
 
       <div className="layout">
-        <Conditions inputs={inputs} salaryError={salaryError} onChange={handleChange} />
+        <Conditions inputs={inputs} salaryError={salaryError} furusatoLimit={furusatoLimit} onChange={handleChange} />
 
         <main className="results">
           {calc && result && (
             <>
-              <PaySlip result={result} period={period} onPeriodChange={setPeriod} />
+              <PaySlip result={result} input={calc.input} period={period} onPeriodChange={setPeriod} />
               <Actions />
               <ExportPanel input={calc.input} result={result} />
               <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} />
-              <EmployerCost result={result} period={period} />
-              <Basis result={result} input={calc.input} />
+              {!isFreelance && <EmployerCost result={result} period={period} />}
+              <Basis result={result} input={calc.input} furusatoLimit={furusatoLimit} />
             </>
           )}
         </main>

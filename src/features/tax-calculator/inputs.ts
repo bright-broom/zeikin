@@ -1,13 +1,36 @@
 import { MAN } from '@domain/tax';
-import type { AgeGroup, Industry, Prefecture, SelfStatus, TaxCalculationInput } from '@domain/tax';
+import type {
+  AgeGroup,
+  BlueReturnDeduction,
+  BusinessTaxRate,
+  Industry,
+  Prefecture,
+  ResidentTaxPayment,
+  SelfStatus,
+  TaxCalculationInput,
+  WorkStyle,
+} from '@domain/tax';
 
 /*
  * 画面の入力（文字のまま持つ）と、計算に渡す値（数値）のあいだの変換。
  * 細かい条件（家族・控除・保険・手当）は extra にまとめ、何も入れていなければ従来どおりの計算になる。
  */
 
+export type SalaryInputMode = 'monthly' | 'annual';
+
 export interface ExtraInputs {
+  workStyle: WorkStyle;
+  inputMode: SalaryInputMode;
   age: AgeGroup;
+  hasEmploymentInsurance: boolean;
+  residentTaxPayment: ResidentTaxPayment;
+  /** フリーランスの年間経費（万円） */
+  annualExpenses: string;
+  blueReturnDeduction: BlueReturnDeduction;
+  businessTaxRate: BusinessTaxRate;
+  hasNationalHealth: boolean;
+  hasNationalPension: boolean;
+  nhiMembers: string;
   /** 通勤手当（月額・円） */
   commuting: string;
   healthPlan: 'kyokai' | 'kumiai';
@@ -31,16 +54,34 @@ export interface ExtraInputs {
   workingStudent: boolean;
   /** iDeCo の掛金（月額・円） */
   ideco: string;
+  /** 小規模企業共済の掛金（月額・円） */
+  smallBusiness: string;
   /** 生命保険料（年額・円）。新制度の 3区分 */
   lifeGeneral: string;
   lifeMedical: string;
   lifePension: string;
   /** 地震保険料（年額・円） */
   earthquake: string;
+  /** 医療費（年額・円） */
+  medical: string;
+  /** ふるさと納税（年額・円） */
+  furusato: string;
+  /** 住宅ローン控除（年額・円） */
+  housingLoan: string;
 }
 
 export const DEFAULT_EXTRA: ExtraInputs = {
+  workStyle: 'employee',
+  inputMode: 'monthly',
   age: 'under40',
+  hasEmploymentInsurance: true,
+  residentTaxPayment: 'special',
+  annualExpenses: '',
+  blueReturnDeduction: 650_000,
+  businessTaxRate: 0.05,
+  hasNationalHealth: true,
+  hasNationalPension: true,
+  nhiMembers: '1',
   commuting: '',
   healthPlan: 'kyokai',
   kumiaiHealthEmployee: '',
@@ -60,10 +101,14 @@ export const DEFAULT_EXTRA: ExtraInputs = {
   family: 'none',
   workingStudent: false,
   ideco: '',
+  smallBusiness: '',
   lifeGeneral: '',
   lifeMedical: '',
   lifePension: '',
   earthquake: '',
+  medical: '',
+  furusato: '',
+  housingLoan: '',
 };
 
 export interface ConditionInputs {
@@ -92,13 +137,29 @@ const kumiaiFilled = (x: ExtraInputs) =>
 /** 画面の入力を計算に渡す形にする（月給・賞与以外） */
 export const toBaseInput = (inputs: ConditionInputs, annualBonus: number): Omit<TaxCalculationInput, 'monthlySalary'> => {
   const x = inputs.extra;
+  const isFreelance = x.workStyle === 'freelance';
   return {
-    annualBonus,
+    ...(isFreelance ? { workStyle: 'freelance' as const } : {}),
+    annualBonus: isFreelance ? 0 : annualBonus,
     prefecture: inputs.prefecture,
     hasSocialInsurance: inputs.hasSocialInsurance,
+    ...(x.hasEmploymentInsurance ? {} : { hasEmploymentInsurance: false }),
     isCareInsured: x.age === '40to64',
     ageGroup: x.age,
-    commuting: int(x.commuting),
+    ...(x.residentTaxPayment !== 'special' ? { residentTaxPayment: x.residentTaxPayment } : {}),
+    ...(isFreelance
+      ? {
+          freelance: {
+            annualExpenses: int(x.annualExpenses) * MAN,
+            blueReturnDeduction: x.blueReturnDeduction,
+            businessTaxRate: x.businessTaxRate,
+            hasNationalHealth: x.hasNationalHealth,
+            hasNationalPension: x.hasNationalPension,
+            nhiMembers: Math.max(1, int(x.nhiMembers) || 1),
+          },
+        }
+      : {}),
+    commuting: isFreelance ? 0 : int(x.commuting),
     healthPlan: kumiaiFilled(x)
       ? {
           kind: 'kumiai',
@@ -120,10 +181,14 @@ export const toBaseInput = (inputs: ConditionInputs, annualBonus: number): Omit<
     self: { disability: x.disability, family: x.family, workingStudent: x.workingStudent },
     deductions: {
       idecoMonthly: int(x.ideco),
+      ...(int(x.smallBusiness) > 0 ? { smallBusinessMutualAidMonthly: int(x.smallBusiness) } : {}),
       lifeGeneral: int(x.lifeGeneral),
       lifeMedical: int(x.lifeMedical),
       lifePension: int(x.lifePension),
       earthquake: int(x.earthquake),
+      ...(int(x.medical) > 0 ? { medicalExpenses: int(x.medical) } : {}),
+      ...(int(x.furusato) > 0 ? { furusato: int(x.furusato) } : {}),
+      ...(int(x.housingLoan) > 0 ? { housingLoanCredit: int(x.housingLoan) } : {}),
     },
   };
 };

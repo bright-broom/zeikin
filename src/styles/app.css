@@ -173,6 +173,18 @@ a {
   font-weight: 700;
 }
 
+.field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.field__head .field__label {
+  margin-bottom: 0;
+}
+
 .amount {
   display: flex;
   align-items: baseline;
@@ -428,6 +440,18 @@ a {
   display: inline-flex;
 }
 
+.period--full {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.period--compact button {
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  font-size: var(--fs-xs);
+}
+
 /* 2つのボタンを1つの部品に見せる。間の枠線は重ねる */
 .period button + button {
   margin-left: -1px;
@@ -476,6 +500,15 @@ a {
   margin: 0.15rem 0 0;
   color: var(--ink-soft);
   font-size: var(--fs-s);
+}
+
+.net__separate {
+  margin: 0.5rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule-faint);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
 }
 
 /* 額面を手取り・税・社会保険に分けた帯 */

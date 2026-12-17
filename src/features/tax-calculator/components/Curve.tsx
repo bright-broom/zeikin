@@ -21,11 +21,27 @@ const PAD = { left: 52, right: 14, top: 34, bottom: 52 };
 const PLOT_W = W - PAD.left - PAD.right;
 const PLOT_H = H - PAD.top - PAD.bottom;
 
-// 明細の内訳と同じ 3 色・同じ順番で、下から積み上げる
+// 明細の内訳と同じ色・同じ順番で、下から積み上げる
 const BANDS = [
-  { key: 'takeHome', color: 'var(--ai)', low: () => 0, high: (p: CurvePoint) => p.takeHome },
-  { key: 'tax', color: 'var(--shu)', low: (p: CurvePoint) => p.takeHome, high: (p: CurvePoint) => p.takeHome + p.tax },
-  { key: 'insurance', color: 'var(--ocher)', low: (p: CurvePoint) => p.takeHome + p.tax, high: (p: CurvePoint) => p.gross },
+  { key: 'takeHome', color: 'var(--ai)', low: () => 0, high: (p: CurvePoint) => Math.max(0, p.takeHome) },
+  {
+    key: 'tax',
+    color: 'var(--shu)',
+    low: (p: CurvePoint) => Math.max(0, p.takeHome),
+    high: (p: CurvePoint) => Math.max(0, p.takeHome) + p.tax,
+  },
+  {
+    key: 'insurance',
+    color: 'var(--ocher)',
+    low: (p: CurvePoint) => Math.max(0, p.takeHome) + p.tax,
+    high: (p: CurvePoint) => Math.max(0, p.takeHome) + p.tax + p.insurance,
+  },
+  {
+    key: 'expenses',
+    color: 'var(--ink-faint)',
+    low: (p: CurvePoint) => Math.max(0, p.takeHome) + p.tax + p.insurance,
+    high: (p: CurvePoint) => p.gross,
+  },
 ] as const;
 
 // 目盛りは 4〜6 本になるきざみを選ぶ（万円）
@@ -72,7 +88,7 @@ export const Curve = memo(({ salary, base, onSelect }: CurveProps) => {
   return (
     <section className="curve" aria-labelledby="curve-title">
       <h2 className="curve__title" id="curve-title">
-        {texts.curve.title}
+        {base.workStyle === 'freelance' ? texts.curve.freelanceTitle : texts.curve.title}
       </h2>
       <p className="curve__lead">
         {texts.curve.marginal(yen(marginal.takeHome), yen(marginal.deductions))}
