@@ -16,8 +16,12 @@ export const GEKKYU_LIST = [...range(15, 60, 1), ...range(65, 100, 5)];
 /** 年収（万円）のページ。200〜1000万円は 50万円ごと、それより上は 100万円ごと */
 export const NENSHU_LIST = [...range(200, 1000, 50), ...range(1100, 2000, 100)];
 
+/** 手取り（万円）から額面を逆算するページ。12〜40万円は 1万円ごと、それより上は 5万円ごと */
+export const TEDORI_LIST = [...range(12, 40, 1), ...range(45, 60, 5)];
+
 export const gekkyuPath = (man: number) => `/tedori/gekkyu-${man}man/`;
 export const nenshuPath = (man: number) => `/tedori/nenshu-${man}man/`;
+export const tedoriPath = (man: number) => `/tedori/tedori-${man}man/`;
 export const HUB_PATH = '/tedori/';
 export const METHOD_PATH = '/keisan-houhou/';
 export const PRIVACY_PATH = '/privacy/';
@@ -37,6 +41,10 @@ export const baseInput = (monthlySalary: number, annualBonus = 0): TaxCalculatio
 export const calcGekkyu = (man: number, overrides: Partial<TaxCalculationInput> = {}): TaxCalculationResult =>
   calculatePay({ ...baseInput(man * MAN), ...overrides });
 
+/** 月給を円で渡す版（逆算した月給は万円の整数にならないため） */
+export const calcSalary = (monthlySalary: number, overrides: Partial<TaxCalculationInput> = {}): TaxCalculationResult =>
+  calculatePay({ ...baseInput(monthlySalary), ...overrides });
+
 /** 年収のページの基本の形。賞与なしで、年収を 12で割った額を毎月もらう */
 export const calcNenshu = (man: number, overrides: Partial<TaxCalculationInput> = {}): TaxCalculationResult =>
   calculatePay({ ...baseInput(Math.floor((man * MAN) / 12)), ...overrides });
@@ -51,4 +59,16 @@ export const calcNenshuWithBonus = (man: number): TaxCalculationResult => {
 export const neighbors = (list: number[], man: number, count = 3) => {
   const i = list.indexOf(man);
   return list.slice(Math.max(0, i - count), i).concat(list.slice(i + 1, i + 1 + count));
+};
+
+/**
+ * 賞与のない月の手取りが target 円以上になる、いちばん低い月給（千円単位）。
+ * 社会保険料は標準報酬月額の等級で段になって増えるので、月給を上げると手取りがわずかに下がる所がある。
+ * そのため「手取りが target 以上になる最初の月給」を、千円ずつ上げて探す
+ */
+export const requiredSalaryFor = (targetTakeHome: number, overrides: Partial<TaxCalculationInput> = {}): number => {
+  for (let salary = 50_000; salary <= 3_000_000; salary += 1_000) {
+    if (calculatePay({ ...baseInput(salary), ...overrides }).employee.takeHome.monthly >= targetTakeHome) return salary;
+  }
+  throw new Error(`手取り ${targetTakeHome} 円に届く月給が見つかりません`);
 };

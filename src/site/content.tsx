@@ -8,6 +8,7 @@ import { absoluteUrl, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from '
 import {
   BASE_PREFECTURE,
   calcGekkyu,
+  calcSalary,
   calcNenshu,
   calcNenshuWithBonus,
   GEKKYU_LIST,
@@ -18,7 +19,10 @@ import {
   NENSHU_LIST,
   nenshuPath,
   PRIVACY_PATH,
+  requiredSalaryFor,
   SUPPORT_PATH,
+  TEDORI_LIST,
+  tedoriPath,
 } from './pages';
 
 /*
@@ -503,6 +507,125 @@ const nenshuPage = (man: number): PageSpec => {
   };
 };
 
+/* ───────── 手取りから額面を逆算するページ ───────── */
+
+const tedoriPage = (man: number): PageSpec => {
+  const target = man * MAN;
+  const salary = requiredSalaryFor(target);
+  const r = calcSalary(salary);
+  const e = r.employee;
+  const careSalary = requiredSalaryFor(target, { isCareInsured: true });
+  const bonus4 = calcSalary(salary, { annualBonus: salary * 4 }).employee;
+  const salaryMan = Math.ceil(salary / MAN);
+  const title = `手取り${man}万円の額面は約${manLabel(salary)}`;
+
+  const faqs: Faq[] = [
+    {
+      q: `手取り${man}万円になる額面（月給）はいくらですか`,
+      a: `${BASE_PREFECTURE}・40歳未満・扶養なしの会社員で、賞与のない月の手取りを${man}万円にするには、額面の月給が${yen(salary)}円必要です。このとき引かれるのは毎月${yen(e.totalTax.monthly)}円です。`,
+    },
+    {
+      q: `手取り${man}万円の年収はいくらですか`,
+      a: `賞与がなければ年収は${yen(e.grossIncome.annual)}円（年間の手取り${yen(e.takeHome.annual)}円）です。同じ月給で賞与が月給の4か月分あれば、年収は${yen(bonus4.grossIncome.annual)}円になります。`,
+    },
+    {
+      q: '40歳以上だと必要な額面は変わりますか',
+      a: `40〜64歳は介護保険料がかかるため、手取り${man}万円に必要な月給は${yen(careSalary)}円に上がります。`,
+    },
+    {
+      q: '求人票の月給とどう比べればよいですか',
+      a: '求人票の月給は額面です。固定残業代や手当が含まれているかを確かめたうえで、この額面と比べてください。通勤手当は非課税の範囲なら所得税はかかりませんが、社会保険料の計算には入ります。',
+    },
+  ];
+
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り早見表', path: HUB_PATH },
+    { name: `手取り${man}万円の額面`, path: tedoriPath(man) },
+  ];
+
+  return {
+    path: tedoriPath(man),
+    title: `手取り${man}万円の額面・年収はいくら？必要な月給を逆算（${YEAR}）｜${SITE_NAME}`,
+    description: `毎月の手取り${man}万円に必要な額面の月給は${yen(salary)}円、賞与なしの年収は約${manLabel(e.grossIncome.annual)}（${YEAR}・${BASE_PREFECTURE}・40歳未満）。税金・社会保険料の内訳、賞与ありの年収、40歳以上の場合も出します。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: defaultInputs(salaryMan),
+    top: (
+      <>
+        <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
+        <Intro title={`${title}（${YEAR}）`}>
+          <p className="intro__lead">
+            {BASE_PREFECTURE}・40歳未満・扶養なしの会社員が、賞与のない月に手取り{man}万円を受け取るには、額面の月給が
+            <strong className="num">{yen(salary)}円</strong>
+            必要です。引かれるのは毎月{yen(e.totalTax.monthly)}円で、賞与がなければ年収は{yen(e.grossIncome.annual)}円です。
+          </p>
+          <p className="intro__note">
+            下の計算機は月給{salaryMan}万円で始めています。月給を変えると、手取りがどう変わるかを確かめられます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`月給${yen(salary)}円の内訳`}>
+          <BreakdownTable result={r} caption={`手取り${man}万円になる月給・賞与なし・${BASE_PREFECTURE}・40歳未満`} />
+          <Premise />
+        </Section>
+        <Section title="年収にすると">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>月給{yen(salary)}円のときの1年分</caption>
+              <thead>
+                <tr>
+                  <th scope="col">賞与（年間）</th>
+                  <th scope="col">年収</th>
+                  <th scope="col">年間の手取り</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">なし</th>
+                  <td className="num">{yen(e.grossIncome.annual)}円</td>
+                  <td className="num">{yen(e.takeHome.annual)}円</td>
+                </tr>
+                <tr>
+                  <th scope="row">月給の4か月分</th>
+                  <td className="num">{yen(bonus4.grossIncome.annual)}円</td>
+                  <td className="num">{yen(bonus4.takeHome.annual)}円</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="40歳以上のとき">
+          <p>
+            40〜64歳は介護保険料がかかるので、手取り{man}万円に必要な月給は{yen(careSalary)}円です（40歳未満より
+            {yen(careSalary - salary)}円多い）。
+          </p>
+        </Section>
+        <Section title="都道府県による違い">
+          <PrefectureNote monthlySalary={salary} annualBonus={0} />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="近い手取りの額面">
+          <LinkList
+            items={neighbors(TEDORI_LIST, man).map((m) => ({
+              href: tedoriPath(m),
+              label: `手取り${m}万円の額面`,
+            }))}
+          />
+          <p>
+            <a href={HUB_PATH}>月給・年収・手取り別の早見表</a>
+          </p>
+        </Section>
+      </article>
+    ),
+  };
+};
+
 /* ───────── 早見表 ───────── */
 
 const hubPage = (): PageSpec => {
@@ -513,7 +636,7 @@ const hubPage = (): PageSpec => {
   return {
     path: HUB_PATH,
     title: `手取り早見表（${YEAR}）月給15万〜100万円・年収200万〜2000万円｜${SITE_NAME}`,
-    description: `月給15万〜100万円、年収200万〜2000万円の手取りを一覧にしました（${YEAR}・${BASE_PREFECTURE}・40歳未満・扶養なし）。所得税・住民税・社会保険料を引いた後の金額と手取り率。`,
+    description: `月給15万〜100万円、年収200万〜2000万円の手取りと、手取り12万〜60万円に必要な額面を一覧にしました（${YEAR}・${BASE_PREFECTURE}・40歳未満・扶養なし）。所得税・住民税・社会保険料を引いた後の金額と手取り率。`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.9,
     top: (
@@ -521,7 +644,7 @@ const hubPage = (): PageSpec => {
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`手取り早見表（${YEAR}）`}>
           <p className="intro__lead">
-            月給・年収ごとの手取りの一覧です。{BASE_PREFECTURE}・40歳未満・扶養なしの会社員で計算しています。金額を押すと、内訳と賞与ありの場合を見られます。自分の条件で計算するときは
+            月給・年収ごとの手取りと、手取りから逆算した額面の一覧です。{BASE_PREFECTURE}・40歳未満・扶養なしの会社員で計算しています。金額を押すと、内訳と賞与ありの場合を見られます。自分の条件で計算するときは
             <a href="/">計算機</a>を使ってください。
           </p>
         </Intro>
@@ -554,6 +677,33 @@ const hubPage = (): PageSpec => {
                       <td className="num">{yen(tax)}円</td>
                       <td className="num">{yen(insurance)}円</td>
                       <td className="num">{takeHomeRate(e.takeHome.monthly, e.grossIncome.monthly)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="手取りから額面を逆算（賞与のない月）" id="tedori">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <thead>
+                <tr>
+                  <th scope="col">手取り</th>
+                  <th scope="col">必要な月給（額面）</th>
+                  <th scope="col">年収（賞与なし）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {TEDORI_LIST.map((m) => {
+                  const salary = requiredSalaryFor(m * MAN);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={tedoriPath(m)}>{m}万円</a>
+                      </th>
+                      <td className="num">{yen(salary)}円</td>
+                      <td className="num">{yen(salary * 12)}円</td>
                     </tr>
                   );
                 })}
@@ -641,6 +791,14 @@ const homePage = (): PageSpec => ({
           }))}
         />
       </Section>
+      <Section title="手取りから額面を探す">
+        <LinkList
+          items={[15, 18, 20, 22, 25, 28, 30, 35, 40].map((m) => ({
+            href: tedoriPath(m),
+            label: `手取り${m}万円の額面`,
+          }))}
+        />
+      </Section>
       <Section title="年収から探す">
         <LinkList
           items={[300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000].map((m) => ({
@@ -693,6 +851,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   hubPage(),
   ...GEKKYU_LIST.map(gekkyuPage),
   ...NENSHU_LIST.map(nenshuPage),
+  ...TEDORI_LIST.map(tedoriPage),
   textPage(
     METHOD_PATH,
     '計算の方法と出典',
