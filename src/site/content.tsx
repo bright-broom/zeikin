@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- ビルドのときだけ使う。部品と組み立ての関数を 1か所に置く */
 import type { ReactNode } from 'react';
-import { calculatePay, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
+import { calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
@@ -8,10 +8,17 @@ import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
 import {
   BASE_PREFECTURE,
+  baseInput,
+  calcFreelanceNensho,
   calcGekkyu,
   calcSalary,
   calcNenshu,
   calcNenshuWithBonus,
+  FREELANCE_NENSHO_LIST,
+  FREELANCE_PATH,
+  freelanceNenshoPath,
+  FURUSATO_PATH,
+  FUTSUCHOSHU_PATH,
   GEKKYU_LIST,
   gekkyuPath,
   HUB_PATH,
@@ -94,7 +101,7 @@ const appLd = () => ({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: SITE_NAME,
-  alternateName: ['ZEIKIN 手取り計算', '手取り計算 ZEIKIN'],
+  alternateName: ['ZEIKIN 給与計算・手取り計算', '手取り計算 ZEIKIN', '給与計算ツール ZEIKIN'],
   url: `${SITE_URL}/`,
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web, iOS',
@@ -102,17 +109,17 @@ const appLd = () => ({
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
   description:
-    '月給と賞与から、所得税・住民税・健康保険・厚生年金・雇用保険と手取りを給与明細の形で計算します。2026年（令和8年）の税率と協会けんぽの47都道府県の保険料率に対応。',
+    '月給・年収・賞与から、所得税・住民税・健康保険・厚生年金・雇用保険と手取りを給与明細の形で計算します。2026年（令和8年）の税率・協会けんぽ47都道府県・住民税の普通徴収・フリーランス（個人事業主）・ふるさと納税上限・住宅ローン控除に対応。',
   featureList: [
-    '月給・賞与から手取りを計算',
+    '月給・年収・賞与から手取りを計算',
+    'フリーランス（個人事業主）の手取り・国民健康保険・国民年金・個人事業税・青色申告特別控除',
+    '住民税の特別徴収（給与天引き）・普通徴収（別払い）・なし（新卒1年目）の切替',
+    'ふるさと納税の控除上限目安・住宅ローン控除・医療費控除・iDeCo・小規模企業共済',
     '配偶者控除・扶養控除・障害者・寡婦・ひとり親・勤労学生',
-    'iDeCo・生命保険料・地震保険料の控除',
-    '年齢（介護保険・厚生年金・後期高齢者）、通勤手当、健康保険組合の料率、雇用保険の業種',
+    '年齢（介護保険・厚生年金・後期高齢者）、通勤手当、健康保険組合の料率、雇用保険の業種・加入有無',
     '毎月の源泉徴収額（月額表）',
     '協会けんぽの47都道府県別の健康保険料率',
-    '介護保険・子ども・子育て支援金に対応',
     '会社が負担している社会保険料を表示',
-    '月給を変えたときの手取りの図',
     'CSV・Excel・JSON・Markdown で書き出し',
   ],
 });
@@ -848,6 +855,375 @@ const hubPage = (): PageSpec => {
   };
 };
 
+/* ───────── フリーランス（個人事業主） ───────── */
+
+const freelanceInputs = (nenshoMan: number, expensesMan = 0): ConditionInputs => ({
+  salary: String(nenshoMan),
+  bonus: '',
+  prefecture: BASE_PREFECTURE,
+  hasSocialInsurance: true,
+  isCareInsured: false,
+  extra: {
+    ...DEFAULT_EXTRA,
+    workStyle: 'freelance',
+    inputMode: 'annual',
+    annualExpenses: expensesMan ? String(expensesMan) : '',
+  },
+});
+
+const freelanceHubPage = (): PageSpec => {
+  const faqs: Faq[] = [
+    {
+      q: 'フリーランスの手取りはどう計算しますか',
+      a: '年間売上から必要経費、所得税、住民税、個人事業税、国民健康保険料、国民年金保険料を差し引いた金額が手取り（可処分所得）です。青色申告特別控除（最大65万円）は所得から差し引かれ、税金と国保の負担を下げます。',
+    },
+    {
+      q: '会社員と同じ年収でもフリーランスの方が手取りが変わるのはなぜですか',
+      a: '会社員には給与所得控除があり社会保険料も労使折半ですが、フリーランスは必要経費と青色申告特別控除を使える一方、国民健康保険と国民年金を全額自己負担し、所得が290万円を超えると個人事業税がかかります。',
+    },
+    {
+      q: '国民健康保険の料率は地域によって違いますか',
+      a: 'はい。市区町村ごとに所得割率と均等割額が異なります。このサイトでは東京23区の令和8年度標準料率（上限113万円）を目安として計算しています。',
+    },
+    {
+      q: '個人事業税は青色申告特別控除の後の金額にかかりますか',
+      a: 'いいえ。個人事業税は青色申告特別控除を差し引く前の所得から、事業主控除290万円を引いた額に業種別の税率（3%〜5%）を掛けます。文筆業や画家など非課税の業種もあります。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'フリーランス手取り計算', path: FREELANCE_PATH },
+  ];
+  return {
+    path: FREELANCE_PATH,
+    title: `フリーランス・個人事業主の手取り計算（${YEAR}）｜税金・国保・年金シミュレーション｜${SITE_NAME}`,
+    description: `フリーランス（個人事業主）の売上と経費から、所得税・住民税・個人事業税・国民健康保険・国民年金と手取りを計算。${TAX_YEAR_LABEL}の青色申告65万円控除・小規模企業共済・ふるさと納税に対応。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.9,
+    app: freelanceInputs(600, 120),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`フリーランス・個人事業主の手取り計算（${YEAR}）`}>
+          <p className="intro__lead">
+            年間売上（または月商）と必要経費から、所得税・住民税・個人事業税・国民健康保険・国民年金と手取りをすぐに試算します。青色申告特別控除（65万・55万・10万円）、小規模企業共済、iDeCo、ふるさと納税にも対応しています。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="年商別のフリーランス手取り早見表（青色65万円控除・経費20%の目安）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京23区標準の国保・40歳未満・扶養なし・個人事業税5%・経費率20%で計算</caption>
+              <thead>
+                <tr>
+                  <th scope="col">年間売上</th>
+                  <th scope="col">経費（20%）</th>
+                  <th scope="col">年間の手取り</th>
+                  <th scope="col">月換算の手取り</th>
+                  <th scope="col">税金＋社保</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FREELANCE_NENSHO_LIST.map((m) => {
+                  const exp = Math.round(m * 0.2);
+                  const e = calcFreelanceNensho(m, exp).employee;
+                  const burden = e.totalTax.annual - (e.expenses?.annual ?? 0);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={freelanceNenshoPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
+                      </th>
+                      <td className="num">{exp.toLocaleString('ja-JP')}万円</td>
+                      <td className="num">{yen(e.takeHome.annual)}円</td>
+                      <td className="num">{yen(e.takeHome.monthly)}円</td>
+                      <td className="num">{yen(burden)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            国民健康保険は東京23区の令和8年度標準料率、国民年金は月額17,920円、消費税（インボイス）は含めていません。
+          </p>
+        </Section>
+        <Section title="年商ごとのくわしい内訳">
+          <LinkList
+            items={FREELANCE_NENSHO_LIST.map((m) => ({
+              href: freelanceNenshoPath(m),
+              label: `フリーランス年商${m.toLocaleString('ja-JP')}万円の手取り`,
+            }))}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+const freelanceNenshoPage = (man: number): PageSpec => {
+  const exp20 = Math.round(man * 0.2);
+  const r0 = calcFreelanceNensho(man, 0);
+  const r20 = calcFreelanceNensho(man, exp20);
+  const emp = calcNenshu(man);
+  const e20 = r20.employee;
+  const e0 = r0.employee;
+  const faqs: Faq[] = [
+    {
+      q: `フリーランスで年商${man}万円の手取りはいくらですか`,
+      a: `青色申告65万円控除・個人事業税5%・東京23区標準の国保・40歳未満の場合、経費が20%（${exp20}万円）なら年間手取りは${yen(e20.takeHome.annual)}円（月換算${yen(e20.takeHome.monthly)}円）、経費なしなら${yen(e0.takeHome.annual)}円です。`,
+    },
+    {
+      q: `同じ年収${man}万円の会社員と比べて手取りはどう違いますか`,
+      a: `年収${man}万円の会社員（賞与なし）の年間手取りは${yen(emp.employee.takeHome.annual)}円です。フリーランスは経費の割合や小規模企業共済・iDeCoの活用によって手取りが大きく変わります。`,
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'フリーランス手取り計算', path: FREELANCE_PATH },
+    { name: `年商${man.toLocaleString('ja-JP')}万円`, path: freelanceNenshoPath(man) },
+  ];
+  return {
+    path: freelanceNenshoPath(man),
+    title: `フリーランス年商${man}万円の手取りはいくら？税金・国保・年金の内訳（${YEAR}）｜${SITE_NAME}`,
+    description: `フリーランス年商${man}万円の手取りは経費20%で年${yen(e20.takeHome.annual)}円、経費なしで年${yen(e0.takeHome.annual)}円（${YEAR}・青色65万円控除）。所得税・住民税・個人事業税・国保・国民年金の内訳と会社員との比較。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.7,
+    app: freelanceInputs(man, exp20),
+    top: (
+      <>
+        <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
+        <Intro title={`フリーランス年商${man.toLocaleString('ja-JP')}万円の手取りは約${manLabel(e20.takeHome.annual)}（${YEAR}）`}>
+          <p className="intro__lead">
+            青色申告65万円控除・経費20%（{exp20}万円）の場合、年間の手取りは
+            <strong className="num">{yen(e20.takeHome.annual)}円</strong>
+            （月換算 {yen(e20.takeHome.monthly)}円）です。経費がない場合は年 {yen(e0.takeHome.annual)}円になります。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`年商${man.toLocaleString('ja-JP')}万円の比較（経費20%・経費なし・会社員）`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <thead>
+                <tr>
+                  <th scope="col">条件</th>
+                  <th scope="col">所得税</th>
+                  <th scope="col">住民税</th>
+                  <th scope="col">個人事業税</th>
+                  <th scope="col">社会保険</th>
+                  <th scope="col">年間手取り</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  [`フリーランス（経費${exp20}万円）`, r20],
+                  ['フリーランス（経費なし）', r0],
+                  [`会社員（年収${man}万円・賞与なし）`, emp],
+                ].map(([label, res]) => {
+                  const x = (res as TaxCalculationResult).employee;
+                  const s = splitDeductions(x, 'annual');
+                  return (
+                    <tr key={label as string}>
+                      <th scope="row">{label as string}</th>
+                      <td className="num">{yen(x.incomeTax.annual)}円</td>
+                      <td className="num">{yen(x.residentTax.annual)}円</td>
+                      <td className="num">{yen(x.businessTax?.annual ?? 0)}円</td>
+                      <td className="num">{yen(s.insurance)}円</td>
+                      <td className="num">{yen(x.takeHome.annual)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="近い年商のフリーランス手取り">
+          <LinkList
+            items={neighbors([...FREELANCE_NENSHO_LIST], man).map((m) => ({
+              href: freelanceNenshoPath(m),
+              label: `フリーランス年商${m.toLocaleString('ja-JP')}万円の手取り`,
+            }))}
+          />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── 住民税の普通徴収（別払い） ───────── */
+
+const futsuchoshuPage = (): PageSpec => {
+  const sample = calculatePay({ ...baseInput(30 * MAN), residentTaxPayment: 'ordinary' });
+  const faqs: Faq[] = [
+    {
+      q: '住民税を普通徴収（別払い）にすると毎月の振込額はどう変わりますか',
+      a: `住民税が給与から天引きされないため、毎月の振込額は特別徴収より住民税の分だけ増えます。月給30万円の場合は毎月${yen(sample.employee.residentTaxSeparate?.monthly ?? 0)}円多く振り込まれますが、年4回（6月・8月・10月・翌1月）に自分で納付するため、年間の実質手取りは同じです。`,
+    },
+    {
+      q: '普通徴収の1回あたりの納付額はいくらですか',
+      a: '年税額を4回に分けて納付します（端数は第1期に寄ります）。月給30万円（年額150,500円）なら1回あたり約37,600円です。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '住民税を別払い（普通徴収）にする場合', path: FUTSUCHOSHU_PATH },
+  ];
+  return {
+    path: FUTSUCHOSHU_PATH,
+    title: `住民税を別払い（普通徴収）にしたときの手取り計算（${YEAR}）｜${SITE_NAME}`,
+    description: `住民税を給与天引きせず普通徴収（別払い）で納める場合の毎月の振込額・年4回の納付目安・実質の手取りを計算します。${TAX_YEAR_LABEL}の税率に対応。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: {
+      ...defaultInputs(30),
+      extra: { ...DEFAULT_EXTRA, residentTaxPayment: 'ordinary' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`住民税を別払い（普通徴収）にしたときの手取り計算（${YEAR}）`}>
+          <p className="intro__lead">
+            住民税を給与から天引きせず自分で納付（普通徴収）する場合、毎月の給与口座に振り込まれる金額と、別途納める住民税、両方を差し引いた実質の手取りを分けて計算できます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="月給別の振込額と別払い住民税（賞与なし）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <thead>
+                <tr>
+                  <th scope="col">月給</th>
+                  <th scope="col">毎月の振込額（住民税除く）</th>
+                  <th scope="col">別払い住民税（年額）</th>
+                  <th scope="col">1期あたり目安（年4回）</th>
+                  <th scope="col">実質手取り（月額換算）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[20, 25, 30, 35, 40, 50, 60, 70, 80, 100].map((m) => {
+                  const e = calculatePay({ ...baseInput(m * MAN), residentTaxPayment: 'ordinary' }).employee;
+                  const annualRes = e.residentTaxSeparate?.annual ?? 0;
+                  return (
+                    <tr key={m}>
+                      <th scope="row">{m}万円</th>
+                      <td className="num">{yen(e.takeHome.monthly)}円</td>
+                      <td className="num">{yen(annualRes)}円</td>
+                      <td className="num">{yen(Math.floor(annualRes / 4))}円</td>
+                      <td className="num">{yen(e.netAfterSeparateResidentTax?.monthly ?? e.takeHome.monthly)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Premise />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── ふるさと納税の上限と手取り ───────── */
+
+const furusatoPage = (): PageSpec => {
+  const faqs: Faq[] = [
+    {
+      q: 'ふるさと納税の上限額はどう決まりますか',
+      a: '住民税の所得割額の20%を基準に、所得税の限界税率に応じて決まります。配偶者控除・扶養控除・iDeCo・医療費控除・住宅ローン控除があると課税所得や住民税が減るため、上限額も下がります。',
+    },
+    {
+      q: 'ふるさと納税をすると手取りは増えますか',
+      a: '寄附額から自己負担2,000円を除いた金額が所得税と住民税から控除されます。寄附した分の出費はありますが、税金が減り返礼品を受け取れる仕組みです。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'ふるさと納税の上限目安と手取り計算', path: FURUSATO_PATH },
+  ];
+  return {
+    path: FURUSATO_PATH,
+    title: `ふるさと納税の控除上限額と手取り計算（${YEAR}）｜年収別早見表｜${SITE_NAME}`,
+    description: `年収・家族構成・iDeCo・住宅ローン控除・医療費控除を入れたときのふるさと納税の控除上限額（目安）と手取りの変化を計算します。${TAX_YEAR_LABEL}の税制に対応。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: {
+      ...defaultInputs(500),
+      extra: { ...DEFAULT_EXTRA, inputMode: 'annual' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`ふるさと納税の控除上限額と手取り計算（${YEAR}）`}>
+          <p className="intro__lead">
+            年収や家族構成、iDeCo・生命保険・医療費控除・住宅ローン控除を入れると、「そのほかの控除」欄と「計算の前提と途中の数字」にふるさと納税の控除上限目安がリアルタイムで表示されます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="年収別のふるさと納税 控除上限目安（賞与なし・40歳未満）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <thead>
+                <tr>
+                  <th scope="col">年収</th>
+                  <th scope="col">独身・共働き</th>
+                  <th scope="col">夫婦（配偶者控除あり）</th>
+                  <th scope="col">夫婦＋高校生1人</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[300, 400, 500, 600, 700, 800, 1000, 1200, 1500].map((m) => {
+                  const baseIn = baseInput(Math.floor((m * MAN) / 12));
+                  const single = furusatoLimitFor(baseIn);
+                  const couple = furusatoLimitFor({ ...baseIn, spouse: { income: 0, elderly: false } });
+                  const family = furusatoLimitFor({
+                    ...baseIn,
+                    spouse: { income: 0, elderly: false },
+                    dependents: { general: 1 },
+                  });
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={nenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
+                      </th>
+                      <td className="num">{yen(single)}円</td>
+                      <td className="num">{yen(couple)}円</td>
+                      <td className="num">{yen(family)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Premise />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
 /* ───────── トップ ───────── */
 
 const homeFaqs: Faq[] = [
@@ -871,20 +1247,30 @@ const homeFaqs: Faq[] = [
 
 const homePage = (): PageSpec => ({
   path: '/',
-  title: `手取り計算（${YEAR}）｜月給と賞与から税金・社会保険料の内訳を給与明細で｜${SITE_NAME}`,
-  description: `月給と賞与から、所得税・住民税・健康保険・厚生年金・雇用保険と手取りを計算します。${TAX_YEAR_LABEL}の税率と協会けんぽの47都道府県別の保険料率に対応。会社が負担している額、昇給したときの手取りの増え方も出します。登録不要・無料。`,
+  title: `給与計算・手取り計算（${YEAR}）｜月給・年収・フリーランス対応の税金シミュレーター｜${SITE_NAME}`,
+  description: `月給・年収・賞与やフリーランスの売上から、所得税・住民税・社会保険料と手取りを明細の形で計算。${TAX_YEAR_LABEL}の税率・47都道府県・住民税の普通徴収・ふるさと納税上限・住宅ローン控除に対応。登録不要・無料。`,
   jsonLd: [websiteLd(), appLd(), faqLd(homeFaqs)],
   priority: 1,
   app: defaultInputs(30),
   top: (
-    <Intro title="手取り計算 — 月給と賞与から、税金と社会保険料の内訳を出します">
+    <Intro title="給与計算・手取り計算 — 月給・年収・フリーランスから税金と社会保険料の内訳を出します">
       <p className="intro__note">
-        月給を入れるとすぐに計算します。{TAX_YEAR_LABEL}の税率と、協会けんぽの47都道府県別の保険料率に対応しています。配偶者・扶養・年齢・通勤手当・健康保険組合・iDeCo・生命保険料も入れられます。
+        金額を入れるとすぐに計算します。{TAX_YEAR_LABEL}の税率と協会けんぽ47都道府県に対応。会社員の住民税別払い（普通徴収）、フリーランス（個人事業主）、ふるさと納税上限・住宅ローン控除・医療費控除も計算できます。
       </p>
     </Intro>
   ),
   bottom: (
     <article className="doc">
+      <Section title="働き方・状況別の計算ページ">
+        <LinkList
+          items={[
+            { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
+            { href: FUTSUCHOSHU_PATH, label: '住民税を別払い（普通徴収）にする場合' },
+            { href: SHINSOTSU_PATH, label: '新卒1年目の手取り（住民税なし）' },
+            { href: FURUSATO_PATH, label: 'ふるさと納税の控除上限額と手取り計算' },
+          ]}
+        />
+      </Section>
       <Section title="月給から探す">
         <LinkList
           items={[18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 100].map((m) => ({
@@ -955,6 +1341,10 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...NENSHU_LIST.map(nenshuPage),
   ...TEDORI_LIST.map(tedoriPage),
   shinsotsuPage(),
+  freelanceHubPage(),
+  ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
+  futsuchoshuPage(),
+  furusatoPage(),
   textPage(
     METHOD_PATH,
     '計算の方法と出典',
@@ -998,6 +1388,12 @@ export const SiteFooter = () => (
         </li>
         <li>
           <a href={HUB_PATH}>手取り早見表</a>
+        </li>
+        <li>
+          <a href={FREELANCE_PATH}>フリーランス計算</a>
+        </li>
+        <li>
+          <a href={FURUSATO_PATH}>ふるさと納税上限</a>
         </li>
         <li>
           <a href={METHOD_PATH}>計算の方法と出典</a>

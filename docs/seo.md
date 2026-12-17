@@ -12,6 +12,10 @@
 | `/tedori/nenshu-{N}man/` | 年収 N 万円の手取り。200〜1000万円は 50万円ごと、1100〜2000万円は 100万円ごと | 27 |
 | `/tedori/tedori-{N}man/` | 手取り N 万円に必要な額面（月給）と年収。12〜40万円は 1万円ごと、45〜60万円は 5万円ごと。手取りが N 万円以上になるいちばん低い月給を千円単位で探す（`requiredSalaryFor`） | 33 |
 | `/tedori/shinsotsu/` | 新卒1年目の手取り（住民税なし）と、2年目の6月から減る額。初任給18〜30万円 | 1 |
+| `/freelance/` | フリーランス（個人事業主）の手取り計算と年商別早見表 | 1 |
+| `/freelance/nensho-{N}man/` | フリーランス年商 300〜1500万円の手取りと会社員比較 | 9 |
+| `/tedori/juminzei-futsuchoshu/` | 住民税を別払い（普通徴収）にしたときの手取り計算と納付目安 | 1 |
+| `/tedori/furusato/` | ふるさと納税の控除上限目安と手取り計算（年収別・家族構成別） | 1 |
 | `/keisan-houhou/` | 計算の方法と出典（`content/keisan-houhou.md`） | 1 |
 | `/privacy/` | プライバシー（`content/privacy.md`。App Store の審査でも使う） | 1 |
 | `/support/` | サポート（`content/support.md`。App Store の審査でも使う） | 1 |

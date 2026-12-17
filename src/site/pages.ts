@@ -22,10 +22,17 @@ export const NENSHU_LIST = [...range(200, 1000, 50), ...range(1100, 2000, 100)];
 /** 手取り（万円）から額面を逆算するページ。12〜40万円は 1万円ごと、それより上は 5万円ごと */
 export const TEDORI_LIST = [...range(12, 40, 1), ...range(45, 60, 5)];
 
+/** フリーランス年商（万円）のページ */
+export const FREELANCE_NENSHO_LIST = [300, 400, 500, 600, 700, 800, 1000, 1200, 1500] as const;
+
 export const gekkyuPath = (man: number) => `/tedori/gekkyu-${man}man/`;
 export const nenshuPath = (man: number) => `/tedori/nenshu-${man}man/`;
 export const tedoriPath = (man: number) => `/tedori/tedori-${man}man/`;
+export const freelanceNenshoPath = (man: number) => `/freelance/nensho-${man}man/`;
 export const SHINSOTSU_PATH = '/tedori/shinsotsu/';
+export const FREELANCE_PATH = '/freelance/';
+export const FUTSUCHOSHU_PATH = '/tedori/juminzei-futsuchoshu/';
+export const FURUSATO_PATH = '/tedori/furusato/';
 export const HUB_PATH = '/tedori/';
 export const METHOD_PATH = '/keisan-houhou/';
 export const PRIVACY_PATH = '/privacy/';
@@ -58,6 +65,27 @@ export const calcNenshuWithBonus = (man: number): TaxCalculationResult => {
   const monthly = Math.floor((man * MAN) / 16);
   return calculatePay(baseInput(monthly, man * MAN - monthly * 12));
 };
+
+/** フリーランス（個人事業主）の標準計算（青色65万円控除・個人事業税5%・国保/国民年金あり） */
+export const calcFreelanceNensho = (
+  nenshoMan: number,
+  annualExpensesMan = 0,
+  overrides: Partial<TaxCalculationInput> = {},
+): TaxCalculationResult =>
+  calculatePay({
+    ...baseInput(Math.floor((nenshoMan * MAN) / 12)),
+    workStyle: 'freelance',
+    freelance: {
+      annualExpenses: annualExpensesMan * MAN,
+      blueReturnDeduction: 650_000,
+      businessTaxRate: 0.05,
+      hasNationalHealth: true,
+      hasNationalPension: true,
+      nhiMembers: 1,
+      ...overrides.freelance,
+    },
+    ...overrides,
+  });
 
 /** 金額のページの近くの金額（前後 3つずつ） */
 export const neighbors = (list: number[], man: number, count = 3) => {

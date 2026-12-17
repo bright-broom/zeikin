@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildPages } from './content';
-import { calcGekkyu, calcSalary, GEKKYU_LIST, gekkyuPath, neighbors, NENSHU_LIST, requiredSalaryFor, TEDORI_LIST } from './pages';
+import { calcGekkyu, calcSalary, FREELANCE_NENSHO_LIST, GEKKYU_LIST, gekkyuPath, neighbors, NENSHU_LIST, requiredSalaryFor, TEDORI_LIST } from './pages';
 import { formatYen } from '@utils';
 
 const pages = buildPages({ method: '<p>m</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
@@ -13,8 +13,10 @@ describe('検索から来る人のためのページ', () => {
     }
   });
 
-  it('月給・年収のページがすべてある', () => {
-    expect(pages.length).toBe(GEKKYU_LIST.length + NENSHU_LIST.length + TEDORI_LIST.length + 6);
+  it('月給・年収・フリーランス等のページがすべてある', () => {
+    expect(pages.length).toBe(
+      GEKKYU_LIST.length + NENSHU_LIST.length + TEDORI_LIST.length + FREELANCE_NENSHO_LIST.length + 9,
+    );
   });
 
   it('URL は / で終わる（Cloudflare Pages の index.html と canonical をそろえる）', () => {
