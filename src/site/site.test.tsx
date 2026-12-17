@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildPages } from './content';
-import { calcGekkyu, GEKKYU_LIST, gekkyuPath, neighbors, NENSHU_LIST } from './pages';
+import { calcGekkyu, calcSalary, GEKKYU_LIST, gekkyuPath, neighbors, NENSHU_LIST, requiredSalaryFor, TEDORI_LIST } from './pages';
 import { formatYen } from '@utils';
 
 const pages = buildPages({ method: '<p>m</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
@@ -14,7 +14,7 @@ describe('検索から来る人のためのページ', () => {
   });
 
   it('月給・年収のページがすべてある', () => {
-    expect(pages.length).toBe(GEKKYU_LIST.length + NENSHU_LIST.length + 5);
+    expect(pages.length).toBe(GEKKYU_LIST.length + NENSHU_LIST.length + TEDORI_LIST.length + 5);
   });
 
   it('URL は / で終わる（Cloudflare Pages の index.html と canonical をそろえる）', () => {
@@ -30,6 +30,17 @@ describe('検索から来る人のためのページ', () => {
     const html = renderToStaticMarkup(<>{page.top}</>);
     expect(html).toContain(`${formatYen(calcGekkyu(30).employee.takeHome.monthly)}円`);
     expect(page.app?.salary).toBe('30');
+  });
+
+  it('逆算した月給は、手取りが目標に届くいちばん低い月給（千円単位）', () => {
+    for (const man of TEDORI_LIST) {
+      const salary = requiredSalaryFor(man * 10_000);
+      expect(calcSalary(salary).employee.takeHome.monthly).toBeGreaterThanOrEqual(man * 10_000);
+      // 千円下げると目標に届かない（等級の段で手取りが下がる所があっても、最初に届く月給を返す）
+      for (let lower = 50_000; lower < salary; lower += 1_000) {
+        expect(calcSalary(lower).employee.takeHome.monthly).toBeLessThan(man * 10_000);
+      }
+    }
   });
 
   it('近い金額は自分を含まず、リストの端でも欠けない', () => {
