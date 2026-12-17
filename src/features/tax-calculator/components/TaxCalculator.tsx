@@ -12,6 +12,7 @@ import { Basis } from './Basis';
 import { Curve } from './Curve';
 import { Actions } from './Actions';
 import { ExportPanel } from './ExportPanel';
+import { AppFooter } from './AppFooter';
 import { readInputsFromUrl, useSyncInputsToUrl } from '../hooks/useUrlState';
 
 const MAX_SALARY_MAN = 10_000; // 月1億円。これより上は入力の打ち間違いとみなす
@@ -126,6 +127,8 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
           )}
         </main>
       </div>
+
+      {!embedded && <AppFooter />}
 
       {result && (
         <div className="dock" aria-hidden="true">

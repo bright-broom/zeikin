@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
 import { buildExportDocument, FORMATS, fileNameFor, saveFile } from '../export';
+import { copyText, shareableUrl } from '../../../platform';
 import type { ExportFormat } from '../export';
 
 interface ExportPanelProps {
@@ -30,19 +31,19 @@ export const ExportPanel = memo(({ input, result }: ExportPanelProps) => {
     // 中身は押した時点で確定させる。Excel を作っている途中で条件が変わっても、押したときの試算を書き出す
     const doc = buildExportDocument(input, result, {
       now: new Date(),
-      sourceUrl: window.location.href,
+      sourceUrl: shareableUrl(),
     });
     setStatus({ kind: 'working', format });
     try {
       const spec = FORMATS[format];
       const data = await spec.render(doc);
       if (format === 'markdown' && typeof data === 'string') {
-        await navigator.clipboard.writeText(data);
+        await copyText(data);
         setStatus({ kind: 'done', message: texts.exporting.status.copied });
         return;
       }
       const name = fileNameFor(doc, format);
-      saveFile(data, spec.mime, name);
+      await saveFile(data, spec.mime, name);
       setStatus({ kind: 'done', message: texts.exporting.status.saved(name) });
     } catch {
       setStatus({ kind: 'failed' });

@@ -1,4 +1,12 @@
 export const texts = {
+  footer: {
+    links: [
+      { path: '/keisan-houhou/', label: '計算の方法と出典' },
+      { path: '/privacy/', label: 'プライバシー' },
+      { path: '/support/', label: 'サポート' },
+    ],
+    note: '計算は目安です。実際の金額は勤務先の健康保険・扶養・各種控除によって変わります。',
+  },
   app: {
     title: 'ZEIKIN',
     lead: '月給から手取りと、引かれるお金の内訳を出します',
@@ -130,6 +138,8 @@ export const texts = {
     copied: 'コピーしました',
     copyFailed: 'コピーできませんでした。アドレス欄の URL をお使いください',
     print: '印刷・PDFで保存',
+    share: '共有',
+    shareTitle: 'ZEIKIN の手取りの試算',
     note: 'リンクには入力した条件が入ります',
   },
   employer: {

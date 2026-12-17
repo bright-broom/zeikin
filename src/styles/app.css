@@ -1089,6 +1089,11 @@ a {
   padding: 1.5rem 1rem 6rem;
 }
 
+/* iPhone アプリでは画面の上端まで使うので、時計などの帯の分だけ下げる（ブラウザでは 0） */
+.page:not(.page--embedded) {
+  padding-top: max(1.5rem, env(safe-area-inset-top));
+}
+
 .page--embedded {
   max-width: none;
   padding: 0;
@@ -1288,6 +1293,9 @@ a.masthead__name {
 @media (min-width: 960px) {
   .site {
     padding: 2.5rem 2rem 4rem;
+  }
+  .page:not(.page--embedded) {
+    padding-top: max(2.5rem, env(safe-area-inset-top));
   }
 }
 

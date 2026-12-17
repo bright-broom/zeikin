@@ -12,4 +12,7 @@ export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL || '';
 /** App Store のアプリのページ。公開されたら環境変数 VITE_APP_STORE_URL に入れると、各ページに案内が出る */
 export const APP_STORE_URL: string = import.meta.env.VITE_APP_STORE_URL || '';
 
+/** App Store の App ID（数字）。入れると Safari でアプリの案内の帯（スマートバナー）が出る */
+export const APP_STORE_ID: string = import.meta.env.VITE_APP_STORE_ID || '';
+
 export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;
