@@ -30,9 +30,19 @@ export const readInputsFromUrl = (fallback: ConditionInputs): ConditionInputs =>
   };
 };
 
-/** 条件が変わるたびに URL を書き換える。履歴は増やさない（戻るボタンで入力を1文字ずつ戻らないように） */
-export const useSyncInputsToUrl = (inputs: ConditionInputs) => {
+const sameInputs = (a: ConditionInputs, b: ConditionInputs) =>
+  (Object.keys(a) as (keyof ConditionInputs)[]).every((key) => a[key] === b[key]);
+
+/**
+ * 条件が変わるたびに URL を書き換える。履歴は増やさない（戻るボタンで入力を1文字ずつ戻らないように）。
+ * ページの初期値のままのあいだは URL に条件を付けない（検索から来たページの URL をきれいなままにするため）
+ */
+export const useSyncInputsToUrl = (inputs: ConditionInputs, initial: ConditionInputs) => {
   useEffect(() => {
+    if (sameInputs(inputs, initial)) {
+      if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+      return;
+    }
     const q = new URLSearchParams();
     if (inputs.salary) q.set(KEY.salary, inputs.salary);
     if (inputs.bonus) q.set(KEY.bonus, inputs.bonus);
@@ -40,5 +50,5 @@ export const useSyncInputsToUrl = (inputs: ConditionInputs) => {
     if (!inputs.hasSocialInsurance) q.set(KEY.hasSocialInsurance, '0');
     if (inputs.isCareInsured) q.set(KEY.isCareInsured, '1');
     window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}`);
-  }, [inputs]);
+  }, [inputs, initial]);
 };

@@ -19,6 +19,7 @@
 | [docs/calculation.md](docs/calculation.md) | 計算の仕様・料率・端数処理・出典 |
 | [docs/export.md](docs/export.md) | 書き出しの形式（CSV・Excel・JSON・Markdown） |
 | [docs/design.md](docs/design.md) | 画面のデザインの考え方・色・部品の寸法 |
+| [docs/seo.md](docs/seo.md) | 検索から来る人のためのページ（月給別・年収別の手取り、早見表）と書き出しの仕組み |
 
 ## 目次
 
@@ -548,7 +549,8 @@ flowchart LR
   DIST --> CF["Cloudflare Pages<br/>zeikin-tedori.pages.dev"]
 ```
 
-- ビルドコマンド: `npm run build`
+- ビルドコマンド: `npm run build`（計算機を作ったあと、全ページを HTML に書き出し、`sitemap.xml`・`robots.txt` を作る。[docs/seo.md](docs/seo.md)）
+- 環境変数（任意）: `VITE_SITE_URL`（独自ドメインに移ったとき）、`VITE_CONTACT_EMAIL`（サポートページの連絡先）、`VITE_APP_STORE_URL`（アプリの公開後）
 - 出力先: `dist`
 - セキュリティ用のヘッダーは `public/_headers` に書いています。CSP は自分のサイトの中のものだけを読む設定で、外部のスクリプト・フォント・通信を許していません。`/assets/*` は 1 年間キャッシュします
 

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { readPageData } from './pageData';
 // 書体はアプリに同梱する（CSP で外部フォントを読まないため）。
 // 本文の BIZ UDPゴシックは Windows に標準で入っているのでそれを使い、Mac ではヒラギノに任せる
 // 金額は英数字しか使わないので、英数字の分だけ同梱する（数百 KB の日本語の分は読まない）
@@ -14,8 +15,19 @@ if (!rootElement) {
   throw new Error('Failed to find the root element. Ensure there is an element with id="root" in index.html.');
 }
 
-createRoot(rootElement).render(
+// ビルドのときに HTML にしたページ（scripts/prerender.mjs）は、その初期値を root の data 属性に持っている
+const page = readPageData(rootElement);
+const app = (
   <StrictMode>
-    <App />
+    <App initial={page?.initial} embedded={page?.embedded} />
   </StrictMode>
 );
+
+// 書き出し済みの HTML があり、URL に条件が付いていなければ、その HTML をそのまま使って動かす。
+// 条件付きのリンクから開いたときは、中身が変わるので描き直す
+if (rootElement.hasChildNodes() && !window.location.search) {
+  hydrateRoot(rootElement, app);
+} else {
+  rootElement.textContent = '';
+  createRoot(rootElement).render(app);
+}
