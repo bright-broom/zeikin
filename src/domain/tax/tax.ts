@@ -1,5 +1,33 @@
 import type { Industry, Prefecture } from './rates';
 
+/** 働き方の区分。省くと会社員 */
+export type WorkStyle = 'employee' | 'freelance';
+
+/** 住民税の納め方（会社員）。special＝給与天引き（特別徴収）、ordinary＝自分で納付（普通徴収）、none＝なし（新卒1年目など） */
+export type ResidentTaxPayment = 'special' | 'ordinary' | 'none';
+
+/** 青色申告特別控除の区分（フリーランス） */
+export type BlueReturnDeduction = 650_000 | 550_000 | 100_000 | 0;
+
+/** 個人事業税の税率（フリーランス）。5%（第1種・第3種）、4%（第2種）、3%（あん摩等）、0%（非課税業種） */
+export type BusinessTaxRate = 0.05 | 0.04 | 0.03 | 0;
+
+/** フリーランス（個人事業主）向けの条件 */
+export interface FreelanceOptions {
+  /** 年間の必要経費（円） */
+  annualExpenses?: number;
+  /** 青色申告特別控除（65万・55万・10万・0） */
+  blueReturnDeduction?: BlueReturnDeduction;
+  /** 個人事業税の税率（5%・4%・3%・0%） */
+  businessTaxRate?: BusinessTaxRate;
+  /** 国民年金に加入しているか（デフォルト true） */
+  hasNationalPension?: boolean;
+  /** 国民健康保険に加入しているか（デフォルト true） */
+  hasNationalHealth?: boolean;
+  /** 国民健康保険の加入人数（本人を含む、デフォルト 1） */
+  nhiMembers?: number;
+}
+
 /** 年齢の区分。保険料のかかり方が変わる境目で分ける */
 export type AgeGroup = 'under40' | '40to64' | '65to69' | '70to74' | '75plus';
 
@@ -36,22 +64,34 @@ export interface SelfStatus {
   workingStudent: boolean;
 }
 
-/** 年間の支払い額（円）。iDeCo は月額 */
+/** 年間の支払い額（円）。iDeCo・小規模企業共済は月額 */
 export interface OtherDeductions {
   idecoMonthly: number;
+  /** 小規模企業共済の掛金（月額・円） */
+  smallBusinessMutualAidMonthly?: number;
   lifeGeneral: number;
   lifeMedical: number;
   lifePension: number;
   earthquake: number;
+  /** 医療費（年間の実費・円） */
+  medicalExpenses?: number;
+  /** ふるさと納税（年間の寄附額・円） */
+  furusato?: number;
+  /** 住宅ローン控除額（年額・円。税額控除） */
+  housingLoanCredit?: number;
 }
 
 export interface TaxCalculationInput {
-  /** 月給（額面・円） */
+  /** 働き方。省くと会社員 */
+  workStyle?: WorkStyle;
+  /** 月給（額面・円）。フリーランスのときは月額売上 */
   monthlySalary: number;
   /** 賞与の年間合計（額面・円）。夏冬 2回に等分して計算する */
   annualBonus: number;
   /** 健康保険・厚生年金に加入しているか（会社員の通常の働き方なら加入） */
   hasSocialInsurance: boolean;
+  /** 雇用保険に加入しているか（省くと true。役員などで未加入のとき false） */
+  hasEmploymentInsurance?: boolean;
   /** 40〜64歳か（介護保険料がかかる） */
   isCareInsured: boolean;
   /** 協会けんぽの加入支部 */
@@ -64,6 +104,10 @@ export interface TaxCalculationInput {
   healthPlan?: HealthPlan;
   /** 雇用保険の事業の種類。省くと一般の事業 */
   industry?: Industry;
+  /** 住民税の納め方（会社員）。省くと特別徴収（給与天引き） */
+  residentTaxPayment?: ResidentTaxPayment;
+  /** フリーランスの条件 */
+  freelance?: FreelanceOptions;
   /** 配偶者。省くといない（または控除の対象にならない） */
   spouse?: Spouse | null;
   dependents?: Partial<Dependents>;
@@ -85,8 +129,16 @@ export interface TaxCalculationResult {
     commuting?: MonthlyAnnual;
     bonus: MonthlyAnnual;
     grossIncome: MonthlyAnnual;
+    /** 必要経費（フリーランスのみ） */
+    expenses?: MonthlyAnnual;
     incomeTax: MonthlyAnnual;
     residentTax: MonthlyAnnual;
+    /** 普通徴収（別払い）で自分で納付する住民税。特別徴収・なしのときは省く */
+    residentTaxSeparate?: MonthlyAnnual;
+    /** 普通徴収の住民税も差し引いた実質の手取り。特別徴収・なしのときは省く */
+    netAfterSeparateResidentTax?: MonthlyAnnual;
+    /** 個人事業税（フリーランスのみ） */
+    businessTax?: MonthlyAnnual;
     healthInsurance: MonthlyAnnual;
     careInsurance?: MonthlyAnnual;
     childSupport?: MonthlyAnnual;
@@ -125,6 +177,14 @@ export interface TaxCalculationResult {
     monthlyWithholding: number;
     /** 住民税の基礎控除 */
     residentBasicDeduction: number;
+    /** 住宅ローン控除のうち所得税から引いた額（適用時のみ） */
+    housingLoanIncomeCredit?: number;
+    /** 住宅ローン控除のうち住民税から引いた額（適用時のみ） */
+    housingLoanResidentCredit?: number;
+    /** ふるさと納税による住民税の税額控除額（適用時のみ） */
+    furusatoResidentCredit?: number;
+    /** 青色申告特別控除（フリーランスのみ） */
+    blueReturnDeduction?: number;
   };
 }
 
@@ -135,4 +195,7 @@ export interface DeductionBreakdown {
   ideco: number;
   lifeInsurance: number;
   earthquake: number;
+  smallBusiness?: number;
+  medical?: number;
+  furusato?: number;
 }

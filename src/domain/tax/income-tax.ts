@@ -21,24 +21,70 @@ export const salaryIncome = (revenue: number) => {
 export const basicDeduction = (totalIncome: number) =>
   BASIC_DEDUCTION_INCOME_TAX.find((row) => totalIncome <= row.upTo)?.amount ?? 0;
 
-/** 年税額（所得税＋復興特別所得税）。課税所得は千円未満、税額は百円未満を切り捨てる */
-export const incomeTaxFor = (taxableIncome: number) => {
+/** 課税所得に対する所得税の限界税率（5%〜45%。課税所得 0 なら 0） */
+export const marginalIncomeTaxRate = (taxableIncome: number) => {
   const taxable = floorTo(Math.max(0, taxableIncome), 1_000);
   if (taxable === 0) return 0;
   const bracket = INCOME_TAX_BRACKETS.find((row) => taxable <= row.upTo) ?? INCOME_TAX_BRACKETS[INCOME_TAX_BRACKETS.length - 1];
-  const base = Math.max(0, taxable * bracket.rate - bracket.deduction);
-  return floorTo(base * (1 + RECONSTRUCTION_TAX_RATE), 100);
+  return bracket.rate;
+};
+
+/** 基準所得税額（復興特別所得税を掛ける前） */
+const baseIncomeTaxFor = (taxableIncome: number) => {
+  const taxable = floorTo(Math.max(0, taxableIncome), 1_000);
+  if (taxable === 0) return 0;
+  const bracket = INCOME_TAX_BRACKETS.find((row) => taxable <= row.upTo) ?? INCOME_TAX_BRACKETS[INCOME_TAX_BRACKETS.length - 1];
+  return Math.max(0, taxable * bracket.rate - bracket.deduction);
+};
+
+/** 年税額（所得税＋復興特別所得税）。課税所得は千円未満、税額は百円未満を切り捨てる */
+export const incomeTaxFor = (taxableIncome: number, taxCredit = 0) => {
+  const base = baseIncomeTaxFor(taxableIncome);
+  const afterCredit = Math.max(0, base - Math.max(0, Math.floor(taxCredit)));
+  return floorTo(afterCredit * (1 + RECONSTRUCTION_TAX_RATE), 100);
 };
 
 export interface IncomeTaxResult {
-  /** 給与所得（年収 − 給与所得控除 − 所得金額調整控除）＝ 合計所得金額 */
+  /** 合計所得金額（会社員は給与所得−所得金額調整控除、フリーランスは事業所得） */
   salaryIncome: number;
   basicDeduction: number;
   /** 課税所得（千円未満切り捨て） */
   taxableIncome: number;
-  /** 年末調整後の年税額 */
+  /** 年末調整・確定申告後の年税額 */
   annual: number;
+  /** 住宅ローン控除などで基準所得税額から差し引いた額 */
+  creditUsed: number;
+  /** 所得税から引ききれなかった税額控除の残額（住民税の控除に回す） */
+  creditRemaining: number;
+  /** 適用された限界税率 */
+  marginalRate: number;
 }
+
+/** 合計所得金額から所得税を計算する（会社員・フリーランス共通） */
+export const calculateIncomeTaxFromIncome = (
+  totalIncome: number,
+  socialInsuranceAnnual: number,
+  otherDeductions = 0,
+  taxCredit = 0,
+): IncomeTaxResult => {
+  const income = Math.max(0, Math.floor(totalIncome));
+  const basic = basicDeduction(income);
+  const taxableIncome = floorTo(Math.max(0, income - socialInsuranceAnnual - otherDeductions - basic), 1_000);
+  const base = baseIncomeTaxFor(taxableIncome);
+  const credit = Math.max(0, Math.floor(taxCredit));
+  const creditUsed = Math.min(base, credit);
+  const creditRemaining = credit - creditUsed;
+  const annual = floorTo((base - creditUsed) * (1 + RECONSTRUCTION_TAX_RATE), 100);
+  return {
+    salaryIncome: income,
+    basicDeduction: basic,
+    taxableIncome,
+    annual,
+    creditUsed,
+    creditRemaining,
+    marginalRate: marginalIncomeTaxRate(taxableIncome),
+  };
+};
 
 /**
  * 所得税（年末調整後の年税額）。本人だけが払う。
@@ -51,9 +97,12 @@ export const calculateIncomeTax = (
   otherDeductions = 0,
   /** 所得金額調整控除（給与所得から引く） */
   adjustment = 0,
-): IncomeTaxResult => {
-  const income = Math.max(0, salaryIncome(revenue) - adjustment);
-  const basic = basicDeduction(income);
-  const taxableIncome = floorTo(Math.max(0, income - employeePremiumsAnnual - otherDeductions - basic), 1_000);
-  return { salaryIncome: income, basicDeduction: basic, taxableIncome, annual: incomeTaxFor(taxableIncome) };
-};
+  /** 住宅ローン控除などの税額控除 */
+  taxCredit = 0,
+): IncomeTaxResult =>
+  calculateIncomeTaxFromIncome(
+    Math.max(0, salaryIncome(revenue) - adjustment),
+    employeePremiumsAnnual,
+    otherDeductions,
+    taxCredit,
+  );

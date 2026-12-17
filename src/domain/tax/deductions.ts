@@ -24,7 +24,16 @@ export interface Deductions {
 
 const EMPTY: DeductionBreakdown = { spouse: 0, dependents: 0, self: 0, ideco: 0, lifeInsurance: 0, earthquake: 0 };
 
-const total = (b: DeductionBreakdown) => b.spouse + b.dependents + b.self + b.ideco + b.lifeInsurance + b.earthquake;
+const total = (b: DeductionBreakdown) =>
+  b.spouse +
+  b.dependents +
+  b.self +
+  b.ideco +
+  b.lifeInsurance +
+  b.earthquake +
+  (b.smallBusiness ?? 0) +
+  (b.medical ?? 0) +
+  (b.furusato ?? 0);
 export const sumDeductions = total;
 
 /** 本人の合計所得で、配偶者控除の表のどの列か（1,000万円超は対象外 = -1） */
@@ -68,6 +77,21 @@ export const lifeInsuranceDeduction = (d: Partial<OtherDeductions>) => {
 export const earthquakeDeduction = (paid: number) => {
   const p = Math.max(0, paid);
   return { incomeTax: Math.min(50_000, p), residentTax: Math.min(25_000, Math.ceil(p / 2)) };
+};
+
+/** 医療費控除。年間医療費 − min(10万円, 総所得 × 5%)、上限 200万円 */
+export const medicalDeduction = (ownerIncome: number, paid: number) => {
+  const p = Math.max(0, Math.floor(paid));
+  if (p === 0) return 0;
+  const threshold = Math.min(100_000, Math.floor(Math.max(0, ownerIncome) * 0.05));
+  return Math.min(2_000_000, Math.max(0, p - threshold));
+};
+
+/** ふるさと納税（所得税の寄附金控除）。min(寄附額, 総所得 × 40%) − 2,000円 */
+export const furusatoIncomeDeduction = (ownerIncome: number, paid: number) => {
+  const p = Math.max(0, Math.floor(paid));
+  if (p <= 2_000) return 0;
+  return Math.max(0, Math.min(p, Math.floor(Math.max(0, ownerIncome) * 0.4)) - 2_000);
 };
 
 /** 所得金額調整控除（子ども・特別障害者等）。23歳未満の扶養親族か、本人・家族が特別障害者で、給与収入が 850万円を超えるとき */
@@ -135,16 +159,40 @@ export const calculateDeductions = (
   );
 
   const ideco = Math.max(0, Math.floor(other?.idecoMonthly ?? 0)) * 12;
+  const smallBusiness = Math.max(0, Math.floor(other?.smallBusinessMutualAidMonthly ?? 0)) * 12;
   const life = lifeInsuranceDeduction(other ?? {});
   const quake = earthquakeDeduction(other?.earthquake ?? 0);
+  const medical = medicalDeduction(ownerIncome, other?.medicalExpenses ?? 0);
+  const furusato = furusatoIncomeDeduction(ownerIncome, other?.furusato ?? 0);
 
   const depCount = dependents.general + dependents.specific + dependents.elderlyLiving + dependents.elderly;
   const statusCount =
     (self.disability !== 'none' ? 1 : 0) + (familyOk && self.family !== 'none' ? 1 : 0) + (studentOk ? 1 : 0);
 
   return {
-    incomeTax: { ...EMPTY, spouse: sp.incomeTax, dependents: dep.incomeTax, self: selfSum.incomeTax, ideco, lifeInsurance: life.incomeTax, earthquake: quake.incomeTax },
-    residentTax: { ...EMPTY, spouse: sp.residentTax, dependents: dep.residentTax, self: selfSum.residentTax, ideco, lifeInsurance: life.residentTax, earthquake: quake.residentTax },
+    incomeTax: {
+      ...EMPTY,
+      spouse: sp.incomeTax,
+      dependents: dep.incomeTax,
+      self: selfSum.incomeTax,
+      ideco,
+      lifeInsurance: life.incomeTax,
+      earthquake: quake.incomeTax,
+      ...(smallBusiness > 0 ? { smallBusiness } : {}),
+      ...(medical > 0 ? { medical } : {}),
+      ...(furusato > 0 ? { furusato } : {}),
+    },
+    residentTax: {
+      ...EMPTY,
+      spouse: sp.residentTax,
+      dependents: dep.residentTax,
+      self: selfSum.residentTax,
+      ideco,
+      lifeInsurance: life.residentTax,
+      earthquake: quake.residentTax,
+      ...(smallBusiness > 0 ? { smallBusiness } : {}),
+      ...(medical > 0 ? { medical } : {}),
+    },
     diff: sp.diff + dep.diff + selfSum.diff,
     familyCount: (sp.dependentSpouse ? 1 : 0) + depCount + dependents.under16,
     specialStatus: self.disability !== 'none' || self.family !== 'none',

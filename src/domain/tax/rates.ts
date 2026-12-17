@@ -227,3 +227,27 @@ export const STANDARD_MONTHLY_GRADES: readonly (readonly [number, number])[] = [
 ];
 
 export const PENSION_STANDARD_RANGE = { min: 88_000, max: 650_000 } as const;
+
+/**
+ * 国民年金保険料（令和8年度・月額）。日本年金機構。
+ * 20歳以上60歳未満の第1号被保険者（フリーランス・自営業など）が対象。
+ */
+export const NATIONAL_PENSION_MONTHLY = 17_920;
+
+/**
+ * 国民健康保険料（令和8年度・東京23区標準の目安）。
+ * 自治体ごとに料率・均等割が異なる。上限額（賦課限度額）は医療67万・支援26万・介護17万・子ども支援3万＝計113万円。
+ */
+export const NHI_2026 = {
+  basicDeduction: 430_000,
+  medical: { rate: 0.0751, perPerson: 47_600, cap: 670_000 },
+  elderlySupport: { rate: 0.028, perPerson: 17_600, cap: 260_000 },
+  care: { rate: 0.0243, perPerson: 17_800, cap: 170_000 },
+  childSupport: { rate: 0.0027, perPerson: 1_800, cap: 30_000 },
+} as const;
+
+/** 個人事業税の事業主控除（年間290万円）。青色申告特別控除は差し引かない */
+export const BUSINESS_TAX_DEDUCTION = 2_900_000;
+
+/** 住宅ローン控除のうち、所得税から引ききれなかった分を住民税から引くときの上限（課税総所得の 5%、最大 97,500円） */
+export const HOUSING_LOAN_RESIDENT_CAP = { rate: 0.05, max: 97_500 } as const;

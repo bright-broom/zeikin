@@ -6,6 +6,8 @@ import {
   CHILD_SUPPORT_RATE,
   EMPLOYMENT_INSURANCE_BY_INDUSTRY,
   HEALTH_INSURANCE_RATES,
+  NATIONAL_PENSION_MONTHLY,
+  NHI_2026,
   PENSION_RATE,
   PENSION_STANDARD_RANGE,
   STANDARD_MONTHLY_GRADES,
@@ -65,6 +67,7 @@ const healthInsured = (input: TaxCalculationInput) => input.hasSocialInsurance &
 const careInsured = (input: TaxCalculationInput) => input.hasSocialInsurance && age(input) === '40to64';
 const pensionInsured = (input: TaxCalculationInput) =>
   input.hasSocialInsurance && (['under40', '40to64', '65to69'] as AgeGroup[]).includes(age(input));
+const employmentInsured = (input: TaxCalculationInput) => input.hasEmploymentInsurance !== false;
 const always = () => true;
 
 /** 健康保険・介護保険の料率。協会けんぽは折半、健康保険組合は本人・会社の率を入れてもらう */
@@ -105,7 +108,7 @@ export const PREMIUMS = {
   },
   employmentInsurance: {
     base: 'wage',
-    applies: always,
+    applies: employmentInsured,
     sharing: (input) => {
       const rate = EMPLOYMENT_INSURANCE_BY_INDUSTRY[input.industry ?? 'general'];
       return { kind: 'separate', employeeRate: rate.employee, employerRate: rate.employer };
@@ -267,4 +270,52 @@ export const calculatePremiums = (input: TaxCalculationInput, salary: number, bo
   }
 
   return { items, applies, employeeTotal, employerTotal, standard: { health: monthly.health, pension: monthly.pension } };
+};
+
+export interface FreelancePremiumsResult {
+  healthInsurance: MonthlyAnnual;
+  careInsurance?: MonthlyAnnual;
+  childSupport?: MonthlyAnnual;
+  pensionInsurance?: MonthlyAnnual;
+  total: MonthlyAnnual;
+}
+
+/**
+ * フリーランス（個人事業主）の国民健康保険料・国民年金保険料（令和8年度基準）。
+ * 国民健康保険は東京23区の標準料率を目安として計算する。
+ */
+export const calculateFreelancePremiums = (input: TaxCalculationInput, businessIncome: number): FreelancePremiumsResult => {
+  const f = input.freelance ?? {};
+  const group = ageGroupOf(input);
+  const hasNhi = f.hasNationalHealth !== false && group !== '75plus';
+  const hasCare = hasNhi && group === '40to64';
+  const hasPension = f.hasNationalPension !== false && (group === 'under40' || group === '40to64');
+  const members = Math.max(1, Math.floor(f.nhiMembers ?? 1));
+
+  const base = Math.max(0, businessIncome - NHI_2026.basicDeduction);
+  const part = (spec: { rate: number; perPerson: number; cap: number }) =>
+    Math.min(spec.cap, floorTo(base * spec.rate + spec.perPerson * members, 100));
+
+  const healthAnnual = hasNhi ? part(NHI_2026.medical) + part(NHI_2026.elderlySupport) : 0;
+  const careAnnual = hasCare ? part(NHI_2026.care) : 0;
+  const childAnnual = hasNhi ? part(NHI_2026.childSupport) : 0;
+  const pensionMonthly = hasPension ? NATIONAL_PENSION_MONTHLY : 0;
+  const pensionAnnual = pensionMonthly * 12;
+
+  const toMa = (annual: number): MonthlyAnnual => ({ monthly: Math.floor(annual / 12), annual });
+  const health = toMa(healthAnnual);
+  const care = hasCare ? toMa(careAnnual) : undefined;
+  const child = hasNhi ? toMa(childAnnual) : undefined;
+  const pension = hasPension ? { monthly: pensionMonthly, annual: pensionAnnual } : undefined;
+
+  const totalAnnual = healthAnnual + careAnnual + childAnnual + pensionAnnual;
+  const totalMonthly = health.monthly + (care?.monthly ?? 0) + (child?.monthly ?? 0) + (pension?.monthly ?? 0);
+
+  return {
+    healthInsurance: health,
+    careInsurance: care,
+    childSupport: child,
+    pensionInsurance: pension,
+    total: { monthly: totalMonthly, annual: totalAnnual },
+  };
 };

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { PREFECTURES } from '@domain/tax';
-import type { AgeGroup, Industry, Prefecture } from '@domain/tax';
+import type { AgeGroup, BlueReturnDeduction, BusinessTaxRate, Industry, Prefecture, ResidentTaxPayment } from '@domain/tax';
 import { DEFAULT_EXTRA } from '../inputs';
 import type { ConditionInputs, ExtraInputs } from '../inputs';
 
@@ -18,9 +18,14 @@ const AGE_CODES: Record<AgeGroup, string> = { under40: '', '40to64': '40', '65to
 const INDUSTRY_CODES: Record<Industry, string> = { general: '', agriculture: 'a', construction: 'c' };
 const DISABILITY_CODES: Record<ExtraInputs['disability'], string> = { none: '', normal: '1', special: '2' };
 const FAMILY_CODES: Record<ExtraInputs['family'], string> = { none: '', widow: 'w', singleParentMother: 'm', singleParentFather: 'f' };
+const RESIDENT_PAY_CODES: Record<ResidentTaxPayment, string> = { special: '', ordinary: 'o', none: 'n' };
+const BLUE_RETURN_CODES: Record<BlueReturnDeduction, string> = { 650_000: '', 550_000: '55', 100_000: '10', 0: '0' };
+const BUSINESS_TAX_CODES: Record<BusinessTaxRate, string> = { 0.05: '', 0.04: '4', 0.03: '3', 0: '0' };
 
 /** 細かい条件の URL の名前と、文字の値の検査 */
 const EXTRA_TEXT: [keyof ExtraInputs, string, RegExp][] = [
+  ['annualExpenses', 'exp', /^\d{1,6}$/],
+  ['nhiMembers', 'nm', /^[1-9]$/],
   ['commuting', 'c', /^\d{1,7}$/],
   ['kumiaiHealthEmployee', 'he', /^\d{1,2}(\.\d{1,3})?$/],
   ['kumiaiHealthEmployer', 'hr', /^\d{1,2}(\.\d{1,3})?$/],
@@ -33,10 +38,14 @@ const EXTRA_TEXT: [keyof ExtraInputs, string, RegExp][] = [
   ['depElderlyLiving', 'd3', /^[0-6]$/],
   ['depElderly', 'd4', /^[0-6]$/],
   ['ideco', 'ideco', /^\d{1,6}$/],
+  ['smallBusiness', 'sb', /^\d{1,6}$/],
   ['lifeGeneral', 'lg', /^\d{1,7}$/],
   ['lifeMedical', 'lm', /^\d{1,7}$/],
   ['lifePension', 'lp', /^\d{1,7}$/],
   ['earthquake', 'eq', /^\d{1,7}$/],
+  ['medical', 'med', /^\d{1,8}$/],
+  ['furusato', 'fur', /^\d{1,8}$/],
+  ['housingLoan', 'hl', /^\d{1,7}$/],
 ];
 
 const isPrefecture = (value: string): value is Prefecture => (PREFECTURES as readonly string[]).includes(value);
@@ -60,6 +69,20 @@ export const readInputsFromUrl = (fallback: ConditionInputs): ConditionInputs =>
     const v = q.get(name);
     if (v && pattern.test(v)) (extra[key] as string) = v;
   }
+  if (q.get('w') === 'f') extra.workStyle = 'freelance';
+  if (q.get('im') === 'a') extra.inputMode = 'annual';
+  if (q.has('ei')) extra.hasEmploymentInsurance = q.get('ei') !== '0';
+  extra.residentTaxPayment = decode(RESIDENT_PAY_CODES, q.get('rt'), fx.residentTaxPayment);
+  const br = q.get('br');
+  if (br === '55') extra.blueReturnDeduction = 550_000;
+  else if (br === '10') extra.blueReturnDeduction = 100_000;
+  else if (br === '0') extra.blueReturnDeduction = 0;
+  const bt = q.get('bt');
+  if (bt === '4') extra.businessTaxRate = 0.04;
+  else if (bt === '3') extra.businessTaxRate = 0.03;
+  else if (bt === '0') extra.businessTaxRate = 0;
+  if (q.has('nh')) extra.hasNationalHealth = q.get('nh') !== '0';
+  if (q.has('np')) extra.hasNationalPension = q.get('np') !== '0';
   if (q.get('hp') === 'k') extra.healthPlan = 'kumiai';
   extra.industry = decode(INDUSTRY_CODES, q.get('ind'), fx.industry);
   if (q.has('sp')) extra.spouse = q.get('sp') === '1';
@@ -91,6 +114,14 @@ export const inputsToQuery = (inputs: ConditionInputs): URLSearchParams => {
     const v = x[key] as string;
     if (v && v !== DEFAULT_EXTRA[key]) q.set(name, v);
   }
+  if (x.workStyle === 'freelance') q.set('w', 'f');
+  if (x.inputMode === 'annual') q.set('im', 'a');
+  if (!x.hasEmploymentInsurance) q.set('ei', '0');
+  if (RESIDENT_PAY_CODES[x.residentTaxPayment]) q.set('rt', RESIDENT_PAY_CODES[x.residentTaxPayment]);
+  if (BLUE_RETURN_CODES[x.blueReturnDeduction]) q.set('br', BLUE_RETURN_CODES[x.blueReturnDeduction]);
+  if (BUSINESS_TAX_CODES[x.businessTaxRate]) q.set('bt', BUSINESS_TAX_CODES[x.businessTaxRate]);
+  if (!x.hasNationalHealth) q.set('nh', '0');
+  if (!x.hasNationalPension) q.set('np', '0');
   if (x.healthPlan === 'kumiai') q.set('hp', 'k');
   if (INDUSTRY_CODES[x.industry]) q.set('ind', INDUSTRY_CODES[x.industry]);
   if (x.spouse) q.set('sp', '1');
