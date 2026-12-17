@@ -1,0 +1,5 @@
+ZEIKIN is a take-home pay calculator for salaried employees in Japan. It computes income tax, resident tax, health insurance, pension, employment insurance and take-home pay from a monthly salary and bonus, using the 2026 tax rules and the 47 prefecture-specific health insurance rates.
+
+- No login, no account, no network access. All web assets are bundled in the app and all calculations run on device.
+- Native features: exporting results (CSV / Excel / JSON / Markdown) through the iOS share sheet, sharing a calculation link through the share sheet, copying to the clipboard.
+- To try it: change the monthly salary (月給) field or tap one of the preset buttons. The pay slip (給与明細) updates immediately. Scroll down to see the chart, export buttons and the employer cost.

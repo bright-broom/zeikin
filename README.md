@@ -19,6 +19,7 @@
 | [docs/calculation.md](docs/calculation.md) | 計算の仕様・料率・端数処理・出典 |
 | [docs/export.md](docs/export.md) | 書き出しの形式（CSV・Excel・JSON・Markdown） |
 | [docs/design.md](docs/design.md) | 画面のデザインの考え方・色・部品の寸法 |
+| [docs/ios.md](docs/ios.md) | iPhone アプリ（Capacitor）の作り方・App Store への出し方・ストアの文言 |
 | [docs/seo.md](docs/seo.md) | 検索から来る人のためのページ（月給別・年収別の手取り、早見表）と書き出しの仕組み |
 
 ## 目次

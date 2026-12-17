@@ -3,7 +3,7 @@ import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import App from './App.tsx';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { TextSources } from './site/content';
-import { absoluteUrl, SITE_NAME, SITE_URL } from './site/config';
+import { absoluteUrl, APP_STORE_ID, SITE_NAME, SITE_URL } from './site/config';
 import type { PageData } from './pageData';
 
 /*
@@ -41,6 +41,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       `<meta property="og:image:width" content="1200" />`,
       `<meta property="og:image:height" content="630" />`,
       `<meta name="twitter:card" content="summary_large_image" />`,
+      ...(APP_STORE_ID ? [`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />`] : []),
       ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
     ].join('\n    ');
 
