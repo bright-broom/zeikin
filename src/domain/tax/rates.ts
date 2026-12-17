@@ -58,6 +58,108 @@ export const RESIDENT_TAX = {
   exemptIncomeLimit: 450_000,
 } as const;
 
+/** 住民税の基礎控除（合計所得 2,400万円を超えると減る）。総務省・各自治体の案内 */
+export const BASIC_DEDUCTION_RESIDENT_TAX: readonly { upTo: number; amount: number }[] = [
+  { upTo: 24_000_000, amount: 430_000 },
+  { upTo: 24_500_000, amount: 290_000 },
+  { upTo: 25_000_000, amount: 150_000 },
+  { upTo: Number.POSITIVE_INFINITY, amount: 0 },
+];
+
+/**
+ * 住民税の非課税限度（1級地＝東京23区・政令市など。2級地・3級地はこれより少し低い）。
+ *   均等割：35万円 ×（本人＋同一生計配偶者＋扶養親族）＋10万円＋（配偶者・扶養親族がいれば 21万円）
+ *   所得割：35万円 ×（同上）＋10万円＋（同上なら 32万円）
+ * 障害者・寡婦・ひとり親で合計所得 135万円以下の人は、どちらもかからない
+ */
+export const RESIDENT_EXEMPT = {
+  perPerson: 350_000,
+  base: 100_000,
+  perCapitaAddition: 210_000,
+  incomeAddition: 320_000,
+  specialStatusLimit: 1_350_000,
+} as const;
+
+/**
+ * 人的控除（所得税・住民税）。国税庁タックスアンサー、各自治体の「人的控除額の差」（令和8年分・令和9年度分）。
+ * diff は住民税の調整控除に使う「人的控除額の差」
+ */
+export const PERSONAL_DEDUCTIONS = {
+  dependentGeneral: { incomeTax: 380_000, residentTax: 330_000, diff: 50_000 },
+  dependentSpecific: { incomeTax: 630_000, residentTax: 450_000, diff: 180_000 },
+  dependentElderly: { incomeTax: 480_000, residentTax: 380_000, diff: 100_000 },
+  dependentElderlyLiving: { incomeTax: 580_000, residentTax: 450_000, diff: 130_000 },
+  disability: { incomeTax: 270_000, residentTax: 260_000, diff: 10_000 },
+  disabilitySpecial: { incomeTax: 400_000, residentTax: 300_000, diff: 100_000 },
+  widow: { incomeTax: 270_000, residentTax: 260_000, diff: 10_000 },
+  /** ひとり親（令和8年分の所得税は 35万円。38万円になるのは令和9年分から） */
+  singleParentMother: { incomeTax: 350_000, residentTax: 300_000, diff: 50_000 },
+  singleParentFather: { incomeTax: 350_000, residentTax: 300_000, diff: 10_000 },
+  workingStudent: { incomeTax: 270_000, residentTax: 260_000, diff: 10_000 },
+} as const;
+
+/** 寡婦・ひとり親控除の本人の所得要件（合計所得 500万円以下）、勤労学生（令和8年分 89万円以下） */
+export const STATUS_INCOME_LIMIT = { widowOrSingleParent: 5_000_000, workingStudent: 890_000 } as const;
+
+/**
+ * 配偶者控除・配偶者特別控除（令和8年分の所得税、令和9年度分の住民税）。国税庁 No.1191・No.1195、神戸市の一覧表。
+ * 本人の合計所得で列（900万円以下／950万円以下／1,000万円以下）、配偶者の合計所得で行が決まる。
+ * 配偶者控除は配偶者の合計所得 62万円以下、配偶者特別控除は 62万円超 133万円以下
+ */
+export const SPOUSE_DEDUCTION = {
+  spouseIncomeLimit: 620_000,
+  specialLimit: 1_330_000,
+  ownerIncomeLimits: [9_000_000, 9_500_000, 10_000_000],
+  general: { incomeTax: [380_000, 260_000, 130_000], residentTax: [330_000, 220_000, 110_000], diff: [50_000, 40_000, 20_000] },
+  elderly: { incomeTax: [480_000, 320_000, 160_000], residentTax: [380_000, 260_000, 130_000], diff: [100_000, 60_000, 30_000] },
+  /** 配偶者特別控除。[配偶者の合計所得の上限, 所得税（3列）, 住民税（3列）]。人的控除額の差はない */
+  special: [
+    [950_000, [380_000, 260_000, 130_000], [330_000, 220_000, 110_000]],
+    [1_000_000, [360_000, 240_000, 120_000], [330_000, 220_000, 110_000]],
+    [1_050_000, [310_000, 210_000, 110_000], [310_000, 210_000, 110_000]],
+    [1_100_000, [260_000, 180_000, 90_000], [260_000, 180_000, 90_000]],
+    [1_150_000, [210_000, 140_000, 70_000], [210_000, 140_000, 70_000]],
+    [1_200_000, [160_000, 110_000, 60_000], [160_000, 110_000, 60_000]],
+    [1_250_000, [110_000, 80_000, 40_000], [110_000, 80_000, 40_000]],
+    [1_300_000, [60_000, 40_000, 20_000], [60_000, 40_000, 20_000]],
+    [1_330_000, [30_000, 20_000, 10_000], [30_000, 20_000, 10_000]],
+  ] as const,
+} as const;
+
+/** 所得金額調整控除（子ども・特別障害者等がいる人）。給与収入 850万円超の部分の 10%、上限 15万円 */
+export const INCOME_ADJUSTMENT = { threshold: 8_500_000, cap: 10_000_000, rate: 0.1 } as const;
+
+/**
+ * 月々の源泉徴収税額（月額表 甲欄）の電算機計算の特例（令和8年分）。国税庁「月額表の甲欄を適用する給与等に対する
+ * 源泉徴収税額の電算機計算の特例」。1年分の税額は年末調整で精算されるので、手取りの年額にはこちらは使わない
+ */
+export const WITHHOLDING_2026 = {
+  salaryDeduction: [
+    { upTo: 158_333, fixed: 54_167, rate: 0, plus: 0 },
+    { upTo: 299_999, fixed: 0, rate: 0.3, plus: 6_667 },
+    { upTo: 549_999, fixed: 0, rate: 0.2, plus: 36_667 },
+    { upTo: 708_330, fixed: 0, rate: 0.1, plus: 91_667 },
+    { upTo: Number.POSITIVE_INFINITY, fixed: 162_500, rate: 0, plus: 0 },
+  ],
+  perDependent: 31_667,
+  basic: [
+    { upTo: 2_120_833, amount: 48_334 },
+    { upTo: 2_162_499, amount: 40_000 },
+    { upTo: 2_204_166, amount: 26_667 },
+    { upTo: 2_245_833, amount: 13_334 },
+    { upTo: Number.POSITIVE_INFINITY, amount: 0 },
+  ],
+  brackets: [
+    { upTo: 162_500, rate: 0.05105, minus: 0 },
+    { upTo: 275_000, rate: 0.1021, minus: 8_296 },
+    { upTo: 579_166, rate: 0.2042, minus: 36_374 },
+    { upTo: 750_000, rate: 0.23483, minus: 54_113 },
+    { upTo: 1_500_000, rate: 0.33693, minus: 130_688 },
+    { upTo: 3_333_333, rate: 0.4084, minus: 237_893 },
+    { upTo: Number.POSITIVE_INFINITY, rate: 0.45945, minus: 408_061 },
+  ],
+} as const;
+
 /**
  * 協会けんぽ 都道府県単位の健康保険料率（令和8年3月分から）。全国健康保険協会「令和8年度保険料率」。
  * 介護保険料率（40〜64歳）は全国一律 1.62%、子ども・子育て支援金率は全国一律 0.23%（令和8年4月分から）。
@@ -85,8 +187,18 @@ export const PENSION_RATE = 0.183;
 /** 子ども・子育て拠出金率 0.36%（事業主のみ。厚生年金の標準報酬に掛ける）。日本年金機構、令和8年度も同率 */
 export const CHILD_CONTRIBUTION_RATE = 0.0036;
 
-/** 雇用保険料率（一般の事業、令和8年4月〜令和9年3月）。厚生労働省「令和8年度 雇用保険料率のご案内」 */
-export const EMPLOYMENT_INSURANCE = { employee: 0.005, employer: 0.0085 } as const;
+/** 雇用保険料率（令和8年4月〜令和9年3月）。厚生労働省「令和8年度 雇用保険料率のご案内」 */
+export const EMPLOYMENT_INSURANCE_BY_INDUSTRY = {
+  general: { employee: 0.005, employer: 0.0085 },
+  agriculture: { employee: 0.006, employer: 0.0095 },
+  construction: { employee: 0.006, employer: 0.0105 },
+} as const;
+export type Industry = keyof typeof EMPLOYMENT_INSURANCE_BY_INDUSTRY;
+/** 一般の事業（前からある名前。テストと書き出しが使う） */
+export const EMPLOYMENT_INSURANCE = EMPLOYMENT_INSURANCE_BY_INDUSTRY.general;
+
+/** 通勤手当の非課税限度額（月額。電車・バスなどの交通機関を使う場合） */
+export const COMMUTING_TAX_FREE_MONTHLY = 150_000;
 
 /** 労災保険率（94 その他の各種事業。令和6年4月改定、令和8年度も同率）。全額事業主負担 */
 export const WORKERS_COMP_RATE = 0.003;

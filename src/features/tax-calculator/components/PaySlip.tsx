@@ -102,6 +102,7 @@ export const PaySlip = memo(({ result, period: p, onPeriodChange }: PaySlipProps
           </h3>
           <dl className="ledger__rows">
             <Row label={texts.labels.salary} value={e.salary[p]} />
+            {e.commuting && <Row label={texts.labels.commuting} value={e.commuting[p]} />}
             {p === 'annual' && e.bonus.annual > 0 && <Row label={texts.labels.bonus} value={e.bonus.annual} />}
           </dl>
           <dl className="ledger__rows ledger__rows--total">

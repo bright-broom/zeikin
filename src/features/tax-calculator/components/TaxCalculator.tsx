@@ -14,6 +14,7 @@ import { Actions } from './Actions';
 import { ExportPanel } from './ExportPanel';
 import { AppFooter } from './AppFooter';
 import { readInputsFromUrl, useSyncInputsToUrl } from '../hooks/useUrlState';
+import { DEFAULT_EXTRA, toBaseInput } from '../inputs';
 
 const MAX_SALARY_MAN = 10_000; // 月1億円。これより上は入力の打ち間違いとみなす
 const MAX_BONUS_MAN = 100_000;
@@ -24,6 +25,7 @@ const INITIAL: ConditionInputs = {
   prefecture: '東京都',
   hasSocialInsurance: true,
   isCareInsured: false,
+  extra: DEFAULT_EXTRA,
 };
 
 interface Calculation {
@@ -53,13 +55,7 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
       return { calc: null, error: texts.errors.salary };
     }
     const bonus = Math.min(Number(inputs.bonus) || 0, MAX_BONUS_MAN);
-    const input: TaxCalculationInput = {
-      monthlySalary: salary * MAN,
-      annualBonus: bonus * MAN,
-      prefecture: inputs.prefecture,
-      hasSocialInsurance: inputs.hasSocialInsurance,
-      isCareInsured: inputs.isCareInsured,
-    };
+    const input: TaxCalculationInput = { ...toBaseInput(inputs, bonus * MAN), monthlySalary: salary * MAN };
     return { calc: { input, result: calculatePay(input) }, error: null };
   }, [inputs]);
 
@@ -81,6 +77,8 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
   // 図は、明細に出ている結果と同じ月給・賞与で描く（入力の途中でも食い違わないように）
   const salaryMan = Math.round((result?.employee.salary.monthly ?? 0) / MAN);
   const bonusMan = Math.round((result?.employee.bonus.annual ?? 0) / MAN);
+  // 図は明細と同じ条件で描く。条件が変わったときだけ作り直す
+  const curveBase = useMemo(() => toBaseInput(inputs, bonusMan * MAN), [inputs, bonusMan]);
 
   return (
     <div className={embedded ? 'page page--embedded' : 'page'}>
@@ -99,7 +97,7 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
             yen(result.employee.bonus.annual),
             inputs.prefecture,
             inputs.hasSocialInsurance,
-            inputs.isCareInsured,
+            texts.form.age.options[inputs.extra.age],
           )}
         </p>
       )}
@@ -113,16 +111,9 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
               <PaySlip result={result} period={period} onPeriodChange={setPeriod} />
               <Actions />
               <ExportPanel input={calc.input} result={result} />
-              <Curve
-                salary={salaryMan}
-                annualBonus={bonusMan * MAN}
-                prefecture={inputs.prefecture}
-                hasSocialInsurance={inputs.hasSocialInsurance}
-                isCareInsured={inputs.isCareInsured}
-                onSelect={handleSelectSalary}
-              />
+              <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} />
               <EmployerCost result={result} period={period} />
-              <Basis result={result} prefecture={inputs.prefecture} />
+              <Basis result={result} input={calc.input} />
             </>
           )}
         </main>

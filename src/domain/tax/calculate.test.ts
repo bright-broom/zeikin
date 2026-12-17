@@ -137,6 +137,8 @@ describe('上限', () => {
     const diff = (k: 'pensionInsurance' | 'healthInsurance') =>
       (withBonus.employee[k]?.annual ?? 0) - (without.employee[k]?.annual ?? 0);
     expect(diff('pensionInsurance')).toBe(2 * 137_250); // 1,500,000×18.3%÷2
-    expect(diff('healthInsurance')).toBe(197_000 + 85_202); // 4,000,000×9.85%÷2、1,730,000×9.85%÷2=85,202.5→85,202
+    // 健保は支援金と合わせた 10.08% で端数を処理し、支援金を引いた残りが健康保険。
+    // 4,000,000×10.08%÷2=201,600 − 支援金 4,600 = 197,000、1,730,000×10.08%÷2=87,192 − 支援金 1,989（1,989.5→切り捨て）= 85,203
+    expect(diff('healthInsurance')).toBe(197_000 + 85_203);
   });
 });

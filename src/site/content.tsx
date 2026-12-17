@@ -4,6 +4,7 @@ import { calculatePay, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR
 import type { TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
+import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
 import {
   BASE_PREFECTURE,
@@ -58,6 +59,7 @@ const defaultInputs = (salaryMan: number, bonusMan = 0): ConditionInputs => ({
   prefecture: BASE_PREFECTURE,
   hasSocialInsurance: true,
   isCareInsured: false,
+  extra: DEFAULT_EXTRA,
 });
 
 /* ───────── 構造化データ ───────── */
@@ -103,6 +105,10 @@ const appLd = () => ({
     '月給と賞与から、所得税・住民税・健康保険・厚生年金・雇用保険と手取りを給与明細の形で計算します。2026年（令和8年）の税率と協会けんぽの47都道府県の保険料率に対応。',
   featureList: [
     '月給・賞与から手取りを計算',
+    '配偶者控除・扶養控除・障害者・寡婦・ひとり親・勤労学生',
+    'iDeCo・生命保険料・地震保険料の控除',
+    '年齢（介護保険・厚生年金・後期高齢者）、通勤手当、健康保険組合の料率、雇用保険の業種',
+    '毎月の源泉徴収額（月額表）',
     '協会けんぽの47都道府県別の健康保険料率',
     '介護保険・子ども・子育て支援金に対応',
     '会社が負担している社会保険料を表示',
@@ -277,7 +283,7 @@ const gekkyuPage = (man: number): PageSpec => {
     },
     {
       q: '扶養している家族がいる場合は',
-      a: 'この金額は扶養控除・配偶者控除を入れていません。控除がある人は所得税と住民税が少なくなり、手取りはこの金額より多くなります。',
+      a: 'このページの金額は扶養控除・配偶者控除を入れていません。控除がある人は所得税と住民税が少なくなり、手取りはこの金額より多くなります。下の計算機の「家族と本人の区分」で人数を入れると計算できます。',
     },
   ];
 
@@ -859,7 +865,7 @@ const homeFaqs: Faq[] = [
   },
   {
     q: '計算の結果は実際の給与明細と一致しますか',
-    a: '標準報酬月額の等級や保険料の端数処理は実務と同じ扱いにしています。所得税は年末調整の後の年税額を月に割った金額なので、毎月の源泉徴収額とは少し違います。扶養控除・生命保険料控除・iDeCo などは入れていません。',
+    a: '標準報酬月額の等級や保険料の端数処理は、協会けんぽの保険料額表と同じ扱いにしています。明細の所得税は年末調整の後の年税額を月に割った金額で、毎月の源泉徴収額（月額表）は「計算の前提と途中の数字」に別に出しています。配偶者・扶養・iDeCo・生命保険料・通勤手当・健康保険組合の料率も入れられます。',
   },
 ];
 
@@ -873,7 +879,7 @@ const homePage = (): PageSpec => ({
   top: (
     <Intro title="手取り計算 — 月給と賞与から、税金と社会保険料の内訳を出します">
       <p className="intro__note">
-        月給を入れるとすぐに計算します。{TAX_YEAR_LABEL}の税率と、協会けんぽの47都道府県別の保険料率に対応しています。
+        月給を入れるとすぐに計算します。{TAX_YEAR_LABEL}の税率と、協会けんぽの47都道府県別の保険料率に対応しています。配偶者・扶養・年齢・通勤手当・健康保険組合・iDeCo・生命保険料も入れられます。
       </p>
     </Intro>
   ),

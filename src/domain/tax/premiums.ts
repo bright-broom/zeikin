@@ -4,7 +4,7 @@ import {
   CARE_INSURANCE_RATE,
   CHILD_CONTRIBUTION_RATE,
   CHILD_SUPPORT_RATE,
-  EMPLOYMENT_INSURANCE,
+  EMPLOYMENT_INSURANCE_BY_INDUSTRY,
   HEALTH_INSURANCE_RATES,
   PENSION_RATE,
   PENSION_STANDARD_RANGE,
@@ -12,7 +12,7 @@ import {
   WORKERS_COMP_RATE,
 } from './rates';
 import { floorTo, roundEmployeeShare } from './rounding';
-import type { MonthlyAnnual, TaxCalculationInput } from './tax';
+import type { AgeGroup, MonthlyAnnual, TaxCalculationInput } from './tax';
 
 /**
  * 社会保険・労働保険の保険料。
@@ -50,44 +50,66 @@ interface PremiumDefinition {
   sharing: (input: TaxCalculationInput) => Sharing;
 }
 
-const insured = (input: TaxCalculationInput) => input.hasSocialInsurance;
-const careInsured = (input: TaxCalculationInput) => input.hasSocialInsurance && input.isCareInsured;
+/** 年齢の区分。指定がなければ「40〜64歳か」から決める */
+export const ageGroupOf = (input: TaxCalculationInput): AgeGroup => input.ageGroup ?? (input.isCareInsured ? '40to64' : 'under40');
+
+/*
+ * 年齢で変わること
+ *   介護保険：40〜64歳だけ給与から引く（65歳からは年金から）
+ *   厚生年金・子ども・子育て拠出金：70歳になると被保険者でなくなる
+ *   健康保険・子ども・子育て支援金：75歳になると後期高齢者医療制度に移る（給与からは引かない）
+ *   雇用保険：年齢にかかわらずかかる
+ */
+const age = (input: TaxCalculationInput) => ageGroupOf(input);
+const healthInsured = (input: TaxCalculationInput) => input.hasSocialInsurance && age(input) !== '75plus';
+const careInsured = (input: TaxCalculationInput) => input.hasSocialInsurance && age(input) === '40to64';
+const pensionInsured = (input: TaxCalculationInput) =>
+  input.hasSocialInsurance && (['under40', '40to64', '65to69'] as AgeGroup[]).includes(age(input));
 const always = () => true;
+
+/** 健康保険・介護保険の料率。協会けんぽは折半、健康保険組合は本人・会社の率を入れてもらう */
+const healthSharing = (input: TaxCalculationInput): Sharing =>
+  input.healthPlan?.kind === 'kumiai'
+    ? { kind: 'separate', employeeRate: input.healthPlan.healthEmployee, employerRate: input.healthPlan.healthEmployer }
+    : { kind: 'split', rate: HEALTH_INSURANCE_RATES[input.prefecture] };
+const careSharing = (input: TaxCalculationInput): Sharing =>
+  input.healthPlan?.kind === 'kumiai'
+    ? { kind: 'separate', employeeRate: input.healthPlan.careEmployee, employerRate: input.healthPlan.careEmployer }
+    : { kind: 'split', rate: CARE_INSURANCE_RATE };
 
 export const PREMIUMS = {
   healthInsurance: {
     base: 'health',
-    applies: insured,
-    sharing: (input) => ({ kind: 'split', rate: HEALTH_INSURANCE_RATES[input.prefecture] }),
+    applies: healthInsured,
+    sharing: healthSharing,
   },
   careInsurance: {
     base: 'health',
     applies: careInsured,
-    sharing: () => ({ kind: 'split', rate: CARE_INSURANCE_RATE }),
+    sharing: careSharing,
   },
   childSupport: {
     base: 'health',
-    applies: insured,
+    applies: healthInsured,
     sharing: () => ({ kind: 'split', rate: CHILD_SUPPORT_RATE }),
   },
   pensionInsurance: {
     base: 'pension',
-    applies: insured,
+    applies: pensionInsured,
     sharing: () => ({ kind: 'split', rate: PENSION_RATE }),
   },
   childContribution: {
     base: 'pension',
-    applies: insured,
+    applies: pensionInsured,
     sharing: () => ({ kind: 'employerOnly', rate: CHILD_CONTRIBUTION_RATE }),
   },
   employmentInsurance: {
     base: 'wage',
     applies: always,
-    sharing: () => ({
-      kind: 'separate',
-      employeeRate: EMPLOYMENT_INSURANCE.employee,
-      employerRate: EMPLOYMENT_INSURANCE.employer,
-    }),
+    sharing: (input) => {
+      const rate = EMPLOYMENT_INSURANCE_BY_INDUSTRY[input.industry ?? 'general'];
+      return { kind: 'separate', employeeRate: rate.employee, employerRate: rate.employer };
+    },
   },
   workersComp: {
     base: 'wage',
@@ -170,32 +192,74 @@ export interface PremiumsResult {
 
 const NONE: Burden = { employee: 0, employer: 0 };
 
-/** 月給と賞与（年間の合計）から、すべての保険料を本人・会社に分けて計算する */
+/** 健康保険・介護保険・子ども・子育て支援金。健康保険料として 1つの率でまとめて徴収される */
+const HEALTH_GROUP: PremiumKey[] = ['healthInsurance', 'careInsurance', 'childSupport'];
+
+const rateOf = (sharing: Sharing, side: 'employee' | 'employer') => {
+  switch (sharing.kind) {
+    case 'split':
+      return sharing.rate / 2;
+    case 'separate':
+      return side === 'employee' ? sharing.employeeRate : sharing.employerRate;
+    case 'employerOnly':
+      return side === 'employee' ? 0 : sharing.rate;
+  }
+};
+
+/**
+ * 健康保険・介護保険・支援金は、合計の率（例：東京都で 40〜64歳なら 9.85%＋1.62%＋0.23%）で 1つの額にしてから
+ * 端数を処理する（協会けんぽの保険料額表と同じ）。内訳は介護・支援金を先に出し、残りを健康保険とする
+ */
+const combineHealthGroup = (bursts: Record<PremiumKey, Burden>, base: number, sharings: Record<PremiumKey, Sharing>, on: Record<PremiumKey, boolean>) => {
+  const keys = HEALTH_GROUP.filter((k) => on[k]);
+  if (keys.length === 0) return;
+  const allSplit = keys.every((k) => sharings[k].kind === 'split');
+  const empRate = keys.reduce((sum, k) => sum + rateOf(sharings[k], 'employee'), 0);
+  const erRate = keys.reduce((sum, k) => sum + rateOf(sharings[k], 'employer'), 0);
+  const employee = roundEmployeeShare(base * empRate);
+  const employer = allSplit ? Math.round(base * (empRate + erRate)) - employee : Math.round(base * erRate);
+  const others = keys.filter((k) => k !== 'healthInsurance');
+  const otherEmp = others.reduce((sum, k) => sum + bursts[k].employee, 0);
+  const otherEr = others.reduce((sum, k) => sum + bursts[k].employer, 0);
+  if (on.healthInsurance) bursts.healthInsurance = { employee: employee - otherEmp, employer: employer - otherEr };
+};
+
+/** 月給と賞与（年間の合計）から、すべての保険料を本人・会社に分けて計算する。salary は保険料の対象になる月額（通勤手当を含む） */
 export const calculatePremiums = (input: TaxCalculationInput, salary: number, bonusTotal: number): PremiumsResult => {
   const monthly = monthlyBases(salary);
   const bonuses = bonusTotal > 0 ? bonusBases(bonusTotal / BONUS_PAYMENTS_PER_YEAR) : [];
 
-  const items = {} as Record<PremiumKey, PremiumAmounts>;
+  const sharings = {} as Record<PremiumKey, Sharing>;
   const applies = {} as Record<PremiumKey, boolean>;
-  const employeeTotal = { monthly: 0, annual: 0 };
-  const employerTotal = { monthly: 0, annual: 0 };
-
   for (const key of PREMIUM_KEYS) {
     const def: PremiumDefinition = PREMIUMS[key];
-    const on = def.applies(input);
-    const sharing = def.sharing(input);
-    const burden = (bases: Bases) => (on ? shareBurden(bases[def.base], sharing) : NONE);
+    applies[key] = def.applies(input);
+    sharings[key] = def.sharing(input);
+  }
 
-    const perMonth = burden(monthly);
-    const perBonus = bonuses.map(burden);
-    const sum = (pick: (b: Burden) => number) => perBonus.reduce((total, b) => total + pick(b), 0);
+  /** 1回の支払い（毎月か賞与 1回）の、保険料ごとの負担 */
+  const perPayment = (bases: Bases) => {
+    const bursts = {} as Record<PremiumKey, Burden>;
+    for (const key of PREMIUM_KEYS) {
+      bursts[key] = applies[key] ? shareBurden(bases[PREMIUMS[key].base], sharings[key]) : NONE;
+    }
+    combineHealthGroup(bursts, bases.health, sharings, applies);
+    return bursts;
+  };
 
+  const perMonth = perPayment(monthly);
+  const perBonus = bonuses.map(perPayment);
+
+  const items = {} as Record<PremiumKey, PremiumAmounts>;
+  const employeeTotal = { monthly: 0, annual: 0 };
+  const employerTotal = { monthly: 0, annual: 0 };
+  for (const key of PREMIUM_KEYS) {
+    const sum = (side: keyof Burden) => perBonus.reduce((total, b) => total + b[key][side], 0);
     const amounts: PremiumAmounts = {
-      employee: { monthly: perMonth.employee, annual: perMonth.employee * 12 + sum((b) => b.employee) },
-      employer: { monthly: perMonth.employer, annual: perMonth.employer * 12 + sum((b) => b.employer) },
+      employee: { monthly: perMonth[key].employee, annual: perMonth[key].employee * 12 + sum('employee') },
+      employer: { monthly: perMonth[key].employer, annual: perMonth[key].employer * 12 + sum('employer') },
     };
     items[key] = amounts;
-    applies[key] = on;
     employeeTotal.monthly += amounts.employee.monthly;
     employeeTotal.annual += amounts.employee.annual;
     employerTotal.monthly += amounts.employer.monthly;
