@@ -1,0 +1,15 @@
+/*
+ * サイト全体の設定。独自ドメインに移ったら、Cloudflare Pages の環境変数 VITE_SITE_URL を変えるだけでよい
+ * （canonical・OGP・サイトマップ・構造化データ・アプリから共有するリンクがすべてこれを使う）。
+ */
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://zeikin-tedori.pages.dev').replace(/\/$/, '');
+
+export const SITE_NAME = 'ZEIKIN';
+
+/** 問い合わせ先。App Store の審査ではサポートページに連絡先が要る。空のあいだはサポートページに出さない */
+export const CONTACT_EMAIL: string = import.meta.env.VITE_CONTACT_EMAIL || '';
+
+/** App Store のアプリのページ。公開されたら環境変数 VITE_APP_STORE_URL に入れると、各ページに案内が出る */
+export const APP_STORE_URL: string = import.meta.env.VITE_APP_STORE_URL || '';
+
+export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;

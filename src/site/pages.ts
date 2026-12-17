@@ -1,0 +1,54 @@
+import { calculatePay, MAN } from '@domain/tax';
+import type { Prefecture, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
+
+/*
+ * 検索から来た人のための静的なページの一覧。
+ * 「月給30万 手取り」「年収500万 手取り」のように金額で探す人が多いので、金額ごとに 1ページを作る。
+ * 中身はビルドのときに calculatePay で計算するので、料率を直せばページの数字もいっしょに変わる。
+ */
+
+const range = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+
+/** 月給（万円）のページ。15〜60万円は 1万円ごと、それより上は 5万円ごと */
+export const GEKKYU_LIST = [...range(15, 60, 1), ...range(65, 100, 5)];
+
+/** 年収（万円）のページ。200〜1000万円は 50万円ごと、それより上は 100万円ごと */
+export const NENSHU_LIST = [...range(200, 1000, 50), ...range(1100, 2000, 100)];
+
+export const gekkyuPath = (man: number) => `/tedori/gekkyu-${man}man/`;
+export const nenshuPath = (man: number) => `/tedori/nenshu-${man}man/`;
+export const HUB_PATH = '/tedori/';
+export const METHOD_PATH = '/keisan-houhou/';
+export const PRIVACY_PATH = '/privacy/';
+export const SUPPORT_PATH = '/support/';
+
+/** 金額のページで前提にする人。いちばん多い「東京都・40歳未満・扶養なしの会社員」 */
+export const BASE_PREFECTURE: Prefecture = '東京都';
+
+export const baseInput = (monthlySalary: number, annualBonus = 0): TaxCalculationInput => ({
+  monthlySalary,
+  annualBonus,
+  prefecture: BASE_PREFECTURE,
+  hasSocialInsurance: true,
+  isCareInsured: false,
+});
+
+export const calcGekkyu = (man: number, overrides: Partial<TaxCalculationInput> = {}): TaxCalculationResult =>
+  calculatePay({ ...baseInput(man * MAN), ...overrides });
+
+/** 年収のページの基本の形。賞与なしで、年収を 12で割った額を毎月もらう */
+export const calcNenshu = (man: number, overrides: Partial<TaxCalculationInput> = {}): TaxCalculationResult =>
+  calculatePay({ ...baseInput(Math.floor((man * MAN) / 12)), ...overrides });
+
+/** 年収のページのもう 1つの形。賞与が月給の 4か月分（年収 ＝ 月給 × 16） */
+export const calcNenshuWithBonus = (man: number): TaxCalculationResult => {
+  const monthly = Math.floor((man * MAN) / 16);
+  return calculatePay(baseInput(monthly, man * MAN - monthly * 12));
+};
+
+/** 金額のページの近くの金額（前後 3つずつ） */
+export const neighbors = (list: number[], man: number, count = 3) => {
+  const i = list.indexOf(man);
+  return list.slice(Math.max(0, i - count), i).concat(list.slice(i + 1, i + 1 + count));
+};

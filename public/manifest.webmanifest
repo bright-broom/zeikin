@@ -1,0 +1,16 @@
+{
+  "name": "ZEIKIN 手取り計算",
+  "short_name": "ZEIKIN",
+  "description": "月給と賞与から、税金・社会保険料と手取りを給与明細の形で計算します。",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e6ecf1",
+  "theme_color": "#e6ecf1",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

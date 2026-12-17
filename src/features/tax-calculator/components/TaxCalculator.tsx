@@ -30,10 +30,17 @@ interface Calculation {
   result: TaxCalculationResult;
 }
 
-export const TaxCalculator = () => {
+export interface TaxCalculatorProps {
+  /** ページごとの初期値（「月給30万円の手取り」のページなら 30万円）。なければ月給30万円・東京都 */
+  initial?: ConditionInputs;
+  /** 静的なページに埋め込むときは、ページの側が見出しを持つので、計算機の見出しを出さない */
+  embedded?: boolean;
+}
+
+export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalculatorProps) => {
   // 共有されたリンクから開いたときは、その条件で始める
-  const [inputs, setInputs] = useState<ConditionInputs>(() => readInputsFromUrl(INITIAL));
-  useSyncInputsToUrl(inputs);
+  const [inputs, setInputs] = useState<ConditionInputs>(() => readInputsFromUrl(initial));
+  useSyncInputsToUrl(inputs, initial);
   const [period, setPeriod] = useState<Period>('monthly');
   // 入力の途中（空欄など）のあいだは、直前の結果を出したままにして画面が跳ねないようにする。
   // 書き出しで条件と結果が食い違わないよう、計算に使った条件と結果は必ず 1 組で持つ
@@ -75,12 +82,14 @@ export const TaxCalculator = () => {
   const bonusMan = Math.round((result?.employee.bonus.annual ?? 0) / MAN);
 
   return (
-    <div className="page">
-      <header className="masthead">
-        <h1 className="masthead__name">{texts.app.title}</h1>
-        <p className="masthead__lead">{texts.app.lead}</p>
-        <p className="masthead__year">{TAX_YEAR_LABEL}の税率・保険料率</p>
-      </header>
+    <div className={embedded ? 'page page--embedded' : 'page'}>
+      {!embedded && (
+        <header className="masthead">
+          <h1 className="masthead__name">{texts.app.title}</h1>
+          <p className="masthead__lead">{texts.app.lead}</p>
+          <p className="masthead__year">{TAX_YEAR_LABEL}の税率・保険料率</p>
+        </header>
+      )}
 
       {result && (
         <p className="print-conditions">

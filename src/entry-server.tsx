@@ -1,0 +1,79 @@
+import { StrictMode } from 'react';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
+import App from './App.tsx';
+import { buildPages, SiteFooter, SiteHeader } from './site/content';
+import type { TextSources } from './site/content';
+import { absoluteUrl, SITE_NAME, SITE_URL } from './site/config';
+import type { PageData } from './pageData';
+
+/*
+ * ビルドのときだけ使う入口（vite build --ssr）。scripts/prerender.mjs が呼び、ページごとの HTML の部品を受け取る。
+ */
+
+const escapeAttr = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** JSON-LD を script に入れるとき、</script> で途切れないようにする */
+const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+export interface RenderedPage {
+  path: string;
+  priority: number;
+  head: string;
+  body: string;
+  hasApp: boolean;
+}
+
+export const renderPages = (text: TextSources): RenderedPage[] =>
+  buildPages(text).map((page) => {
+    const url = absoluteUrl(page.path);
+    const head = [
+      `<title>${escapeAttr(page.title)}</title>`,
+      `<meta name="description" content="${escapeAttr(page.description)}" />`,
+      `<link rel="canonical" href="${url}" />`,
+      `<meta property="og:title" content="${escapeAttr(page.title)}" />`,
+      `<meta property="og:description" content="${escapeAttr(page.description)}" />`,
+      `<meta property="og:type" content="${page.path === '/' ? 'website' : 'article'}" />`,
+      `<meta property="og:url" content="${url}" />`,
+      `<meta property="og:site_name" content="${SITE_NAME}" />`,
+      `<meta property="og:locale" content="ja_JP" />`,
+      `<meta property="og:image" content="${SITE_URL}/og.png" />`,
+      `<meta property="og:image:width" content="1200" />`,
+      `<meta property="og:image:height" content="630" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+      ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
+    ].join('\n    ');
+
+    const top = renderToStaticMarkup(
+      <>
+        <SiteHeader />
+        {page.top}
+      </>,
+    );
+    const bottom = renderToStaticMarkup(
+      <>
+        {page.bottom}
+        <SiteFooter />
+      </>,
+    );
+
+    let app = '';
+    if (page.app) {
+      const data: PageData = { initial: page.app, embedded: true };
+      const html = renderToString(
+        <StrictMode>
+          <App initial={data.initial} embedded />
+        </StrictMode>,
+      );
+      app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
+    }
+
+    return {
+      path: page.path,
+      priority: page.priority,
+      head,
+      body: `<div class="site">${top}${app}${bottom}</div>`,
+      hasApp: Boolean(page.app),
+    };
+  });
+export { SITE_URL } from './site/config';
