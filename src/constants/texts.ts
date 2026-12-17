@@ -15,7 +15,7 @@ export const texts = {
     salary: {
       label: '月給（額面）',
       unit: '万円',
-      hint: '残業代や通勤手当を含む、毎月の支給額',
+      hint: '残業代や手当を含む毎月の支給額。通勤手当は下の「手当・健康保険・業種」に分けて入れると、非課税の分を正しく扱えます',
       sliderLabel: '月給',
       presetsLabel: 'よくある月給',
     },
@@ -27,6 +27,75 @@ export const texts = {
     prefecture: {
       label: '健康保険の加入支部',
       hint: '協会けんぽの都道府県。勤務先の所在地のことが多いです',
+    },
+    age: {
+      label: '年齢',
+      hint: '介護保険・厚生年金・健康保険のかかり方が変わります',
+      options: {
+        under40: '40歳未満',
+        '40to64': '40〜64歳（介護保険あり）',
+        '65to69': '65〜69歳',
+        '70to74': '70〜74歳（厚生年金なし）',
+        '75plus': '75歳以上（健康保険・厚生年金なし）',
+      },
+    },
+    more: {
+      family: '家族と本人の区分',
+      insurance: '手当・健康保険・業種',
+      deductions: 'そのほかの控除',
+      changed: (n: number) => (n > 0 ? `${n}項目を指定中` : '任意'),
+    },
+    spouse: {
+      title: '配偶者がいる',
+      note: '配偶者控除・配偶者特別控除。配偶者の年収 207万円まで',
+      income: '配偶者の年収（給与）',
+      elderly: '配偶者が70歳以上',
+    },
+    dependents: {
+      legend: '扶養している家族の人数',
+      hint: '収入が年136万円以下の家族。配偶者は含めません',
+      under16: '16歳未満',
+      general: '16〜18歳・23〜69歳',
+      specific: '19〜22歳',
+      elderlyLiving: '70歳以上（同居の親・祖父母）',
+      elderly: '70歳以上（それ以外）',
+    },
+    self: {
+      disability: '障害者控除',
+      disabilityOptions: { none: 'なし', normal: '障害者', special: '特別障害者' },
+      family: '寡婦・ひとり親',
+      familyOptions: { none: 'なし', widow: '寡婦', singleParentMother: 'ひとり親（母）', singleParentFather: 'ひとり親（父）' },
+      student: '勤労学生',
+      studentNote: '年収163万円以下の学生',
+    },
+    commuting: {
+      label: '通勤手当（月額）',
+      hint: '月15万円までは所得税がかかりません。社会保険料・雇用保険料はかかります',
+      unit: '円',
+    },
+    healthPlan: {
+      label: '健康保険',
+      kyokai: '協会けんぽ',
+      kumiai: '健康保険組合（料率を入れる）',
+      health: '健康保険料率',
+      care: '介護保険料率',
+      employee: '本人',
+      employer: '会社',
+      hint: '給与明細か組合のホームページに載っている料率（%）。介護保険は40〜64歳だけ使います',
+    },
+    industry: {
+      label: '雇用保険の事業の種類',
+      options: { general: '一般の事業', agriculture: '農林水産・清酒製造', construction: '建設' },
+    },
+    deductions: {
+      ideco: 'iDeCo の掛金（月額）',
+      idecoHint: '全額が所得控除になります。掛金は手取りから別に払う前提です',
+      life: '生命保険料（年額）',
+      lifeHint: '2012年以降の契約（新制度）。区分ごとに入れます',
+      lifeGeneral: '一般',
+      lifeMedical: '介護医療',
+      lifePension: '個人年金',
+      earthquake: '地震保険料（年額）',
     },
     options: {
       legend: '加入状況',
@@ -66,6 +135,7 @@ export const texts = {
   },
   labels: {
     salary: '給与',
+    commuting: '通勤手当',
     bonus: '賞与',
     incomeTax: '所得税',
     residentTax: '住民税',
@@ -93,8 +163,8 @@ export const texts = {
     clickHint: '押すとこの月給にします',
   },
   print: {
-    conditions: (salary: string, bonus: string, prefecture: string, insured: boolean, care: boolean) =>
-      `計算の条件：月給 ${salary}円、賞与 年${bonus}円、協会けんぽ ${prefecture}、${insured ? '健康保険・厚生年金に加入' : '健康保険・厚生年金に未加入'}${care ? '、介護保険あり（40〜64歳）' : ''}`,
+    conditions: (salary: string, bonus: string, prefecture: string, insured: boolean, age: string) =>
+      `計算の条件：月給 ${salary}円、賞与 年${bonus}円、${prefecture}、${insured ? '健康保険・厚生年金に加入' : '健康保険・厚生年金に未加入'}、${age}`,
   },
   exporting: {
     title: '給与明細の試算',
@@ -113,7 +183,7 @@ export const texts = {
     basisHeading: '計算の途中の数字',
     sheetDetail: '明細',
     sheetConditions: '条件と根拠',
-    note: '扶養控除などの各種控除、健康保険組合の独自料率、住民税の自治体ごとの上乗せは含みません。住民税は前年も同じ年収だった前提です。',
+    note: '住民税は前年も同じ年収だった前提で、自治体ごとの上乗せは含みません。ふるさと納税・住宅ローン控除・医療費控除など確定申告で受ける控除は含みません。',
     columns: {
       section: '区分',
       item: '項目',
@@ -151,6 +221,12 @@ export const texts = {
   },
   basis: {
     title: '計算の前提と途中の数字',
+    otherDeductionsIncomeTax: 'そのほかの所得控除（所得税）',
+    otherDeductionsResidentTax: 'そのほかの所得控除（住民税）',
+    residentBasicDeduction: '基礎控除（住民税）',
+    incomeAdjustment: '所得金額調整控除',
+    withholding: '毎月の源泉徴収額（月額表）',
+    withholdingNote: '給与明細の所得税はこちらに近い額です。1年分の差は年末調整で精算されます',
     standardMonthly: '標準報酬月額（健康保険）',
     pensionStandardMonthly: '標準報酬月額（厚生年金）',
     salaryIncome: '給与所得（年収−給与所得控除）',

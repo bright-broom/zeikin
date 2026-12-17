@@ -81,6 +81,7 @@ export const buildExportDocument = (
 
   const rows: ExportRow[] = [
     ...row('pay', 'salary', L.salary, e.salary),
+    ...row('pay', 'commuting', L.commuting, e.commuting),
     // 賞与は年に 2回なので「賞与のない月」の月額はない
     ...(e.bonus.annual > 0
       ? [{ section: 'pay' as const, key: 'bonus', label: L.bonus, monthly: null, annual: e.bonus.annual, isTotal: false }]
@@ -144,8 +145,45 @@ export const describeConditions = (doc: ExportDocument): [string, string][] => {
     [texts.form.bonus.label, yen(c.annualBonus)],
     [texts.form.prefecture.label, c.prefecture],
     [texts.form.options.socialInsurance.title, c.hasSocialInsurance ? texts.exporting.yes : texts.exporting.no],
-    [texts.exporting.careInsured, c.isCareInsured ? texts.exporting.yes : texts.exporting.no],
+    [texts.form.age.label, texts.form.age.options[c.ageGroup ?? (c.isCareInsured ? '40to64' : 'under40')]],
+    ...extraConditionRows(c),
     [texts.exporting.generatedAt, doc.generatedAt],
     ...(doc.sourceUrl ? [[texts.exporting.sourceUrl, doc.sourceUrl] as [string, string]] : []),
   ];
+};
+
+/** 細かい条件のうち、指定されたものだけを行にする */
+const extraConditionRows = (c: TaxCalculationInput): [string, string][] => {
+  const yen = (v: number) => `${v.toLocaleString('ja-JP')}円`;
+  const F = texts.form;
+  const rows: [string, string][] = [];
+  if (c.commuting) rows.push([F.commuting.label, yen(c.commuting)]);
+  if (c.healthPlan?.kind === 'kumiai') {
+    const p = (v: number) => `${(v * 100).toFixed(3).replace(/\.?0+$/, '')}%`;
+    const h = c.healthPlan;
+    rows.push([F.healthPlan.label, `${F.healthPlan.kumiai.replace(/（.*）/, '')}（健康 本人${p(h.healthEmployee)}・会社${p(h.healthEmployer)}、介護 本人${p(h.careEmployee)}・会社${p(h.careEmployer)}）`]);
+  }
+  if (c.industry && c.industry !== 'general') rows.push([F.industry.label, F.industry.options[c.industry]]);
+  if (c.spouse) rows.push([F.spouse.title, `年収 ${yen(c.spouse.income)}${c.spouse.elderly ? '・70歳以上' : ''}`]);
+  const d = c.dependents ?? {};
+  const deps = (
+    [
+      [F.dependents.under16, d.under16],
+      [F.dependents.general, d.general],
+      [F.dependents.specific, d.specific],
+      [F.dependents.elderlyLiving, d.elderlyLiving],
+      [F.dependents.elderly, d.elderly],
+    ] as const
+  ).filter(([, n]) => (n ?? 0) > 0);
+  if (deps.length) rows.push([F.dependents.legend, deps.map(([k, n]) => `${k} ${n}人`).join('、')]);
+  const s = c.self ?? {};
+  if (s.disability && s.disability !== 'none') rows.push([F.self.disability, F.self.disabilityOptions[s.disability]]);
+  if (s.family && s.family !== 'none') rows.push([F.self.family, F.self.familyOptions[s.family]]);
+  if (s.workingStudent) rows.push([F.self.student, texts.exporting.yes]);
+  const o = c.deductions ?? {};
+  if (o.idecoMonthly) rows.push([F.deductions.ideco, yen(o.idecoMonthly)]);
+  if (o.lifeGeneral || o.lifeMedical || o.lifePension)
+    rows.push([F.deductions.life, `一般 ${yen(o.lifeGeneral ?? 0)}・介護医療 ${yen(o.lifeMedical ?? 0)}・個人年金 ${yen(o.lifePension ?? 0)}`]);
+  if (o.earthquake) rows.push([F.deductions.earthquake, yen(o.earthquake)]);
+  return rows;
 };

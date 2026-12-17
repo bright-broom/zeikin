@@ -1081,6 +1081,95 @@ a {
 
 /* ───────── 印刷・PDF ─────────
  * 紙に残すのは明細と会社の負担だけ。入力欄・図・操作は出さない */
+/* ───────── 細かい条件（折りたたみ） ───────── */
+
+.more {
+  border-top: 1px solid var(--rule);
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--control-h);
+  cursor: pointer;
+  font-size: var(--fs-s);
+  font-weight: 700;
+  list-style: none;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary::after {
+  content: '＋';
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.more[open] summary::after {
+  content: '−';
+}
+
+.more summary small {
+  margin-left: auto;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+.more__body {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 0 1.25rem;
+}
+
+.field--small {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field__label--small {
+  font-size: var(--fs-s);
+}
+
+.amount--small .amount__input {
+  font-size: var(--fs-l);
+}
+
+.counts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.counts .field__hint {
+  margin: -0.2rem 0 0;
+}
+
+.rates {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.rates__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+}
+
+.basis__note {
+  margin: 0.5rem 0 0;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
 /* ───────── 静的なページ（検索から来る人のための文章。scripts/prerender.mjs が書き出す） ───────── */
 
 .site {
@@ -1322,6 +1411,7 @@ a.masthead__name {
     display: block;
   }
   .conditions,
+  .more,
   .actions,
   .export,
   .curve,

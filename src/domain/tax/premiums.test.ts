@@ -38,16 +38,21 @@ describe('負担の分け方（1回分）', () => {
 
 describe('どの月給・賞与・都道府県でも', () => {
   // 半分に 1円未満の端数が出たときは、50銭以下なら会社が、50銭を超えたら本人が 1円多く持つ（法令どおり）
-  it('労使折半の保険料は、本人と会社の差が 1円以内', () => {
+  it('労使折半の保険料は、本人と会社の差が 1円以内（健康保険・介護・支援金は合計で）', () => {
     for (const prefecture of PREFECTURES) {
       for (const monthlySalary of salaries) {
-        const input = { ...base, monthlySalary, prefecture };
+        for (const isCareInsured of [false, true]) {
+        const input = { ...base, monthlySalary, prefecture, isCareInsured };
         const { items } = calculatePremiums(input, monthlySalary, 0);
+        const group = ['healthInsurance', 'careInsurance', 'childSupport'] as const;
+        const groupGap = group.reduce((g, k) => g + items[k].employer.monthly - items[k].employee.monthly, 0);
+        expect(Math.abs(groupGap), `健保の合計 ${prefecture} ${monthlySalary}`).toBeLessThanOrEqual(1);
         for (const key of PREMIUM_KEYS) {
-          if (sharingOf(key, input).kind !== 'split') continue;
+          if (sharingOf(key, input).kind !== 'split' || (group as readonly string[]).includes(key)) continue;
           const { employee, employer } = items[key];
           expect(Math.abs(employer.monthly - employee.monthly), `${key} ${prefecture} ${monthlySalary}`).toBeLessThanOrEqual(1);
           expect(employee.monthly, `${key} ${prefecture} ${monthlySalary}`).toBeGreaterThan(0);
+        }
         }
       }
     }
@@ -148,14 +153,17 @@ describe('月給50万円・大阪府・40〜64歳・賞与120万円（手計算�
 describe('月給41万円・東京都・40歳未満・賞与なし（別に作った検算と照合。折半で 1円の差が出る例）', () => {
   const e = calculatePay({ ...base, monthlySalary: 410_000, isCareInsured: false }).employee;
   it('控除額', () => {
-    expect(e.healthInsurance.monthly).toBe(20_192); // 410,000×9.85%＝40,385 の半分 20,192.5 → 切り捨て
-    expect(e.childSupport?.monthly).toBe(471); // 943 の半分 471.5 → 切り捨て
+    // 健康保険と支援金は協会けんぽの保険料額表どおり合計の 10.08% で端数を処理する：410,000×10.08%＝41,328 の半分 20,664
+    // 支援金 410,000×0.23%＝943 の半分 471.5 → 471、健康保険はその残り 20,193
+    expect(e.healthInsurance.monthly + (e.childSupport?.monthly ?? 0)).toBe(20_664);
+    expect(e.healthInsurance.monthly).toBe(20_193);
+    expect(e.childSupport?.monthly).toBe(471);
     expect(e.pensionInsurance?.monthly).toBe(37_515);
     expect(e.employmentInsurance.monthly).toBe(2_050);
     expect(e.incomeTax.annual).toBe(88_400);
     expect(e.residentTax.annual).toBe(236_700);
     expect(e.residentTax.monthly).toBe(19_700);
-    expect(e.takeHome.annual).toBe(3_872_164);
+    expect(e.takeHome.annual).toBe(3_872_152); // 健保を合計で端数処理して月 1円多く引かれる分（12円）だけ前より少ない
   });
 });
 

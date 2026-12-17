@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { MAN, takeHomeRate } from '@domain/tax';
-import type { Prefecture } from '@domain/tax';
+import type { TaxCalculationInput } from '@domain/tax';
 import { texts } from '@constants';
 import { formatYen as yen } from '@utils';
 import { buildCurve, curveMaxFor, marginalTakeHome } from '../curve';
@@ -9,10 +9,8 @@ import type { CurvePoint } from '../curve';
 
 interface CurveProps {
   salary: number;
-  annualBonus: number;
-  prefecture: Prefecture;
-  hasSocialInsurance: boolean;
-  isCareInsured: boolean;
+  /** 月給のほかの条件。明細と同じものを渡す */
+  base: Omit<TaxCalculationInput, 'monthlySalary'>;
   onSelect: (salaryMan: number) => void;
 }
 
@@ -33,11 +31,7 @@ const BANDS = [
 // 目盛りは 4〜6 本になるきざみを選ぶ（万円）
 const niceStep = (range: number) => [5, 10, 20, 25, 50, 100, 200].find((s) => range / s <= 6) ?? 500;
 
-export const Curve = memo(({ salary, annualBonus, prefecture, hasSocialInsurance, isCareInsured, onSelect }: CurveProps) => {
-  const base = useMemo(
-    () => ({ annualBonus, prefecture, hasSocialInsurance, isCareInsured }),
-    [annualBonus, prefecture, hasSocialInsurance, isCareInsured],
-  );
+export const Curve = memo(({ salary, base, onSelect }: CurveProps) => {
   // 右端は月給が大きくはみ出したときだけ変わるので、スライダーを動かすたびには作り直さない
   const rightEnd = curveMaxFor(salary);
   const curve = useMemo(() => buildCurve(rightEnd, base), [rightEnd, base]);

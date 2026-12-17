@@ -31,7 +31,7 @@ export const incomeTaxFor = (taxableIncome: number) => {
 };
 
 export interface IncomeTaxResult {
-  /** 給与所得（年収 − 給与所得控除） */
+  /** 給与所得（年収 − 給与所得控除 − 所得金額調整控除）＝ 合計所得金額 */
   salaryIncome: number;
   basicDeduction: number;
   /** 課税所得（千円未満切り捨て） */
@@ -44,9 +44,16 @@ export interface IncomeTaxResult {
  * 所得税（年末調整後の年税額）。本人だけが払う。
  * 引くのは本人が払った社会保険料だけで、会社が払った分は関係しない。
  */
-export const calculateIncomeTax = (revenue: number, employeePremiumsAnnual: number): IncomeTaxResult => {
-  const income = salaryIncome(revenue);
+export const calculateIncomeTax = (
+  revenue: number,
+  employeePremiumsAnnual: number,
+  /** 社会保険料控除・基礎控除のほかの所得控除の合計（配偶者・扶養・iDeCo など） */
+  otherDeductions = 0,
+  /** 所得金額調整控除（給与所得から引く） */
+  adjustment = 0,
+): IncomeTaxResult => {
+  const income = Math.max(0, salaryIncome(revenue) - adjustment);
   const basic = basicDeduction(income);
-  const taxableIncome = floorTo(Math.max(0, income - employeePremiumsAnnual - basic), 1_000);
+  const taxableIncome = floorTo(Math.max(0, income - employeePremiumsAnnual - otherDeductions - basic), 1_000);
   return { salaryIncome: income, basicDeduction: basic, taxableIncome, annual: incomeTaxFor(taxableIncome) };
 };
