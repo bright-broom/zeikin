@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import App from './App.tsx';
 import { TaxCatalog } from '@features/tax-catalog';
+import { MultiTaxCalculator } from '@features/tax-calculators';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { TextSources } from './site/content';
 import { absoluteUrl, APP_STORE_ID, SITE_NAME, SITE_URL } from './site/config';
@@ -76,6 +77,14 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
         </StrictMode>,
       );
       app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
+    } else if (page.tool) {
+      const data: PageData = { kind: 'tax-tool', tool: page.tool };
+      const html = renderToString(
+        <StrictMode>
+          <MultiTaxCalculator tool={page.tool} />
+        </StrictMode>,
+      );
+      app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
     }
 
     return {
@@ -83,7 +92,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       priority: page.priority,
       head,
       body: `<div class="site">${top}${app}${bottom}</div>`,
-      hasApp: Boolean(page.app || page.catalog),
+      hasApp: Boolean(page.app || page.catalog || page.tool),
     };
   });
 export { SITE_URL } from './site/config';

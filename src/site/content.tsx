@@ -5,10 +5,14 @@ import {
   BookOpen,
   Building2,
   Calculator,
+  Car,
   FileCheck2,
+  FileSignature,
+  Gift,
   Home,
   Landmark,
   MapPin,
+  Scale,
   ShoppingBag,
   Table2,
   Wallet,
@@ -25,7 +29,7 @@ import {
   PURPOSE_LABELS,
   TAXPAYER_LABELS,
 } from '@domain/taxes';
-import type { TaxItem } from '@domain/taxes';
+import type { TaxItem, TaxToolId } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
@@ -79,6 +83,8 @@ export interface PageSpec {
   app?: ConditionInputs;
   /** 日本のすべての税金一覧（インタラクティブ絞り込み）を置くページ */
   catalog?: boolean;
+  /** 個別の税金計算機を置くページ */
+  tool?: TaxToolId;
   /** サイトマップでの重み */
   priority: number;
 }
@@ -1304,6 +1310,46 @@ const homePage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
+        <Section title="いろいろな税金計算機" id="tax-tools">
+          <ul className="links">
+            <li>
+              <a href={taxDetailPath('shohizei')}>
+                <ShoppingBag size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>消費税計算</span>
+              </a>
+            </li>
+            <li>
+              <a href={taxDetailPath('zoyozei')}>
+                <Gift size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>贈与税計算</span>
+              </a>
+            </li>
+            <li>
+              <a href={taxDetailPath('sozokuzei')}>
+                <Scale size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>相続税計算</span>
+              </a>
+            </li>
+            <li>
+              <a href={taxDetailPath('inshizei')}>
+                <FileSignature size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>印紙税計算</span>
+              </a>
+            </li>
+            <li>
+              <a href={taxDetailPath('jidoshazei-shubetsuwari')}>
+                <Car size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>自動車税計算</span>
+              </a>
+            </li>
+            <li>
+              <a href={taxDetailPath('koteishisanzei')}>
+                <Home size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>固定資産税計算</span>
+              </a>
+            </li>
+          </ul>
+        </Section>
         <Section title="日本にあるすべての税金" id="all-taxes">
           <p className="doc__lead">
             国税 <strong className="num">{taxStats.byAuthority.national}</strong>種・地方税{' '}
@@ -1534,12 +1580,24 @@ const taxesCatalogPage = (): PageSpec => {
 
 /* ───────── 個別税目ページ（/zeikin/{slug}/） ───────── */
 
+const TOOL_BY_SLUG: Partial<Record<string, TaxToolId>> = {
+  shohizei: 'shohizei',
+  'chiho-shohizei': 'shohizei',
+  zoyozei: 'zoyozei',
+  sozokuzei: 'sozokuzei',
+  inshizei: 'inshizei',
+  'jidoshazei-shubetsuwari': 'jidoshazei-shubetsuwari',
+  koteishisanzei: 'koteishisanzei',
+  toshikeikakuzei: 'koteishisanzei',
+};
+
 const taxDetailPage = (tax: TaxItem): PageSpec => {
   const authorityLabel = AUTHORITY_LABELS[tax.authority];
   const categoryLabel = CATEGORY_LABELS[tax.category];
   const purposeLabel = PURPOSE_LABELS[tax.purpose];
   const taxpayerLabel = TAXPAYER_LABELS[tax.taxpayer];
   const path = taxDetailPath(tax.slug);
+  const tool = TOOL_BY_SLUG[tax.slug];
   const related = JAPAN_TAXES.filter((t) => t.category === tax.category && t.slug !== tax.slug);
 
   const faqs: Faq[] = [
@@ -1568,10 +1626,13 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
 
   return {
     path,
-    title: `${tax.name}とは？${authorityLabel}の仕組みと税率目安（${YEAR}）｜${SITE_NAME}`,
+    title: tool
+      ? `${tax.name}計算シミュレーター（${YEAR}）｜${authorityLabel}の仕組みと税率目安｜${SITE_NAME}`
+      : `${tax.name}とは？${authorityLabel}の仕組みと税率目安（${YEAR}）｜${SITE_NAME}`,
     description,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
-    priority: 0.6,
+    priority: tool ? 0.8 : 0.6,
+    tool,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: tax.name }]} />

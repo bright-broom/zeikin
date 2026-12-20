@@ -178,6 +178,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '10%〜55%（基礎控除：3,000万円＋600万円×法定相続人数）',
     scenes: ['相続', '遺産', '不動産', '貯金'],
     status: 'active',
+    calculatorPath: '/zeikin/sozokuzei/',
   },
   {
     slug: 'zoyozei',
@@ -191,6 +192,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '10%〜55%（暦年課税は年110万円の基礎控除）',
     scenes: ['贈与', '生前贈与', '仕送り', '住宅資金'],
     status: 'active',
+    calculatorPath: '/zeikin/zoyozei/',
   },
   {
     slug: 'chikazei',
@@ -220,6 +222,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '国税分7.8%（軽減6.24%）。地方消費税と合計10%・8%',
     scenes: ['買い物', '外食', 'インボイス', 'フリーランス'],
     status: 'active',
+    calculatorPath: '/zeikin/shohizei/',
   },
   {
     slug: 'shuzei',
@@ -391,6 +394,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '文書の種類・記載金額により200円〜60万円（電子契約は原則非課税）',
     scenes: ['契約書', '領収書', '家を買う', 'フリーランス'],
     status: 'active',
+    calculatorPath: '/zeikin/inshizei/',
   },
   {
     slug: 'kanzei',
@@ -473,6 +477,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '標準税率のうち2.2%分（軽減税率のうち1.76%分）',
     scenes: ['買い物', '外食', '消費税'],
     status: 'active',
+    calculatorPath: '/zeikin/shohizei/',
   },
   {
     slug: 'fudosan-shutokuzei',
@@ -538,6 +543,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '自家用乗用車は排気量に応じ年25,000円〜110,000円',
     scenes: ['車', 'マイカー', '自動車'],
     status: 'active',
+    calculatorPath: '/zeikin/jidoshazei-shubetsuwari/',
   },
   {
     slug: 'jidoshazei-kankyoseinowari',
@@ -620,6 +626,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '標準税率1.4%（住宅用地には課税標準の特例あり）',
     scenes: ['家', 'マンション', '土地', '不動産', '事業用設備'],
     status: 'active',
+    calculatorPath: '/zeikin/koteishisanzei/',
   },
   {
     slug: 'keijidoshazei-shubetsuwari',
@@ -725,6 +732,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '制限税率0.3%以下（固定資産税と併せて納付）',
     scenes: ['家', 'マンション', '土地', '不動産'],
     status: 'active',
+    calculatorPath: '/zeikin/koteishisanzei/',
   },
   {
     slug: 'kokumin-kenko-hokenzei',

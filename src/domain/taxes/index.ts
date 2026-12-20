@@ -1,4 +1,29 @@
 export {
+  calculateCarTax,
+  calculateConsumptionTax,
+  calculateGiftTax,
+  calculateInheritanceTax,
+  calculatePropertyTax,
+  calculateStampDuty,
+  ENGINE_BAND_LABELS,
+} from './calculators';
+export type {
+  CarTaxCondition,
+  CarTaxResult,
+  ConsumptionMode,
+  ConsumptionRate,
+  ConsumptionTaxResult,
+  EngineBand,
+  GiftTaxResult,
+  GiftTaxType,
+  InheritanceTaxResult,
+  PropertyTaxInput,
+  PropertyTaxResult,
+  StampDocType,
+  StampDutyResult,
+  TaxToolId,
+} from './calculators';
+export {
   AUTHORITY_LABELS,
   CATEGORY_DESCRIPTIONS,
   CATEGORY_LABELS,
