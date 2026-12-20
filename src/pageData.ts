@@ -1,10 +1,15 @@
 import type { ConditionInputs } from '@features/tax-calculator';
 
 /** 書き出し済みのページが root の data-page 属性に入れておく値 */
-export interface PageData {
-  initial: ConditionInputs;
-  embedded: boolean;
-}
+export type PageData =
+  | {
+      kind?: 'calculator';
+      initial: ConditionInputs;
+      embedded: boolean;
+    }
+  | {
+      kind: 'tax-catalog';
+    };
 
 export const PAGE_DATA_ATTR = 'data-page';
 

@@ -2,6 +2,17 @@
 import type { ReactNode } from 'react';
 import { calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationResult } from '@domain/tax';
+import {
+  AUTHORITY_LABELS,
+  CATEGORY_LABELS,
+  getCategorySummaries,
+  getTaxCatalogStats,
+  JAPAN_TAXES,
+  NON_STATUTORY_TAX_EXAMPLES,
+  PURPOSE_LABELS,
+  TAXPAYER_LABELS,
+} from '@domain/taxes';
+import type { TaxItem } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
@@ -31,6 +42,8 @@ import {
   SHINSOTSU_LIST,
   SHINSOTSU_PATH,
   SUPPORT_PATH,
+  TAXES_PATH,
+  taxDetailPath,
   TEDORI_LIST,
   tedoriPath,
 } from './pages';
@@ -51,6 +64,8 @@ export interface PageSpec {
   bottom: ReactNode;
   /** 計算機を置くページは、その初期値 */
   app?: ConditionInputs;
+  /** 日本のすべての税金一覧（インタラクティブ絞り込み）を置くページ */
+  catalog?: boolean;
   /** サイトマップでの重み */
   priority: number;
 }
@@ -1245,65 +1260,362 @@ const homeFaqs: Faq[] = [
   },
 ];
 
-const homePage = (): PageSpec => ({
-  path: '/',
-  title: `給与計算・手取り計算（${YEAR}）｜月給・年収・フリーランス対応の税金シミュレーター｜${SITE_NAME}`,
-  description: `月給・年収・賞与やフリーランスの売上から、所得税・住民税・社会保険料と手取りを明細の形で計算。${TAX_YEAR_LABEL}の税率・47都道府県・住民税の普通徴収・ふるさと納税上限・住宅ローン控除に対応。登録不要・無料。`,
-  jsonLd: [websiteLd(), appLd(), faqLd(homeFaqs)],
-  priority: 1,
-  app: defaultInputs(30),
-  top: (
-    <Intro title="給与計算・手取り計算 — 月給・年収・フリーランスから税金と社会保険料の内訳を出します">
-      <p className="intro__note">
-        金額を入れるとすぐに計算します。{TAX_YEAR_LABEL}の税率と協会けんぽ47都道府県に対応。会社員の住民税別払い（普通徴収）、フリーランス（個人事業主）、ふるさと納税上限・住宅ローン控除・医療費控除も計算できます。
-      </p>
-    </Intro>
-  ),
-  bottom: (
-    <article className="doc">
-      <Section title="働き方・状況別の計算ページ">
-        <LinkList
-          items={[
-            { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
-            { href: FUTSUCHOSHU_PATH, label: '住民税を別払い（普通徴収）にする場合' },
-            { href: SHINSOTSU_PATH, label: '新卒1年目の手取り（住民税なし）' },
-            { href: FURUSATO_PATH, label: 'ふるさと納税の控除上限額と手取り計算' },
-          ]}
-        />
-      </Section>
-      <Section title="月給から探す">
-        <LinkList
-          items={[18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 100].map((m) => ({
-            href: gekkyuPath(m),
-            label: `月給${m}万円の手取り`,
-          }))}
-        />
-      </Section>
-      <Section title="手取りから額面を探す">
-        <LinkList
-          items={[15, 18, 20, 22, 25, 28, 30, 35, 40].map((m) => ({
-            href: tedoriPath(m),
-            label: `手取り${m}万円の額面`,
-          }))}
-        />
-      </Section>
-      <Section title="年収から探す">
-        <LinkList
-          items={[300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000].map((m) => ({
-            href: nenshuPath(m),
-            label: `年収${m.toLocaleString('ja-JP')}万円の手取り`,
-          }))}
-        />
-        <p>
-          <a href={HUB_PATH}>すべての月給・年収の手取り早見表</a>
+const homePage = (): PageSpec => {
+  const taxStats = getTaxCatalogStats();
+  const taxCategories = getCategorySummaries();
+  const localTotal = taxStats.byAuthority.prefectural + taxStats.byAuthority.municipal;
+
+  return {
+    path: '/',
+    title: `給与計算・手取り計算（${YEAR}）｜日本の税金一覧と手取りシミュレーター｜${SITE_NAME}`,
+    description: `月給・年収・賞与やフリーランスの売上から、所得税・住民税・社会保険料と手取りを明細の形で計算。${TAX_YEAR_LABEL}の税率・47都道府県に対応。日本に存在する全${taxStats.total}種の税金一覧も確認できます。`,
+    jsonLd: [websiteLd(), appLd(), faqLd(homeFaqs)],
+    priority: 1,
+    app: defaultInputs(30),
+    top: (
+      <Intro title="給与計算・手取り計算 — 月給・年収・フリーランスから税金と社会保険料の内訳を出します">
+        <p className="intro__note">
+          金額を入れるとすぐに計算します。{TAX_YEAR_LABEL}の税率と協会けんぽ47都道府県に対応。会社員の住民税別払い（普通徴収）、フリーランス（個人事業主）、ふるさと納税上限・住宅ローン控除・医療費控除も計算できます。
+          <a href={TAXES_PATH}>日本にあるすべての税金一覧（全{taxStats.total}種）</a>も確認できます。
         </p>
-      </Section>
-      <Section title="よくある質問">
-        <FaqList faqs={homeFaqs} />
-      </Section>
-    </article>
-  ),
-});
+      </Intro>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="日本にあるすべての税金" id="all-taxes">
+          <p>
+            給与から引かれる所得税・住民税のほかにも、日本には国税{taxStats.byAuthority.national}種・地方税{localTotal}
+            種（計{taxStats.total}種）の法定税目があります。課税の区分ごとに一覧でまとめています。
+          </p>
+          <div className="doc__scroll">
+            <table className="doc__table tax-digest">
+              <caption>日本の法定税目の内訳（課税停止中の{taxStats.suspended}種を含む）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">区分</th>
+                  <th scope="col">税目数</th>
+                  <th scope="col">主な税金</th>
+                </tr>
+              </thead>
+              <tbody>
+                {taxCategories.map((row) => (
+                  <tr key={row.category}>
+                    <th scope="row">
+                      <a href={`${TAXES_PATH}?category=${row.category}`}>{row.label}</a>
+                    </th>
+                    <td className="num">{row.count}種</td>
+                    <td className="tax-digest__names">
+                      {row.featured.map((tax, idx) => (
+                        <span key={tax.slug}>
+                          {idx > 0 && ' / '}
+                          <a href={taxDetailPath(tax.slug)}>{tax.name}</a>
+                          {tax.calculatorPath && (
+                            <a className="tax-digest__calc" href={tax.calculatorPath}>
+                              計算可
+                            </a>
+                          )}
+                        </span>
+                      ))}
+                      {row.count > row.featured.length && ' ほか'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            このほか自治体が条例で独自に設ける法定外税（宿泊税・産業廃棄物税など）も解説しています。
+          </p>
+          <LinkList
+            items={[
+              { href: TAXES_PATH, label: `日本のすべての税金一覧（全${taxStats.total}種）を見る` },
+              { href: `${TAXES_PATH}?authority=national`, label: `国税のみ（${taxStats.byAuthority.national}種）` },
+              { href: `${TAXES_PATH}?authority=prefectural`, label: `道府県税のみ（${taxStats.byAuthority.prefectural}種）` },
+              { href: `${TAXES_PATH}?authority=municipal`, label: `市町村税のみ（${taxStats.byAuthority.municipal}種）` },
+            ]}
+          />
+        </Section>
+        <Section title="働き方・状況別の計算ページ">
+          <LinkList
+            items={[
+              { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
+              { href: FUTSUCHOSHU_PATH, label: '住民税を別払い（普通徴収）にする場合' },
+              { href: SHINSOTSU_PATH, label: '新卒1年目の手取り（住民税なし）' },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の控除上限額と手取り計算' },
+            ]}
+          />
+        </Section>
+        <Section title="月給から探す">
+          <LinkList
+            items={[18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 100].map((m) => ({
+              href: gekkyuPath(m),
+              label: `月給${m}万円の手取り`,
+            }))}
+          />
+        </Section>
+        <Section title="手取りから額面を探す">
+          <LinkList
+            items={[15, 18, 20, 22, 25, 28, 30, 35, 40].map((m) => ({
+              href: tedoriPath(m),
+              label: `手取り${m}万円の額面`,
+            }))}
+          />
+        </Section>
+        <Section title="年収から探す">
+          <LinkList
+            items={[300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000].map((m) => ({
+              href: nenshuPath(m),
+              label: `年収${m.toLocaleString('ja-JP')}万円の手取り`,
+            }))}
+          />
+          <p>
+            <a href={HUB_PATH}>すべての月給・年収の手取り早見表</a>
+          </p>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={homeFaqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── 日本のすべての税金一覧 ───────── */
+
+const taxesCatalogPage = (): PageSpec => {
+  const stats = getTaxCatalogStats();
+  const localTotal = stats.byAuthority.prefectural + stats.byAuthority.municipal;
+  const faqs: Faq[] = [
+    {
+      q: '日本には全部で何種類の税金がありますか',
+      a: `法律に定められた法定税目は、国税${stats.byAuthority.national}種・道府県税${stats.byAuthority.prefectural}種・市町村税${stats.byAuthority.municipal}種の合計${stats.total}種です（課税停止中の地価税・特別土地保有税を含みます）。このほか自治体が条例で独自に設ける法定外税（宿泊税など）があります。`,
+    },
+    {
+      q: '国税と地方税の違いは何ですか',
+      a: '国税は国に納める税金（所得税・消費税・法人税など）、地方税は都道府県や市区町村に納める税金（住民税・固定資産税・自動車税など）です。なお、森林環境税は国税ですが、市町村が個人住民税と併せて徴収します。',
+    },
+    {
+      q: '普通税と目的税の違いは何ですか',
+      a: '普通税は使い道が特定されない一般財源となる税金です。目的税は復興財源や都市計画、温泉地の観光振興、国民健康保険など、あらかじめ特定の使い道が決められている税金です。',
+    },
+    {
+      q: '税金と社会保険料（健康保険・厚生年金など）はどう違いますか',
+      a: '税金は国や自治体の財源として法律に基づき徴収されるお金で、社会保険料は医療・年金・介護・雇用などの給付を受けるための保険料です。なお国民健康保険は、自治体によって「国民健康保険税」（目的税）または「国民健康保険料」のどちらかの方式を採っています。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '日本の税金一覧', path: TAXES_PATH },
+  ];
+
+  return {
+    path: TAXES_PATH,
+    title: `日本に存在するすべての税金一覧（全${stats.total}種・${YEAR}）｜国税・地方税の分類と税率目安｜${SITE_NAME}`,
+    description: `日本にある国税${stats.byAuthority.national}種・地方税${localTotal}種（計${stats.total}種）の法定税目と、宿泊税などの法定外税を一覧で整理。国税/地方税・所得/資産/消費・個人/法人・キーワードで絞り込めます。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.9,
+    catalog: true,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`日本に存在するすべての税金一覧（${YEAR}）`}>
+          <p className="intro__lead">
+            日本の法律で定められている国税<strong className="num">{stats.byAuthority.national}種</strong>・地方税
+            <strong className="num">{localTotal}種</strong>の計<strong className="num">{stats.total}種</strong>
+            を一覧にまとめています。国税・地方税、課税の区分、納税者、身近な場面で絞り込めます。
+          </p>
+          <p className="intro__note">
+            「計算する」が付いている税目は、そのまま<a href="/">手取り計算</a>や<a href={FREELANCE_PATH}>フリーランス計算</a>で金額を試算できます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="自治体が独自に設ける法定外税">
+          <p>
+            上の表にある法定税目のほか、都道府県や市区町村は総務大臣の同意を得て条例で独自の「法定外税（法定外普通税・法定外目的税）」を設けることができます。代表的なものは次のとおりです。
+          </p>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>主な法定外税の例</caption>
+              <thead>
+                <tr>
+                  <th scope="col">税目名</th>
+                  <th scope="col">課税主体</th>
+                  <th scope="col">概要</th>
+                  <th scope="col">導入自治体の例</th>
+                </tr>
+              </thead>
+              <tbody>
+                {NON_STATUTORY_TAX_EXAMPLES.map((ex) => (
+                  <tr key={ex.name}>
+                    <th scope="row">{ex.name}</th>
+                    <td>{ex.level}</td>
+                    <td>{ex.summary}</td>
+                    <td>{ex.examples}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="日本の税金の分類">
+          <p>
+            日本の税金は「どこに納めるか（国税・道府県税・市町村税）」「何にかかるか（所得・資産・消費・流通など）」「使い道が決まっているか（普通税・目的税）」の3つの軸で整理されます。給与明細に載るのは所得税・復興特別所得税・住民税（道府県民税と市町村民税）・森林環境税ですが、日々の買い物や住まい、車、相続、事業などを通じて多くの税金が関わります。
+          </p>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="出典と関連ページ">
+          <p className="doc__note">
+            出典：財務省「わが国の税制の概要」「国税・地方税の体系」、総務省「地方税制度」、国税庁「タックスアンサー」。税率・特例措置は改正により変わることがあります。
+          </p>
+          <LinkList
+            items={[
+              { href: '/', label: '給与・手取り計算に戻る' },
+              { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
+              { href: HUB_PATH, label: '月給・年収別の手取り早見表' },
+              { href: METHOD_PATH, label: '計算の方法と出典' },
+            ]}
+          />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── 個別税目ページ（/zeikin/{slug}/） ───────── */
+
+const taxDetailPage = (tax: TaxItem): PageSpec => {
+  const authorityLabel = AUTHORITY_LABELS[tax.authority];
+  const categoryLabel = CATEGORY_LABELS[tax.category];
+  const purposeLabel = PURPOSE_LABELS[tax.purpose];
+  const taxpayerLabel = TAXPAYER_LABELS[tax.taxpayer];
+  const path = taxDetailPath(tax.slug);
+  const related = JAPAN_TAXES.filter((t) => t.category === tax.category && t.slug !== tax.slug);
+
+  const faqs: Faq[] = [
+    {
+      q: `${tax.name}は国税ですか、地方税ですか`,
+      a: `${tax.name}は${authorityLabel}（${purposeLabel}）に分類されます。${tax.note ? tax.note : ''}`,
+    },
+    {
+      q: `${tax.name}は誰が納める税金ですか`,
+      a: `主な納税者は${taxpayerLabel}です。${tax.summary}`,
+    },
+    {
+      q: `${tax.name}の税率の目安はどのくらいですか`,
+      a: `${tax.rateSummary}です。特例措置や自治体ごとの条例によって変わる場合があります。`,
+    },
+  ];
+
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '日本の税金一覧', path: TAXES_PATH },
+    { name: tax.name, path },
+  ];
+
+  const rawDesc = `${tax.name}（${tax.kana}）は${authorityLabel}・${purposeLabel}（${categoryLabel}課税）。${tax.summary}税率目安：${tax.rateSummary}`;
+  const description = rawDesc.length > 165 ? `${rawDesc.slice(0, 164)}…` : rawDesc;
+
+  return {
+    path,
+    title: `${tax.name}とは？${authorityLabel}の仕組みと税率目安（${YEAR}）｜${SITE_NAME}`,
+    description,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.6,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: tax.name }]} />
+        <Intro title={`${tax.name}（${tax.kana}）`}>
+          <p className="intro__lead">{tax.summary}</p>
+          <p className="intro__note">
+            区分：{authorityLabel}（{purposeLabel}）／ {categoryLabel}課税 ／ 主な納税者：{taxpayerLabel}
+            {tax.status === 'suspended' ? ' ／ 現在課税停止中' : ''}
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`${tax.name}の基本情報`}>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>{tax.name}の分類と税率目安</caption>
+              <tbody>
+                <tr>
+                  <th scope="row">税目名</th>
+                  <td>
+                    {tax.name}（{tax.kana}）
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">国税・地方税</th>
+                  <td>
+                    <a href={`${TAXES_PATH}?authority=${tax.authority}`}>{authorityLabel}</a>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">普通税・目的税</th>
+                  <td>{purposeLabel}</td>
+                </tr>
+                <tr>
+                  <th scope="row">課税の区分</th>
+                  <td>
+                    <a href={`${TAXES_PATH}?category=${tax.category}`}>{categoryLabel}</a>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">主な納税者</th>
+                  <td>{taxpayerLabel}</td>
+                </tr>
+                <tr>
+                  <th scope="row">税率の目安</th>
+                  <td>{tax.rateSummary}</td>
+                </tr>
+                <tr>
+                  <th scope="row">関わる場面</th>
+                  <td>{tax.scenes.join('・')}</td>
+                </tr>
+                {tax.note && (
+                  <tr>
+                    <th scope="row">補足</th>
+                    <td>{tax.note}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {tax.calculatorPath && (
+            <p>
+              <a href={tax.calculatorPath}>
+                {tax.calculatorPath === FREELANCE_PATH
+                  ? 'フリーランス手取り計算機で試算する'
+                  : '給与・手取り計算機で試算する'}
+              </a>
+            </p>
+          )}
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title={`同じ区分（${categoryLabel}）の税金`}>
+          <LinkList
+            items={related.map((t) => ({
+              href: taxDetailPath(t.slug),
+              label: t.name,
+            }))}
+          />
+          <p>
+            <a href={TAXES_PATH}>日本のすべての税金一覧に戻る</a>
+          </p>
+        </Section>
+      </article>
+    ),
+  };
+};
 
 /* ───────── 文章だけのページ（計算方法・プライバシー・サポート） ───────── */
 
@@ -1336,6 +1648,8 @@ export interface TextSources {
 
 export const buildPages = (text: TextSources): PageSpec[] => [
   homePage(),
+  taxesCatalogPage(),
+  ...JAPAN_TAXES.map(taxDetailPage),
   hubPage(),
   ...GEKKYU_LIST.map(gekkyuPage),
   ...NENSHU_LIST.map(nenshuPage),
@@ -1369,15 +1683,40 @@ export const buildPages = (text: TextSources): PageSpec[] => [
 
 /* ───────── すべてのページの頭と足 ───────── */
 
-export const SiteHeader = () => (
-  <header className="masthead">
-    <a className="masthead__name" href="/">
-      {SITE_NAME}
-    </a>
-    <p className="masthead__lead">月給から手取りと、引かれるお金の内訳を出します</p>
-    <p className="masthead__year">{TAX_YEAR_LABEL}の税率・保険料率</p>
-  </header>
-);
+export const SiteHeader = ({ currentPath = '' }: { currentPath?: string }) => {
+  const navItems = [
+    { href: '/', label: '手取り計算', active: currentPath === '/' },
+    { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH) },
+    { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH) },
+  ];
+
+  return (
+    <header className="masthead">
+      <div className="masthead__top">
+        <a className="masthead__name" href="/">
+          {SITE_NAME}
+        </a>
+        <p className="masthead__lead">手取りの計算と、日本にあるすべての税金の一覧</p>
+        <p className="masthead__year">{TAX_YEAR_LABEL}の税率・保険料率</p>
+      </div>
+      <nav className="masthead__nav" aria-label="主なページ">
+        <ul>
+          {navItems.map((item) => (
+            <li key={item.href}>
+              <a
+                href={item.href}
+                className={item.active ? 'masthead__link masthead__link--active' : 'masthead__link'}
+                aria-current={item.active ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  );
+};
 
 export const SiteFooter = () => (
   <footer className="site-footer">
@@ -1385,6 +1724,9 @@ export const SiteFooter = () => (
       <ul>
         <li>
           <a href="/">手取り計算</a>
+        </li>
+        <li>
+          <a href={TAXES_PATH}>日本の税金一覧</a>
         </li>
         <li>
           <a href={HUB_PATH}>手取り早見表</a>
