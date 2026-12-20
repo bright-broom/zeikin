@@ -34,6 +34,8 @@ export const FREELANCE_PATH = '/freelance/';
 export const FUTSUCHOSHU_PATH = '/tedori/juminzei-futsuchoshu/';
 export const FURUSATO_PATH = '/tedori/furusato/';
 export const HUB_PATH = '/tedori/';
+export const TAXES_PATH = '/zeikin/';
+export const taxDetailPath = (slug: string) => `/zeikin/${slug}/`;
 export const METHOD_PATH = '/keisan-houhou/';
 export const PRIVACY_PATH = '/privacy/';
 export const SUPPORT_PATH = '/support/';

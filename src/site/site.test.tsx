@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildPages } from './content';
-import { calcGekkyu, calcSalary, FREELANCE_NENSHO_LIST, GEKKYU_LIST, gekkyuPath, neighbors, NENSHU_LIST, requiredSalaryFor, TEDORI_LIST } from './pages';
+import { calcGekkyu, calcSalary, FREELANCE_NENSHO_LIST, GEKKYU_LIST, gekkyuPath, neighbors, NENSHU_LIST, requiredSalaryFor, taxDetailPath, TAXES_PATH, TEDORI_LIST } from './pages';
+import { JAPAN_TAXES } from '@domain/taxes';
 import { formatYen } from '@utils';
 
 const pages = buildPages({ method: '<p>m</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
@@ -13,10 +14,22 @@ describe('検索から来る人のためのページ', () => {
     }
   });
 
-  it('月給・年収・フリーランス等のページがすべてある', () => {
+  it('月給・年収・フリーランス・日本の税金一覧と個別ページがすべてある', () => {
     expect(pages.length).toBe(
-      GEKKYU_LIST.length + NENSHU_LIST.length + TEDORI_LIST.length + FREELANCE_NENSHO_LIST.length + 9,
+      GEKKYU_LIST.length +
+        NENSHU_LIST.length +
+        TEDORI_LIST.length +
+        FREELANCE_NENSHO_LIST.length +
+        JAPAN_TAXES.length +
+        10,
     );
+    const taxesPage = pages.find((p) => p.path === TAXES_PATH);
+    expect(taxesPage?.catalog).toBe(true);
+    const incomeTaxPage = pages.find((p) => p.path === taxDetailPath('shotokuzei'));
+    expect(incomeTaxPage?.title).toContain('所得税');
+    const home = pages.find((p) => p.path === '/')!;
+    const homeBottomHtml = renderToStaticMarkup(<>{home.bottom}</>);
+    expect(homeBottomHtml).toContain(TAXES_PATH);
   });
 
   it('URL は / で終わる（Cloudflare Pages の index.html と canonical をそろえる）', () => {

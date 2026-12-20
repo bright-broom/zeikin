@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { TaxCatalog } from '@features/tax-catalog';
 import { readPageData } from './pageData';
 // 書体はアプリに同梱する（CSP で外部フォントを読まないため）。
 // 本文の BIZ UDPゴシックは Windows に標準で入っているのでそれを使い、Mac ではヒラギノに任せる
@@ -19,7 +20,11 @@ if (!rootElement) {
 const page = readPageData(rootElement);
 const app = (
   <StrictMode>
-    <App initial={page?.initial} embedded={page?.embedded} />
+    {page?.kind === 'tax-catalog' ? (
+      <TaxCatalog />
+    ) : (
+      <App initial={page?.initial} embedded={page?.embedded} />
+    )}
   </StrictMode>
 );
 

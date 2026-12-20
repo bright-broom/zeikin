@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import App from './App.tsx';
+import { TaxCatalog } from '@features/tax-catalog';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { TextSources } from './site/content';
 import { absoluteUrl, APP_STORE_ID, SITE_NAME, SITE_URL } from './site/config';
@@ -47,7 +48,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
 
     const top = renderToStaticMarkup(
       <>
-        <SiteHeader />
+        <SiteHeader currentPath={page.path} />
         {page.top}
       </>,
     );
@@ -60,10 +61,18 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
 
     let app = '';
     if (page.app) {
-      const data: PageData = { initial: page.app, embedded: true };
+      const data: PageData = { kind: 'calculator', initial: page.app, embedded: true };
       const html = renderToString(
         <StrictMode>
           <App initial={data.initial} embedded />
+        </StrictMode>,
+      );
+      app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
+    } else if (page.catalog) {
+      const data: PageData = { kind: 'tax-catalog' };
+      const html = renderToString(
+        <StrictMode>
+          <TaxCatalog />
         </StrictMode>,
       );
       app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
@@ -74,7 +83,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       priority: page.priority,
       head,
       body: `<div class="site">${top}${app}${bottom}</div>`,
-      hasApp: Boolean(page.app),
+      hasApp: Boolean(page.app || page.catalog),
     };
   });
 export { SITE_URL } from './site/config';
