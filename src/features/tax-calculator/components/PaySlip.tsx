@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import type { CSSProperties } from 'react';
+import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { FileText, Landmark, Receipt, Shield, Wallet } from 'lucide-react';
 import { splitDeductions, takeHomeRate } from '@domain/tax';
 import type { MonthlyAnnual, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
@@ -39,10 +41,12 @@ export const PaySlip = memo(({ result, input, period: p, onPeriodChange }: PaySl
   const share = (v: number) => (gross > 0 ? (v / gross) * 100 : 0);
 
   const segments = [
-    { key: 'takeHome', label: texts.slip.split.takeHome, value: takeHome, color: COLOR.takeHome },
-    { key: 'tax', label: texts.slip.split.tax, value: tax, color: COLOR.tax },
-    { key: 'insurance', label: texts.slip.split.insurance, value: insurance, color: COLOR.insurance },
-    ...(expenses > 0 ? [{ key: 'expenses', label: texts.slip.split.expenses, value: expenses, color: COLOR.expenses }] : []),
+    { key: 'takeHome', label: texts.slip.split.takeHome, value: takeHome, color: COLOR.takeHome, Icon: Wallet },
+    { key: 'tax', label: texts.slip.split.tax, value: tax, color: COLOR.tax, Icon: Landmark },
+    { key: 'insurance', label: texts.slip.split.insurance, value: insurance, color: COLOR.insurance, Icon: Shield },
+    ...(expenses > 0
+      ? [{ key: 'expenses', label: texts.slip.split.expenses, value: expenses, color: COLOR.expenses, Icon: Receipt }]
+      : []),
   ];
 
   const insuranceRows = isFreelance
@@ -64,15 +68,23 @@ export const PaySlip = memo(({ result, input, period: p, onPeriodChange }: PaySl
     <article className="slip" id="slip" aria-labelledby="slip-title">
       <header className="slip__head">
         <h2 className="slip__title" id="slip-title">
-          {isFreelance ? texts.slip.freelanceTitle : texts.slip.title}
+          <FileText size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>{isFreelance ? texts.slip.freelanceTitle : texts.slip.title}</span>
         </h2>
-        <div className="period" role="group" aria-label={texts.slip.period.label}>
-          {(['monthly', 'annual'] as const).map((key) => (
-            <button key={key} type="button" aria-pressed={p === key} onClick={() => onPeriodChange(key)}>
-              {texts.slip.period[key]}
-            </button>
-          ))}
-        </div>
+        <ToggleButtonGroup
+          className="period"
+          selectionMode="single"
+          disallowEmptySelection
+          selectedKeys={new Set([p])}
+          onSelectionChange={(keys) => {
+            const next = [...keys][0];
+            if (next === 'monthly' || next === 'annual') onPeriodChange(next);
+          }}
+          aria-label={texts.slip.period.label}
+        >
+          <ToggleButton id="monthly">{texts.slip.period.monthly}</ToggleButton>
+          <ToggleButton id="annual">{texts.slip.period.annual}</ToggleButton>
+        </ToggleButtonGroup>
       </header>
 
       <div className="net">
@@ -107,11 +119,14 @@ export const PaySlip = memo(({ result, input, period: p, onPeriodChange }: PaySl
           ))}
         </div>
         <ul className="split__legend" style={segments.length > 3 ? { gridTemplateColumns: `repeat(${segments.length}, minmax(0, 1fr))` } : undefined}>
-          {segments.map((s) => (
-            <li key={s.key} style={{ '--c': s.color } as CSSProperties}>
-              <span>{s.label}</span>
-              <span className="num">{yen(s.value)}円</span>
-              <small>{Math.round(share(s.value))}%</small>
+          {segments.map(({ key, label, value, color, Icon }) => (
+            <li key={key} style={{ '--c': color } as CSSProperties}>
+              <span className="split__label">
+                <Icon size={13} strokeWidth={2} aria-hidden="true" />
+                <span>{label}</span>
+              </span>
+              <span className="num">{yen(value)}円</span>
+              <small>{Math.round(share(value))}%</small>
             </li>
           ))}
         </ul>

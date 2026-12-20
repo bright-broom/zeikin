@@ -1,4 +1,6 @@
 import { memo, useEffect, useState } from 'react';
+import { Button } from 'react-aria-components';
+import { Braces, Download, FileCode, FileSpreadsheet, Table } from 'lucide-react';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
 import { buildExportDocument, FORMATS, fileNameFor, saveFile } from '../export';
@@ -10,9 +12,20 @@ interface ExportPanelProps {
   result: TaxCalculationResult;
 }
 
-type Status = { kind: 'idle' } | { kind: 'working'; format: ExportFormat } | { kind: 'done'; message: string } | { kind: 'failed' };
+type Status =
+  | { kind: 'idle' }
+  | { kind: 'working'; format: ExportFormat }
+  | { kind: 'done'; message: string }
+  | { kind: 'failed' };
 
 const ORDER: ExportFormat[] = ['csv', 'xlsx', 'json', 'markdown'];
+
+const FORMAT_ICON: Record<ExportFormat, typeof Table> = {
+  csv: Table,
+  xlsx: FileSpreadsheet,
+  json: Braces,
+  markdown: FileCode,
+};
 
 /**
  * いま画面に出ている試算を、ファイルやクリップボードに書き出す。
@@ -62,25 +75,31 @@ export const ExportPanel = memo(({ input, result }: ExportPanelProps) => {
 
   return (
     <section className="export" aria-labelledby="export-title">
-      <h2 className="export__title" id="export-title">
-        {texts.exporting.heading}
-      </h2>
-      <p className="export__lead">{texts.exporting.lead}</p>
+      <div className="panel__head">
+        <h2 className="export__title" id="export-title">
+          <Download size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>{texts.exporting.heading}</span>
+        </h2>
+        <p className="export__lead">{texts.exporting.lead}</p>
+      </div>
       <ul className="export__list">
         {ORDER.map((format) => {
           const f = texts.exporting.formats[format];
+          const Icon = FORMAT_ICON[format];
           return (
             <li key={format}>
-              <button
-                type="button"
+              <Button
                 className="export__button"
-                onClick={() => void handleExport(format)}
-                disabled={busy}
+                onPress={() => void handleExport(format)}
+                isDisabled={busy}
                 aria-busy={status.kind === 'working' && status.format === format}
               >
-                <span className="export__label">{f.label}</span>
+                <span className="export__label">
+                  <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{f.label}</span>
+                </span>
                 <span className="export__note">{f.note}</span>
-              </button>
+              </Button>
             </li>
           );
         })}

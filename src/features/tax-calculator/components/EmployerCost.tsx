@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Building2 } from 'lucide-react';
 import type { TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
 import { formatYen as yen } from '@utils';
@@ -27,7 +28,8 @@ export const EmployerCost = memo(({ result, period: p }: EmployerCostProps) => {
   return (
     <section className="employer" aria-labelledby="employer-title">
       <h2 className="employer__title" id="employer-title">
-        {texts.employer.title}
+        <Building2 size={18} strokeWidth={1.75} aria-hidden="true" />
+        <span>{texts.employer.title}</span>
       </h2>
       <p className="employer__lead">{texts.employer.lead}</p>
 
