@@ -27,6 +27,8 @@ describe('検索から来る人のためのページ', () => {
     expect(taxesPage?.catalog).toBe(true);
     const incomeTaxPage = pages.find((p) => p.path === taxDetailPath('shotokuzei'));
     expect(incomeTaxPage?.title).toContain('所得税');
+    const consumptionTaxPage = pages.find((p) => p.path === taxDetailPath('shohizei'));
+    expect(consumptionTaxPage?.tool).toBe('shohizei');
     const home = pages.find((p) => p.path === '/')!;
     const homeBottomHtml = renderToStaticMarkup(<>{home.bottom}</>);
     expect(homeBottomHtml).toContain(TAXES_PATH);

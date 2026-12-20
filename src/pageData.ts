@@ -1,4 +1,5 @@
 import type { ConditionInputs } from '@features/tax-calculator';
+import type { TaxToolId } from '@domain/taxes';
 
 /** 書き出し済みのページが root の data-page 属性に入れておく値 */
 export type PageData =
@@ -9,6 +10,10 @@ export type PageData =
     }
   | {
       kind: 'tax-catalog';
+    }
+  | {
+      kind: 'tax-tool';
+      tool: TaxToolId;
     };
 
 export const PAGE_DATA_ATTR = 'data-page';

@@ -2315,6 +2315,61 @@ a.masthead__name {
   }
 }
 
+/* ───────── 各種税金計算機（/zeikin/{slug}/） ───────── */
+
+.tax-tool {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.tool-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.35rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+}
+
+.tool-nav__link:hover {
+  border-color: var(--ink);
+}
+
+.tool-nav__link--active {
+  border-color: var(--ai);
+  background: var(--ai);
+  color: #fff;
+  font-weight: 700;
+}
+
+.tool-nav__link--active:hover {
+  border-color: var(--ai);
+}
+
+.tax-tool__rows {
+  border-top: 1px solid var(--rule);
+}
+
+.tax-tool__layout .conditions {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
 @media (min-width: 960px) {
   .site {
     padding: 2.5rem 2rem 4rem;

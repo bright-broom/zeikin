@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import {
+  calculateCarTax,
+  calculateConsumptionTax,
+  calculateGiftTax,
+  calculateInheritanceTax,
+  calculatePropertyTax,
+  calculateStampDuty,
+} from './calculators';
+
+describe('各種税金の計算ロジック（calculators.ts）', () => {
+  it('消費税：税抜10,000円（10%）と税込11,000円（10%）が整合する', () => {
+    const ex = calculateConsumptionTax(10_000, 0.1, 'exclusive');
+    expect(ex.taxAmount).toBe(1_000);
+    expect(ex.taxIncluded).toBe(11_000);
+    expect(ex.nationalTax).toBe(780);
+    expect(ex.localTax).toBe(220);
+    expect(ex.invoiceSpecialPay).toBe(200);
+
+    const inc = calculateConsumptionTax(11_000, 0.1, 'inclusive');
+    expect(inc.taxExcluded).toBe(10_000);
+    expect(inc.taxAmount).toBe(1_000);
+  });
+
+  it('贈与税：基礎控除110万円以下は0円、500万円（特例・一般）が速算表と一致する', () => {
+    expect(calculateGiftTax(1_100_000, 'special').taxAmount).toBe(0);
+    // 特例：課税価格390万円 → 390万×15% - 10万 = 485,000円
+    expect(calculateGiftTax(5_000_000, 'special').taxAmount).toBe(485_000);
+    // 一般：課税価格390万円 → 390万×20% - 25万 = 530,000円
+    expect(calculateGiftTax(5_000_000, 'general').taxAmount).toBe(530_000);
+  });
+
+  it('相続税：基礎控除以下は0円、配偶者＋子2人で8,000万円の試算が正しい', () => {
+    // 法定相続人3人 → 基礎控除 3,000万 + 600万×3 = 4,800万
+    expect(calculateInheritanceTax(48_000_000, true, 2).estimatedTotalTax).toBe(0);
+    const res = calculateInheritanceTax(80_000_000, true, 2);
+    expect(res.basicDeduction).toBe(48_000_000);
+    expect(res.taxableEstate).toBe(32_000_000);
+    // 配偶者1,600万(190万) + 子800万×2(80万×2=160万) = 350万、配偶者軽減で半額175万
+    expect(res.totalTaxBeforeSpouseRelief).toBe(3_500_000);
+    expect(res.estimatedTotalTax).toBe(1_750_000);
+  });
+
+  it('印紙税：5万円未満の領収書・電子契約は非課税、10万円領収書は200円', () => {
+    expect(calculateStampDuty(49_999, 'receipt').stampTax).toBe(0);
+    expect(calculateStampDuty(100_000, 'receipt').stampTax).toBe(200);
+    expect(calculateStampDuty(50_000_000, 'real-estate').stampTax).toBe(10_000);
+    expect(calculateStampDuty(50_000_000, 'real-estate', true).stampTax).toBe(0);
+  });
+
+  it('自動車税：1.5L以下（2019年10月以降）は30,500円、EVグリーン化特例は6,200円', () => {
+    expect(calculateCarTax('1500', 'new-era').annualTax).toBe(30_500);
+    expect(calculateCarTax('1500', 'old-era').annualTax).toBe(34_500);
+    expect(calculateCarTax('1000', 'ev-green').annualTax).toBe(6_200);
+  });
+
+  it('固定資産税・都市計画税：住宅用地特例と新築軽減が正しく計算される', () => {
+    const res = calculatePropertyTax({
+      landValue: 18_000_000,
+      buildingValue: 10_000_000,
+      isResidentialLand: true,
+      isNewBuilding: true,
+      inUrbanizationArea: true,
+    });
+    // 土地固定: 300万×1.4% = 42,000円、建物固定: 1,000万×1.4%×1/2 = 70,000円
+    expect(res.landFixedTax).toBe(42_000);
+    expect(res.buildingFixedTax).toBe(70_000);
+    // 都市計画税: 土地600万×0.3%=18,000 + 建物1,000万×0.3%=30,000 = 48,000円
+    expect(res.cityPlanningTax).toBe(48_000);
+    expect(res.totalAnnualTax).toBe(160_000);
+  });
+});

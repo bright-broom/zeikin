@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { TaxCatalog } from '@features/tax-catalog';
+import { MultiTaxCalculator } from '@features/tax-calculators';
 import { readPageData } from './pageData';
 // 書体はアプリに同梱する（CSP で外部フォントを読まないため）。
 // 本文の BIZ UDPゴシックは Windows に標準で入っているのでそれを使い、Mac ではヒラギノに任せる
@@ -22,6 +23,8 @@ const app = (
   <StrictMode>
     {page?.kind === 'tax-catalog' ? (
       <TaxCatalog />
+    ) : page?.kind === 'tax-tool' ? (
+      <MultiTaxCalculator tool={page.tool} />
     ) : (
       <App initial={page?.initial} embedded={page?.embedded} />
     )}
