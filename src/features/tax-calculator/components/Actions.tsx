@@ -1,4 +1,6 @@
 import { memo, useEffect, useState } from 'react';
+import { Button } from 'react-aria-components';
+import { Check, Link2, Printer, Share2 } from 'lucide-react';
 import { texts } from '@constants';
 import { copyText, isNativeApp, shareableUrl, shareLink } from '../../../platform';
 
@@ -37,17 +39,24 @@ export const Actions = memo(() => {
 
   return (
     <div className="actions">
-      <button type="button" className="action" onClick={handleCopy}>
-        {copy === 'copied' ? texts.actions.copied : texts.actions.copy}
-      </button>
+      <Button className="action" onPress={() => void handleCopy()}>
+        {copy === 'copied' ? (
+          <Check size={16} strokeWidth={2} aria-hidden="true" />
+        ) : (
+          <Link2 size={16} strokeWidth={1.75} aria-hidden="true" />
+        )}
+        <span>{copy === 'copied' ? texts.actions.copied : texts.actions.copy}</span>
+      </Button>
       {native ? (
-        <button type="button" className="action" onClick={handleShare}>
-          {texts.actions.share}
-        </button>
+        <Button className="action" onPress={() => void handleShare()}>
+          <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>{texts.actions.share}</span>
+        </Button>
       ) : (
-        <button type="button" className="action" onClick={() => window.print()}>
-          {texts.actions.print}
-        </button>
+        <Button className="action" onPress={() => window.print()}>
+          <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>{texts.actions.print}</span>
+        </Button>
       )}
       <p className="actions__note" role="status">
         {copy === 'failed' ? texts.actions.copyFailed : texts.actions.note}

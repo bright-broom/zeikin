@@ -1,5 +1,18 @@
 /* eslint-disable react-refresh/only-export-components -- ビルドのときだけ使う。部品と組み立ての関数を 1か所に置く */
 import type { ReactNode } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Building2,
+  Calculator,
+  FileCheck2,
+  Home,
+  Landmark,
+  MapPin,
+  ShoppingBag,
+  Table2,
+  Wallet,
+} from 'lucide-react';
 import { calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationResult } from '@domain/tax';
 import {
@@ -1264,6 +1277,12 @@ const homePage = (): PageSpec => {
   const taxStats = getTaxCatalogStats();
   const taxCategories = getCategorySummaries();
   const localTotal = taxStats.byAuthority.prefectural + taxStats.byAuthority.municipal;
+  const catIcon = {
+    income: Wallet,
+    asset: Home,
+    consumption: ShoppingBag,
+    other: FileCheck2,
+  } as const;
 
   return {
     path: '/',
@@ -1273,23 +1292,26 @@ const homePage = (): PageSpec => {
     priority: 1,
     app: defaultInputs(30),
     top: (
-      <Intro title="給与計算・手取り計算 — 月給・年収・フリーランスから税金と社会保険料の内訳を出します">
+      <Intro title="給与計算・手取り計算">
         <p className="intro__note">
-          金額を入れるとすぐに計算します。{TAX_YEAR_LABEL}の税率と協会けんぽ47都道府県に対応。会社員の住民税別払い（普通徴収）、フリーランス（個人事業主）、ふるさと納税上限・住宅ローン控除・医療費控除も計算できます。
-          <a href={TAXES_PATH}>日本にあるすべての税金一覧（全{taxStats.total}種）</a>も確認できます。
+          {TAX_YEAR_LABEL}・47都道府県・フリーランス・普通徴収・各種控除対応。
+          <a href={TAXES_PATH} className="inline-link">
+            <span>全{taxStats.total}種の税金一覧</span>
+            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+          </a>
         </p>
       </Intro>
     ),
     bottom: (
       <article className="doc">
         <Section title="日本にあるすべての税金" id="all-taxes">
-          <p>
-            給与から引かれる所得税・住民税のほかにも、日本には国税{taxStats.byAuthority.national}種・地方税{localTotal}
-            種（計{taxStats.total}種）の法定税目があります。課税の区分ごとに一覧でまとめています。
+          <p className="doc__lead">
+            国税 <strong className="num">{taxStats.byAuthority.national}</strong>種・地方税{' '}
+            <strong className="num">{localTotal}</strong>種（計 <strong className="num">{taxStats.total}</strong>種）を区分別に整理。
           </p>
           <div className="doc__scroll">
             <table className="doc__table tax-digest">
-              <caption>日本の法定税目の内訳（課税停止中の{taxStats.suspended}種を含む）</caption>
+              <caption>法定税目の内訳（課税停止中{taxStats.suspended}種を含む）</caption>
               <thead>
                 <tr>
                   <th scope="col">区分</th>
@@ -1298,42 +1320,66 @@ const homePage = (): PageSpec => {
                 </tr>
               </thead>
               <tbody>
-                {taxCategories.map((row) => (
-                  <tr key={row.category}>
-                    <th scope="row">
-                      <a href={`${TAXES_PATH}?category=${row.category}`}>{row.label}</a>
-                    </th>
-                    <td className="num">{row.count}種</td>
-                    <td className="tax-digest__names">
-                      {row.featured.map((tax, idx) => (
-                        <span key={tax.slug}>
-                          {idx > 0 && ' / '}
-                          <a href={taxDetailPath(tax.slug)}>{tax.name}</a>
-                          {tax.calculatorPath && (
-                            <a className="tax-digest__calc" href={tax.calculatorPath}>
-                              計算可
-                            </a>
-                          )}
-                        </span>
-                      ))}
-                      {row.count > row.featured.length && ' ほか'}
-                    </td>
-                  </tr>
-                ))}
+                {taxCategories.map((row) => {
+                  const Icon = catIcon[row.category];
+                  return (
+                    <tr key={row.category}>
+                      <th scope="row">
+                        <a href={`${TAXES_PATH}?category=${row.category}`} className="tax-digest__cat">
+                          <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                          <span>{row.label}</span>
+                        </a>
+                      </th>
+                      <td className="num">{row.count}種</td>
+                      <td className="tax-digest__names">
+                        {row.featured.map((tax, idx) => (
+                          <span key={tax.slug}>
+                            {idx > 0 && ' / '}
+                            <a href={taxDetailPath(tax.slug)}>{tax.name}</a>
+                            {tax.calculatorPath && (
+                              <a className="tax-digest__calc" href={tax.calculatorPath} title={`${tax.name}を計算`}>
+                                <Calculator size={11} strokeWidth={2} aria-hidden="true" />
+                                <span>試算</span>
+                              </a>
+                            )}
+                          </span>
+                        ))}
+                        {row.count > row.featured.length && ' ほか'}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-          <p className="doc__note">
-            このほか自治体が条例で独自に設ける法定外税（宿泊税・産業廃棄物税など）も解説しています。
-          </p>
-          <LinkList
-            items={[
-              { href: TAXES_PATH, label: `日本のすべての税金一覧（全${taxStats.total}種）を見る` },
-              { href: `${TAXES_PATH}?authority=national`, label: `国税のみ（${taxStats.byAuthority.national}種）` },
-              { href: `${TAXES_PATH}?authority=prefectural`, label: `道府県税のみ（${taxStats.byAuthority.prefectural}種）` },
-              { href: `${TAXES_PATH}?authority=municipal`, label: `市町村税のみ（${taxStats.byAuthority.municipal}種）` },
-            ]}
-          />
+          <p className="doc__note">宿泊税・産業廃棄物税などの法定外税も一覧ページに掲載しています。</p>
+          <ul className="links">
+            <li>
+              <a href={TAXES_PATH} className="links__primary">
+                <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>全{taxStats.total}種の税金一覧</span>
+                <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </li>
+            <li>
+              <a href={`${TAXES_PATH}?authority=national`}>
+                <Landmark size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>国税（{taxStats.byAuthority.national}）</span>
+              </a>
+            </li>
+            <li>
+              <a href={`${TAXES_PATH}?authority=prefectural`}>
+                <Building2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>道府県税（{taxStats.byAuthority.prefectural}）</span>
+              </a>
+            </li>
+            <li>
+              <a href={`${TAXES_PATH}?authority=municipal`}>
+                <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>市町村税（{taxStats.byAuthority.municipal}）</span>
+              </a>
+            </li>
+          </ul>
         </Section>
         <Section title="働き方・状況別の計算ページ">
           <LinkList
@@ -1685,9 +1731,9 @@ export const buildPages = (text: TextSources): PageSpec[] => [
 
 export const SiteHeader = ({ currentPath = '' }: { currentPath?: string }) => {
   const navItems = [
-    { href: '/', label: '手取り計算', active: currentPath === '/' },
-    { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH) },
-    { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH) },
+    { href: '/', label: '手取り計算', active: currentPath === '/', Icon: Calculator },
+    { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
+    { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
   ];
 
   return (
@@ -1696,19 +1742,20 @@ export const SiteHeader = ({ currentPath = '' }: { currentPath?: string }) => {
         <a className="masthead__name" href="/">
           {SITE_NAME}
         </a>
-        <p className="masthead__lead">手取りの計算と、日本にあるすべての税金の一覧</p>
-        <p className="masthead__year">{TAX_YEAR_LABEL}の税率・保険料率</p>
+        <p className="masthead__lead">手取り計算と日本の全税金一覧</p>
+        <p className="masthead__year">{TAX_YEAR_LABEL}</p>
       </div>
       <nav className="masthead__nav" aria-label="主なページ">
         <ul>
-          {navItems.map((item) => (
-            <li key={item.href}>
+          {navItems.map(({ href, label, active, Icon }) => (
+            <li key={href}>
               <a
-                href={item.href}
-                className={item.active ? 'masthead__link masthead__link--active' : 'masthead__link'}
-                aria-current={item.active ? 'page' : undefined}
+                href={href}
+                className={active ? 'masthead__link masthead__link--active' : 'masthead__link'}
+                aria-current={active ? 'page' : undefined}
               >
-                {item.label}
+                <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>{label}</span>
               </a>
             </li>
           ))}
