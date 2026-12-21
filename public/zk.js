@@ -3,6 +3,7 @@
  *   data-ga4 : GA4 の測定 ID。gtag('config') を呼ばないと gtag.js を読んでも計測されない
  *   data-ads : "1" のとき、ページ内の AdSense 明示スロット（ins.adsbygoogle）を埋める
  * PR リンク（rel に sponsored を含む a）のクリックを GA4 の affiliate_click イベントとして送る。
+ * パラメータは src/site/affiliates.ts の prLink が付ける data-offer・data-genre・data-placement（Looker Studio の集計軸）。
  */
 (function () {
   var script = document.currentScript;
@@ -45,9 +46,10 @@
       } catch (e) {
         host = '';
       }
-      var holder = link.closest('[data-offer]');
       gtag('event', 'affiliate_click', {
-        offer_id: link.getAttribute('data-offer') || (holder && holder.getAttribute('data-offer')) || host,
+        offer_id: link.getAttribute('data-offer') || host,
+        offer_genre: link.getAttribute('data-genre') || 'unknown',
+        placement: link.getAttribute('data-placement') || 'unknown',
         link_domain: host,
         link_text: (link.textContent || '').trim().slice(0, 60),
         page_path: window.location.pathname,

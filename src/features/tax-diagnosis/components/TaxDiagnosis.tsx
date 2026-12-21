@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { ArrowRight, Briefcase, Coins, ExternalLink, Home, Laptop, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react';
-import { AFF_URLS } from '../../../site/affiliates';
+import { prLink } from '../../../site/affiliates';
+import type { AffKey } from '../../../site/affiliates';
 
 type WorkType = 'employee' | 'sidejob' | 'freelance' | 'executive';
 type IncomeBand = 'under400' | '400to700' | '700to1000' | 'over1000';
@@ -14,7 +15,7 @@ interface Recommendation {
   impact: string;
   reason: string;
   cta: string;
-  href: string;
+  offer: AffKey;
   toolHref: string;
   toolLabel: string;
 }
@@ -30,7 +31,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       impact: income === 'over1000' ? '年 約20〜30万円の節税目安' : '年 約10〜20万円の節税目安',
       reason: '複式簿記とe-Taxで最大65万円の所得控除。銀行・カード連携で記帳時間を大幅削減。',
       cta: 'freee会計を無料で試す',
-      href: AFF_URLS.freee,
+      offer: 'freee',
       toolHref: '/hikaku/kaikei/',
       toolLabel: '会計ソフト3社を比較',
     });
@@ -42,7 +43,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
         impact: '年 50〜150万円規模の節税余地',
         reason: '課税所得800万円超は個人の累進課税が重くなるため、法人化・税理士活用の投資対効果が非常に高い帯域です。',
         cta: '税理士に無料相談',
-        href: AFF_URLS.zeirishi,
+        offer: 'zeirishi',
         toolHref: '/freelance/houjinka/',
         toolLabel: '法人化シミュレーション',
       });
@@ -54,7 +55,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
         impact: '還元率1.0〜1.5%でポイント還元',
         reason: '事業用と私用を分けるだけで確定申告の仕訳が自動化し、税金納付でもポイントを獲得できます。',
         cta: 'ビジネスカードを見る',
-        href: AFF_URLS.bizCard,
+        offer: 'bizCard',
         toolHref: '/tedori/tax-card-pay/',
         toolLabel: 'クレカ納付損益を計算',
       });
@@ -68,7 +69,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
         impact: '年収+100万円で10年手取り 約+700万円',
         reason: '節税と並行して額面を上げるのが最も手取りインパクトが大きい施策です。',
         cta: 'ビズリーチで相場確認',
-        href: AFF_URLS.bizreach,
+        offer: 'bizreach',
         toolHref: '/hikaku/tenshoku/',
         toolLabel: '転職サービス3社を比較',
       });
@@ -85,7 +86,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
             : '上限 約4〜6万円（返礼価値 約1.5万円）',
       reason: '住民税・所得税の前払いで日用品や食料品を受け取れる、もっとも手軽な実質手取りアップ策です。',
       cta: '楽天ふるさと納税を見る',
-      href: AFF_URLS.rakutenFurusato,
+      offer: 'rakutenFurusato',
       toolHref: '/hikaku/furusato/',
       toolLabel: 'ふるさと納税4社を比較',
     });
@@ -99,7 +100,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       impact: '金利0.2%差＋控除で数百万円差',
       reason: '住宅ローン控除（最大13年間・0.7%）と低金利選びを組み合わせるのが最大の節約ポイントです。',
       cta: 'モゲチェックで無料診断',
-      href: AFF_URLS.housingLoan,
+      offer: 'housingLoan',
       toolHref: '/hikaku/housing-loan/',
       toolLabel: '住宅ローン3社を比較',
     });
@@ -111,7 +112,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       impact: '25年累計で100〜200万円超の節税',
       reason: '運用益20.315%非課税と毎年の所得税・住民税軽減を同時に受けられます。',
       cta: 'SBI証券で口座を見る',
-      href: AFF_URLS.sbiSec,
+      offer: 'sbiSec',
       toolHref: '/hikaku/shoken/',
       toolLabel: 'ネット証券3社を比較',
     });
@@ -123,7 +124,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       impact: '土地評価・特例で数百万円単位の差',
       reason: '小規模宅地等の特例や生前贈与は事前設計で税額が大きく変わります。',
       cta: '相続税理士を無料比較',
-      href: AFF_URLS.inheritance,
+      offer: 'inheritance',
       toolHref: '/zeikin/sozokuzei/',
       toolLabel: '相続税シミュレーター',
     });
@@ -135,7 +136,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       impact: '経費計上＋青色控除で手残りを最大化',
       reason: '経費と控除を漏れなく計上し、普通徴収で本業と分けて納付できます。',
       cta: 'freee会計を無料で試す',
-      href: AFF_URLS.freee,
+      offer: 'freee',
       toolHref: '/tedori/fukugyo/',
       toolLabel: '副業の税金ガイド',
     });
@@ -147,7 +148,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       impact: '固定費＋税金の見直しで年10〜30万円',
       reason: 'iDeCo・新NISA・生命保険料控除・住宅ローンを家計全体で最適化できます。',
       cta: '無料FP相談を見る',
-      href: AFF_URLS.fpConsult,
+      offer: 'fpConsult',
       toolHref: '/hikaku/fp/',
       toolLabel: '無料FP相談を比較',
     });
@@ -236,10 +237,8 @@ export const TaxDiagnosis = () => {
               <p className="diagnosis__reason">{rec.reason}</p>
               <div className="diagnosis__cta-row">
                 <a
-                  href={rec.href}
+                  {...prLink(rec.offer, 'diagnosis')}
                   className="affiliate__cta"
-                  target="_blank"
-                  rel="sponsored noopener noreferrer"
                 >
                   <span>{rec.cta}</span>
                   <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />

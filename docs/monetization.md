@@ -16,8 +16,8 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 | `/tedori/crypto-tax/`・`/hikaku/crypto/` | 暗号資産損益計算・取引所 | アクセストレード / A8.net | 3,000〜15,000円 / 口座・登録 | `VITE_AFF_CRYPTO_TAX_URL` / `VITE_AFF_GTAX_URL` / `VITE_AFF_CRYPTO_EXCHANGE_URL` |
 | `/hikaku/tenshoku/`・`/tedori/tenshoku/` | ハイクラス転職・スカウト | バリューコマース / A8.net | 5,000〜20,000円 / 登録・面談 | `VITE_AFF_CAREER_URL` / `VITE_AFF_RECRUIT_DIRECT_URL` / `VITE_AFF_DODA_URL` |
 | `/hikaku/housing-loan/`・`/tedori/housing-loan/` | 住宅ローン比較・銀行 | A8.net / バリューコマース | 5,000〜20,000円 / 診断・実行 | `VITE_AFF_HOUSING_LOAN_URL` / `VITE_AFF_SBI_SHINSEI_URL` / `VITE_AFF_AU_JIBUN_URL` |
-| `/hikaku/card/`・`/tedori/tax-card-pay/` | ビジネスカード・高還元カード | A8.net / アクセストレード | 5,000〜15,000円 / 発行 | `VITE_AFF_BIZ_CARD_URL` / `VITE_AFF_HIGH_REWARD_CARD_URL` |
-| `/hikaku/fp/`・`/tedori/ideco/` | 無料FP相談 | A8.net / afb | 5,000〜15,000円 / 面談完了 | `VITE_AFF_FP_CONSULT_URL` |
+| `/hikaku/card/`・`/tedori/tax-card-pay/` | ビジネスカード・高還元カード | A8.net / アクセストレード | 5,000〜15,000円 / 発行 | `VITE_AFF_BIZ_CARD_URL` / `VITE_AFF_HIGH_REWARD_CARD_URL`（旧名 `VITE_AFF_REWARD_CARD_URL` も可） |
+| `/hikaku/fp/`・`/tedori/ideco/` | 無料FP相談 | A8.net / afb | 5,000〜15,000円 / 面談完了 | `VITE_AFF_FP_CONSULT_URL`（旧名 `VITE_AFF_FP_URL` も可） |
 | アクセス解析（任意） | Cloudflare Web Analytics / GA4 | Cloudflare / Google Analytics 4 | — | `VITE_CF_ANALYTICS_TOKEN` / `VITE_GA4_ID` |
 | 広告枠（任意） | Google AdSense（自動＋明示スロット） | Google AdSense | クリック・インプレッション | `VITE_ADSENSE_CLIENT` / `VITE_ADSENSE_SLOT` |
 | `/zeikin/jidoshazei-shubetsuwari/` | 自動車保険一括見積もり | A8.net / アクセストレード | 1,000〜3,000円 / 見積もり | `VITE_AFF_CAR_INSURANCE_URL` |
@@ -49,9 +49,9 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 - `VITE_GA4_ID` または `VITE_ADSENSE_CLIENT`＋`VITE_ADSENSE_SLOT` を設定すると、全ページの head に `public/zk.js` が入る（CSP が inline script を禁止しているため自前ドメインの外部ファイル）。
   - `gtag('config', <ID>)` を呼んで GA4 の計測を開始する（gtag.js を読むだけでは計測されない）。
   - ページ内の AdSense 明示スロット（`ins.adsbygoogle`）を `adsbygoogle.push({})` で埋める。
-  - `rel` に `sponsored` を含むリンクのクリックを GA4 イベント `affiliate_click` として送る。パラメータは `offer_id`（`data-offer` 属性、なければリンク先ドメイン）・`link_domain`・`link_text`・`page_path`。
-- GA4 管理画面で `affiliate_click` を **キーイベント** に指定し、カスタムディメンション（イベントスコープ）に `offer_id`・`link_domain` を登録すると、「どのページのどの PR 枠が送客しているか」を探索レポートで確認できる。
-- 新しい PR リンクを追加するときは `data-offer="<案件ID>"` を付けると、ASP の成果と突き合わせやすい。
+  - `rel` に `sponsored` を含むリンクのクリックを GA4 イベント `affiliate_click` として送る。パラメータは `offer_id`（`AFF_URLS` のキー）・`offer_genre`・`placement`・`link_domain`・`link_text`・`page_path`。
+- PR リンクはすべて `prLink(キー, 置き場所)`（`src/site/affiliates.ts`）で作る。ASP の計測 URL に切り替えると遷移先ドメインでは案件を見分けられないため、`data-offer` が案件を表す。
+- GA4 の設定（キーイベント・カスタム ディメンション）と Looker Studio のレポートの作り方は `docs/looker-studio.md`。
 
 ## 5. 年収別ふるさと納税上限ページ（`/tedori/furusato/nenshu-{年収}man/`）
 

@@ -2,7 +2,8 @@ import { memo } from 'react';
 import { ArrowRight, ExternalLink, Sparkles, TrendingUp } from 'lucide-react';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
-import { AFF_URLS } from '../../../site/affiliates';
+import { prLink } from '../../../site/affiliates';
+import type { AffKey } from '../../../site/affiliates';
 
 interface NextActionCardProps {
   input: TaxCalculationInput;
@@ -28,7 +29,7 @@ interface ActionItem {
   metric: string;
   title: string;
   cta: string;
-  href: string;
+  offer: AffKey;
   compareHref?: string;
   compareLabel?: string;
 }
@@ -56,7 +57,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
           metric: '青色特別控除 最大65万円',
           title: 'クラウド会計で記帳・e-Taxを自動化',
           cta: 'freee会計を無料で試す',
-          href: AFF_URLS.freee,
+          offer: 'freee' as AffKey,
           compareHref: '/hikaku/kaikei/',
           compareLabel: '会計ソフト3社を比較',
         },
@@ -68,7 +69,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
                 metric: `年商 ${Math.round(annualGross / 10_000).toLocaleString('ja-JP')}万円`,
                 title: '法人成り・節税に強い税理士を比較',
                 cta: '税理士に無料相談',
-                href: AFF_URLS.zeirishi,
+                offer: 'zeirishi' as AffKey,
               },
             ]
           : [
@@ -78,7 +79,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
                 metric: '2割特例・電子帳簿対応',
                 title: 'マネーフォワード クラウド確定申告',
                 cta: '詳細を見る',
-                href: AFF_URLS.moneyForward,
+                offer: 'moneyForward' as AffKey,
                 compareHref: '/hikaku/kaikei/',
                 compareLabel: '会計ソフト比較',
               },
@@ -91,7 +92,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
                 metric: `年 約${yen(idecoSaving)}円 節税目安`,
                 title: '掛金全額控除＋非課税運用を始める',
                 cta: 'ネット証券を見る',
-                href: AFF_URLS.sbiSec,
+                offer: 'sbiSec' as AffKey,
                 compareHref: '/hikaku/shoken/',
                 compareLabel: '証券会社3社を比較',
               },
@@ -107,7 +108,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
                 metric: `上限目安 ${yen(furusatoLimit)}円`,
                 title: '自己負担2,000円で返礼品を受け取る',
                 cta: '返礼品を探す',
-                href: AFF_URLS.rakutenFurusato,
+                offer: 'rakutenFurusato' as AffKey,
                 compareHref: '/hikaku/furusato/',
                 compareLabel: 'ふるさと納税4社を比較',
               },
@@ -121,7 +122,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
                 metric: `年 約${yen(idecoSaving)}円 節税目安`,
                 title: '月2.3万円の積立で所得税・住民税を軽減',
                 cta: 'ネット証券を見る',
-                href: AFF_URLS.sbiSec,
+                offer: 'sbiSec' as AffKey,
                 compareHref: '/hikaku/shoken/',
                 compareLabel: '証券会社3社を比較',
               },
@@ -133,7 +134,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
           metric: `現在 年収${Math.round(annualGross / 10_000).toLocaleString('ja-JP')}万円`,
           title: '同職種の適正年収・スカウト相場を確認',
           cta: '年収相場を調べる',
-          href: AFF_URLS.bizreach,
+          offer: 'bizreach' as AffKey,
           compareHref: '/hikaku/tenshoku/',
           compareLabel: '転職サービス3社を比較',
         },
@@ -188,11 +189,8 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
             <p className="next-action__text">{item.title}</p>
             <div className="next-action__actions">
               <a
-                href={item.href}
-                data-offer={`next-${item.id}`}
+                {...prLink(item.offer, 'next-action')}
                 className="affiliate__cta"
-                target="_blank"
-                rel="sponsored noopener noreferrer"
               >
                 <span>{item.cta}</span>
                 <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />

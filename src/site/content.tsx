@@ -51,8 +51,8 @@ import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
-import { AFF_URLS, AFFILIATE_OFFERS } from './affiliates';
-import type { AffiliateContext } from './affiliates';
+import { AFFILIATE_OFFERS, prLink } from './affiliates';
+import type { AffiliateContext, AffKey } from './affiliates';
 import {
   BASE_PREFECTURE,
   baseInput,
@@ -436,11 +436,8 @@ const AffiliateSection = ({ context, heading }: { context: AffiliateContext; hea
             <h3 className="affiliate__title">{offer.title}</h3>
             <p className="affiliate__summary">{offer.summary}</p>
             <a
-              href={offer.url}
-              data-offer={offer.id}
+              {...prLink(offer.offer, 'section')}
               className="affiliate__cta"
-              target="_blank"
-              rel="sponsored noopener noreferrer"
             >
               <span>{offer.cta}</span>
               <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
@@ -1352,25 +1349,25 @@ const FURUSATO_PORTALS = [
     name: '楽天ふるさと納税',
     onestop: 'オンライン対応自治体多数',
     strength: '普段の楽天アカウントで寄附でき、返礼品の種類が非常に豊富。',
-    url: AFF_URLS.rakutenFurusato,
+    offer: 'rakutenFurusato' as AffKey,
   },
   {
     name: 'さとふる',
     onestop: 'アプリでオンライン完結',
     strength: '配送状況の確認やワンストップ特例申請のわかりやすさに定評。',
-    url: AFF_URLS.satofull,
+    offer: 'satofull' as AffKey,
   },
   {
     name: 'ふるなび',
     onestop: 'オンライン対応',
     strength: '家電・旅行体験・飲食系など高単価の返礼品や独自ポイントが充実。',
-    url: AFF_URLS.furunavi,
+    offer: 'furunavi' as AffKey,
   },
   {
     name: 'ふるさとチョイス',
     onestop: 'オンライン対応',
     strength: '掲載自治体数・返礼品数が国内最大級。災害支援寄附にも対応。',
-    url: AFF_URLS.furusatoChoice,
+    offer: 'furusatoChoice' as AffKey,
   },
 ];
 
@@ -2574,11 +2571,8 @@ const furusatoNenshuPage = (man: number): PageSpec => {
                     <td>{r.strength}</td>
                     <td>
                       <a
-                        href={r.url}
-                        data-offer={`furusato-nenshu-${r.name}`}
+                        {...prLink(r.offer, 'furusato-table')}
                         className="affiliate__cta"
-                        target="_blank"
-                        rel="sponsored noopener noreferrer"
                       >
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
@@ -5285,21 +5279,21 @@ const hikakuKaikeiPage = (): PageSpec => {
       blue65: '対応（スマホe-Tax可）',
       invoice: '対応',
       strength: '簿記知識がなくても質問形式で確定申告書を作成しやすい。',
-      url: AFF_URLS.freee,
+      offer: 'freee' as AffKey,
     },
     {
       name: 'マネーフォワード クラウド確定申告',
       blue65: '対応（e-Tax連携）',
       invoice: '対応',
       strength: '銀行・カード・決済サービスとの自動連携数が豊富。',
-      url: AFF_URLS.moneyForward,
+      offer: 'moneyForward' as AffKey,
     },
     {
       name: 'やよいの青色申告 オンライン',
       blue65: '対応（e-Tax連携）',
       invoice: '対応',
       strength: '初年度無料プランがあり、コストを抑えて青色申告を始められる。',
-      url: AFF_URLS.yayoi,
+      offer: 'yayoi' as AffKey,
     },
   ];
   const crumbs = [
@@ -5346,7 +5340,7 @@ const hikakuKaikeiPage = (): PageSpec => {
                     <td>{r.invoice}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -5410,7 +5404,7 @@ const hikakuFurusatoPage = (): PageSpec => {
                     <td>{r.onestop}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -5436,21 +5430,21 @@ const hikakuShokenPage = (): PageSpec => {
       ideco: '運営管理手数料 0円',
       nisa: '売買手数料 0円（対象条件）',
       strength: '口座数国内トップクラス。投資信託・米国株・iDeCoの商品ラインナップが豊富。',
-      url: AFF_URLS.sbiSec,
+      offer: 'sbiSec' as AffKey,
     },
     {
       name: '楽天証券',
       ideco: '運営管理手数料 0円',
       nisa: '売買手数料 0円（対象条件）',
       strength: '楽天カード・楽天キャッシュ積立や見やすい管理画面が人気。',
-      url: AFF_URLS.rakutenSec,
+      offer: 'rakutenSec' as AffKey,
     },
     {
       name: 'マネックス証券',
       ideco: '運営管理手数料 0円',
       nisa: '売買手数料 0円（対象条件）',
       strength: 'dカード積立や銘柄分析ツール・米国株の取扱いに強み。',
-      url: AFF_URLS.monexSec,
+      offer: 'monexSec' as AffKey,
     },
   ];
   const crumbs = [
@@ -5497,7 +5491,7 @@ const hikakuShokenPage = (): PageSpec => {
                     <td>{r.nisa}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -5582,21 +5576,21 @@ const hikakuTenshokuPage = (): PageSpec => {
       type: 'ハイクラススカウト型',
       target: '年収500万円以上・管理職・専門職',
       strength: '企業やヘッドハンターから直接スカウトが届き、自分の市場価値・適正年収を把握しやすい。',
-      url: AFF_URLS.bizreach,
+      offer: 'bizreach' as AffKey,
     },
     {
       name: 'リクルートダイレクトスカウト',
       type: 'ハイクラススカウト型',
       target: '年収600万〜2,000万円クラス',
       strength: 'リクルート運営の大型データベース。非公開の高年収求人やAIレコメンドが充実。',
-      url: AFF_URLS.recruitDirect,
+      offer: 'recruitDirect' as AffKey,
     },
     {
       name: 'doda（デューダ）',
       type: '総合転職エージェント',
       target: '20代〜40代の幅広い職種・年収帯',
       strength: '求人数が豊富で、エージェント相談とスカウトの両方を無料で併用できる。',
-      url: AFF_URLS.doda,
+      offer: 'doda' as AffKey,
     },
   ];
   const crumbs = [
@@ -5643,7 +5637,7 @@ const hikakuTenshokuPage = (): PageSpec => {
                     <td>{r.target}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -5669,21 +5663,21 @@ const hikakuHousingPage = (): PageSpec => {
       type: '一括比較・無料診断',
       merit: '複数銀行の金利と審査通過確率を一括提案',
       strength: '新規借入・借り換えの両方に対応。オンライン完結で最適な住宅ローンを絞り込める。',
-      url: AFF_URLS.housingLoan,
+      offer: 'housingLoan' as AffKey,
     },
     {
       name: 'SBI新生銀行 住宅ローン',
       type: 'ネット銀行',
       merit: '事務手数料定額型・低金利プラン',
       strength: '初期費用を抑えやすい定額手数料プランや安心パックなど選択肢が明確。',
-      url: AFF_URLS.sbiShinsei,
+      offer: 'sbiShinsei' as AffKey,
     },
     {
       name: 'auじぶん銀行 住宅ローン',
       type: 'ネット銀行',
       merit: '業界屈指の低水準変動金利・団信充実',
       strength: 'がん50%保障団信などが標準付帯し、通信セット割による金利引き下げにも対応。',
-      url: AFF_URLS.auJibun,
+      offer: 'auJibun' as AffKey,
     },
   ];
   const crumbs = [
@@ -5730,7 +5724,7 @@ const hikakuHousingPage = (): PageSpec => {
                     <td>{r.merit}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -5756,21 +5750,21 @@ const hikakuCryptoPage = (): PageSpec => {
       type: '損益計算ツール',
       support: '国内外130以上の取引所・DeFi対応',
       strength: '取引履歴をアップロードするだけで総平均法・移動平均法の確定申告用損益を自動算出。',
-      url: AFF_URLS.cryptoTax,
+      offer: 'cryptoTax' as AffKey,
     },
     {
       name: 'Gtax（ジータックス）',
       type: '損益計算ツール',
       support: '国内主要取引所・海外・NFT対応',
       strength: '税理士監修のシンプルな画面で、確定申告が初めての個人投資家でも操作しやすい。',
-      url: AFF_URLS.gtax,
+      offer: 'gtax' as AffKey,
     },
     {
       name: 'GMOコイン',
       type: '暗号資産取引所',
       support: '入出金・送金手数料無料（条件あり）',
       strength: '年間取引報告書が分かりやすく、現物・積立・ステーキングまで幅広く対応。',
-      url: AFF_URLS.cryptoExchange,
+      offer: 'cryptoExchange' as AffKey,
     },
   ];
   const crumbs = [
@@ -5817,7 +5811,7 @@ const hikakuCryptoPage = (): PageSpec => {
                     <td>{r.support}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
