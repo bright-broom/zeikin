@@ -4,6 +4,7 @@ export {
   calculateCryptoTax,
   calculateGiftTax,
   calculateHousingLoanCredit,
+  calculateIdecoTaxSaving,
   calculateInheritanceTax,
   calculateInvestmentTax,
   calculateMedicalDeduction,
@@ -12,7 +13,9 @@ export {
   calculateRegistrationTax,
   calculateRetirementTax,
   calculateStampDuty,
+  calculateTaxCardPay,
   ENGINE_BAND_LABELS,
+  IDECO_MAX_MONTHLY,
 } from './calculators';
 export type {
   CarTaxCondition,
@@ -26,6 +29,8 @@ export type {
   GiftTaxType,
   HousingLoanCreditResult,
   HousingType,
+  IdecoOccupation,
+  IdecoSavingResult,
   InheritanceTaxResult,
   InvestmentTaxResult,
   MedicalDeductionResult,
@@ -36,6 +41,7 @@ export type {
   RetirementTaxResult,
   StampDocType,
   StampDutyResult,
+  TaxCardPayResult,
   TaxToolId,
 } from './calculators';
 export {

@@ -75,6 +75,13 @@ const sitemap = [
 writeFileSync(join(dist, 'sitemap.xml'), sitemap);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 
+// Google AdSense 用の ads.txt（VITE_ADSENSE_CLIENT が設定されている場合に自動生成）
+const adsenseClient = (process.env.VITE_ADSENSE_CLIENT || '').trim();
+if (adsenseClient) {
+  const pubId = adsenseClient.replace(/^ca-/, '');
+  writeFileSync(join(dist, 'ads.txt'), `google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`);
+}
+
 // AI検索クローラー・LLM 向けのサイト概要ファイル（llms.txt）
 const llmsTxt = [
   '# ZEIKIN',
@@ -108,6 +115,9 @@ const llmsTxt = [
   `- [仮想通貨（暗号資産）の税金計算](${origin}/tedori/crypto-tax/)`,
   `- [医療費控除の還付金シミュレーター](${origin}/tedori/iryouhi-koujo/)`,
   `- [確定申告が必要か30秒判定](${origin}/tedori/kakutei-shinkoku/)`,
+  `- [iDeCo（イデコ）60歳までの累計節税シミュレーター](${origin}/tedori/ideco/)`,
+  `- [転職で年収が上がると手取りはいくら増えるか](${origin}/tedori/tenshoku/)`,
+  `- [税金クレジットカード納付の損益分岐点計算](${origin}/tedori/tax-card-pay/)`,
   `- [個人事業主の法人化（法人成り）シミュレーション](${origin}/freelance/houjinka/)`,
   `- [家族構成別（独身・夫婦・子あり）年収手取り比較](${origin}/tedori/kazoku/nenshu-500man/)`,
   `- [47都道府県別の手取り・協会けんぽ健康保険料率](${origin}/tedori/prefecture/tokyo/)`,

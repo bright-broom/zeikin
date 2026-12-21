@@ -17,7 +17,10 @@ export type TaxToolId =
   | 'toroku-menkyozei'
   | 'crypto'
   | 'medical'
-  | 'filing-check';
+  | 'filing-check'
+  | 'ideco'
+  | 'tenshoku'
+  | 'card-pay';
 
 /* ───────── 1. 消費税 ───────── */
 
@@ -732,5 +735,86 @@ export const calculateMedicalDeduction = (
     incomeTaxRefund,
     residentTaxReduction,
     totalBenefit: incomeTaxRefund + residentTaxReduction,
+  };
+};
+
+/* ───────── 14. iDeCo（イデコ）60歳までの累計節税シミュレーター ───────── */
+
+export type IdecoOccupation = 'employee' | 'civil' | 'freelance';
+
+export interface IdecoSavingResult {
+  monthlyContribution: number;
+  annualContribution: number;
+  yearsUntil60: number;
+  marginalRate: number;
+  annualTaxSaving: number;
+  totalTaxSaving: number;
+  totalContribution: number;
+}
+
+export const IDECO_MAX_MONTHLY: Record<IdecoOccupation, number> = {
+  employee: 23_000,
+  civil: 20_000,
+  freelance: 68_000,
+};
+
+export const calculateIdecoTaxSaving = (
+  currentAge: number,
+  taxableIncome: number,
+  monthlyContribution: number,
+): IdecoSavingResult => {
+  const safeAge = Math.max(20, Math.min(59, Math.floor(currentAge)));
+  const yearsUntil60 = Math.max(1, 60 - safeAge);
+  const safeMonthly = Math.max(5_000, Math.min(68_000, Math.floor(monthlyContribution)));
+  const annualContribution = safeMonthly * 12;
+  const safeTaxable = Math.max(0, Math.floor(taxableIncome));
+
+  const taxBefore = calcIncomeTaxQuick(safeTaxable);
+  const taxAfter = calcIncomeTaxQuick(Math.max(0, safeTaxable - annualContribution));
+  const incomeSaving = Math.max(0, taxBefore - taxAfter);
+  const residentSaving = safeTaxable > 0 ? Math.floor(Math.min(safeTaxable, annualContribution) * 0.1) : 0;
+  const annualTaxSaving = incomeSaving + residentSaving;
+  const totalTaxSaving = annualTaxSaving * yearsUntil60;
+  const totalContribution = annualContribution * yearsUntil60;
+  const marginalRate = annualContribution > 0 ? Math.round((annualTaxSaving / annualContribution) * 1000) / 10 : 0;
+
+  return {
+    monthlyContribution: safeMonthly,
+    annualContribution,
+    yearsUntil60,
+    marginalRate,
+    annualTaxSaving,
+    totalTaxSaving,
+    totalContribution,
+  };
+};
+
+/* ───────── 17. 税金クレジットカード納付 損益分岐点シミュレーター ───────── */
+
+export interface TaxCardPayResult {
+  taxAmount: number;
+  fee: number;
+  pointsEarned: number;
+  netGain: number;
+  isProfitable: boolean;
+  breakEvenRatePct: number;
+}
+
+export const calculateTaxCardPay = (taxAmount: number, pointRatePct: number): TaxCardPayResult => {
+  const safeTax = Math.max(0, Math.floor(taxAmount));
+  const safeRate = Math.max(0, pointRatePct) / 100;
+  // 国税クレジットカードお支払サイトの決済手数料：1万円ごとに99円（税込）
+  const units = safeTax === 0 ? 0 : Math.ceil(safeTax / 10_000);
+  const fee = units * 99;
+  const pointsEarned = Math.floor(safeTax * safeRate);
+  const netGain = pointsEarned - fee;
+  const breakEvenRatePct = safeTax > 0 ? Math.round((fee / safeTax) * 10000) / 100 : 0;
+  return {
+    taxAmount: safeTax,
+    fee,
+    pointsEarned,
+    netGain,
+    isProfitable: netGain > 0,
+    breakEvenRatePct,
   };
 };

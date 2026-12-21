@@ -42,6 +42,11 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
   // 会社員：iDeCo 月2.3万円（年27.6万円）、フリーランス：iDeCo＋共済等で年60万円拠出時の節税目安
   const idecoBase = isFreelance ? 600_000 : 276_000;
   const idecoSaving = Math.floor((idecoBase * combinedRate) / 1000) * 1000;
+  // ふるさと納税の実質お得目安（上限×返礼品価値30% − 自己負担2,000円）
+  const furusatoBenefit = !isFreelance && furusatoLimit >= 10_000 ? Math.max(0, Math.floor((furusatoLimit * 0.3 - 2000) / 1000) * 1000) : 0;
+  // フリーランス青色65万円控除の節税目安
+  const blue65Saving = isFreelance ? Math.floor((650_000 * combinedRate) / 1000) * 1000 : 0;
+  const totalPotential = idecoSaving + (isFreelance ? blue65Saving : furusatoBenefit);
 
   const items: ActionItem[] = isFreelance
     ? [
@@ -129,6 +134,8 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
           title: '同職種の適正年収・スカウト相場を確認',
           cta: '年収相場を調べる',
           href: AFF_URLS.bizreach,
+          compareHref: '/hikaku/tenshoku/',
+          compareLabel: '転職サービス3社を比較',
         },
       ];
 
@@ -145,6 +152,32 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
         </h2>
         <span className="affiliate__pr">PR</span>
       </div>
+      {totalPotential >= 10_000 && (
+        <p className="next-action__banner">
+          <span>今の条件で見込める年間節税・お得ポテンシャル：</span>
+          <strong className="num">最大 約{yen(totalPotential)}円 / 年</strong>
+          <a href="/hikaku/fp/" className="next-action__banner-link">
+            無料FPにまとめて相談
+          </a>
+        </p>
+      )}
+      {totalPotential >= 10_000 && (
+        <p className="next-action__potential">
+          今の条件で見込める年間節税・お得ポテンシャル：
+          <strong className="num">最大 約{yen(totalPotential)}円 / 年</strong>
+          <a href="/hikaku/fp/" className="next-action__fp-link">無料FP相談で最適化</a>
+        </p>
+      )}
+      {totalPotential >= 10_000 && (
+        <div className="next-action__banner">
+          <span>いまの条件で見込める年間節税・お得目安</span>
+          <strong className="num">最大 約 {yen(totalPotential)}円 / 年</strong>
+          <a href="/hikaku/fp/" className="next-action__fp-link">
+            <span>FPに無料で節税相談</span>
+            <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        </div>
+      )}
       <ul className="next-action__list">
         {items.map((item) => (
           <li key={item.id} className="next-action__item">

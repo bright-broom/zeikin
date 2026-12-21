@@ -5,6 +5,7 @@ import {
   calculateCryptoTax,
   calculateGiftTax,
   calculateHousingLoanCredit,
+  calculateIdecoTaxSaving,
   calculateInheritanceTax,
   calculateInvestmentTax,
   calculateMedicalDeduction,
@@ -13,6 +14,7 @@ import {
   calculateRegistrationTax,
   calculateRetirementTax,
   calculateStampDuty,
+  calculateTaxCardPay,
 } from './calculators';
 
 describe('各種税金の計算ロジック（calculators.ts）', () => {
@@ -122,5 +124,21 @@ describe('各種税金の計算ロジック（calculators.ts）', () => {
     expect(res.deductionAmount).toBe(150_000);
     expect(res.residentTaxReduction).toBe(15_000);
     expect(res.totalBenefit).toBe(res.incomeTaxRefund + res.residentTaxReduction);
+  });
+
+  it('iDeCo節税：35歳・課税所得300万円・月2.3万円で25年間の累計節税が正しい', () => {
+    const res = calculateIdecoTaxSaving(35, 3_000_000, 23_000);
+    expect(res.yearsUntil60).toBe(25);
+    expect(res.annualContribution).toBe(276_000);
+    expect(res.annualTaxSaving).toBeGreaterThan(50_000);
+    expect(res.totalTaxSaving).toBe(res.annualTaxSaving * 25);
+  });
+
+  it('税金クレカ納付：10万円を還元率1.5%で払うと手数料990円・ポイント1,500円で+510円お得', () => {
+    const res = calculateTaxCardPay(100_000, 1.5);
+    expect(res.fee).toBe(990);
+    expect(res.pointsEarned).toBe(1_500);
+    expect(res.netGain).toBe(510);
+    expect(res.isProfitable).toBe(true);
   });
 });

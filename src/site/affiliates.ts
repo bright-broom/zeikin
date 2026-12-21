@@ -4,7 +4,7 @@
  * 景品表示法（ステマ規制）に従い、表示箇所には必ず「PR」表記と rel="sponsored noopener noreferrer" を付与する。
  */
 
-export type AffiliateContext = 'salary' | 'freelance' | 'furusato' | 'asset' | 'housing' | 'crypto' | 'global-en';
+export type AffiliateContext = 'salary' | 'freelance' | 'furusato' | 'asset' | 'housing' | 'crypto' | 'card' | 'fp' | 'global-en';
 
 export interface AffiliateOffer {
   id: string;
@@ -32,6 +32,11 @@ export const AFF_URLS = {
   rakutenSec: env('VITE_AFF_RAKUTEN_SEC_URL', 'https://www.rakuten-sec.co.jp/'),
   monexSec: env('VITE_AFF_MONEX_SEC_URL', 'https://www.monex.co.jp/'),
   bizreach: env('VITE_AFF_CAREER_URL', 'https://www.bizreach.jp/'),
+  recruitDirect: env('VITE_AFF_RECRUIT_DIRECT_URL', 'https://directscout.recruit.co.jp/'),
+  doda: env('VITE_AFF_DODA_URL', 'https://doda.jp/'),
+  fpConsult: env('VITE_AFF_FP_URL', 'https://www.hokennomadoguchi.com/'),
+  sbiShinsei: env('VITE_AFF_SBI_SHINSEI_URL', 'https://www.sbishinseibank.co.jp/retail/housing/'),
+  auJibun: env('VITE_AFF_AU_JIBUN_URL', 'https://www.jibunbank.co.jp/products/homeloan/'),
   freee: env('VITE_AFF_FREEE_URL', 'https://www.freee.co.jp/'),
   moneyForward: env('VITE_AFF_MF_URL', 'https://biz.moneyforward.com/tax_return/'),
   yayoi: env('VITE_AFF_YAYOI_URL', 'https://www.yayoi-kk.co.jp/'),
@@ -42,6 +47,8 @@ export const AFF_URLS = {
   cryptoTax: env('VITE_AFF_CRYPTO_TAX_URL', 'https://www.cryptact.com/'),
   cryptoExchange: env('VITE_AFF_CRYPTO_EXCHANGE_URL', 'https://coin.z.com/jp/'),
   carInsurance: env('VITE_AFF_CAR_INSURANCE_URL', 'https://www.insweb.co.jp/'),
+  bizCard: env('VITE_AFF_BIZ_CARD_URL', 'https://www.smbc-card.com/hojin/'),
+  highRewardCard: env('VITE_AFF_REWARD_CARD_URL', 'https://www.rakuten-card.co.jp/'),
   wise: env('VITE_AFF_WISE_URL', 'https://wise.com/'),
   japanJobs: env('VITE_AFF_JAPAN_JOBS_URL', 'https://www.tokyodev.com/'),
 } as const;
@@ -169,6 +176,42 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
       summary: '入出金・送金手数料を抑えて取引できる金融庁登録済みの主要取引所。',
       cta: '口座の詳細を見る',
       url: env('VITE_AFF_CRYPTO_EXCHANGE_URL', 'https://coin.z.com/jp/'),
+    },
+  ],
+  card: [
+    {
+      id: 'biz-card-smbc',
+      tag: 'ビジネスカード',
+      title: '個人事業主・法人向け 年会費永年無料カード',
+      summary: '税金納付・経費決済を分けて管理し、会計ソフト連携とポイント還元を両立。',
+      cta: '詳細を見る',
+      url: env('VITE_AFF_BIZ_CARD_URL', 'https://www.smbc-card.com/hojin/'),
+    },
+    {
+      id: 'high-reward-card',
+      tag: '高還元カード',
+      title: '税金・固定費の支払いでポイントが貯まるカード',
+      summary: '毎月の生活費・国税・住民税の支払いで還元率を高める定番カード。',
+      cta: '還元率を確認',
+      url: env('VITE_AFF_REWARD_CARD_URL', 'https://www.rakuten-card.co.jp/'),
+    },
+  ],
+  fp: [
+    {
+      id: 'fp-free-consult',
+      tag: '無料FP相談',
+      title: '節税・保険・老後資金をFPに何度でも無料相談',
+      summary: 'iDeCo・新NISA・住宅ローン・生命保険の見直しをプロのFPが個別に試算。',
+      cta: '無料相談を予約',
+      url: env('VITE_AFF_FP_CONSULT_URL', 'https://fp-moneydoctor.com/'),
+    },
+    {
+      id: 'fp-broker',
+      tag: 'iDeCo・新NISA',
+      title: 'ネット証券で非課税枠を最大限に活用',
+      summary: '手数料無料の主要ネット証券で掛金全額控除と非課税運用を開始。',
+      cta: 'SBI証券を見る',
+      url: env('VITE_AFF_BROKER_URL', 'https://www.sbisec.co.jp/'),
     },
   ],
   'global-en': [
