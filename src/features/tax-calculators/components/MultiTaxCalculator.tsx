@@ -28,12 +28,14 @@ import {
   ShoppingBag,
   TrendingUp,
 } from 'lucide-react';
+import { calculatePay, MAN } from '@domain/tax';
 import {
   calculateCarTax,
   calculateConsumptionTax,
   calculateCryptoTax,
   calculateGiftTax,
   calculateHousingLoanCredit,
+  calculateIdecoTaxSaving,
   calculateInheritanceTax,
   calculateInvestmentTax,
   calculateMedicalDeduction,
@@ -42,7 +44,9 @@ import {
   calculateRegistrationTax,
   calculateRetirementTax,
   calculateStampDuty,
+  calculateTaxCardPay,
   ENGINE_BAND_LABELS,
+  IDECO_MAX_MONTHLY,
 } from '@domain/taxes';
 import { AFF_URLS } from '../../../site/affiliates';
 import type {
@@ -52,6 +56,7 @@ import type {
   EngineBand,
   GiftTaxType,
   HousingType,
+  IdecoOccupation,
   StampDocType,
   TaxToolId,
 } from '@domain/taxes';
@@ -77,6 +82,9 @@ const TOOL_LINKS: { id: TaxToolId; label: string; href: string; Icon: typeof Sho
   { id: 'crypto', label: '仮想通貨', href: '/tedori/crypto-tax/', Icon: Coins },
   { id: 'medical', label: '医療費控除', href: '/tedori/iryouhi-koujo/', Icon: FileSignature },
   { id: 'filing-check', label: '確定申告判定', href: '/tedori/kakutei-shinkoku/', Icon: Check },
+  { id: 'ideco', label: 'iDeCo節税', href: '/tedori/ideco/', Icon: TrendingUp },
+  { id: 'tenshoku', label: '転職手取りアップ', href: '/tedori/tenshoku/', Icon: Briefcase },
+  { id: 'card-pay', label: 'クレカ納付', href: '/tedori/tax-card-pay/', Icon: Coins },
 ];
 
 const ToolSwitcher = ({ active }: { active: TaxToolId }) => (
@@ -1654,6 +1662,293 @@ const TaxFilingCheckerTool = () => {
   );
 };
 
+/* ───────── 15. iDeCo 60歳までの累計節税シミュレーター ───────── */
+
+const IdecoTool = () => {
+  const ageId = useId();
+  const incId = useId();
+  const [age, setAge] = useState('35');
+  const [taxableMan, setTaxableMan] = useState('300');
+  const [occ, setOcc] = useState<IdecoOccupation>('employee');
+
+  const monthly = IDECO_MAX_MONTHLY[occ];
+  const res = useMemo(
+    () => calculateIdecoTaxSaving(Number(age) || 35, (Number(taxableMan) || 0) * 10_000, monthly),
+    [age, taxableMan, monthly],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="iDeCoの条件">
+        <div className="field">
+          <span className="field__label">職業区分（月額上限）</span>
+          <ToggleButtonGroup
+            className="period period--full"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={new Set([occ])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next === 'employee' || next === 'civil' || next === 'freelance') setOcc(next);
+            }}
+          >
+            <ToggleButton id="employee">会社員（2.3万）</ToggleButton>
+            <ToggleButton id="freelance">自営業（6.8万）</ToggleButton>
+          </ToggleButtonGroup>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={ageId}>現在の年齢</label>
+          <div className="amount">
+            <input id={ageId} className="amount__input" inputMode="numeric" value={age} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setAge(v); }} />
+            <span className="amount__unit">歳</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([age])}
+            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setAge(String(next)); }}
+            aria-label="年齢の候補"
+          >
+            {[25, 30, 35, 40, 45, 50].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">{v}歳</ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={incId}>課税所得の目安（年収500万なら約230万円）</label>
+          <div className="amount">
+            <input id={incId} className="amount__input" inputMode="numeric" value={taxableMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setTaxableMan(v); }} />
+            <span className="amount__unit">万円</span>
+          </div>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="iDeCo節税額の計算結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>iDeCo 60歳までの累計節税額</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">60歳までの確定節税メリット（{res.yearsUntil60}年間）</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.totalTaxSaving)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              毎年 <span className="num">{yen(res.annualTaxSaving)}円</span> 節税（実質利回り{' '}
+              <span className="num">{res.marginalRate.toFixed(1)}%</span> 相当）
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row"><dt>毎月の掛金（年額）</dt><dd className="num">{yen(res.monthlyContribution)}円（年{yen(res.annualContribution)}円）</dd></div>
+          <div className="row"><dt>60歳までの累計積立元本</dt><dd className="num">{yen(res.totalContribution)}円</dd></div>
+          <div className="row row--total"><dt>累計節税額（所得控除のみ）</dt><dd className="num">{yen(res.totalTaxSaving)}円</dd></div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
+/* ───────── 16. 転職・昇給の手取りアップシミュレーター ───────── */
+
+const TenshokuTool = () => {
+  const curId = useId();
+  const [currentMan, setCurrentMan] = useState('500');
+  const [raiseMan, setRaiseMan] = useState('100');
+
+  const res = useMemo(() => {
+    const cur = Math.max(100, Number(currentMan) || 500);
+    const inc = Math.max(0, Number(raiseMan) || 0);
+    const calc = (man: number) =>
+      calculatePay({
+        monthlySalary: Math.floor((man * MAN) / 12),
+        annualBonus: 0,
+        prefecture: '東京都',
+        hasSocialInsurance: true,
+        isCareInsured: false,
+      }).employee;
+    const before = calc(cur);
+    const after = calc(cur + inc);
+    const annualGain = after.takeHome.annual - before.takeHome.annual;
+    const monthlyGain = after.takeHome.monthly - before.takeHome.monthly;
+    return { cur, next: cur + inc, before, after, annualGain, monthlyGain, tenYearGain: annualGain * 10 };
+  }, [currentMan, raiseMan]);
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="転職・昇給の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={curId}>現在の年収</label>
+          <div className="amount amount--large">
+            <input id={curId} className="amount__input" inputMode="numeric" value={currentMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setCurrentMan(v); }} />
+            <span className="amount__unit">万円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([currentMan])}
+            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setCurrentMan(String(next)); }}
+            aria-label="現在年収の候補"
+          >
+            {[350, 400, 500, 600, 700, 800, 1000].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">{v}万</ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+
+        <div className="field">
+          <span className="field__label">転職・昇給による年収アップ額</span>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={new Set([raiseMan])}
+            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setRaiseMan(String(next)); }}
+            aria-label="昇給額の候補"
+          >
+            {[50, 100, 150, 200, 300, 500].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">+{v}万</ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="転職後の手取り増加シミュレーション">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <Briefcase size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>年収 {res.cur}万 → {res.next}万円の手取り差</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">10年間で増える手取り累計</p>
+            <p className="net__amount" aria-live="polite">
+              +{yen(res.tenYearGain)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              年間 <span className="num">+{yen(res.annualGain)}円</span>（毎月{' '}
+              <span className="num">+{yen(res.monthlyGain)}円</span> アップ）
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row"><dt>現在（年収{res.cur}万円）の年間手取り</dt><dd className="num">{yen(res.before.takeHome.annual)}円</dd></div>
+          <div className="row"><dt>転職後（年収{res.next}万円）の年間手取り</dt><dd className="num">{yen(res.after.takeHome.annual)}円</dd></div>
+          <div className="row row--total"><dt>年間の手取り増加額</dt><dd className="num">+{yen(res.annualGain)}円</dd></div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
+/* ───────── 17. 税金クレカ納付 損益分岐点シミュレーター ───────── */
+
+const CardPayTool = () => {
+  const taxId = useId();
+  const [taxMan, setTaxMan] = useState('30');
+  const [rateStr, setRateStr] = useState('1.5');
+
+  const res = useMemo(
+    () => calculateTaxCardPay((Number(taxMan) || 0) * 10_000, Number(rateStr) || 0),
+    [taxMan, rateStr],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="税金クレカ納付の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={taxId}>
+            納付する税額（所得税・消費税・法人税など）
+          </label>
+          <div className="amount amount--large">
+            <input
+              id={taxId}
+              className="amount__input"
+              inputMode="numeric"
+              value={taxMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setTaxMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([taxMan])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setTaxMan(String(next));
+            }}
+            aria-label="納税額の候補"
+          >
+            {[5, 10, 30, 50, 100, 300].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">
+                {v}万
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+
+        <div className="field">
+          <span className="field__label">クレジットカードのポイント還元率</span>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={new Set([rateStr])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setRateStr(String(next));
+            }}
+            aria-label="還元率の候補"
+          >
+            {['0.5', '1.0', '1.2', '1.5', '2.0'].map((r) => (
+              <ToggleButton key={r} id={r} className="preset">
+                {r}%
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+          <p className="field__hint">国税の決済手数料は1万円ごとに99円（約0.99%）です。</p>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="税金クレカ納付の損益結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <Coins size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>{res.isProfitable ? 'クレカ納付でお得' : '手数料が上回ります'}</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">ポイント − 決済手数料（純損益）</p>
+            <p className="net__amount" aria-live="polite">
+              {res.netGain >= 0 ? `+${yen(res.netGain)}` : yen(res.netGain)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              損益分岐の還元率 <span className="num">{res.breakEvenRatePct.toFixed(2)}%</span>
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row"><dt>獲得ポイント目安（{rateStr}%）</dt><dd className="num">+{yen(res.pointsEarned)}円</dd></div>
+          <div className="row"><dt>国税クレカ決済手数料</dt><dd className="num">−{yen(res.fee)}円</dd></div>
+          <div className="row row--total"><dt>差引メリット</dt><dd className="num">{res.netGain >= 0 ? `+${yen(res.netGain)}` : yen(res.netGain)}円</dd></div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
 const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; href: string }> = {
   shohizei: { tag: 'インボイス・確定申告', text: '消費税申告・2割特例を自動計算するクラウド会計', cta: 'freee会計を見る', href: AFF_URLS.freee },
   zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', href: AFF_URLS.inheritance },
@@ -1669,6 +1964,9 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; href:
   crypto: { tag: '損益計算を自動化', text: '取引所・DeFi履歴から確定申告用の損益を自動算出', cta: 'クリプタクトを見る', href: AFF_URLS.cryptoTax },
   medical: { tag: '確定申告を簡単に', text: 'スマホから医療費控除・e-Taxを簡単に作成できるクラウド会計', cta: 'freee会計を見る', href: AFF_URLS.freee },
   'filing-check': { tag: '確定申告・青色65万', text: '質問に答えるだけで確定申告書を自動作成・e-Tax提出', cta: 'freee会計を無料で試す', href: AFF_URLS.freee },
+  ideco: { tag: 'iDeCo運営管理手数料0円', text: '商品数・手数料で選ばれる主要ネット証券でiDeCoを始める', cta: 'SBI証券を見る', href: AFF_URLS.sbiSec },
+  tenshoku: { tag: 'ハイクラス年収査定', text: '登録するだけで企業・ヘッドハンターから年収スカウトが届く', cta: 'ビズリーチを見る', href: AFF_URLS.bizreach },
+  'card-pay': { tag: '高還元ビジネスカード', text: '税金納付・経費決済で還元率を高め、会計連携も自動化', cta: 'カード詳細を見る', href: AFF_URLS.bizCard },
 };
 
 export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
@@ -1690,6 +1988,9 @@ export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
       {tool === 'crypto' && <CryptoTaxTool />}
       {tool === 'medical' && <MedicalTool />}
       {tool === 'filing-check' && <TaxFilingCheckerTool />}
+      {tool === 'ideco' && <IdecoTool />}
+      {tool === 'tenshoku' && <TenshokuTool />}
+      {tool === 'card-pay' && <CardPayTool />}
       <aside className="tool-pr" aria-label="関連サービス（PR）">
         <div className="tool-pr__body">
           <span className="affiliate__pr">PR</span>

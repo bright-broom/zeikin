@@ -76,6 +76,8 @@ import {
   FUTSUCHOSHU_PATH,
   GEKKYU_LIST,
   gekkyuPath,
+  HIKAKU_CARD_PATH,
+  HIKAKU_FP_PATH,
   HIKAKU_FURUSATO_PATH,
   HIKAKU_HUB_PATH,
   HIKAKU_KAIKEI_PATH,
@@ -83,6 +85,7 @@ import {
   HOUJINKA_PATH,
   HOUSING_LOAN_PATH,
   HUB_PATH,
+  IDECO_PATH,
   IRYOUHI_PATH,
   KABE_PATH,
   KAKUTEI_PATH,
@@ -100,10 +103,12 @@ import {
   SHINSOTSU_PATH,
   SUPPORT_PATH,
   TAISHOKUKIN_PATH,
+  TAX_CARD_PAY_PATH,
   TAXES_PATH,
   taxDetailPath,
   TEDORI_LIST,
   tedoriPath,
+  TENSHOKU_PATH,
   TOUSHI_PATH,
   VI_HOME_PATH,
   ZH_HOME_PATH,
@@ -1512,6 +1517,24 @@ const homePage = (): PageSpec => {
               <a href={KAKUTEI_PATH}>
                 <FileCheck2 size={15} strokeWidth={1.75} aria-hidden="true" />
                 <span>確定申告30秒判定</span>
+              </a>
+            </li>
+            <li>
+              <a href={IDECO_PATH}>
+                <TrendingUp size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>iDeCo累計節税</span>
+              </a>
+            </li>
+            <li>
+              <a href={TENSHOKU_PATH}>
+                <Briefcase size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>転職手取りアップ</span>
+              </a>
+            </li>
+            <li>
+              <a href={TAX_CARD_PAY_PATH}>
+                <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>税金クレカ納付損益</span>
               </a>
             </li>
           </ul>
@@ -3557,11 +3580,169 @@ const hikakuHubPage = (): PageSpec => {
               { href: HIKAKU_SHOKEN_PATH, label: 'iDeCo・新NISAおすすめネット証券3社比較' },
               { href: HOUSING_LOAN_PATH, label: '住宅ローン控除シミュレーター＆金利比較' },
               { href: CRYPTO_TAX_PATH, label: '仮想通貨（暗号資産）税金計算＆損益ツール' },
+              { href: HIKAKU_CARD_PATH, label: '税金納付・ビジネスカード比較（高還元）' },
+              { href: HIKAKU_FP_PATH, label: '無料FP相談比較（節税・保険・老後資金）' },
             ]}
           />
         </Section>
         <AffiliateSection context="salary" />
         <AffiliateSection context="freelance" heading="フリーランス・法人化向け（PR）" />
+      </article>
+    ),
+  };
+};
+
+const idecoPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: 'iDeCo累計節税シミュレーター', path: IDECO_PATH },
+  ];
+  return {
+    path: IDECO_PATH,
+    title: `iDeCo（イデコ）節税シミュレーター｜60歳までの累計節税額を計算（${YEAR}）｜${SITE_NAME}`,
+    description: `現在の年齢・課税所得・毎月の掛金から、iDeCo（個人型確定拠出年金）で毎年戻る所得税・住民税と60歳までの累計節税額を即計算（${YEAR}）。`,
+    jsonLd: [breadcrumbLd(crumbs), toolAppLd('ZEIKIN iDeCo節税シミュレーター', IDECO_PATH, 'iDeCoの年間・60歳までの累計節税額を計算します。')],
+    priority: 0.9,
+    tool: 'ideco',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`iDeCo（イデコ）60歳までの累計節税シミュレーター（${YEAR}）`}>
+          <p className="intro__lead">
+            iDeCoの掛金は全額所得控除となり、所得税と住民税が毎年軽減されます。年齢・所得・掛金から累計節税額を即試算します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <AffiliateSection context="fp" heading="iDeCo・老後資金づくりに役立つサービス（PR）" />
+      </article>
+    ),
+  };
+};
+
+const tenshokuPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '転職で年収が上がると手取りはいくら増えるか', path: TENSHOKU_PATH },
+  ];
+  return {
+    path: TENSHOKU_PATH,
+    title: `転職で年収アップしたら手取りはいくら増える？10年累計差額シミュレーター（${YEAR}）｜${SITE_NAME}`,
+    description: `現在の年収と転職後の希望年収を入れるだけで、毎月の手取り増額・年間の手取り増額・10年間で貯まる差額を即計算（${YEAR}）。`,
+    jsonLd: [breadcrumbLd(crumbs), toolAppLd('ZEIKIN 転職手取りアップ計算機', TENSHOKU_PATH, '転職前後の年収から手取り増加額と10年累計差額を計算します。')],
+    priority: 0.9,
+    tool: 'tenshoku',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`転職で年収が上がると手取りはいくら増える？（${YEAR}）`}>
+          <p className="intro__lead">
+            年収が50万・100万円上がると税金と社会保険料を引かれたあとの「本当の手取り増」と10年累計差額がいくらになるかを即計算します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <AffiliateSection context="salary" heading="年収アップ・市場価値診断に役立つサービス（PR）" />
+      </article>
+    ),
+  };
+};
+
+const taxCardPayPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '税金クレカ納付 損益計算', path: TAX_CARD_PAY_PATH },
+  ];
+  return {
+    path: TAX_CARD_PAY_PATH,
+    title: `税金のクレジットカード納付はお得？手数料とポイント損益分岐点シミュレーター（${YEAR}）｜${SITE_NAME}`,
+    description: `所得税・消費税・法人税をクレジットカード納付したときの決済手数料（1万円ごと99円）と獲得ポイントの差引損益を即計算（${YEAR}）。`,
+    jsonLd: [breadcrumbLd(crumbs), toolAppLd('ZEIKIN 税金クレカ納付シミュレーター', TAX_CARD_PAY_PATH, '税金クレジットカード納付の手数料とポイント還元差額を計算します。')],
+    priority: 0.9,
+    tool: 'card-pay',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`税金クレジットカード納付 損益分岐点シミュレーター（${YEAR}）`}>
+          <p className="intro__lead">
+            国税のクレジットカード納付は決済手数料（約0.99%）がかかります。還元率が手数料を上回るかを金額別に即判定します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <AffiliateSection context="card" heading="税金納付・経費決済に強いカード（PR）" />
+      </article>
+    ),
+  };
+};
+
+const hikakuCardPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'サービス比較まとめ', path: HIKAKU_HUB_PATH },
+    { name: 'ビジネスカード・高還元カード比較', path: HIKAKU_CARD_PATH },
+  ];
+  return {
+    path: HIKAKU_CARD_PATH,
+    title: `税金納付・経費決済におすすめのビジネスカード・高還元カード比較（${YEAR}）｜${SITE_NAME}`,
+    description: `個人事業主・法人・会社員の税金納付や経費決済でポイント還元と経理効率化を両立するクレジットカードを比較（${YEAR}・PR）。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`税金納付・経費決済向けカード比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            確定申告の経費仕分けを自動化しつつ、税金や事業費の支払いで還元率を高めるカードを整理しています。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <AffiliateSection context="card" heading="おすすめカード一覧（PR）" />
+        <p>
+          <a href={TAX_CARD_PAY_PATH}>税金クレカ納付の損益分岐点シミュレーターで計算する</a>
+        </p>
+      </article>
+    ),
+  };
+};
+
+const hikakuFpPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'サービス比較まとめ', path: HIKAKU_HUB_PATH },
+    { name: '無料FP相談比較', path: HIKAKU_FP_PATH },
+  ];
+  return {
+    path: HIKAKU_FP_PATH,
+    title: `節税・老後資金・住宅ローン・保険の無料FP相談比較（${YEAR}）｜${SITE_NAME}`,
+    description: `iDeCo・新NISA・ふるさと納税・住宅ローン・生命保険の見直しをファイナンシャルプランナー（FP）に無料相談できるサービスを比較（${YEAR}・PR）。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`節税・資産形成の無料FP相談比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            手取りを増やすための税金対策・iDeCo/新NISA・住宅ローン・生命保険の見直しを、個別の家計に合わせて無料でシミュレーションできます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <AffiliateSection context="fp" heading="無料FP相談・資産形成サービス（PR）" />
       </article>
     ),
   };
@@ -4173,6 +4354,9 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   cryptoTaxPage(),
   iryouhiPage(),
   kakuteiPage(),
+  idecoPage(),
+  tenshokuPage(),
+  taxCardPayPage(),
   houjinkaPage(),
   freelanceHubPage(),
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
@@ -4182,6 +4366,8 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   hikakuKaikeiPage(),
   hikakuFurusatoPage(),
   hikakuShokenPage(),
+  hikakuCardPage(),
+  hikakuFpPage(),
   textPage(
     METHOD_PATH,
     '計算の方法と出典',

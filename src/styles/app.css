@@ -2493,6 +2493,30 @@ a.masthead__name {
   flex: none;
 }
 
+.next-action__banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+  margin: 0 0 0.85rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--ai);
+  border-radius: var(--radius);
+  background: var(--ai-tint);
+  font-size: var(--fs-s);
+}
+
+.next-action__banner strong {
+  color: var(--ai);
+  font-size: var(--fs-l);
+}
+
+.next-action__banner-link {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
 .next-action__list {
   display: grid;
   gap: 0.75rem;
