@@ -4,7 +4,9 @@ import {
   calculateConsumptionTax,
   calculateGiftTax,
   calculateInheritanceTax,
+  calculateInvestmentTax,
   calculatePropertyTax,
+  calculateRetirementTax,
   calculateStampDuty,
 } from './calculators';
 
@@ -68,5 +70,20 @@ describe('各種税金の計算ロジック（calculators.ts）', () => {
     // 都市計画税: 土地600万×0.3%=18,000 + 建物1,000万×0.3%=30,000 = 48,000円
     expect(res.cityPlanningTax).toBe(48_000);
     expect(res.totalAnnualTax).toBe(160_000);
+  });
+
+  it('退職金：勤続25年（控除1,150万円）で2,000万円受取時の税額と手取りが正しい', () => {
+    const res = calculateRetirementTax(20_000_000, 25);
+    expect(res.deduction).toBe(11_500_000);
+    expect(res.taxableRetirementIncome).toBe(4_250_000);
+    expect(res.totalTax).toBeGreaterThan(0);
+    expect(res.takeHome + res.totalTax).toBe(20_000_000);
+  });
+
+  it('株式・新NISA：利益100万円の課税口座税額（20.315%）とNISA節税額が正しい', () => {
+    const res = calculateInvestmentTax(1_000_000);
+    expect(res.taxableAccountTax).toBe(203_150);
+    expect(res.nisaTaxSaved).toBe(203_150);
+    expect(res.taxableAccountNet).toBe(796_850);
   });
 });

@@ -9,7 +9,9 @@ export type TaxToolId =
   | 'sozokuzei'
   | 'inshizei'
   | 'jidoshazei-shubetsuwari'
-  | 'koteishisanzei';
+  | 'koteishisanzei'
+  | 'taishokukin'
+  | 'toushi';
 
 /* ───────── 1. 消費税 ───────── */
 
@@ -440,5 +442,94 @@ export const calculatePropertyTax = (input: PropertyTaxInput): PropertyTaxResult
     cityPlanningTax,
     totalAnnualTax,
     quarterlyInstallment: Math.round(totalAnnualTax / 4),
+  };
+};
+
+/* ───────── 7. 退職金の手取り・退職所得控除 ───────── */
+
+export interface RetirementTaxResult {
+  amount: number;
+  years: number;
+  deduction: number;
+  taxableRetirementIncome: number;
+  incomeTax: number;
+  residentTax: number;
+  totalTax: number;
+  takeHome: number;
+}
+
+const RETIREMENT_INCOME_BRACKETS: readonly [number, number, number][] = [
+  [1_949_000, 0.05, 0],
+  [3_299_000, 0.1, 97_500],
+  [6_949_000, 0.2, 427_500],
+  [8_999_000, 0.23, 636_000],
+  [17_999_000, 0.33, 1_536_000],
+  [39_999_000, 0.4, 2_796_000],
+  [Infinity, 0.45, 4_796_000],
+];
+
+export const calculateRetirementTax = (
+  amount: number,
+  years: number,
+  isOfficerShort = false,
+): RetirementTaxResult => {
+  const safeAmount = Math.max(0, Math.floor(amount));
+  const safeYears = Math.max(1, Math.min(60, Math.floor(years)));
+  const deduction =
+    safeYears <= 20
+      ? Math.max(800_000, 400_000 * safeYears)
+      : 8_000_000 + 700_000 * (safeYears - 20);
+  const excess = Math.max(0, safeAmount - deduction);
+  // 勤続5年以下の特定役員退職手当等は1/2課税なし、一般は1/2（千円未満切捨て）
+  const rawTaxable = isOfficerShort && safeYears <= 5 ? excess : Math.floor(excess / 2);
+  const taxableRetirementIncome = Math.floor(rawTaxable / 1000) * 1000;
+
+  let incomeTax = 0;
+  if (taxableRetirementIncome > 0) {
+    const [, rate, quickDed] = RETIREMENT_INCOME_BRACKETS.find(([limit]) => taxableRetirementIncome <= limit)!;
+    const base = Math.max(0, taxableRetirementIncome * rate - quickDed);
+    incomeTax = Math.floor(base * 1.021);
+  }
+  const residentTax = Math.floor(taxableRetirementIncome * 0.1 / 100) * 100;
+  const totalTax = incomeTax + residentTax;
+
+  return {
+    amount: safeAmount,
+    years: safeYears,
+    deduction,
+    taxableRetirementIncome,
+    incomeTax,
+    residentTax,
+    totalTax,
+    takeHome: Math.max(0, safeAmount - totalTax),
+  };
+};
+
+/* ───────── 8. 株式・投信・新NISA 節税シミュレーター ───────── */
+
+export interface InvestmentTaxResult {
+  profit: number;
+  taxableAccountTax: number;
+  incomeTaxPart: number;
+  residentTaxPart: number;
+  taxableAccountNet: number;
+  nisaNet: number;
+  nisaTaxSaved: number;
+}
+
+export const calculateInvestmentTax = (profit: number): InvestmentTaxResult => {
+  const safeProfit = Math.max(0, Math.floor(profit));
+  // 申告分離課税 20.315%（所得税・復興特別所得税 15.315% ＋ 住民税 5%）
+  const incomeTaxPart = Math.floor(safeProfit * 0.15315);
+  const residentTaxPart = Math.floor(safeProfit * 0.05);
+  const taxableAccountTax = incomeTaxPart + residentTaxPart;
+  return {
+    profit: safeProfit,
+    taxableAccountTax,
+    incomeTaxPart,
+    residentTaxPart,
+    taxableAccountNet: safeProfit - taxableAccountTax,
+    nisaNet: safeProfit,
+    nisaTaxSaved: taxableAccountTax,
   };
 };
