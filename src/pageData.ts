@@ -14,6 +14,9 @@ export type PageData =
   | {
       kind: 'tax-tool';
       tool: TaxToolId;
+    }
+  | {
+      kind: 'tax-diagnosis';
     };
 
 export const PAGE_DATA_ATTR = 'data-page';
