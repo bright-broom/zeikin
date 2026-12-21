@@ -6,7 +6,7 @@ import { MultiTaxCalculator } from '@features/tax-calculators';
 import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { TextSources } from './site/content';
-import { absoluteUrl, ADSENSE_CLIENT, APP_STORE_ID, CF_ANALYTICS_TOKEN, GA4_ID, SITE_NAME, SITE_URL } from './site/config';
+import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, CF_ANALYTICS_TOKEN, GA4_ID, SITE_NAME, SITE_URL } from './site/config';
 import type { PageData } from './pageData';
 
 /*
@@ -108,6 +108,12 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
         : []),
       ...(GA4_ID
         ? [`<script async src="https://www.googletagmanager.com/gtag/js?id=${escapeAttr(GA4_ID)}"></script>`]
+        : []),
+      // gtag('config') と AdSense 明示スロットの push、PR クリック計測（public/zk.js）
+      ...(GA4_ID || (ADSENSE_CLIENT && ADSENSE_SLOT)
+        ? [
+            `<script defer src="/zk.js"${GA4_ID ? ` data-ga4="${escapeAttr(GA4_ID)}"` : ''}${ADSENSE_CLIENT && ADSENSE_SLOT ? ' data-ads="1"' : ''}></script>`,
+          ]
         : []),
       ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
     ].join('\n    ');

@@ -25,7 +25,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
-import type { Prefecture, TaxCalculationResult } from '@domain/tax';
+import type { Prefecture, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import {
   AUTHORITY_LABELS,
   calculateCarTax,
@@ -74,6 +74,7 @@ import {
   freelanceNenshoPath,
   FUKUGYO_PATH,
   FURUSATO_PATH,
+  furusatoNenshuPath,
   FUTSUCHOSHU_PATH,
   GEKKYU_LIST,
   gekkyuPath,
@@ -426,6 +427,7 @@ const AffiliateSection = ({ context, heading }: { context: AffiliateContext; hea
             <p className="affiliate__summary">{offer.summary}</p>
             <a
               href={offer.url}
+              data-offer={offer.id}
               className="affiliate__cta"
               target="_blank"
               rel="sponsored noopener noreferrer"
@@ -1334,6 +1336,34 @@ const futsuchoshuPage = (): PageSpec => {
 
 /* ───────── ふるさと納税の上限と手取り ───────── */
 
+/** ふるさと納税ポータル（比較表・年収別上限ページで共通） */
+const FURUSATO_PORTALS = [
+  {
+    name: '楽天ふるさと納税',
+    onestop: 'オンライン対応自治体多数',
+    strength: '普段の楽天アカウントで寄附でき、返礼品の種類が非常に豊富。',
+    url: AFF_URLS.rakutenFurusato,
+  },
+  {
+    name: 'さとふる',
+    onestop: 'アプリでオンライン完結',
+    strength: '配送状況の確認やワンストップ特例申請のわかりやすさに定評。',
+    url: AFF_URLS.satofull,
+  },
+  {
+    name: 'ふるなび',
+    onestop: 'オンライン対応',
+    strength: '家電・旅行体験・飲食系など高単価の返礼品や独自ポイントが充実。',
+    url: AFF_URLS.furunavi,
+  },
+  {
+    name: 'ふるさとチョイス',
+    onestop: 'オンライン対応',
+    strength: '掲載自治体数・返礼品数が国内最大級。災害支援寄附にも対応。',
+    url: AFF_URLS.furusatoChoice,
+  },
+];
+
 const furusatoPage = (): PageSpec => {
   const faqs: Faq[] = [
     {
@@ -1395,7 +1425,7 @@ const furusatoPage = (): PageSpec => {
                   return (
                     <tr key={m}>
                       <th scope="row">
-                        <a href={nenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
+                        <a href={furusatoNenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
                       </th>
                       <td className="num">{yen(single)}円</td>
                       <td className="num">{yen(couple)}円</td>
@@ -1411,6 +1441,161 @@ const furusatoPage = (): PageSpec => {
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── 年収別のふるさと納税上限 ───────── */
+
+const FURUSATO_PATTERNS: { label: string; overrides: Partial<TaxCalculationInput> }[] = [
+  { label: '独身・共働き（扶養なし）', overrides: {} },
+  { label: '独身＋iDeCo 月2.3万円', overrides: { deductions: { idecoMonthly: 23_000 } } },
+  { label: '夫婦（配偶者控除あり）', overrides: { spouse: { income: 0, elderly: false } } },
+  { label: '夫婦＋子2人（中学生以下）', overrides: { spouse: { income: 0, elderly: false }, dependents: { under16: 2 } } },
+  { label: '夫婦＋子1人（高校生）', overrides: { spouse: { income: 0, elderly: false }, dependents: { general: 1 } } },
+  {
+    label: '夫婦＋子2人（高校生＋大学生）',
+    overrides: { spouse: { income: 0, elderly: false }, dependents: { general: 1, specific: 1 } },
+  },
+];
+
+const furusatoNenshuPage = (man: number): PageSpec => {
+  const base = baseInput(Math.floor((man * MAN) / 12));
+  const rows = FURUSATO_PATTERNS.map((p) => ({ label: p.label, limit: furusatoLimitFor({ ...base, ...p.overrides }) }));
+  const single = rows[0].limit;
+  const couple = rows[2].limit;
+  /** 返礼品は寄附額の3割以下（総務省の基準）。上限いっぱいに寄附したときの返礼品の価値の目安 */
+  const gift = Math.floor((single * 0.3) / 100) * 100;
+  const path = furusatoNenshuPath(man);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'ふるさと納税の上限目安', path: FURUSATO_PATH },
+    { name: `年収${man}万円`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `年収${man}万円のふるさと納税の上限額はいくらですか`,
+      a: `東京都・40歳未満・賞与なしの会社員で、独身・共働きは${yen(single)}円、配偶者控除のある夫婦は${yen(couple)}円が目安です。上限までの寄附なら自己負担は2,000円で、残りは所得税と住民税から引かれます。`,
+    },
+    {
+      q: `${YEAR}分のふるさと納税はいつまでに寄附すればよいですか`,
+      a: `${YEAR}分の控除の対象は、${YEAR}1月1日から12月31日までに決済した寄附です。ワンストップ特例は寄附先が5自治体以内で確定申告をしない給与所得者が使え、申請書は寄附した翌年の1月10日必着です。`,
+    },
+    {
+      q: '上限額を超えて寄附するとどうなりますか',
+      a: '上限を超えた分は控除されず、そのまま自己負担になります。年収が見込みより下がる、iDeCoや医療費控除・住宅ローン控除が増えると上限も下がるため、上限の8〜9割程度にとどめると安全です。',
+    },
+  ];
+  const nearby = neighbors(NENSHU_LIST, man);
+  return {
+    path,
+    title: `年収${man}万円のふるさと納税上限額はいくら？家族構成別の早見表（${YEAR}）｜${SITE_NAME}`,
+    description: `年収${man}万円のふるさと納税の控除上限額は、独身・共働きで${yen(single)}円、配偶者控除ありの夫婦で${yen(couple)}円が目安（${YEAR}）。子ども・iDeCoありの場合と、主要4サイトの比較つき。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: {
+      ...defaultInputs(man),
+      extra: { ...DEFAULT_EXTRA, inputMode: 'annual' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`年収${man}万円のふるさと納税 上限額（${YEAR}）`}>
+          <p className="intro__lead">
+            年収{man}万円の会社員（独身・共働き）が自己負担2,000円で寄附できる上限の目安は
+            <strong className="num">{yen(single)}円</strong>
+            です。配偶者控除のある夫婦では{yen(couple)}円になります。
+            {gift > 2_000 && <>上限いっぱいに寄附すると、返礼品は最大でおよそ{yen(gift)}円相当（寄附額の3割）です。</>}
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`年収${man}万円の家族構成別 ふるさと納税上限目安`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京都・40歳未満・賞与なしの会社員。住宅ローン控除・医療費控除なし</caption>
+              <thead>
+                <tr>
+                  <th scope="col">家族構成</th>
+                  <th scope="col">上限目安</th>
+                  <th scope="col">返礼品の目安（3割）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">{r.label}</th>
+                    <td className="num">{yen(r.limit)}円</td>
+                    <td className="num">{yen(Math.floor((r.limit * 0.3) / 100) * 100)}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            16歳未満の子どもは扶養控除の対象ではないため、中学生以下の子がいても上限はほぼ変わりません。iDeCo・医療費控除・住宅ローン控除があると上限は下がります。賞与や控除を入れた正確な額は上の計算機で確かめられます。
+          </p>
+          <Premise />
+        </Section>
+        <Section title="寄附するサイトの比較（PR）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>どのサイトから寄附しても控除額は同じ</caption>
+              <thead>
+                <tr>
+                  <th scope="col">サイト名</th>
+                  <th scope="col">ワンストップ特例</th>
+                  <th scope="col">特徴</th>
+                  <th scope="col">公式サイト</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FURUSATO_PORTALS.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.onestop}</td>
+                    <td>{r.strength}</td>
+                    <td>
+                      <a
+                        href={r.url}
+                        data-offer={`furusato-nenshu-${r.name}`}
+                        className="affiliate__cta"
+                        target="_blank"
+                        rel="sponsored noopener noreferrer"
+                      >
+                        <span>公式を見る</span>
+                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            <a href={HIKAKU_FURUSATO_PATH}>ふるさと納税サイト4社の詳しい比較</a>
+          </p>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              ...nearby.map((m) => ({ href: furusatoNenshuPath(m), label: `年収${m}万円のふるさと納税上限` })),
+              { href: nenshuPath(man), label: `年収${man}万円の手取り` },
+              ...((FAMILY_NENSHU_LIST as readonly number[]).includes(man)
+                ? [{ href: familyNenshuPath(man), label: `年収${man}万円の手取りを家族構成別に比較` }]
+                : []),
+              { href: IDECO_PATH, label: 'iDeCoの節税額シミュレーター' },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限シミュレーター' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="furusato" heading="上限額の範囲で寄附できるサイト" />
       </article>
     ),
   };
@@ -4149,32 +4334,7 @@ const hikakuKaikeiPage = (): PageSpec => {
 };
 
 const hikakuFurusatoPage = (): PageSpec => {
-  const rows = [
-    {
-      name: '楽天ふるさと納税',
-      onestop: 'オンライン対応自治体多数',
-      strength: '普段の楽天アカウントで寄附でき、返礼品の種類が非常に豊富。',
-      url: AFF_URLS.rakutenFurusato,
-    },
-    {
-      name: 'さとふる',
-      onestop: 'アプリでオンライン完結',
-      strength: '配送状況の確認やワンストップ特例申請のわかりやすさに定評。',
-      url: AFF_URLS.satofull,
-    },
-    {
-      name: 'ふるなび',
-      onestop: 'オンライン対応',
-      strength: '家電・旅行体験・飲食系など高単価の返礼品や独自ポイントが充実。',
-      url: AFF_URLS.furunavi,
-    },
-    {
-      name: 'ふるさとチョイス',
-      onestop: 'オンライン対応',
-      strength: '掲載自治体数・返礼品数が国内最大級。災害支援寄附にも対応。',
-      url: AFF_URLS.furusatoChoice,
-    },
-  ];
+  const rows = FURUSATO_PORTALS;
   const crumbs = [
     { name: SITE_NAME, path: '/' },
     { name: 'ふるさと納税上限計算', path: FURUSATO_PATH },
@@ -4709,6 +4869,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   futsuchoshuPage(),
   furusatoPage(),
+  ...NENSHU_LIST.map(furusatoNenshuPage),
   hikakuHubPage(),
   hikakuKaikeiPage(),
   hikakuFurusatoPage(),

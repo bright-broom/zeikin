@@ -43,3 +43,17 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 
 - すべての紹介枠に「PR」表記を明示し、リンクには `rel="sponsored noopener noreferrer"` を付与しています。
 - 計算結果の中立性や見やすさを損なわないよう、計算機本体の中ではなく下部の関連セクションに配置しています。
+
+## 4. 計測（GA4）と広告スロットの初期化
+
+- `VITE_GA4_ID` または `VITE_ADSENSE_CLIENT`＋`VITE_ADSENSE_SLOT` を設定すると、全ページの head に `public/zk.js` が入る（CSP が inline script を禁止しているため自前ドメインの外部ファイル）。
+  - `gtag('config', <ID>)` を呼んで GA4 の計測を開始する（gtag.js を読むだけでは計測されない）。
+  - ページ内の AdSense 明示スロット（`ins.adsbygoogle`）を `adsbygoogle.push({})` で埋める。
+  - `rel` に `sponsored` を含むリンクのクリックを GA4 イベント `affiliate_click` として送る。パラメータは `offer_id`（`data-offer` 属性、なければリンク先ドメイン）・`link_domain`・`link_text`・`page_path`。
+- GA4 管理画面で `affiliate_click` を **キーイベント** に指定し、カスタムディメンション（イベントスコープ）に `offer_id`・`link_domain` を登録すると、「どのページのどの PR 枠が送客しているか」を探索レポートで確認できる。
+- 新しい PR リンクを追加するときは `data-offer="<案件ID>"` を付けると、ASP の成果と突き合わせやすい。
+
+## 5. 年収別ふるさと納税上限ページ（`/tedori/furusato/nenshu-{年収}man/`）
+
+- 年収200万〜2,000万円の27ページ。家族構成6パターンの上限目安・返礼品の目安（寄附額の3割）・ポータル4社比較（PR）を掲載。
+- 「年収○○万 ふるさと納税 上限」は10〜12月に検索が集中し、寄附額の数％が成果報酬になる高CVRキーワード。

@@ -189,6 +189,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
             <div className="next-action__actions">
               <a
                 href={item.href}
+                data-offer={`next-${item.id}`}
                 className="affiliate__cta"
                 target="_blank"
                 rel="sponsored noopener noreferrer"

@@ -1,0 +1,59 @@
+/*
+ * 計測と広告の初期化（CSP で inline script を禁止しているため、自前ドメインの外部ファイルにしている）。
+ *   data-ga4 : GA4 の測定 ID。gtag('config') を呼ばないと gtag.js を読んでも計測されない
+ *   data-ads : "1" のとき、ページ内の AdSense 明示スロット（ins.adsbygoogle）を埋める
+ * PR リンク（rel に sponsored を含む a）のクリックを GA4 の affiliate_click イベントとして送る。
+ */
+(function () {
+  var script = document.currentScript;
+  var ga4 = script && script.getAttribute('data-ga4');
+  var ads = script && script.getAttribute('data-ads') === '1';
+
+  window.dataLayer = window.dataLayer || [];
+  var gtag =
+    window.gtag ||
+    function () {
+      window.dataLayer.push(arguments);
+    };
+  window.gtag = gtag;
+
+  if (ga4) {
+    gtag('js', new Date());
+    gtag('config', ga4);
+  }
+
+  if (ads) {
+    var slots = document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])');
+    for (var i = 0; i < slots.length; i++) {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {
+        /* 広告が読めなくてもページは動かす */
+      }
+    }
+  }
+
+  document.addEventListener(
+    'click',
+    function (event) {
+      var target = event.target;
+      var link = target && target.closest ? target.closest('a[rel~="sponsored"]') : null;
+      if (!link) return;
+      var host = '';
+      try {
+        host = new URL(link.href).hostname;
+      } catch (e) {
+        host = '';
+      }
+      var holder = link.closest('[data-offer]');
+      gtag('event', 'affiliate_click', {
+        offer_id: link.getAttribute('data-offer') || (holder && holder.getAttribute('data-offer')) || host,
+        link_domain: host,
+        link_text: (link.textContent || '').trim().slice(0, 60),
+        page_path: window.location.pathname,
+        transport_type: 'beacon',
+      });
+    },
+    true,
+  );
+})();

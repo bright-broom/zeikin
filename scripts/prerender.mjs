@@ -102,6 +102,7 @@ const llmsTxt = [
   `- [副業の税金（20万円ルール・住民税普通徴収）](${origin}/tedori/fukugyo/)`,
   `- [フリーランス・個人事業主の手取り計算](${origin}/freelance/)`,
   `- [ふるさと納税の控除上限額と手取り計算](${origin}/tedori/furusato/)`,
+  `- [年収別ふるさと納税の上限額（家族構成別・200万〜2000万円）](${origin}/tedori/furusato/nenshu-500man/)`,
   `- [住民税の普通徴収（別払い）計算](${origin}/tedori/juminzei-futsuchoshu/)`,
   `- [新卒1年目の手取り計算](${origin}/tedori/shinsotsu/)`,
   '',
