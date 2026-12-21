@@ -1642,6 +1642,13 @@ a.masthead__name {
   max-width: 48rem;
 }
 
+.doc__steps {
+  margin: 0 0 0.75rem;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  line-height: 1.7;
+}
+
 .doc__note {
   color: var(--ink-faint);
   font-size: var(--fs-xs);

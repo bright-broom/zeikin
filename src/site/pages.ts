@@ -73,6 +73,13 @@ export const IDECO_PATH = '/tedori/ideco/';
 export const TENSHOKU_PATH = '/tedori/tenshoku/';
 export const TAX_CARD_PAY_PATH = '/tedori/tax-card-pay/';
 export const HOUJINKA_PATH = '/freelance/houjinka/';
+/** 確定申告のまとめ（期限・必要な人・やり方） */
+export const KAKUTEI_HUB_PATH = '/kakutei-shinkoku/';
+/** 副業の所得（万円）ごとのページ。「副業 20万 税金」「副業 年100万 確定申告」で探す人向け */
+export const FUKUGYO_SHOTOKU_LIST = [5, 10, 20, 30, 50, 80, 100, 150, 200, 300] as const;
+export const kakuteiFukugyoPath = (man: number) => `/kakutei-shinkoku/fukugyo-${man}man/`;
+/** 年商（万円）ごとの青色申告と白色申告の差のページ */
+export const aoiroPath = (man: number) => `/kakutei-shinkoku/aoiro-${man}man/`;
 export const PREFECTURE_SLUGS: Record<Prefecture, string> = {
   北海道: 'hokkaido', 青森県: 'aomori', 岩手県: 'iwate', 宮城県: 'miyagi', 秋田県: 'akita', 山形県: 'yamagata', 福島県: 'fukushima',
   茨城県: 'ibaraki', 栃木県: 'tochigi', 群馬県: 'gunma', 埼玉県: 'saitama', 千葉県: 'chiba', 東京都: 'tokyo', 神奈川県: 'kanagawa',

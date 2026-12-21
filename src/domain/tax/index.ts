@@ -20,3 +20,5 @@ export { PREFECTURES, TAX_YEAR_LABEL, CARE_INSURANCE_RATE, CHILD_SUPPORT_RATE, H
 export type { Prefecture, Industry } from './rates';
 export { MAN, splitDeductions, takeHomeRate } from './summary';
 export { ageGroupOf } from './premiums';
+export { BLUE_RETURN_MAX, SIDE_JOB_FILING_THRESHOLD, sideJobTax } from './side-job';
+export type { SideJobTaxResult } from './side-job';

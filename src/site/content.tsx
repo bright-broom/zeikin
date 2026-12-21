@@ -24,8 +24,8 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react';
-import { calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
-import type { Prefecture, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
+import { BLUE_RETURN_MAX, calculatePay, furusatoLimitFor, MAN, sideJobTax, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
+import type { BlueReturnDeduction, Prefecture, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import {
   AUTHORITY_LABELS,
   calculateCarTax,
@@ -74,6 +74,10 @@ import {
   freelanceNenshoPath,
   FUKUGYO_PATH,
   FURUSATO_PATH,
+  FUKUGYO_SHOTOKU_LIST,
+  KAKUTEI_HUB_PATH,
+  kakuteiFukugyoPath,
+  aoiroPath,
   furusatoNenshuPath,
   FUTSUCHOSHU_PATH,
   GEKKYU_LIST,
@@ -1446,6 +1450,427 @@ const furusatoPage = (): PageSpec => {
   };
 };
 
+/* ───────── 確定申告（まとめ・副業の所得別・青色申告の差） ───────── */
+
+/** 2026年分（令和8年分）の申告期限。曜日は2027年の暦 */
+const KAKUTEI_SCHEDULE = [
+  { item: '所得税の確定申告・納付', period: '2027年2月16日（火）〜3月15日（月）' },
+  { item: '還付申告（医療費控除・住宅ローン控除1年目など）', period: '2027年1月1日から5年間' },
+  { item: '個人事業者の消費税・地方消費税', period: '2027年3月31日（水）まで' },
+  { item: '贈与税の申告・納付', period: '2027年2月1日（月）〜3月15日（月）' },
+  { item: '振替納税の引き落とし（所得税）', period: '2027年4月中旬〜下旬（国税庁が公表）' },
+];
+
+const KAKUTEI_WHO = [
+  { who: '会社員で副業の所得（売上−経費）が年20万円超', need: '必要' },
+  { who: 'フリーランス・個人事業主', need: '必要（所得が基礎控除以下なら不要な場合あり）' },
+  { who: '給与の年収が2,000万円超', need: '必要' },
+  { who: '2か所以上から給与を受け、従たる給与が年20万円超', need: '必要' },
+  { who: '暗号資産・FX・源泉徴収なし口座の株で利益が年20万円超（会社員）', need: '必要' },
+  { who: '医療費控除・住宅ローン控除1年目・寄附先6自治体以上のふるさと納税', need: '還付のために申告' },
+  { who: '年の途中で退職し、年末調整を受けていない', need: '還付のために申告' },
+];
+
+/** 本業（会社員・扶養なし・東京都・40歳未満・賞与なし）の年収で比べる */
+const SIDE_MAIN_LIST = [300, 400, 500, 600, 700, 800, 1000] as const;
+const SIDE_MAIN_BASE = 500;
+const sideMain = (man: number) => baseInput(Math.floor((man * MAN) / 12));
+
+const kakuteiHubPage = (): PageSpec => {
+  const faqs: Faq[] = [
+    {
+      q: `${YEAR}分の確定申告はいつからいつまでですか`,
+      a: `所得税の確定申告と納付は2027年2月16日（火）から3月15日（月）までです。還付申告は2027年1月1日から提出でき、5年間さかのぼれます。個人事業者の消費税は3月31日（水）までです。`,
+    },
+    {
+      q: '会社員でも確定申告が必要なのはどんな人ですか',
+      a: '副業の所得が年20万円を超える人、給与の年収が2,000万円を超える人、2か所以上から給与を受けている人などです。医療費控除やふるさと納税（寄附先6自治体以上）、住宅ローン控除1年目は、申告すると税金が戻ります。',
+    },
+    {
+      q: '確定申告はスマホやパソコンだけでできますか',
+      a: 'マイナンバーカードがあれば、国税庁の確定申告書等作成コーナーや会計ソフトから e-Tax で提出でき、税務署に行く必要はありません。青色申告の65万円控除は e-Tax での提出（または優良な電子帳簿の保存）が条件です。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '確定申告', path: KAKUTEI_HUB_PATH },
+  ];
+  const base = sideMain(SIDE_MAIN_BASE);
+  return {
+    path: KAKUTEI_HUB_PATH,
+    title: `確定申告（${YEAR}分）の期限・必要な人・やり方まとめ｜副業・フリーランス｜${SITE_NAME}`,
+    description: `${YEAR}分（令和8年分）の確定申告は2027年2月16日〜3月15日。必要な人の一覧、副業の所得別の税金、青色申告と白色申告の差、e-Taxでの進め方を表で整理。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.9,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`確定申告（${YEAR}分）の期限と必要な人・やり方`}>
+          <p className="intro__lead">
+            {YEAR}分の所得税の確定申告は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>
+            です。副業の所得が年20万円を超える会社員やフリーランスは申告が必要で、医療費控除やふるさと納税は申告すると税金が戻ります。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`${YEAR}分の申告と納付の期限`}>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">手続き</th>
+                  <th scope="col">期間・期限</th>
+                </tr>
+              </thead>
+              <tbody>
+                {KAKUTEI_SCHEDULE.map((r) => (
+                  <tr key={r.item}>
+                    <th scope="row">{r.item}</th>
+                    <td>{r.period}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="確定申告が必要な人・したほうがよい人">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">当てはまる人</th>
+                  <th scope="col">申告</th>
+                </tr>
+              </thead>
+              <tbody>
+                {KAKUTEI_WHO.map((r) => (
+                  <tr key={r.who}>
+                    <th scope="row">{r.who}</th>
+                    <td>{r.need}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            自分が当てはまるかは<a href={KAKUTEI_PATH}>確定申告が必要か30秒判定</a>で確かめられます。
+          </p>
+        </Section>
+        <Section title={`副業の所得ごとに増える税金（本業 年収${SIDE_MAIN_BASE}万円）`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>会社員・東京都・40歳未満・扶養なし。白色申告（青色申告特別控除なし）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">副業の所得</th>
+                  <th scope="col">所得税の確定申告</th>
+                  <th scope="col">増える税金（所得税＋住民税）</th>
+                  <th scope="col">手元に残る額</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FUKUGYO_SHOTOKU_LIST.map((m) => {
+                  const r = sideJobTax(base, m * MAN);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={kakuteiFukugyoPath(m)}>{m}万円</a>
+                      </th>
+                      <td>{r.filingRequired ? '必要' : '不要（住民税の申告は必要）'}</td>
+                      <td className="num">{yen(r.total)}円</td>
+                      <td className="num">{yen(r.sideIncome - r.total)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="青色申告と白色申告の差（フリーランス・年商別）">
+          <p>
+            青色申告で65万円の特別控除を受けると、所得税・住民税・国民健康保険料・個人事業税が下がります。年商ごとの差は次のページで確かめられます。
+          </p>
+          <LinkList
+            items={FREELANCE_NENSHO_LIST.map((m) => ({ href: aoiroPath(m), label: `年商${m.toLocaleString('ja-JP')}万円の青色申告と白色申告の差` }))}
+          />
+        </Section>
+        <Section title="e-Taxで申告する流れ">
+          <ol className="doc__steps">
+            <li>1年分の売上・経費を帳簿にまとめる（会計ソフトなら銀行・カードの明細を取り込める）</li>
+            <li>源泉徴収票、医療費・ふるさと納税・iDeCo・生命保険料などの控除の証明書をそろえる</li>
+            <li>会計ソフトか国税庁の確定申告書等作成コーナーで申告書を作る</li>
+            <li>マイナンバーカードで e-Tax から提出する（青色申告の65万円控除の条件）</li>
+            <li>3月15日までに納付する（振替納税・クレジットカード・スマホ決済も使える）</li>
+          </ol>
+          <LinkList
+            items={[
+              { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフト（freee・マネーフォワード・弥生）の比較' },
+              { href: IRYOUHI_PATH, label: '医療費控除で戻る税金の計算' },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
+              { href: CRYPTO_TAX_PATH, label: '暗号資産（仮想通貨）の税金の計算' },
+              { href: TAX_CARD_PAY_PATH, label: '税金をクレジットカードで納付したときの損得' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="freelance" heading="確定申告を e-Tax で済ませられるサービス" />
+      </article>
+    ),
+  };
+};
+
+const kakuteiFukugyoPage = (man: number): PageSpec => {
+  const income = man * MAN;
+  const base = sideMain(SIDE_MAIN_BASE);
+  const white = sideJobTax(base, income);
+  const blue = sideJobTax(base, income, BLUE_RETURN_MAX);
+  const keep = income - white.total;
+  const path = kakuteiFukugyoPath(man);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '確定申告', path: KAKUTEI_HUB_PATH },
+    { name: `副業 年${man}万円`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `副業で年${man}万円稼ぐと確定申告は必要ですか`,
+      a: white.filingRequired
+        ? `副業の所得（売上−経費）が年${man}万円なら20万円を超えるので、所得税の確定申告が必要です。期限は2027年3月15日（月）です（${YEAR}分）。`
+        : `副業の所得が年20万円以下なので、ほかに申告する理由がなければ所得税の確定申告は要りません。ただし住民税の申告は市区町村に必要です。医療費控除やふるさと納税で確定申告をするときは、副業の所得も含めて申告します。`,
+    },
+    {
+      q: `副業${man}万円で税金はいくら増えますか`,
+      a: `本業の年収${SIDE_MAIN_BASE}万円・扶養なしの会社員なら、所得税が${yen(white.incomeTax)}円、住民税が${yen(white.residentTax)}円、合わせて${yen(white.total)}円増え、手元に残るのは${yen(keep)}円です。`,
+    },
+    {
+      q: '副業が会社に知られないようにできますか',
+      a: '事業所得・雑所得の副業なら、確定申告書で住民税を「自分で納付（普通徴収）」にすると、副業分の住民税が給与からの天引きに含まれません。給与所得の副業（アルバイト）は原則として天引きに含まれます。',
+    },
+  ];
+  const nearby = neighbors([...FUKUGYO_SHOTOKU_LIST], man);
+  return {
+    path,
+    title: `副業で年${man}万円稼ぐと税金はいくら？確定申告の要否と手元に残る額（${YEAR}）｜${SITE_NAME}`,
+    description: `会社員が副業で年${man}万円の所得を得ると、税金は所得税${yen(white.incomeTax)}円・住民税${yen(white.residentTax)}円の合計${yen(white.total)}円増（本業年収${SIDE_MAIN_BASE}万円）。確定申告は${white.filingRequired ? '必要' : '不要（住民税の申告は必要）'}。本業の年収別の表つき。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.7,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`副業で年${man}万円稼いだときの税金と確定申告（${YEAR}）`}>
+          <p className="intro__lead">
+            本業の年収{SIDE_MAIN_BASE}万円の会社員が副業で年{man}万円の所得を得ると、税金は
+            <strong className="num">{yen(white.total)}円</strong>
+            増え、手元に残るのは{yen(keep)}円です。所得税の確定申告は
+            {white.filingRequired ? '必要です（期限は2027年3月15日）。' : '不要ですが、住民税の申告は必要です。'}
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`本業の年収別 副業${man}万円で増える税金`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>会社員・東京都・40歳未満・扶養なし・賞与なし。副業は事業所得または雑所得</caption>
+              <thead>
+                <tr>
+                  <th scope="col">本業の年収</th>
+                  <th scope="col">所得税</th>
+                  <th scope="col">住民税</th>
+                  <th scope="col">合計</th>
+                  <th scope="col">青色申告65万円控除なら</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SIDE_MAIN_LIST.map((m) => {
+                  const w = sideJobTax(sideMain(m), income);
+                  const b = sideJobTax(sideMain(m), income, BLUE_RETURN_MAX);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={nenshuPath(m)}>{m}万円</a>
+                      </th>
+                      <td className="num">+{yen(w.incomeTax)}円</td>
+                      <td className="num">+{yen(w.residentTax)}円</td>
+                      <td className="num">+{yen(w.total)}円</td>
+                      <td className="num">+{yen(b.total)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            所得は売上から経費を引いた額です。青色申告の65万円控除は、副業が事業所得にあたり、青色申告の承認を受け、複式簿記で記帳して e-Tax で申告した場合に使えます。本業{SIDE_MAIN_BASE}万円なら、税金は{yen(white.total)}円から{yen(blue.total)}円に減ります。
+          </p>
+        </Section>
+        <Section title="副業の税金で押さえること">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <tbody>
+                <tr>
+                  <th scope="row">所得税の確定申告</th>
+                  <td>副業の所得が年20万円を超えると必要。{YEAR}分は2027年2月16日〜3月15日。</td>
+                </tr>
+                <tr>
+                  <th scope="row">住民税の申告</th>
+                  <td>20万円以下でも必要。確定申告をした人は不要（申告書の情報が市区町村に送られる）。</td>
+                </tr>
+                <tr>
+                  <th scope="row">住民税の納め方</th>
+                  <td>事業所得・雑所得なら確定申告書で「自分で納付（普通徴収）」を選べる。</td>
+                </tr>
+                <tr>
+                  <th scope="row">経費</th>
+                  <td>副業のために使ったパソコン・通信費・書籍・交通費などは、按分して経費にできる。領収書と帳簿を保存する。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              ...nearby.map((m) => ({ href: kakuteiFukugyoPath(m), label: `副業 年${m}万円の税金` })),
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: FUKUGYO_PATH, label: '副業の税金と20万円ルール' },
+              { href: FUTSUCHOSHU_PATH, label: '住民税を普通徴収（自分で納付）にした場合' },
+              { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフトの比較' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="freelance" heading="副業の帳簿と確定申告を済ませられるサービス" />
+      </article>
+    ),
+  };
+};
+
+const freelanceBlueCalc = (nenshoMan: number, blue: BlueReturnDeduction) =>
+  calculatePay({
+    ...baseInput(Math.floor((nenshoMan * MAN) / 12)),
+    workStyle: 'freelance',
+    freelance: {
+      annualExpenses: Math.round(nenshoMan * 0.2) * MAN,
+      blueReturnDeduction: blue,
+      businessTaxRate: 0.05,
+      hasNationalHealth: true,
+      hasNationalPension: true,
+      nhiMembers: 1,
+    },
+  }).employee;
+
+const BLUE_OPTIONS: { blue: BlueReturnDeduction; label: string; need: string }[] = [
+  { blue: 0, label: '白色申告', need: '簡易な記帳。事前の届け出は不要' },
+  { blue: 100_000, label: '青色申告 10万円控除', need: '簡易簿記で記帳' },
+  { blue: 550_000, label: '青色申告 55万円控除', need: '複式簿記で記帳し、貸借対照表を添付。期限内に申告' },
+  { blue: 650_000, label: '青色申告 65万円控除', need: '55万円の条件＋ e-Tax で提出（または優良な電子帳簿の保存）' },
+];
+
+const aoiroPage = (man: number): PageSpec => {
+  const rows = BLUE_OPTIONS.map((o) => ({ ...o, e: freelanceBlueCalc(man, o.blue) }));
+  const white = rows[0].e.takeHome.annual;
+  const gain = rows[3].e.takeHome.annual - white;
+  const exp = Math.round(man * 0.2);
+  const path = aoiroPath(man);
+  const label = man.toLocaleString('ja-JP');
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '確定申告', path: KAKUTEI_HUB_PATH },
+    { name: `年商${label}万円の青色申告`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `年商${label}万円で青色申告にするといくら得ですか`,
+      a: `経費20%（${exp}万円）・東京都・40歳未満・独身の場合、65万円控除の青色申告は白色申告より年間の手取りが${yen(gain)}円多くなります。所得税・住民税に加え、国民健康保険料も所得に応じて下がるためです。`,
+    },
+    {
+      q: '青色申告にするにはいつまでに何を出せばよいですか',
+      a: '青色申告にしたい年の3月15日までに、税務署へ「所得税の青色申告承認申請書」を出します。1月16日以降に開業した場合は開業日から2か月以内です。2027年分から青色申告にするなら2027年3月15日が期限です。',
+    },
+    {
+      q: '65万円控除を受ける条件は何ですか',
+      a: '複式簿記で記帳し、貸借対照表と損益計算書を確定申告書に添付して期限内に申告したうえで、e-Tax で提出するか優良な電子帳簿の保存をしていることが条件です。会計ソフトを使うと複式簿記の帳簿と e-Tax の提出までまとめて済みます。',
+    },
+  ];
+  const nearby = neighbors([...FREELANCE_NENSHO_LIST], man);
+  return {
+    path,
+    title: `年商${label}万円で青色申告65万円控除はいくら得？白色申告との差（${YEAR}）｜${SITE_NAME}`,
+    description: `フリーランス年商${label}万円（経費20%）で、青色申告65万円控除は白色申告より年${yen(gain)}円手取りが多い（${YEAR}）。10万・55万・65万円控除の条件と、所得税・住民税・国保の差を比較。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.7,
+    app: freelanceInputs(man, exp),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`年商${label}万円の青色申告と白色申告の差（${YEAR}）`}>
+          <p className="intro__lead">
+            年商{label}万円・経費{exp}万円のフリーランスが青色申告で65万円の控除を受けると、白色申告より年間の手取りが
+            <strong className="num">{yen(gain)}円</strong>
+            多くなります。差の内訳は所得税・住民税・国民健康保険料です。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`年商${label}万円の申告方法ごとの手取り`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>経費20%・東京都・40歳未満・独身・国民健康保険（東京23区）・国民年金・個人事業税5%</caption>
+              <thead>
+                <tr>
+                  <th scope="col">申告方法</th>
+                  <th scope="col">条件</th>
+                  <th scope="col">年間の手取り</th>
+                  <th scope="col">白色申告との差</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">{r.label}</th>
+                    <td>{r.need}</td>
+                    <td className="num">{yen(r.e.takeHome.annual)}円</td>
+                    <td className="num">{r.blue === 0 ? '—' : `+${yen(r.e.takeHome.annual - white)}円`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            個人事業税は青色申告特別控除の前の所得にかかるため、控除による差はありません。経費や家族構成を変えた手取りは上の計算機で確かめられます。
+          </p>
+          <Premise />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              ...nearby.map((m) => ({ href: aoiroPath(m), label: `年商${m.toLocaleString('ja-JP')}万円の青色申告の差` })),
+              { href: freelanceNenshoPath(man), label: `フリーランス年商${label}万円の手取り` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: HOUJINKA_PATH, label: '法人化（法人成り）したときの手取りの比較' },
+              { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフトの比較' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="freelance" heading="複式簿記と e-Tax 提出を済ませられる会計ソフト" />
+      </article>
+    ),
+  };
+};
+
 /* ───────── 年収別のふるさと納税上限 ───────── */
 
 const FURUSATO_PATTERNS: { label: string; overrides: Partial<TaxCalculationInput> }[] = [
@@ -2446,6 +2871,8 @@ const fukugyoPage = (): PageSpec => {
           </div>
           <LinkList
             items={[
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: kakuteiFukugyoPath(50), label: '副業で年50万円稼いだときの税金' },
               { href: FUTSUCHOSHU_PATH, label: '住民税を普通徴収（別払い）にする場合' },
               { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の税金計算' },
               { href: taxDetailPath('shohizei'), label: '消費税・インボイス2割特例の計算' },
@@ -3753,6 +4180,14 @@ const kakuteiPage = (): PageSpec => {
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
+        <Section title="あわせて読む">
+          <LinkList
+            items={[
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+              ...FUKUGYO_SHOTOKU_LIST.filter((m) => m >= 20 && m <= 100).map((m) => ({ href: kakuteiFukugyoPath(m), label: `副業 年${m}万円の税金と確定申告` })),
+            ]}
+          />
+        </Section>
         <AffiliateSection context="freelance" heading="確定申告・e-Tax対応サービス（PR）" />
       </article>
     ),
@@ -4861,6 +5296,9 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   cryptoTaxPage(),
   iryouhiPage(),
   kakuteiPage(),
+  kakuteiHubPage(),
+  ...FUKUGYO_SHOTOKU_LIST.map(kakuteiFukugyoPage),
+  ...FREELANCE_NENSHO_LIST.map(aoiroPage),
   idecoPage(),
   tenshokuPage(),
   taxCardPayPage(),
