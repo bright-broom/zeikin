@@ -21,4 +21,10 @@ export const ADSENSE_CLIENT: string = import.meta.env.VITE_ADSENSE_CLIENT || '';
 /** Cloudflare Web Analytics トークン（Cookie不要の無料アクセス解析）。空のあいだは読み込まない */
 export const CF_ANALYTICS_TOKEN: string = import.meta.env.VITE_CF_ANALYTICS_TOKEN || '';
 
+/** Google Analytics 4 測定 ID（例: G-XXXXXXXXXX）。空のあいだは読み込まない */
+export const GA4_ID: string = import.meta.env.VITE_GA4_ID || '';
+
+/** Google AdSense のディスプレイ広告スロット ID（任意）。未設定時は枠を出さない */
+export const ADSENSE_SLOT: string = import.meta.env.VITE_ADSENSE_SLOT || '';
+
 export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;

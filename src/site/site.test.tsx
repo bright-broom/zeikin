@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildPages } from './content';
-import { BONUS_PATH, calcGekkyu, calcSalary, CRYPTO_TAX_PATH, EN_HOME_PATH, EN_SALARY_LIST, EN_TAXES_PATH, FAMILY_NENSHU_LIST, familyNenshuPath, FREELANCE_NENSHO_LIST, FUKUGYO_PATH, GEKKYU_LIST, gekkyuPath, HIKAKU_CARD_PATH, HIKAKU_FP_PATH, HIKAKU_FURUSATO_PATH, HIKAKU_HUB_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HOUJINKA_PATH, HOUSING_LOAN_PATH, IDECO_PATH, IRYOUHI_PATH, KABE_PATH, KAKUTEI_PATH, KO_HOME_PATH, koSalaryPath, neighbors, NENSHU_LIST, prefecturePath, PT_HOME_PATH, requiredSalaryFor, TAISHOKUKIN_PATH, TAX_CARD_PAY_PATH, taxDetailPath, TAXES_PATH, TEDORI_LIST, TENSHOKU_PATH, TOUSHI_PATH, VI_HOME_PATH, ZH_HOME_PATH, zhSalaryPath } from './pages';
+import { BONUS_PATH, calcGekkyu, calcSalary, CRYPTO_TAX_PATH, EN_HOME_PATH, EN_SALARY_LIST, EN_TAXES_PATH, FAMILY_NENSHU_LIST, familyNenshuPath, FREELANCE_NENSHO_LIST, FUKUGYO_PATH, GEKKYU_LIST, gekkyuPath, HIKAKU_CARD_PATH, HIKAKU_CRYPTO_PATH, HIKAKU_FP_PATH, HIKAKU_FURUSATO_PATH, HIKAKU_HOUSING_PATH, HIKAKU_HUB_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOUSING_LOAN_PATH, IDECO_PATH, IRYOUHI_PATH, KABE_PATH, KAKUTEI_PATH, KO_HOME_PATH, koSalaryPath, neighbors, NENSHU_LIST, prefecturePath, PT_HOME_PATH, requiredSalaryFor, SHINDAN_PATH, TAISHOKUKIN_PATH, TAX_CARD_PAY_PATH, taxDetailPath, TAXES_PATH, TEDORI_LIST, TENSHOKU_PATH, TOUSHI_PATH, VI_HOME_PATH, ZH_HOME_PATH, zhSalaryPath } from './pages';
 import { JAPAN_TAXES } from '@domain/taxes';
 import { PREFECTURES } from '@domain/tax';
 import { formatYen } from '@utils';
@@ -25,8 +25,12 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        35,
+        39,
     );
+    expect(pages.find((p) => p.path === SHINDAN_PATH)?.diagnosis).toBe(true);
+    expect(pages.find((p) => p.path === HIKAKU_TENSHOKU_PATH)).toBeDefined();
+    expect(pages.find((p) => p.path === HIKAKU_HOUSING_PATH)).toBeDefined();
+    expect(pages.find((p) => p.path === HIKAKU_CRYPTO_PATH)).toBeDefined();
     const taxesPage = pages.find((p) => p.path === TAXES_PATH);
     expect(taxesPage?.catalog).toBe(true);
     const incomeTaxPage = pages.find((p) => p.path === taxDetailPath('shotokuzei'));

@@ -3,9 +3,10 @@ import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import App from './App.tsx';
 import { TaxCatalog } from '@features/tax-catalog';
 import { MultiTaxCalculator } from '@features/tax-calculators';
+import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { TextSources } from './site/content';
-import { absoluteUrl, ADSENSE_CLIENT, APP_STORE_ID, CF_ANALYTICS_TOKEN, SITE_NAME, SITE_URL } from './site/config';
+import { absoluteUrl, ADSENSE_CLIENT, APP_STORE_ID, CF_ANALYTICS_TOKEN, GA4_ID, SITE_NAME, SITE_URL } from './site/config';
 import type { PageData } from './pageData';
 
 /*
@@ -105,6 +106,9 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
             `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${escapeAttr(JSON.stringify({ token: CF_ANALYTICS_TOKEN }))}'></script>`,
           ]
         : []),
+      ...(GA4_ID
+        ? [`<script async src="https://www.googletagmanager.com/gtag/js?id=${escapeAttr(GA4_ID)}"></script>`]
+        : []),
       ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
     ].join('\n    ');
 
@@ -150,6 +154,14 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
         </StrictMode>,
       );
       app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
+    } else if (page.diagnosis) {
+      const data: PageData = { kind: 'tax-diagnosis' };
+      const html = renderToString(
+        <StrictMode>
+          <TaxDiagnosis />
+        </StrictMode>,
+      );
+      app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
     }
 
     return {
@@ -159,7 +171,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       priority: page.priority,
       head,
       body: `<div class="site">${top}${app}${bottom}</div>`,
-      hasApp: Boolean(page.app || page.catalog || page.tool),
+      hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis),
     };
   });
 export { SITE_URL } from './site/config';

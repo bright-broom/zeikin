@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { TaxCatalog } from '@features/tax-catalog';
 import { MultiTaxCalculator } from '@features/tax-calculators';
+import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { readPageData } from './pageData';
 // 書体はアプリに同梱する（CSP で外部フォントを読まないため）。
 // 本文の BIZ UDPゴシックは Windows に標準で入っているのでそれを使い、Mac ではヒラギノに任せる
@@ -25,6 +26,8 @@ const app = (
       <TaxCatalog />
     ) : page?.kind === 'tax-tool' ? (
       <MultiTaxCalculator tool={page.tool} />
+    ) : page?.kind === 'tax-diagnosis' ? (
+      <TaxDiagnosis />
     ) : (
       <App initial={page?.initial} embedded={page?.embedded} />
     )}

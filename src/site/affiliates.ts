@@ -45,6 +45,7 @@ export const AFF_URLS = {
   realEstate: env('VITE_AFF_REALESTATE_URL', 'https://www.home4u.jp/'),
   housingLoan: env('VITE_AFF_HOUSING_LOAN_URL', 'https://mogecheck.jp/'),
   cryptoTax: env('VITE_AFF_CRYPTO_TAX_URL', 'https://www.cryptact.com/'),
+  gtax: env('VITE_AFF_GTAX_URL', 'https://crypto-city.net/'),
   cryptoExchange: env('VITE_AFF_CRYPTO_EXCHANGE_URL', 'https://coin.z.com/jp/'),
   carInsurance: env('VITE_AFF_CAR_INSURANCE_URL', 'https://www.insweb.co.jp/'),
   bizCard: env('VITE_AFF_BIZ_CARD_URL', 'https://www.smbc-card.com/hojin/'),

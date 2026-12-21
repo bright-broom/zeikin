@@ -13,18 +13,25 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 | `/freelance/*`・`/tedori/fukugyo/` | クラウド会計（freee・MF） | A8.net / アクセストレード | 1,000〜5,000円 / 無料登録・有料契約 | `VITE_AFF_FREEE_URL` / `VITE_AFF_MF_URL` |
 | `/freelance/*`・`/zeikin/sozokuzei/` | 税理士紹介（顧問・相続） | A8.net / afb | 5,000〜30,000円 / 相談完了 | `VITE_AFF_ZEIRISHI_URL` / `VITE_AFF_INHERITANCE_URL` |
 | `/zeikin/koteishisanzei/`・`/tedori/housing-loan/` | 住宅ローン比較・不動産一括査定 | A8.net / バリューコマース | 5,000〜20,000円 / 診断・査定 | `VITE_AFF_HOUSING_LOAN_URL` / `VITE_AFF_REALESTATE_URL` |
-| `/tedori/crypto-tax/` | 暗号資産損益計算・取引所 | アクセストレード / A8.net | 3,000〜15,000円 / 口座・登録 | `VITE_AFF_CRYPTO_TAX_URL` / `VITE_AFF_CRYPTO_EXCHANGE_URL` |
+| `/tedori/crypto-tax/`・`/hikaku/crypto/` | 暗号資産損益計算・取引所 | アクセストレード / A8.net | 3,000〜15,000円 / 口座・登録 | `VITE_AFF_CRYPTO_TAX_URL` / `VITE_AFF_GTAX_URL` / `VITE_AFF_CRYPTO_EXCHANGE_URL` |
+| `/hikaku/tenshoku/`・`/tedori/tenshoku/` | ハイクラス転職・スカウト | バリューコマース / A8.net | 5,000〜20,000円 / 登録・面談 | `VITE_AFF_CAREER_URL` / `VITE_AFF_RECRUIT_DIRECT_URL` / `VITE_AFF_DODA_URL` |
+| `/hikaku/housing-loan/`・`/tedori/housing-loan/` | 住宅ローン比較・銀行 | A8.net / バリューコマース | 5,000〜20,000円 / 診断・実行 | `VITE_AFF_HOUSING_LOAN_URL` / `VITE_AFF_SBI_SHINSEI_URL` / `VITE_AFF_AU_JIBUN_URL` |
+| `/hikaku/card/`・`/tedori/tax-card-pay/` | ビジネスカード・高還元カード | A8.net / アクセストレード | 5,000〜15,000円 / 発行 | `VITE_AFF_BIZ_CARD_URL` / `VITE_AFF_HIGH_REWARD_CARD_URL` |
+| `/hikaku/fp/`・`/tedori/ideco/` | 無料FP相談 | A8.net / afb | 5,000〜15,000円 / 面談完了 | `VITE_AFF_FP_CONSULT_URL` |
+| アクセス解析（任意） | Cloudflare Web Analytics / GA4 | Cloudflare / Google Analytics 4 | — | `VITE_CF_ANALYTICS_TOKEN` / `VITE_GA4_ID` |
+| 広告枠（任意） | Google AdSense（自動＋明示スロット） | Google AdSense | クリック・インプレッション | `VITE_ADSENSE_CLIENT` / `VITE_ADSENSE_SLOT` |
 | `/zeikin/jidoshazei-shubetsuwari/` | 自動車保険一括見積もり | A8.net / アクセストレード | 1,000〜3,000円 / 見積もり | `VITE_AFF_CAR_INSURANCE_URL` |
 | `/en/`・`/zh/`・`/ko/`・`/vi/`・`/pt/` | 海外送金（Wise） | Wise Partner Program (Partnerize) | £10〜£50 / 初回送金 | `VITE_AFF_WISE_URL` |
 | アクセス解析（任意） | Cloudflare Web Analytics | Cloudflare（無料・Cookie不要） | — | `VITE_CF_ANALYTICS_TOKEN` |
 | `/en/*`（英語・海外向け） | 日本の英語求人・移住 | 直接提携 / 各種グローバル ASP | 案件別 | `VITE_AFF_JAPAN_JOBS_URL` |
 
-## 2. 収益化を最大化する4層構造
+## 2. 収益化を最大化する5層構造
 
-1. **計算直下の動的「次の一手」カード（`NextActionCard`）**：計算結果に応じて「あなたのふるさと納税上限◯◯円」「iDeCo で年◯◯円節税目安」「年商◯◯万円は法人化検討ライン」をリアルタイム表示し、140ページ以上の計算結果直下から高確率で送客。
-2. **高CVR 比較ページ（3本）**：`/hikaku/kaikei/`（クラウド会計3社）・`/hikaku/furusato/`（ふるさと納税4社）・`/hikaku/shoken/`（iDeCo・新NISA証券3社）。
-3. **コンテキスト型 PR 枠（`AffiliateSection`）**：日本語・英語（`/en/*`）の各ページ下部に配置。
-4. **Google AdSense オプトイン**：Cloudflare Pages の環境変数 `VITE_ADSENSE_CLIENT`（例 `ca-pub-xxxxxxxxxxxxxxxx`）を設定すると全ページに自動挿入。未設定時は外部スクリプトゼロ。
+1. **30秒パーソナライズ節税・手取り診断（`/shindan/`）**：働き方・年収帯・目的の3問に答えるだけで優先アクション TOP3 と直接 PR リンクを提示。
+2. **計算直下の動的「次の一手」カード（`NextActionCard`）**：計算結果に応じて「あなたのふるさと納税上限◯◯円」「iDeCo で年◯◯円節税目安」「年商◯◯万円は法人化検討ライン」をリアルタイム表示し、140ページ以上の計算結果直下から高確率で送客。
+3. **高CVR 比較ページ（8本＋ハブ）**：`/hikaku/`・`/hikaku/kaikei/`・`/hikaku/furusato/`・`/hikaku/shoken/`・`/hikaku/card/`・`/hikaku/fp/`・`/hikaku/tenshoku/`・`/hikaku/housing-loan/`・`/hikaku/crypto/`。
+4. **コンテキスト型 PR 枠（`AffiliateSection` + `tool-pr`）**：全17種の計算機直下および日本語・英語・中国語・韓国語・ベトナム語・ポルトガル語の各ページ下部に配置。
+5. **Google AdSense & GA4 / Cloudflare Analytics オプトイン**：`VITE_ADSENSE_CLIENT`・`VITE_ADSENSE_SLOT`・`VITE_GA4_ID`・`VITE_CF_ANALYTICS_TOKEN` を設定するだけで有効化。未設定時は外部スクリプトゼロ。
 
 ## 3. 本番反映の手順（Cloudflare Pages）
 

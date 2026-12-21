@@ -19,6 +19,7 @@ import {
   MapPin,
   Scale,
   ShoppingBag,
+  Sparkles,
   Table2,
   TrendingUp,
   Wallet,
@@ -49,7 +50,7 @@ import type { EngineBand, TaxItem, TaxToolId } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
-import { absoluteUrl, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
+import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
 import { AFF_URLS, AFFILIATE_OFFERS } from './affiliates';
 import type { AffiliateContext } from './affiliates';
 import {
@@ -77,11 +78,14 @@ import {
   GEKKYU_LIST,
   gekkyuPath,
   HIKAKU_CARD_PATH,
+  HIKAKU_CRYPTO_PATH,
   HIKAKU_FP_PATH,
   HIKAKU_FURUSATO_PATH,
+  HIKAKU_HOUSING_PATH,
   HIKAKU_HUB_PATH,
   HIKAKU_KAIKEI_PATH,
   HIKAKU_SHOKEN_PATH,
+  HIKAKU_TENSHOKU_PATH,
   HOUJINKA_PATH,
   HOUSING_LOAN_PATH,
   HUB_PATH,
@@ -99,6 +103,7 @@ import {
   PRIVACY_PATH,
   PT_HOME_PATH,
   requiredSalaryFor,
+  SHINDAN_PATH,
   SHINSOTSU_LIST,
   SHINSOTSU_PATH,
   SUPPORT_PATH,
@@ -137,6 +142,8 @@ export interface PageSpec {
   catalog?: boolean;
   /** 個別の税金計算機を置くページ */
   tool?: TaxToolId;
+  /** 30秒パーソナライズ節税診断を置くページ */
+  diagnosis?: boolean;
   /** サイトマップでの重み */
   priority: number;
 }
@@ -386,6 +393,22 @@ const LinkList = ({ items }: { items: { href: string; label: string }[] }) => (
   </ul>
 );
 
+const AdSlot = () => {
+  if (!ADSENSE_CLIENT || !ADSENSE_SLOT) return null;
+  return (
+    <aside className="ad-slot" aria-label="広告">
+      <ins
+        className="adsbygoogle"
+        style={{ display: 'block' }}
+        data-ad-client={ADSENSE_CLIENT}
+        data-ad-slot={ADSENSE_SLOT}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </aside>
+  );
+};
+
 const AffiliateSection = ({ context, heading }: { context: AffiliateContext; heading?: string }) => {
   const offers = AFFILIATE_OFFERS[context];
   const isEn = context === 'global-en';
@@ -413,6 +436,7 @@ const AffiliateSection = ({ context, heading }: { context: AffiliateContext; hea
           </li>
         ))}
       </ul>
+      <AdSlot />
     </section>
   );
 };
@@ -1619,6 +1643,7 @@ const homePage = (): PageSpec => {
         <Section title="働き方・状況別の計算ページ">
           <LinkList
             items={[
+              { href: SHINDAN_PATH, label: '30秒パーソナライズ節税・手取り診断' },
               { href: BONUS_PATH, label: 'ボーナス（賞与）の手取り計算と早見表' },
               { href: KABE_PATH, label: '年収の壁（106万・130万・178万）の比較' },
               { href: FUKUGYO_PATH, label: '副業の税金（20万円ルール・住民税普通徴収）' },
@@ -3575,11 +3600,13 @@ const hikakuHubPage = (): PageSpec => {
         <Section title="比較ガイド一覧">
           <LinkList
             items={[
+              { href: SHINDAN_PATH, label: '30秒パーソナライズ節税・手取り診断' },
               { href: HIKAKU_KAIKEI_PATH, label: 'クラウド会計ソフト3社比較（青色65万円控除）' },
               { href: HIKAKU_FURUSATO_PATH, label: 'ふるさと納税サイト4社比較' },
               { href: HIKAKU_SHOKEN_PATH, label: 'iDeCo・新NISAおすすめネット証券3社比較' },
-              { href: HOUSING_LOAN_PATH, label: '住宅ローン控除シミュレーター＆金利比較' },
-              { href: CRYPTO_TAX_PATH, label: '仮想通貨（暗号資産）税金計算＆損益ツール' },
+              { href: HIKAKU_TENSHOKU_PATH, label: 'ハイクラス転職・スカウト3社比較（年収査定）' },
+              { href: HIKAKU_HOUSING_PATH, label: '住宅ローン3社比較（金利・一括診断）' },
+              { href: HIKAKU_CRYPTO_PATH, label: '仮想通貨（暗号資産）損益計算ツール・取引所比較' },
               { href: HIKAKU_CARD_PATH, label: '税金納付・ビジネスカード比較（高還元）' },
               { href: HIKAKU_FP_PATH, label: '無料FP相談比較（節税・保険・老後資金）' },
             ]}
@@ -4296,6 +4323,326 @@ const hikakuShokenPage = (): PageSpec => {
   };
 };
 
+/* ───────── 30秒パーソナライズ節税診断 & 追加比較ページ ───────── */
+
+const shindanPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '30秒節税・手取り診断', path: SHINDAN_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: 'この診断で個人情報の入力や登録は必要ですか',
+      a: '不要です。働き方・年収帯・気になるテーマの3問を選ぶだけで、ブラウザ上で即時に優先度の高い節税・手取りアップ施策TOP3を表示します。',
+    },
+    {
+      q: '診断後に具体的な金額をシミュレーションできますか',
+      a: 'はい。各アクションに紐づく詳細シミュレーター（手取り計算・ふるさと納税上限・iDeCo・法人化・住宅ローン控除など）や比較ガイドへそのまま移動できます。',
+    },
+  ];
+  return {
+    path: SHINDAN_PATH,
+    title: `30秒パーソナライズ節税・手取りアップ診断（${YEAR}）｜あなたに最適な対策TOP3｜${SITE_NAME}`,
+    description: `働き方（会社員・副業・フリーランス・法人役員）・年収帯・目的の3問に答えるだけで、いま最優先で取り組むべき節税・手取りアップ施策TOP3を即診断（${YEAR}）。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 30秒節税・手取り診断', SHINDAN_PATH, '働き方・年収帯・目的に合わせて優先すべき節税・手取りアップ施策TOP3を提案します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    diagnosis: true,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`30秒パーソナライズ節税・手取り診断（${YEAR}）`}>
+          <p className="intro__lead">
+            働き方・年収帯・気になるテーマの3つを選ぶだけで、税金と手取りのインパクトが大きい優先アクションTOP3を表示します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連シミュレーター・比較ガイド">
+          <LinkList
+            items={[
+              { href: '/', label: '給与・手取り計算機（トップ）' },
+              { href: HIKAKU_HUB_PATH, label: '節税・確定申告サービス比較まとめ' },
+              { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
+              { href: IDECO_PATH, label: 'iDeCo 60歳までの累計節税シミュレーター' },
+              { href: TENSHOKU_PATH, label: '転職で年収が上がると手取りはいくら増えるか' },
+            ]}
+          />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+const hikakuTenshokuPage = (): PageSpec => {
+  const rows = [
+    {
+      name: 'ビズリーチ',
+      type: 'ハイクラススカウト型',
+      target: '年収500万円以上・管理職・専門職',
+      strength: '企業やヘッドハンターから直接スカウトが届き、自分の市場価値・適正年収を把握しやすい。',
+      url: AFF_URLS.bizreach,
+    },
+    {
+      name: 'リクルートダイレクトスカウト',
+      type: 'ハイクラススカウト型',
+      target: '年収600万〜2,000万円クラス',
+      strength: 'リクルート運営の大型データベース。非公開の高年収求人やAIレコメンドが充実。',
+      url: AFF_URLS.recruitDirect,
+    },
+    {
+      name: 'doda（デューダ）',
+      type: '総合転職エージェント',
+      target: '20代〜40代の幅広い職種・年収帯',
+      strength: '求人数が豊富で、エージェント相談とスカウトの両方を無料で併用できる。',
+      url: AFF_URLS.doda,
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'サービス比較まとめ', path: HIKAKU_HUB_PATH },
+    { name: '転職・年収査定サービス比較', path: HIKAKU_TENSHOKU_PATH },
+  ];
+  return {
+    path: HIKAKU_TENSHOKU_PATH,
+    title: `年収アップ・手取り増におすすめの転職サービス3社比較（${YEAR}）｜${SITE_NAME}`,
+    description: `ビズリーチ・リクルートダイレクトスカウト・dodaの3社を比較（${YEAR}・PR）。税金が増える累進課税下でも手取りを伸ばす年収査定・転職サービスの選び方を整理。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`転職・年収査定サービス3社比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            手取りを増やすうえで最もインパクトが大きいのは額面年収の引き上げです。スカウト型・エージェント型の主要3社を比較します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="主要転職サービス3社の比較表（PR）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>ハイクラス・総合転職サービス比較</caption>
+              <thead>
+                <tr>
+                  <th scope="col">サービス</th>
+                  <th scope="col">形式</th>
+                  <th scope="col">主な対象</th>
+                  <th scope="col">特徴</th>
+                  <th scope="col">公式サイト</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.type}</td>
+                    <td>{r.target}</td>
+                    <td>{r.strength}</td>
+                    <td>
+                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                        <span>公式を見る</span>
+                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            年収が50万・100万円上がったときの手取り増額と10年累計差額は<a href={TENSHOKU_PATH}>転職手取りアップシミュレーター</a>で確認できます。
+          </p>
+        </Section>
+      </article>
+    ),
+  };
+};
+
+const hikakuHousingPage = (): PageSpec => {
+  const rows = [
+    {
+      name: 'モゲチェック',
+      type: '一括比較・無料診断',
+      merit: '複数銀行の金利と審査通過確率を一括提案',
+      strength: '新規借入・借り換えの両方に対応。オンライン完結で最適な住宅ローンを絞り込める。',
+      url: AFF_URLS.housingLoan,
+    },
+    {
+      name: 'SBI新生銀行 住宅ローン',
+      type: 'ネット銀行',
+      merit: '事務手数料定額型・低金利プラン',
+      strength: '初期費用を抑えやすい定額手数料プランや安心パックなど選択肢が明確。',
+      url: AFF_URLS.sbiShinsei,
+    },
+    {
+      name: 'auじぶん銀行 住宅ローン',
+      type: 'ネット銀行',
+      merit: '業界屈指の低水準変動金利・団信充実',
+      strength: 'がん50%保障団信などが標準付帯し、通信セット割による金利引き下げにも対応。',
+      url: AFF_URLS.auJibun,
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'サービス比較まとめ', path: HIKAKU_HUB_PATH },
+    { name: '住宅ローン3社比較', path: HIKAKU_HOUSING_PATH },
+  ];
+  return {
+    path: HIKAKU_HOUSING_PATH,
+    title: `住宅ローンおすすめ3社比較（${YEAR}）｜低金利診断と13年間控除の活用｜${SITE_NAME}`,
+    description: `モゲチェック・SBI新生銀行・auじぶん銀行の3社を比較（${YEAR}・PR）。住宅ローン控除（0.7%・最大13年間）と低金利選びで総返済額を抑えるポイントを整理。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`住宅ローンおすすめ3社比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            住宅ローン控除（年末残高の0.7%・最大13年間）と低金利ローンを組み合わせることで、総支払額を数百万円単位で抑えられます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="住宅ローン診断・ネット銀行3社の比較表（PR）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>住宅ローン比較</caption>
+              <thead>
+                <tr>
+                  <th scope="col">サービス</th>
+                  <th scope="col">区分</th>
+                  <th scope="col">強み</th>
+                  <th scope="col">特徴</th>
+                  <th scope="col">公式サイト</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.type}</td>
+                    <td>{r.merit}</td>
+                    <td>{r.strength}</td>
+                    <td>
+                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                        <span>公式を見る</span>
+                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            控除額のシミュレーションは<a href={HOUSING_LOAN_PATH}>住宅ローン控除シミュレーター</a>で行えます。
+          </p>
+        </Section>
+      </article>
+    ),
+  };
+};
+
+const hikakuCryptoPage = (): PageSpec => {
+  const rows = [
+    {
+      name: 'クリプタクト（cryptact）',
+      type: '損益計算ツール',
+      support: '国内外130以上の取引所・DeFi対応',
+      strength: '取引履歴をアップロードするだけで総平均法・移動平均法の確定申告用損益を自動算出。',
+      url: AFF_URLS.cryptoTax,
+    },
+    {
+      name: 'Gtax（ジータックス）',
+      type: '損益計算ツール',
+      support: '国内主要取引所・海外・NFT対応',
+      strength: '税理士監修のシンプルな画面で、確定申告が初めての個人投資家でも操作しやすい。',
+      url: AFF_URLS.gtax,
+    },
+    {
+      name: 'GMOコイン',
+      type: '暗号資産取引所',
+      support: '入出金・送金手数料無料（条件あり）',
+      strength: '年間取引報告書が分かりやすく、現物・積立・ステーキングまで幅広く対応。',
+      url: AFF_URLS.cryptoExchange,
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'サービス比較まとめ', path: HIKAKU_HUB_PATH },
+    { name: '仮想通貨の損益計算ツール・取引所比較', path: HIKAKU_CRYPTO_PATH },
+  ];
+  return {
+    path: HIKAKU_CRYPTO_PATH,
+    title: `仮想通貨（暗号資産）の損益計算ツール・取引所比較（${YEAR}）｜確定申告対応｜${SITE_NAME}`,
+    description: `クリプタクト・Gtax・GMOコインの3社を比較（${YEAR}・PR）。雑所得の確定申告に向けた損益計算の自動化と取引所選びのポイントを整理。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`仮想通貨（暗号資産）損益計算・取引所比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            暗号資産の利益は原則「雑所得（総合課税）」となり、複数の取引所やコイン交換の損益を正確に集計して確定申告する必要があります。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="主要ツール・取引所3社の比較表（PR）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>暗号資産の確定申告ツール・取引所比較</caption>
+              <thead>
+                <tr>
+                  <th scope="col">サービス</th>
+                  <th scope="col">区分</th>
+                  <th scope="col">対応範囲</th>
+                  <th scope="col">特徴</th>
+                  <th scope="col">公式サイト</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.type}</td>
+                    <td>{r.support}</td>
+                    <td>{r.strength}</td>
+                    <td>
+                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                        <span>公式を見る</span>
+                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            税額と実効税率の目安は<a href={CRYPTO_TAX_PATH}>仮想通貨（暗号資産）の税金計算機</a>で確認できます。
+          </p>
+        </Section>
+      </article>
+    ),
+  };
+};
+
 /* ───────── 文章だけのページ（計算方法・プライバシー・サポート） ───────── */
 
 const textPage = (path: string, name: string, title: string, description: string, html: string): PageSpec => {
@@ -4368,6 +4715,10 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   hikakuShokenPage(),
   hikakuCardPage(),
   hikakuFpPage(),
+  hikakuTenshokuPage(),
+  hikakuHousingPage(),
+  hikakuCryptoPage(),
+  shindanPage(),
   textPage(
     METHOD_PATH,
     '計算の方法と出典',
@@ -4410,6 +4761,7 @@ export const SiteHeader = ({
       ]
     : [
         { href: '/', label: '手取り計算', active: currentPath === '/', Icon: Calculator },
+        { href: SHINDAN_PATH, label: '30秒節税診断', active: currentPath === SHINDAN_PATH, Icon: Sparkles },
         { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
         { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
       ];
@@ -4483,6 +4835,9 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
         <ul>
           <li>
             <a href="/">手取り計算</a>
+          </li>
+          <li>
+            <a href={SHINDAN_PATH}>30秒節税診断</a>
           </li>
           <li>
             <a href={TAXES_PATH}>日本の税金一覧</a>
