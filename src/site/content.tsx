@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Briefcase,
   Building2,
   Calculator,
   Car,
@@ -17,10 +18,11 @@ import {
   Scale,
   ShoppingBag,
   Table2,
+  TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
-import type { TaxCalculationResult } from '@domain/tax';
+import type { Prefecture, TaxCalculationResult } from '@domain/tax';
 import {
   AUTHORITY_LABELS,
   calculateCarTax,
@@ -69,21 +71,27 @@ import {
   HIKAKU_FURUSATO_PATH,
   HIKAKU_KAIKEI_PATH,
   HIKAKU_SHOKEN_PATH,
+  HOUJINKA_PATH,
   HUB_PATH,
   KABE_PATH,
+  KO_HOME_PATH,
   METHOD_PATH,
   neighbors,
   NENSHU_LIST,
   nenshuPath,
+  prefecturePath,
   PRIVACY_PATH,
   requiredSalaryFor,
   SHINSOTSU_LIST,
   SHINSOTSU_PATH,
   SUPPORT_PATH,
+  TAISHOKUKIN_PATH,
   TAXES_PATH,
   taxDetailPath,
   TEDORI_LIST,
   tedoriPath,
+  TOUSHI_PATH,
+  ZH_HOME_PATH,
 } from './pages';
 
 /*
@@ -94,8 +102,8 @@ import {
 
 export interface PageSpec {
   path: string;
-  lang?: 'ja' | 'en';
-  alternates?: { ja: string; en: string };
+  lang?: 'ja' | 'en' | 'zh-Hans' | 'ko';
+  alternates?: { ja: string; en: string; 'zh-Hans'?: string; ko?: string };
   title: string;
   description: string;
   /** 構造化データ（JSON-LD） */
@@ -1395,7 +1403,7 @@ const homePage = (): PageSpec => {
 
   return {
     path: '/',
-    alternates: { ja: '/', en: EN_HOME_PATH },
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH },
     title: `給与計算・手取り計算（${YEAR}）｜日本の税金一覧と手取りシミュレーター｜${SITE_NAME}`,
     description: `月給・年収・賞与やフリーランスの売上から、所得税・住民税・社会保険料と手取りを明細の形で計算。${TAX_YEAR_LABEL}の税率・47都道府県に対応。日本に存在する全${taxStats.total}種の税金一覧も確認できます。`,
     jsonLd: [websiteLd(), appLd(), faqLd(homeFaqs)],
@@ -1450,6 +1458,18 @@ const homePage = (): PageSpec => {
               <a href={taxDetailPath('koteishisanzei')}>
                 <Home size={15} strokeWidth={1.75} aria-hidden="true" />
                 <span>固定資産税計算</span>
+              </a>
+            </li>
+            <li>
+              <a href={TAISHOKUKIN_PATH}>
+                <Briefcase size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>退職金計算</span>
+              </a>
+            </li>
+            <li>
+              <a href={TOUSHI_PATH}>
+                <TrendingUp size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>株・新NISA節税</span>
               </a>
             </li>
           </ul>
@@ -1537,11 +1557,20 @@ const homePage = (): PageSpec => {
               { href: BONUS_PATH, label: 'ボーナス（賞与）の手取り計算と早見表' },
               { href: KABE_PATH, label: '年収の壁（106万・130万・178万）の比較' },
               { href: FUKUGYO_PATH, label: '副業の税金（20万円ルール・住民税普通徴収）' },
+              { href: HOUJINKA_PATH, label: '個人事業主の法人化（法人成り）シミュレーション' },
               { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
               { href: FUTSUCHOSHU_PATH, label: '住民税を別払い（普通徴収）にする場合' },
               { href: SHINSOTSU_PATH, label: '新卒1年目の手取り（住民税なし）' },
               { href: FURUSATO_PATH, label: 'ふるさと納税の控除上限額と手取り計算' },
             ]}
+          />
+        </Section>
+        <Section title="都道府県別の手取り・健康保険料率（47都道府県）">
+          <LinkList
+            items={(['東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県', '北海道', '福岡県', '新潟県', '佐賀県'] as const).map((pref) => ({
+              href: prefecturePath(pref),
+              label: `${pref}の手取り計算`,
+            }))}
           />
         </Section>
         <Section title="月給から探す">
@@ -2187,7 +2216,7 @@ const enHomePage = (): PageSpec => {
   return {
     path: EN_HOME_PATH,
     lang: 'en',
-    alternates: { ja: '/', en: EN_HOME_PATH },
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH },
     title: `Japan Salary & Take-Home Pay Calculator (${YEAR})｜Income Tax & All Taxes｜${SITE_NAME}`,
     description: desc,
     jsonLd: [
@@ -2477,6 +2506,479 @@ const enSalaryPage = (million: number): PageSpec => {
           <FaqList faqs={faqs} />
         </Section>
         <AffiliateSection context="global-en" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 47都道府県別・退職金・株/新NISA・法人化・中文/韓国語ページ ───────── */
+
+const PREF_RANKING = PREFECTURES.map((prefecture) => {
+  const r = calculatePay({ ...baseInput(30 * MAN), prefecture });
+  return { prefecture, rate: r.basis.healthRate, takeHomeAnnual: r.employee.takeHome.annual };
+}).sort((a, b) => a.rate - b.rate);
+
+const prefecturePage = (prefecture: Prefecture): PageSpec => {
+  const rank = PREF_RANKING.findIndex((p) => p.prefecture === prefecture) + 1;
+  const r30 = calcGekkyu(30, { prefecture });
+  const tokyo30 = calcGekkyu(30, { prefecture: '東京都' });
+  const healthPct = (r30.basis.healthRate * 100).toFixed(2);
+  const diffTokyo = r30.employee.takeHome.annual - tokyo30.employee.takeHome.annual;
+  const path = prefecturePath(prefecture);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り早見表', path: HUB_PATH },
+    { name: `${prefecture}の手取り`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `${prefecture}で月給30万円の手取りはいくらですか`,
+      a: `${prefecture}（協会けんぽ ${healthPct}%・40歳未満・扶養なし）で月給30万円・賞与なしの場合、毎月の手取りは${yen(r30.employee.takeHome.monthly)}円、年間手取りは${yen(r30.employee.takeHome.annual)}円です。`,
+    },
+    {
+      q: `${prefecture}の健康保険料率は全国で何位ですか`,
+      a: `${TAX_YEAR_LABEL}の協会けんぽ健康保険料率は${healthPct}%で、47都道府県の中で低い方から${rank}番目です（東京都との年間手取り差は月給30万円で${diffTokyo >= 0 ? `+${yen(diffTokyo)}` : yen(diffTokyo)}円）。`,
+    },
+  ];
+  const prefIdx = PREFECTURES.indexOf(prefecture);
+  const nearbyPrefs = [
+    ...PREFECTURES.slice(Math.max(0, prefIdx - 3), prefIdx),
+    ...PREFECTURES.slice(prefIdx + 1, prefIdx + 4),
+  ];
+
+  return {
+    path,
+    title: `${prefecture}の手取り計算・健康保険料率（${healthPct}%・${YEAR}）｜月給別早見表｜${SITE_NAME}`,
+    description: `${prefecture}の協会けんぽ健康保険料率（${healthPct}%・全国${rank}位）で月給20万〜80万円の手取りを計算（${YEAR}）。月給30万円の手取りは月${yen(r30.employee.takeHome.monthly)}円。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.7,
+    app: { ...defaultInputs(30), prefecture },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`${prefecture}の手取り計算・協会けんぽ料率（${YEAR}）`}>
+          <p className="intro__lead">
+            {prefecture}の協会けんぽ健康保険料率は<strong className="num">{healthPct}%</strong>（全国47都道府県で安い方から
+            <strong className="num">{rank}位</strong>）。月給30万円の手取りは毎月
+            <strong className="num">{yen(r30.employee.takeHome.monthly)}円</strong>です。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`${prefecture}の月給別手取り早見表（20万〜80万円）`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>{prefecture}・40歳未満・扶養なし・賞与なしの月額手取りと健康保険料</caption>
+              <thead>
+                <tr>
+                  <th scope="col">月給</th>
+                  <th scope="col">毎月の手取り</th>
+                  <th scope="col">健康保険（本人）</th>
+                  <th scope="col">年間の手取り</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[20, 25, 30, 35, 40, 50, 60, 80].map((m) => {
+                  const e = calcGekkyu(m, { prefecture }).employee;
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="num">{m}万円</th>
+                      <td className="num">{yen(e.takeHome.monthly)}円</td>
+                      <td className="num">{yen(e.healthInsurance.monthly)}円</td>
+                      <td className="num">{yen(e.takeHome.annual)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="近隣・ほかの都道府県">
+          <LinkList
+            items={nearbyPrefs.map((p) => ({
+              href: prefecturePath(p),
+              label: `${p}の手取り計算`,
+            }))}
+          />
+        </Section>
+        <AffiliateSection context="salary" />
+      </article>
+    ),
+  };
+};
+
+const taishokukinPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '退職金の手取り計算', path: TAISHOKUKIN_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '退職金はいくらまで非課税ですか',
+      a: '勤続年数に応じた退職所得控除（20年以下は年40万円・最低80万円、20年超は800万円＋超過年数×70万円）の範囲内であれば所得税・住民税ともに非課税です。例として勤続25年なら1,150万円まで非課税です。',
+    },
+    {
+      q: '退職所得受給に関する申告書を出さないとどうなりますか',
+      a: '申告書を提出しない場合、退職金の支給額に対して一律20.42%の所得税が源泉徴収されます（後日確定申告で精算可能）。',
+    },
+  ];
+  return {
+    path: TAISHOKUKIN_PATH,
+    title: `退職金の手取り・税金計算シミュレーター（${YEAR}）｜退職所得控除の早見表｜${SITE_NAME}`,
+    description: `退職金の額面と勤続年数から、退職所得控除・所得税・住民税・差引手取りを即計算（${YEAR}）。勤続5年〜38年の非課税枠早見表つき。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 退職金手取り計算', TAISHOKUKIN_PATH, '退職金の額面と勤続年数から手取りと税金を計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'taishokukin',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`退職金の手取り・税金計算（${YEAR}）`}>
+          <p className="intro__lead">
+            退職金は「退職所得控除」と「1/2課税」により給与より税負担が大きく軽減されます。額面と勤続年数を入れて手取りを試算できます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="勤続年数別の退職所得控除（非課税枠）早見表">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>一般退職の退職所得控除額</caption>
+              <thead>
+                <tr>
+                  <th scope="col">勤続年数</th>
+                  <th scope="col">退職所得控除（非課税枠）</th>
+                  <th scope="col">計算式</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[5, 10, 15, 20, 25, 30, 35, 38].map((y) => {
+                  const ded = y <= 20 ? 40 * y : 800 + 70 * (y - 20);
+                  return (
+                    <tr key={y}>
+                      <th scope="row" className="num">{y}年</th>
+                      <td className="num">{ded.toLocaleString('ja-JP')}万円</td>
+                      <td>{y <= 20 ? `40万円 × ${y}年` : `800万円 ＋ 70万円 × (${y} − 20)年`}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="salary" heading="退職金の運用・キャリア相談に役立つサービス" />
+      </article>
+    ),
+  };
+};
+
+const toushiPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '株・新NISA 税金計算', path: TOUSHI_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '株や投資信託の利益にかかる税率はいくらですか',
+      a: '特定口座・一般口座（課税口座）では、売却益・配当金に対して一律20.315%（所得税・復興特別所得税15.315%＋住民税5%）の申告分離課税がかかります。',
+    },
+    {
+      q: '新NISA口座なら本当に税金は0円ですか',
+      a: '新NISA（つみたて投資枠・成長投資枠、生涯非課税保有限度額1,800万円）で得た売却益・配当金は非課税（0円）となり、20.315%分がそのまま手元に残ります。',
+    },
+  ];
+  return {
+    path: TOUSHI_PATH,
+    title: `株・投資信託の税金計算と新NISA節税シミュレーター（20.315%・${YEAR}）｜${SITE_NAME}`,
+    description: `株式・投資信託の売却益・配当にかかる税金（20.315%）と、新NISA口座で浮く節税額を即計算（${YEAR}）。利益30万〜1,000万円の早見表つき。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 株・新NISA節税計算', TOUSHI_PATH, '株式・投資信託の税金（20.315%）と新NISA非課税メリットを計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'toushi',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`株・投資信託の税金と新NISA節税計算（${YEAR}）`}>
+          <p className="intro__lead">
+            課税口座の20.315%と新NISAの非課税（0%）で、手元に残る利益がいくら変わるかを即試算できます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="運用利益別の課税額と新NISA節税額早見表">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>利益額ごとの20.315%税額（新NISAで浮く金額）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">売却益・配当</th>
+                  <th scope="col">課税口座の税金（20.315%）</th>
+                  <th scope="col">課税口座の手取り</th>
+                  <th scope="col">新NISAの手取り</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[30, 50, 100, 300, 500, 1000].map((m) => {
+                  const tax = Math.floor(m * MAN * 0.20315);
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                      <td className="num">{yen(tax)}円</td>
+                      <td className="num">{yen(m * MAN - tax)}円</td>
+                      <td className="num">{yen(m * MAN)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <a href={HIKAKU_SHOKEN_PATH}>iDeCo・新NISAおすすめネット証券3社を比較する</a>
+          </p>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="salary" />
+      </article>
+    ),
+  };
+};
+
+const houjinkaPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'フリーランス計算', path: FREELANCE_PATH },
+    { name: '法人化シミュレーション', path: HOUJINKA_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '個人事業主が法人化（法人成り）を検討する利益の目安はいくらですか',
+      a: '一般的に課税所得が800万〜900万円を超えると所得税・住民税の合算税率が法人税の実効税率を上回りやすくなり、役員報酬の給与所得控除や経費範囲の拡大も含めて法人化のメリットが大きくなります。',
+    },
+    {
+      q: '法人化すると社会保険料はどう変わりますか',
+      a: '法人の役員は1人社長でも健康保険・厚生年金への加入義務が生じます。役員報酬の設定額によって社会保険料が大きく変わるため、税理士と事前試算するのが一般的です。',
+    },
+  ];
+  return {
+    path: HOUJINKA_PATH,
+    title: `個人事業主の法人化（法人成り）シミュレーション｜いくらから得か（${YEAR}）｜${SITE_NAME}`,
+    description: `フリーランス・個人事業主が法人化すべき年商・所得ライン（800万〜1,000万円）と、個人事業税・所得税・法人税の違いを整理（${YEAR}）。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.9,
+    app: {
+      ...defaultInputs(84),
+      extra: { ...DEFAULT_EXTRA, workStyle: 'freelance', inputMode: 'annual', annualExpenses: '200' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`個人事業主の法人化（法人成り）ラインと税金比較（${YEAR}）`}>
+          <p className="intro__lead">
+            個人の所得税は最大45%（住民税と合わせ55%）の累進課税ですが、中小法人の法人税は年800万円以下15%・超23.2%です。下の計算機で現在の個人事業主の税負担を確認できます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="個人事業主 vs 法人（株式会社・合同会社）の税制比較">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>法人化の判断ポイント</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">個人事業主</th>
+                  <th scope="col">法人（中小法人）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">所得にかかる税率</th>
+                  <td>所得税5%〜45%＋住民税10%＋個人事業税最大5%</td>
+                  <td>法人実効税率 約23%〜34%（役員報酬に給与所得控除あり）</td>
+                </tr>
+                <tr>
+                  <th scope="row">赤字の繰越期間</th>
+                  <td>最大3年間（青色申告）</td>
+                  <td>最大10年間</td>
+                </tr>
+                <tr>
+                  <th scope="row">法人住民税均等割</th>
+                  <td>なし</td>
+                  <td>赤字でも年約7万円〜</td>
+                </tr>
+                <tr>
+                  <th scope="row">検討の目安</th>
+                  <td>所得500万円未満は個人が手軽なケースが多い</td>
+                  <td>所得800万〜900万円超で節税メリットが出やすい</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="freelance" heading="法人化・税理士相談・会計ソフト（PR）" />
+      </article>
+    ),
+  };
+};
+
+const zhHomePage = (): PageSpec => {
+  const taxStats = getTaxCatalogStats();
+  const faqs: Faq[] = [
+    {
+      q: '2026年在日本年薪500万日元，税后到手大约多少钱？',
+      a: `以东京都40岁以下单身会社员（无奖金）为例，年薪500万日元的年税后到手约${yen(calcNenshu(500).employee.takeHome.annual)}日元（每月约${yen(calcNenshu(500).employee.takeHome.monthly)}日元），到手率約${takeHomeRate(calcNenshu(500).employee.takeHome.annual, calcNenshu(500).employee.grossIncome.annual)}%。`,
+    },
+    {
+      q: '刚来日本工作第一年需要交住民税吗？',
+      a: '不需要。日本住民税按上一年度所得计算，来日工作第一年免缴住民税，从第二年6月开始从工资中扣除。',
+    },
+  ];
+  const desc = `2026年最新日本工资税后计算器（个税・住民税・社保・47都道府县）。支持年薪300万〜2000万日元到手速查与日本全${taxStats.total}种税金一览。`;
+  return {
+    path: ZH_HOME_PATH,
+    lang: 'zh-Hans',
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH },
+    title: `日本工资税后计算器（${YEAR}）｜年薪到手・所得税・社保与日本全税金｜${SITE_NAME}`,
+    description: desc,
+    jsonLd: [toolAppLd(`${SITE_NAME} 日本工资税后计算器`, ZH_HOME_PATH, desc), faqLd(faqs)],
+    priority: 0.9,
+    app: defaultInputs(42),
+    top: (
+      <Intro title={`日本工资税后计算器（${YEAR}・令和8年最新税率）`}>
+        <p className="intro__lead">
+          即时计算日本2026年所得税、住民税、健康保险（47都道府县）、厚生年金与雇用保险，精准测算每月与年度实际到手金额。
+        </p>
+      </Intro>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="日本年薪税后到手速查表（2026年・东京都）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>东京都・40岁以下单身会社员（年薪均分12个月）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">税前年薪</th>
+                  <th scope="col">年度税后到手</th>
+                  <th scope="col">每月税后到手</th>
+                  <th scope="col">到手率</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EN_SALARY_LIST.map((m) => {
+                  const e = calcNenshu(m * 100).employee;
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="num">{m * 100}万日元</th>
+                      <td className="num">{yen(e.takeHome.annual)}日元</td>
+                      <td className="num">{yen(e.takeHome.monthly)}日元</td>
+                      <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="常见问题">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="global-en" heading="在日工作・跨境汇款与报税推荐服务" />
+      </article>
+    ),
+  };
+};
+
+const koHomePage = (): PageSpec => {
+  const taxStats = getTaxCatalogStats();
+  const faqs: Faq[] = [
+    {
+      q: '2026년 일본 연봉 500만엔의 실수령액은 얼마인가요?',
+      a: `도쿄 40세 미만 미혼 직장인(상여금 없음) 기준 연봉 500만엔의 연간 실수령액은 약 ${yen(calcNenshu(500).employee.takeHome.annual)}엔(월 약 ${yen(calcNenshu(500).employee.takeHome.monthly)}엔, 실수령률 ${takeHomeRate(calcNenshu(500).employee.takeHome.annual, calcNenshu(500).employee.grossIncome.annual)}%)입니다.`,
+    },
+    {
+      q: '일본 취업 1년차에도 주민세를 내나요?',
+      a: '아니요. 일본 주민세는 전년도 소득 기준으로 부과되므로 1년차에는 공제되지 않고 2년차 6월부터 급여에서 공제됩니다.',
+    },
+  ];
+  const desc = `2026년 최신 일본 연봉 실수령액 계산기(소득세・주민세・건강보험・후생연금・47개 도도부현). 연봉 300만~2000만엔 실수령액표 및 일본 전체 ${taxStats.total}종 세금 안내.`;
+  return {
+    path: KO_HOME_PATH,
+    lang: 'ko',
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH },
+    title: `일본 연봉 실수령액 계산기 (${YEAR})｜일본 세금・사회보험료 계산｜${SITE_NAME}`,
+    description: desc,
+    jsonLd: [toolAppLd(`${SITE_NAME} 일본 연봉 실수령액 계산기`, KO_HOME_PATH, desc), faqLd(faqs)],
+    priority: 0.9,
+    app: defaultInputs(42),
+    top: (
+      <Intro title={`일본 연봉 실수령액 계산기 (${YEAR}년 최신 세율)`}>
+        <p className="intro__lead">
+          2026년 일본 소득세, 주민세, 건강보험(47개 도도부현), 후생연금, 고용보험을 반영하여 월별・연간 실수령액을 즉시 계산합니다.
+        </p>
+      </Intro>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="일본 연봉별 실수령액 조견표 (2026년・도쿄 기준)">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>도쿄・40세 미만 미혼 직장인 (12개월 균등 지급)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">세전 연봉</th>
+                  <th scope="col">연간 실수령액</th>
+                  <th scope="col">월 실수령액</th>
+                  <th scope="col">실수령률</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EN_SALARY_LIST.map((m) => {
+                  const e = calcNenshu(m * 100).employee;
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="num">{m * 100}만엔</th>
+                      <td className="num">{yen(e.takeHome.annual)}엔</td>
+                      <td className="num">{yen(e.takeHome.monthly)}엔</td>
+                      <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="자주 묻는 질문">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="global-en" heading="일본 거주자・해외송금・세무 추천 서비스" />
       </article>
     ),
   };
@@ -2923,6 +3425,8 @@ export interface TextSources {
 export const buildPages = (text: TextSources): PageSpec[] => [
   homePage(),
   enHomePage(),
+  zhHomePage(),
+  koHomePage(),
   enTaxesPage(),
   ...EN_SALARY_LIST.map(enSalaryPage),
   taxesCatalogPage(),
@@ -2931,10 +3435,14 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...GEKKYU_LIST.map(gekkyuPage),
   ...NENSHU_LIST.map(nenshuPage),
   ...TEDORI_LIST.map(tedoriPage),
+  ...PREFECTURES.map(prefecturePage),
   shinsotsuPage(),
   bonusPage(),
   kabePage(),
   fukugyoPage(),
+  taishokukinPage(),
+  toushiPage(),
+  houjinkaPage(),
   freelanceHubPage(),
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   futsuchoshuPage(),
@@ -2972,10 +3480,10 @@ export const SiteHeader = ({
   alternateHref,
 }: {
   currentPath?: string;
-  lang?: 'ja' | 'en';
+  lang?: 'ja' | 'en' | 'zh-Hans' | 'ko';
   alternateHref?: string;
 }) => {
-  const isEn = lang === 'en';
+  const isEn = lang !== 'ja';
   const navItems = isEn
     ? [
         { href: EN_HOME_PATH, label: 'Salary Calculator', active: currentPath === EN_HOME_PATH, Icon: Calculator },
@@ -3027,29 +3535,26 @@ export const SiteHeader = ({
   );
 };
 
-export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' }) => {
-  if (lang === 'en') {
+export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | 'ko' }) => {
+  if (lang !== 'ja') {
     return (
       <footer className="site-footer">
         <nav aria-label="Site navigation">
           <ul>
             <li>
-              <a href={EN_HOME_PATH}>Japan Salary Calculator</a>
+              <a href={EN_HOME_PATH}>English</a>
             </li>
             <li>
-              <a href={EN_TAXES_PATH}>All 52 Taxes in Japan</a>
+              <a href={ZH_HOME_PATH}>中文</a>
             </li>
             <li>
-              <a href={enSalaryPath(5)}>5M JPY Net Pay</a>
+              <a href={KO_HOME_PATH}>한국어</a>
             </li>
             <li>
-              <a href={enSalaryPath(8)}>8M JPY Net Pay</a>
+              <a href={EN_TAXES_PATH}>All 52 Taxes</a>
             </li>
             <li>
-              <a href={enSalaryPath(10)}>10M JPY Net Pay</a>
-            </li>
-            <li>
-              <a href="/">日本語版 (Japanese)</a>
+              <a href="/">日本語</a>
             </li>
             <li>
               <a href={PRIVACY_PATH}>Privacy</a>
@@ -3103,6 +3608,12 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' }) => {
           </li>
           <li>
             <a href={EN_HOME_PATH}>English</a>
+          </li>
+          <li>
+            <a href={ZH_HOME_PATH}>中文</a>
+          </li>
+          <li>
+            <a href={KO_HOME_PATH}>한국어</a>
           </li>
           <li>
             <a href={METHOD_PATH}>計算の方法と出典</a>

@@ -50,6 +50,12 @@ const sitemap = [
       ? [
           `    <xhtml:link rel="alternate" hreflang="ja" href="${origin}${p.alternates.ja}" />`,
           `    <xhtml:link rel="alternate" hreflang="en" href="${origin}${p.alternates.en}" />`,
+          ...(p.alternates['zh-Hans']
+            ? [`    <xhtml:link rel="alternate" hreflang="zh-Hans" href="${origin}${p.alternates['zh-Hans']}" />`]
+            : []),
+          ...(p.alternates.ko
+            ? [`    <xhtml:link rel="alternate" hreflang="ko" href="${origin}${p.alternates.ko}" />`]
+            : []),
           `    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${p.alternates.en}" />`,
         ].join('\n')
       : '';
@@ -88,14 +94,19 @@ const llmsTxt = [
   `- [印紙税計算（領収書・売買/請負契約書・電子契約非課税）](${origin}/zeikin/inshizei/)`,
   `- [自動車税（種別割）計算](${origin}/zeikin/jidoshazei-shubetsuwari/)`,
   `- [固定資産税・都市計画税計算](${origin}/zeikin/koteishisanzei/)`,
+  `- [退職金の手取り・退職所得控除計算](${origin}/tedori/taishokukin/)`,
+  `- [株・投資信託の税金と新NISA節税計算](${origin}/tedori/toushi-zeikin/)`,
+  `- [個人事業主の法人化（法人成り）シミュレーション](${origin}/freelance/houjinka/)`,
+  `- [47都道府県別の手取り・協会けんぽ健康保険料率](${origin}/tedori/prefecture/tokyo/)`,
   '',
   '## 計算方法と出典',
   `- [計算の方法と出典](${origin}/keisan-houhou/): 財務省・国税庁・協会けんぽ・厚生労働省・日本年金機構の一次資料に基づく2026年（令和8年）基準`,
   '',
-  '## Global / English Pages',
-  `- [Japan Salary & Take-Home Pay Calculator (2026)](${origin}/en/): Interactive net salary & tax calculator for expats and employees in Japan`,
-  `- [Complete List of All 52 Taxes in Japan (English)](${origin}/en/taxes/): National, prefectural, and municipal taxes in Japan`,
-  `- [5 Million JPY Salary in Japan](${origin}/en/salary-5m/) / [8M JPY](${origin}/en/salary-8m/) / [10M JPY](${origin}/en/salary-10m/)`,
+  '## Global / Multilingual Pages (EN / ZH / KO)',
+  `- [Japan Salary & Take-Home Pay Calculator (English)](${origin}/en/)`,
+  `- [Complete List of All 52 Taxes in Japan (English)](${origin}/en/taxes/)`,
+  `- [日本工资税后计算器 (简体中文)](${origin}/zh/)`,
+  `- [일본 연봉 실수령액 계산기 (한국어)](${origin}/ko/)`,
   '',
 ].join('\n');
 writeFileSync(join(dist, 'llms.txt'), llmsTxt);

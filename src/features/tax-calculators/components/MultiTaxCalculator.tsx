@@ -12,25 +12,31 @@ import {
   ToggleButtonGroup,
 } from 'react-aria-components';
 import {
+  Briefcase,
   Calculator,
   Car,
   Check,
   ChevronDown,
+  ExternalLink,
   FileSignature,
   Gift,
   Home,
   Scale,
   ShoppingBag,
+  TrendingUp,
 } from 'lucide-react';
 import {
   calculateCarTax,
   calculateConsumptionTax,
   calculateGiftTax,
   calculateInheritanceTax,
+  calculateInvestmentTax,
   calculatePropertyTax,
+  calculateRetirementTax,
   calculateStampDuty,
   ENGINE_BAND_LABELS,
 } from '@domain/taxes';
+import { AFF_URLS } from '../../../site/affiliates';
 import type {
   CarTaxCondition,
   ConsumptionMode,
@@ -54,6 +60,8 @@ const TOOL_LINKS: { id: TaxToolId; label: string; href: string; Icon: typeof Sho
   { id: 'inshizei', label: '印紙税', href: '/zeikin/inshizei/', Icon: FileSignature },
   { id: 'jidoshazei-shubetsuwari', label: '自動車税', href: '/zeikin/jidoshazei-shubetsuwari/', Icon: Car },
   { id: 'koteishisanzei', label: '固定資産税', href: '/zeikin/koteishisanzei/', Icon: Home },
+  { id: 'taishokukin', label: '退職金', href: '/tedori/taishokukin/', Icon: Briefcase },
+  { id: 'toushi', label: '株・新NISA', href: '/tedori/toushi-zeikin/', Icon: TrendingUp },
 ];
 
 const ToolSwitcher = ({ active }: { active: TaxToolId }) => (
@@ -815,6 +823,233 @@ const PropertyTaxTool = () => {
   );
 };
 
+/* ───────── 7. 退職金 ───────── */
+
+const RetirementTool = () => {
+  const amtId = useId();
+  const yrId = useId();
+  const [amountMan, setAmountMan] = useState('1500');
+  const [years, setYears] = useState('25');
+
+  const res = useMemo(
+    () => calculateRetirementTax((Number(amountMan) || 0) * 10_000, Number(years) || 1),
+    [amountMan, years],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="退職金の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={amtId}>
+            退職金の額面
+          </label>
+          <div className="amount amount--large">
+            <input
+              id={amtId}
+              className="amount__input"
+              inputMode="numeric"
+              value={amountMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setAmountMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([amountMan])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setAmountMan(String(next));
+            }}
+            aria-label="退職金の候補"
+          >
+            {[500, 1000, 1500, 2000, 3000].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">
+                {v}万
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+
+        <div className="field">
+          <label className="field__label" htmlFor={yrId}>
+            勤続年数（1年未満切り上げ）
+          </label>
+          <div className="amount">
+            <input
+              id={yrId}
+              className="amount__input"
+              inputMode="numeric"
+              value={years}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setYears(v);
+              }}
+            />
+            <span className="amount__unit">年</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([years])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setYears(String(next));
+            }}
+            aria-label="勤続年数の候補"
+          >
+            {[5, 10, 15, 20, 25, 30, 38].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">
+                {v}年
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="退職金の計算結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <Briefcase size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>退職金の手取り試算</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">退職金の手取り</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.takeHome)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              税金合計 <span className="num">{yen(res.totalTax)}円</span>（退職所得控除{' '}
+              <span className="num">{yen(res.deduction)}円</span>）
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row">
+            <dt>退職所得控除額（勤続{res.years}年）</dt>
+            <dd className="num">−{yen(res.deduction)}円</dd>
+          </div>
+          <div className="row">
+            <dt>課税退職所得（控除後の1/2）</dt>
+            <dd className="num">{yen(res.taxableRetirementIncome)}円</dd>
+          </div>
+          <div className="row">
+            <dt>所得税（復興特別所得税含む）</dt>
+            <dd className="num">{yen(res.incomeTax)}円</dd>
+          </div>
+          <div className="row">
+            <dt>住民税（10%）</dt>
+            <dd className="num">{yen(res.residentTax)}円</dd>
+          </div>
+          <div className="row row--total">
+            <dt>差引手取り額</dt>
+            <dd className="num">{yen(res.takeHome)}円</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
+/* ───────── 8. 株式・投信・新NISA 節税計算 ───────── */
+
+const InvestmentTool = () => {
+  const id = useId();
+  const [profitMan, setProfitMan] = useState('100');
+  const res = useMemo(() => calculateInvestmentTax((Number(profitMan) || 0) * 10_000), [profitMan]);
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="投資利益の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={id}>
+            株・投資信託の売却益・配当
+          </label>
+          <div className="amount amount--large">
+            <input
+              id={id}
+              className="amount__input"
+              inputMode="numeric"
+              value={profitMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setProfitMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+          <p className="field__hint">課税口座（特定口座・一般口座）の税率は20.315%です。</p>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([profitMan])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setProfitMan(String(next));
+            }}
+            aria-label="利益の候補"
+          >
+            {[30, 50, 100, 300, 500, 1000].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">
+                {v}万
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="投資の税金と新NISA節税額">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>新NISA なら浮く税金</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">新NISA 非課税メリット（節税額）</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.nisaTaxSaved)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              課税口座の手取り <span className="num">{yen(res.taxableAccountNet)}円</span> vs 新NISA{' '}
+              <span className="num">{yen(res.nisaNet)}円</span>
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row">
+            <dt>課税口座の所得税・復興税（15.315%）</dt>
+            <dd className="num">{yen(res.incomeTaxPart)}円</dd>
+          </div>
+          <div className="row">
+            <dt>課税口座の住民税（5%）</dt>
+            <dd className="num">{yen(res.residentTaxPart)}円</dd>
+          </div>
+          <div className="row row--total">
+            <dt>新NISAでの節税額合計</dt>
+            <dd className="num">{yen(res.nisaTaxSaved)}円</dd>
+          </div>
+        </dl>
+        <div className="slip__foot">
+          <span>PR：新NISA口座（手数料無料）</span>
+          <a href={AFF_URLS.sbiSec} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+            <span>SBI証券を見る</span>
+            <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        </div>
+      </article>
+    </div>
+  );
+};
+
 export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => (
   <div className="tax-tool">
     <ToolSwitcher active={tool} />
@@ -824,5 +1059,7 @@ export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => (
     {tool === 'inshizei' && <StampTool />}
     {tool === 'jidoshazei-shubetsuwari' && <CarTaxTool />}
     {tool === 'koteishisanzei' && <PropertyTaxTool />}
+    {tool === 'taishokukin' && <RetirementTool />}
+    {tool === 'toushi' && <InvestmentTool />}
   </div>
 );

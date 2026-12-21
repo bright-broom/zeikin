@@ -18,24 +18,46 @@ const escapeAttr = (value: string) =>
 /** JSON-LD を script に入れるとき、</script> で途切れないようにする */
 const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 
+export type SiteLang = 'ja' | 'en' | 'zh-Hans' | 'ko';
+
+export interface PageAlternates {
+  ja: string;
+  en: string;
+  'zh-Hans'?: string;
+  ko?: string;
+}
+
 export interface RenderedPage {
   path: string;
-  lang: 'ja' | 'en';
-  alternates?: { ja: string; en: string };
+  lang: SiteLang;
+  alternates?: PageAlternates;
   priority: number;
   head: string;
   body: string;
   hasApp: boolean;
 }
 
+const OG_LOCALE: Record<SiteLang, string> = {
+  ja: 'ja_JP',
+  en: 'en_US',
+  'zh-Hans': 'zh_CN',
+  ko: 'ko_KR',
+};
+
 export const renderPages = (text: TextSources): RenderedPage[] =>
   buildPages(text).map((page) => {
-    const lang = page.lang ?? 'ja';
+    const lang: SiteLang = page.lang ?? 'ja';
     const url = absoluteUrl(page.path);
     const altLinks = page.alternates
       ? [
           `<link rel="alternate" hreflang="ja" href="${absoluteUrl(page.alternates.ja)}" />`,
           `<link rel="alternate" hreflang="en" href="${absoluteUrl(page.alternates.en)}" />`,
+          ...(page.alternates['zh-Hans']
+            ? [`<link rel="alternate" hreflang="zh-Hans" href="${absoluteUrl(page.alternates['zh-Hans'])}" />`]
+            : []),
+          ...(page.alternates.ko
+            ? [`<link rel="alternate" hreflang="ko" href="${absoluteUrl(page.alternates.ko)}" />`]
+            : []),
           `<link rel="alternate" hreflang="x-default" href="${absoluteUrl(page.alternates.en)}" />`,
         ]
       : [
@@ -50,13 +72,10 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       ...altLinks,
       `<meta property="og:title" content="${escapeAttr(page.title)}" />`,
       `<meta property="og:description" content="${escapeAttr(page.description)}" />`,
-      `<meta property="og:type" content="${page.path === '/' || page.path === '/en/' ? 'website' : 'article'}" />`,
+      `<meta property="og:type" content="${page.path === '/' || page.path === '/en/' || page.path === '/zh/' || page.path === '/ko/' ? 'website' : 'article'}" />`,
       `<meta property="og:url" content="${url}" />`,
       `<meta property="og:site_name" content="${SITE_NAME}" />`,
-      `<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ja_JP'}" />`,
-      ...(page.alternates
-        ? [`<meta property="og:locale:alternate" content="${lang === 'en' ? 'ja_JP' : 'en_US'}" />`]
-        : []),
+      `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
       `<meta property="og:image" content="${SITE_URL}/og.png" />`,
       `<meta property="og:image:width" content="1200" />`,
       `<meta property="og:image:height" content="630" />`,
@@ -76,7 +95,11 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
 
     const top = renderToStaticMarkup(
       <>
-        <SiteHeader currentPath={page.path} lang={lang} alternateHref={page.alternates ? (lang === 'en' ? page.alternates.ja : page.alternates.en) : undefined} />
+        <SiteHeader
+          currentPath={page.path}
+          lang={lang}
+          alternateHref={page.alternates ? (lang === 'ja' ? page.alternates.en : page.alternates.ja) : undefined}
+        />
         {page.top}
       </>,
     );
