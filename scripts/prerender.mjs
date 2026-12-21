@@ -26,6 +26,7 @@ if (!template.includes('<!--head:start-->') || !template.includes('<div id="root
 
 for (const page of pages) {
   let html = template
+    .replace('<html lang="ja">', `<html lang="${page.lang || 'ja'}">`)
     .replace(/<!--head:start-->[\s\S]*?<!--head:end-->/, page.head)
     .replace('<div id="root"></div>', page.body);
   // 計算機のないページは JavaScript を読まない（文章だけなので要らない）
@@ -43,11 +44,19 @@ const today = new Date().toISOString().slice(0, 10);
 const changefreqFor = (priority) => (priority >= 0.9 ? 'weekly' : 'monthly');
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...pages.map(
-    (p) =>
-      `  <url><loc>${origin}${p.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreqFor(p.priority)}</changefreq><priority>${p.priority.toFixed(1)}</priority></url>`,
-  ),
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ...pages.map((p) => {
+    const alts = p.alternates
+      ? [
+          `    <xhtml:link rel="alternate" hreflang="ja" href="${origin}${p.alternates.ja}" />`,
+          `    <xhtml:link rel="alternate" hreflang="en" href="${origin}${p.alternates.en}" />`,
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${p.alternates.en}" />`,
+        ].join('\n')
+      : '';
+    return alts
+      ? `  <url>\n    <loc>${origin}${p.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${changefreqFor(p.priority)}</changefreq>\n    <priority>${p.priority.toFixed(1)}</priority>\n${alts}\n  </url>`
+      : `  <url><loc>${origin}${p.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreqFor(p.priority)}</changefreq><priority>${p.priority.toFixed(1)}</priority></url>`;
+  }),
   '</urlset>',
   '',
 ].join('\n');
@@ -82,6 +91,11 @@ const llmsTxt = [
   '',
   '## 計算方法と出典',
   `- [計算の方法と出典](${origin}/keisan-houhou/): 財務省・国税庁・協会けんぽ・厚生労働省・日本年金機構の一次資料に基づく2026年（令和8年）基準`,
+  '',
+  '## Global / English Pages',
+  `- [Japan Salary & Take-Home Pay Calculator (2026)](${origin}/en/): Interactive net salary & tax calculator for expats and employees in Japan`,
+  `- [Complete List of All 52 Taxes in Japan (English)](${origin}/en/taxes/): National, prefectural, and municipal taxes in Japan`,
+  `- [5 Million JPY Salary in Japan](${origin}/en/salary-5m/) / [8M JPY](${origin}/en/salary-8m/) / [10M JPY](${origin}/en/salary-10m/)`,
   '',
 ].join('\n');
 writeFileSync(join(dist, 'llms.txt'), llmsTxt);

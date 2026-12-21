@@ -6,9 +6,11 @@ import {
   Building2,
   Calculator,
   Car,
+  ExternalLink,
   FileCheck2,
   FileSignature,
   Gift,
+  Globe,
   Home,
   Landmark,
   MapPin,
@@ -41,6 +43,8 @@ import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
+import { AFFILIATE_OFFERS } from './affiliates';
+import type { AffiliateContext } from './affiliates';
 import {
   BASE_PREFECTURE,
   baseInput,
@@ -50,6 +54,10 @@ import {
   calcSalary,
   calcNenshu,
   calcNenshuWithBonus,
+  EN_HOME_PATH,
+  EN_SALARY_LIST,
+  EN_TAXES_PATH,
+  enSalaryPath,
   FREELANCE_NENSHO_LIST,
   FREELANCE_PATH,
   freelanceNenshoPath,
@@ -83,6 +91,8 @@ import {
 
 export interface PageSpec {
   path: string;
+  lang?: 'ja' | 'en';
+  alternates?: { ja: string; en: string };
   title: string;
   description: string;
   /** 構造化データ（JSON-LD） */
@@ -344,6 +354,37 @@ const LinkList = ({ items }: { items: { href: string; label: string }[] }) => (
   </ul>
 );
 
+const AffiliateSection = ({ context, heading }: { context: AffiliateContext; heading?: string }) => {
+  const offers = AFFILIATE_OFFERS[context];
+  const isEn = context === 'global-en';
+  return (
+    <section className="doc__section affiliate" aria-label={heading ?? (isEn ? 'Recommended Services (Sponsored)' : '関連サービス（PR）')}>
+      <div className="affiliate__head">
+        <h2 className="doc__title">{heading ?? (isEn ? 'Useful Services for Residents & Expats' : 'この条件で役立つ関連サービス')}</h2>
+        <span className="affiliate__pr">PR</span>
+      </div>
+      <ul className="affiliate__grid">
+        {offers.map((offer) => (
+          <li key={offer.id} className="affiliate__card">
+            <span className="affiliate__tag">{offer.tag}</span>
+            <h3 className="affiliate__title">{offer.title}</h3>
+            <p className="affiliate__summary">{offer.summary}</p>
+            <a
+              href={offer.url}
+              className="affiliate__cta"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              <span>{offer.cta}</span>
+              <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 const CalculatorLead = () => (
   <p className="intro__note">下の計算機で、賞与・都道府県・40歳以上かどうかを変えて確かめられます。</p>
 );
@@ -522,8 +563,11 @@ const nenshuPage = (man: number): PageSpec => {
     { name: `年収${man}万円`, path: nenshuPath(man) },
   ];
 
+  const enMillion = man % 100 === 0 && (EN_SALARY_LIST as readonly number[]).includes(man / 100) ? man / 100 : null;
+
   return {
     path: nenshuPath(man),
+    alternates: enMillion ? { ja: nenshuPath(man), en: enSalaryPath(enMillion) } : undefined,
     title: `年収${man}万円の手取りはいくら？月の手取りと内訳（${YEAR}）｜${SITE_NAME}`,
     description: `年収${man}万円の手取りは年${yen(e.takeHome.annual)}円、月${yen(e.takeHome.monthly)}円（${YEAR}・${BASE_PREFECTURE}・40歳未満・賞与なし）。賞与ありの場合、所得税・住民税・社会保険料の内訳、40歳以上の場合も計算します。`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
@@ -1348,6 +1392,7 @@ const homePage = (): PageSpec => {
 
   return {
     path: '/',
+    alternates: { ja: '/', en: EN_HOME_PATH },
     title: `給与計算・手取り計算（${YEAR}）｜日本の税金一覧と手取りシミュレーター｜${SITE_NAME}`,
     description: `月給・年収・賞与やフリーランスの売上から、所得税・住民税・社会保険料と手取りを明細の形で計算。${TAX_YEAR_LABEL}の税率・47都道府県に対応。日本に存在する全${taxStats.total}種の税金一覧も確認できます。`,
     jsonLd: [websiteLd(), appLd(), faqLd(homeFaqs)],
@@ -1526,6 +1571,7 @@ const homePage = (): PageSpec => {
         <Section title="よくある質問">
           <FaqList faqs={homeFaqs} />
         </Section>
+        <AffiliateSection context="salary" />
       </article>
     ),
   };
@@ -1561,6 +1607,7 @@ const taxesCatalogPage = (): PageSpec => {
 
   return {
     path: TAXES_PATH,
+    alternates: { ja: TAXES_PATH, en: EN_TAXES_PATH },
     title: `日本に存在するすべての税金一覧（全${stats.total}種・${YEAR}）｜国税・地方税の分類と税率目安｜${SITE_NAME}`,
     description: `日本にある国税${stats.byAuthority.national}種・地方税${localTotal}種（計${stats.total}種）の法定税目と、宿泊税などの法定外税を一覧で整理。国税/地方税・所得/資産/消費・個人/法人・キーワードで絞り込めます。`,
     jsonLd: [breadcrumbLd(crumbs), taxCatalogLd(), faqLd(faqs)],
@@ -2090,6 +2137,343 @@ const fukugyoPage = (): PageSpec => {
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
+        <AffiliateSection context="freelance" heading="副業・確定申告に役立つサービス" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── Global English Pages (/en/, /en/taxes/, /en/salary-{N}m/) ───────── */
+
+const EN_AUTHORITY: Record<TaxItem['authority'], string> = {
+  national: 'National Tax',
+  prefectural: 'Prefectural Tax',
+  municipal: 'Municipal Tax',
+};
+
+const EN_CATEGORY: Record<TaxItem['category'], string> = {
+  income: 'Income',
+  asset: 'Asset / Property',
+  consumption: 'Consumption',
+  other: 'Transaction / Other',
+};
+
+const enHomePage = (): PageSpec => {
+  const taxStats = getTaxCatalogStats();
+  const faqs: Faq[] = [
+    {
+      q: 'How much take-home pay do you get on a 5 million JPY salary in Japan (2026)?',
+      a: `For a single employee under age 40 in Tokyo with no bonus, an annual salary of 5,000,000 JPY yields approximately ${yen(calcNenshu(500).employee.takeHome.annual)} JPY per year (about ${yen(calcNenshu(500).employee.takeHome.monthly)} JPY/month), or ${takeHomeRate(calcNenshu(500).employee.takeHome.annual, calcNenshu(500).employee.grossIncome.annual)}% of gross pay.`,
+    },
+    {
+      q: 'Do newcomers to Japan pay resident tax in their first year?',
+      a: 'No. Japanese resident tax (住民税, roughly 10% of taxable income) is assessed based on the previous calendar year income. New residents arriving in Japan do not pay resident tax in their first year; billing starts in June of the second year.',
+    },
+    {
+      q: 'What is included in Japanese social insurance (Shakai Hoken)?',
+      a: 'Full-time employees in Japan pay Health Insurance (prefecture-specific Kyokai Kenpo rate, 9.85% split 50/50 in Tokyo for 2026), Employees Pension (18.3% split 50/50), Employment Insurance (0.5% employee), Nursing Care Insurance (ages 40-64), and the Child & Childcare Support contribution starting April 2026.',
+    },
+    {
+      q: 'How many taxes exist in Japan?',
+      a: `Japan has ${taxStats.total} statutory taxes (${taxStats.byAuthority.national} national taxes, ${taxStats.byAuthority.prefectural} prefectural taxes, and ${taxStats.byAuthority.municipal} municipal taxes), plus local non-statutory taxes such as accommodation taxes.`,
+    },
+  ];
+
+  const desc = `Free 2026 Japan salary, take-home pay & income tax calculator for expats and employees. Exact 47-prefecture social insurance, resident tax, and all ${taxStats.total} Japanese taxes.`;
+
+  return {
+    path: EN_HOME_PATH,
+    lang: 'en',
+    alternates: { ja: '/', en: EN_HOME_PATH },
+    title: `Japan Salary & Take-Home Pay Calculator (${YEAR})｜Income Tax & All Taxes｜${SITE_NAME}`,
+    description: desc,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: `${SITE_NAME} Japan Salary & Tax Calculator`,
+        url: absoluteUrl(EN_HOME_PATH),
+        applicationCategory: 'FinanceApplication',
+        operatingSystem: 'Web',
+        inLanguage: 'en',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+        description: desc,
+      },
+      faqLd(faqs),
+    ],
+    priority: 1,
+    app: defaultInputs(42),
+    top: (
+      <Intro title={`Japan Salary & Take-Home Pay Calculator (${YEAR})`}>
+        <p className="intro__lead">
+          Calculate your 2026 Japanese take-home pay, income tax, resident tax, and social insurance (Tokyo & all 47
+          prefectures). Instant client-side calculation with zero tracking.
+        </p>
+        <p className="intro__note">
+          Explore the <a href={EN_TAXES_PATH}>complete list of all {taxStats.total} taxes in Japan</a> or jump to common
+          annual salary tables below.
+        </p>
+      </Intro>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="Japan Annual Salary Take-Home Pay Table (2026, Tokyo)">
+          <p>
+            Single employee under age 40, Kyokai Kenpo (Tokyo), no dependents, paid equally over 12 months. Click any
+            salary for the full tax and social insurance breakdown.
+          </p>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>2026 Japan net salary reference (JPY)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Annual Gross</th>
+                  <th scope="col">Annual Take-Home</th>
+                  <th scope="col">Monthly Take-Home</th>
+                  <th scope="col">Net Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EN_SALARY_LIST.map((m) => {
+                  const e = calcNenshu(m * 100).employee;
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={enSalaryPath(m)}>{m}M JPY</a>
+                      </th>
+                      <td className="num">{yen(e.takeHome.annual)} JPY</td>
+                      <td className="num">{yen(e.takeHome.monthly)} JPY</td>
+                      <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="Explore All Taxes in Japan">
+          <LinkList
+            items={[
+              { href: EN_TAXES_PATH, label: `All ${taxStats.total} Taxes in Japan (English Directory)` },
+              { href: taxDetailPath('shohizei'), label: 'Consumption Tax Calculator (10% / 8%)' },
+              { href: taxDetailPath('zoyozei'), label: 'Gift Tax Calculator' },
+              { href: taxDetailPath('sozokuzei'), label: 'Inheritance Tax Calculator' },
+              { href: taxDetailPath('koteishisanzei'), label: 'Fixed Asset / Property Tax Calculator' },
+            ]}
+          />
+        </Section>
+        <Section title="Frequently Asked Questions">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="global-en" />
+      </article>
+    ),
+  };
+};
+
+const enTaxesPage = (): PageSpec => {
+  const stats = getTaxCatalogStats();
+  const crumbs = [
+    { name: `${SITE_NAME} (EN)`, path: EN_HOME_PATH },
+    { name: 'All Taxes in Japan', path: EN_TAXES_PATH },
+  ];
+
+  return {
+    path: EN_TAXES_PATH,
+    lang: 'en',
+    alternates: { ja: TAXES_PATH, en: EN_TAXES_PATH },
+    title: `Complete List of All ${stats.total} Taxes in Japan (${YEAR})｜National & Local｜${SITE_NAME}`,
+    description: `All ${stats.total} statutory taxes in Japan (${stats.byAuthority.national} national, ${stats.byAuthority.prefectural} prefectural, ${stats.byAuthority.municipal} municipal) plus local hotel taxes explained.`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: `Complete List of All ${stats.total} Taxes in Japan (${YEAR})`,
+        url: absoluteUrl(EN_TAXES_PATH),
+        inLanguage: 'en',
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: JAPAN_TAXES.length,
+          itemListElement: JAPAN_TAXES.map((tax, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: `${tax.name} (${tax.slug})`,
+            url: absoluteUrl(taxDetailPath(tax.slug)),
+          })),
+        },
+      },
+    ],
+    priority: 0.9,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`Complete List of All ${stats.total} Taxes in Japan (${YEAR})`}>
+          <p className="intro__lead">
+            Japan levies {stats.byAuthority.national} national taxes, {stats.byAuthority.prefectural} prefectural taxes,
+            and {stats.byAuthority.municipal} municipal taxes ({stats.total} statutory taxes total), plus local
+            non-statutory taxes such as Tokyo/Kyoto accommodation taxes.
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="All Statutory Taxes in Japan">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>National, Prefectural, and Municipal Taxes in Japan (2026)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tax Name (JP / Slug)</th>
+                  <th scope="col">Level</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Rate / Summary</th>
+                </tr>
+              </thead>
+              <tbody>
+                {JAPAN_TAXES.map((tax) => (
+                  <tr key={tax.slug}>
+                    <th scope="row">
+                      <a href={taxDetailPath(tax.slug)}>{tax.name}</a>
+                      <span className="catalog__kana">{tax.slug}</span>
+                    </th>
+                    <td>{EN_AUTHORITY[tax.authority]}</td>
+                    <td>{EN_CATEGORY[tax.category]}</td>
+                    <td>
+                      {tax.rateSummary}
+                      {tax.status === 'suspended' ? ' (Suspended)' : ''}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            Source: Ministry of Finance Japan (MOF), Ministry of Internal Affairs and Communications (MIC), National Tax Agency (NTA).
+          </p>
+        </Section>
+        <AffiliateSection context="global-en" />
+      </article>
+    ),
+  };
+};
+
+const enSalaryPage = (million: number): PageSpec => {
+  const man = million * 100;
+  const r = calcNenshu(man);
+  const e = r.employee;
+  const { tax, insurance } = splitDeductions(e, 'annual');
+  const rate = takeHomeRate(e.takeHome.annual, e.grossIncome.annual);
+  const path = enSalaryPath(million);
+  const crumbs = [
+    { name: `${SITE_NAME} (EN)`, path: EN_HOME_PATH },
+    { name: `${million}M JPY Salary`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `What is the take-home pay for a ${million} million yen salary in Japan in 2026?`,
+      a: `For a single employee under 40 in Tokyo with no bonus, a ${million},000,000 JPY annual salary yields ${yen(e.takeHome.annual)} JPY net per year (${yen(e.takeHome.monthly)} JPY per month), which is ${rate}% of gross pay.`,
+    },
+    {
+      q: `How much tax and social insurance is deducted on ${million}M JPY?`,
+      a: `Total annual deductions are ${yen(e.totalTax.annual)} JPY: ${yen(tax)} JPY in income and resident taxes, and ${yen(insurance)} JPY in social insurance (health, pension, employment, childcare support).`,
+    },
+  ];
+
+  return {
+    path,
+    lang: 'en',
+    alternates: { ja: nenshuPath(man), en: path },
+    title: `${million} Million Yen Salary in Japan: Take-Home Pay & Tax (${YEAR})｜${SITE_NAME}`,
+    description: `${million}M JPY salary in Japan (${YEAR}, Tokyo): ${yen(e.takeHome.annual)} JPY/year net (${yen(e.takeHome.monthly)} JPY/month, ${rate}%). Full income tax, resident tax & social insurance breakdown.`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: defaultInputs(Math.round(man / 12)),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`${million} Million Yen Salary in Japan — Take-Home Pay (${YEAR})`}>
+          <p className="intro__lead">
+            On a gross salary of <strong>{million},000,000 JPY</strong> in Tokyo (under 40, single, no bonus), your net
+            take-home pay is <strong className="num">{yen(e.takeHome.annual)} JPY/year</strong> ({yen(e.takeHome.monthly)}{' '}
+            JPY/month, {rate}%).
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`Annual & Monthly Breakdown (${million}M JPY)`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>Tokyo, under 40, Kyokai Kenpo, 2026 tax rates (JPY)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Monthly</th>
+                  <th scope="col">Annual</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Gross Salary</th>
+                  <td className="num">{yen(e.grossIncome.monthly)}</td>
+                  <td className="num">{yen(e.grossIncome.annual)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Income Tax (National)</th>
+                  <td className="num">{yen(e.incomeTax.monthly)}</td>
+                  <td className="num">{yen(e.incomeTax.annual)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Resident Tax (Local)</th>
+                  <td className="num">{yen(e.residentTax.monthly)}</td>
+                  <td className="num">{yen(e.residentTax.annual)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Health Insurance</th>
+                  <td className="num">{yen(e.healthInsurance.monthly)}</td>
+                  <td className="num">{yen(e.healthInsurance.annual)}</td>
+                </tr>
+                {e.pensionInsurance && (
+                  <tr>
+                    <th scope="row">Employees Pension</th>
+                    <td className="num">{yen(e.pensionInsurance.monthly)}</td>
+                    <td className="num">{yen(e.pensionInsurance.annual)}</td>
+                  </tr>
+                )}
+                <tr>
+                  <th scope="row">Employment Insurance</th>
+                  <td className="num">{yen(e.employmentInsurance.monthly)}</td>
+                  <td className="num">{yen(e.employmentInsurance.annual)}</td>
+                </tr>
+                <tr className="doc__total">
+                  <th scope="row">Net Take-Home Pay</th>
+                  <td className="num">{yen(e.takeHome.monthly)}</td>
+                  <td className="num">{yen(e.takeHome.annual)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            Employer also pays {yen(r.employer.total.annual)} JPY/year in employer-side social insurance (total cost to company:{' '}
+            {yen(e.grossIncome.annual + r.employer.total.annual)} JPY).
+          </p>
+        </Section>
+        <Section title="Other Japan Salary Levels">
+          <LinkList
+            items={EN_SALARY_LIST.filter((m) => m !== million).map((m) => ({
+              href: enSalaryPath(m),
+              label: `${m}M JPY Salary in Japan`,
+            }))}
+          />
+        </Section>
+        <Section title="FAQ">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="global-en" />
       </article>
     ),
   };
@@ -2228,6 +2612,12 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
             <a href={TAXES_PATH}>日本のすべての税金一覧に戻る</a>
           </p>
         </Section>
+        {(tax.slug === 'sozokuzei' || tax.slug === 'zoyozei' || tax.slug === 'koteishisanzei' || tax.slug === 'toshikeikakuzei') && (
+          <AffiliateSection context="asset" />
+        )}
+        {(tax.slug === 'shohizei' || tax.slug === 'jigyozei' || tax.slug === 'inshizei') && (
+          <AffiliateSection context="freelance" />
+        )}
       </article>
     ),
   };
@@ -2264,6 +2654,9 @@ export interface TextSources {
 
 export const buildPages = (text: TextSources): PageSpec[] => [
   homePage(),
+  enHomePage(),
+  enTaxesPage(),
+  ...EN_SALARY_LIST.map(enSalaryPage),
   taxesCatalogPage(),
   ...JAPAN_TAXES.map(taxDetailPage),
   hubPage(),
@@ -2302,23 +2695,42 @@ export const buildPages = (text: TextSources): PageSpec[] => [
 
 /* ───────── すべてのページの頭と足 ───────── */
 
-export const SiteHeader = ({ currentPath = '' }: { currentPath?: string }) => {
-  const navItems = [
-    { href: '/', label: '手取り計算', active: currentPath === '/', Icon: Calculator },
-    { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
-    { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
-  ];
+export const SiteHeader = ({
+  currentPath = '',
+  lang = 'ja',
+  alternateHref,
+}: {
+  currentPath?: string;
+  lang?: 'ja' | 'en';
+  alternateHref?: string;
+}) => {
+  const isEn = lang === 'en';
+  const navItems = isEn
+    ? [
+        { href: EN_HOME_PATH, label: 'Salary Calculator', active: currentPath === EN_HOME_PATH, Icon: Calculator },
+        { href: EN_TAXES_PATH, label: 'All 52 Taxes', active: currentPath === EN_TAXES_PATH, Icon: BookOpen },
+        { href: enSalaryPath(5), label: '5M JPY Net', active: currentPath.startsWith('/en/salary-'), Icon: Table2 },
+      ]
+    : [
+        { href: '/', label: '手取り計算', active: currentPath === '/', Icon: Calculator },
+        { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
+        { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
+      ];
+
+  const switchHref = alternateHref ?? (isEn ? '/' : EN_HOME_PATH);
 
   return (
     <header className="masthead">
       <div className="masthead__top">
-        <a className="masthead__name" href="/">
+        <a className="masthead__name" href={isEn ? EN_HOME_PATH : '/'}>
           {SITE_NAME}
         </a>
-        <p className="masthead__lead">手取り計算と日本の全税金一覧</p>
-        <p className="masthead__year">{TAX_YEAR_LABEL}</p>
+        <p className="masthead__lead">
+          {isEn ? 'Japan Salary Calculator & Complete Tax Directory' : '手取り計算と日本の全税金一覧'}
+        </p>
+        <p className="masthead__year">{isEn ? '2026 Japan Tax Rates' : TAX_YEAR_LABEL}</p>
       </div>
-      <nav className="masthead__nav" aria-label="主なページ">
+      <nav className="masthead__nav" aria-label={isEn ? 'Main navigation' : '主なページ'}>
         <ul>
           {navItems.map(({ href, label, active, Icon }) => (
             <li key={href}>
@@ -2332,58 +2744,105 @@ export const SiteHeader = ({ currentPath = '' }: { currentPath?: string }) => {
               </a>
             </li>
           ))}
+          <li className="masthead__lang-item">
+            <a href={switchHref} className="masthead__link" hrefLang={isEn ? 'ja' : 'en'}>
+              <Globe size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{isEn ? '日本語' : 'English'}</span>
+            </a>
+          </li>
         </ul>
       </nav>
     </header>
   );
 };
 
-export const SiteFooter = () => (
-  <footer className="site-footer">
-    <nav aria-label="サイトの案内">
-      <ul>
-        <li>
-          <a href="/">手取り計算</a>
-        </li>
-        <li>
-          <a href={TAXES_PATH}>日本の税金一覧</a>
-        </li>
-        <li>
-          <a href={HUB_PATH}>手取り早見表</a>
-        </li>
-        <li>
-          <a href={BONUS_PATH}>ボーナス計算</a>
-        </li>
-        <li>
-          <a href={KABE_PATH}>年収の壁</a>
-        </li>
-        <li>
-          <a href={FUKUGYO_PATH}>副業の税金</a>
-        </li>
-        <li>
-          <a href={FREELANCE_PATH}>フリーランス計算</a>
-        </li>
-        <li>
-          <a href={FURUSATO_PATH}>ふるさと納税上限</a>
-        </li>
-        <li>
-          <a href={METHOD_PATH}>計算の方法と出典</a>
-        </li>
-        <li>
-          <a href={PRIVACY_PATH}>プライバシー</a>
-        </li>
-        <li>
-          <a href={SUPPORT_PATH}>サポート</a>
-        </li>
-        {APP_STORE_URL && (
+export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' }) => {
+  if (lang === 'en') {
+    return (
+      <footer className="site-footer">
+        <nav aria-label="Site navigation">
+          <ul>
+            <li>
+              <a href={EN_HOME_PATH}>Japan Salary Calculator</a>
+            </li>
+            <li>
+              <a href={EN_TAXES_PATH}>All 52 Taxes in Japan</a>
+            </li>
+            <li>
+              <a href={enSalaryPath(5)}>5M JPY Net Pay</a>
+            </li>
+            <li>
+              <a href={enSalaryPath(8)}>8M JPY Net Pay</a>
+            </li>
+            <li>
+              <a href={enSalaryPath(10)}>10M JPY Net Pay</a>
+            </li>
+            <li>
+              <a href="/">日本語版 (Japanese)</a>
+            </li>
+            <li>
+              <a href={PRIVACY_PATH}>Privacy</a>
+            </li>
+          </ul>
+        </nav>
+        <p>
+          {SITE_NAME} figures are estimates based on 2026 Japanese tax and social insurance rates. Some links on this
+          site are sponsored affiliate links (marked PR).
+        </p>
+      </footer>
+    );
+  }
+
+  return (
+    <footer className="site-footer">
+      <nav aria-label="サイトの案内">
+        <ul>
           <li>
-            <a href={APP_STORE_URL}>iPhone アプリ</a>
+            <a href="/">手取り計算</a>
           </li>
-        )}
-      </ul>
-    </nav>
-    <p>
-      {SITE_NAME}の計算は目安です。実際の金額は勤務先の健康保険・扶養・各種控除によって変わります。
-    </p>
-  </footer>
-);
+          <li>
+            <a href={TAXES_PATH}>日本の税金一覧</a>
+          </li>
+          <li>
+            <a href={HUB_PATH}>手取り早見表</a>
+          </li>
+          <li>
+            <a href={BONUS_PATH}>ボーナス計算</a>
+          </li>
+          <li>
+            <a href={KABE_PATH}>年収の壁</a>
+          </li>
+          <li>
+            <a href={FUKUGYO_PATH}>副業の税金</a>
+          </li>
+          <li>
+            <a href={FREELANCE_PATH}>フリーランス計算</a>
+          </li>
+          <li>
+            <a href={FURUSATO_PATH}>ふるさと納税上限</a>
+          </li>
+          <li>
+            <a href={EN_HOME_PATH}>English</a>
+          </li>
+          <li>
+            <a href={METHOD_PATH}>計算の方法と出典</a>
+          </li>
+          <li>
+            <a href={PRIVACY_PATH}>プライバシー</a>
+          </li>
+          <li>
+            <a href={SUPPORT_PATH}>サポート</a>
+          </li>
+          {APP_STORE_URL && (
+            <li>
+              <a href={APP_STORE_URL}>iPhone アプリ</a>
+            </li>
+          )}
+        </ul>
+      </nav>
+      <p>
+        {SITE_NAME}の計算は目安です。実際の金額は勤務先の健康保険・扶養・各種控除によって変わります。一部ページには広告（PR）リンクを含みます。
+      </p>
+    </footer>
+  );
+};
