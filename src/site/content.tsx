@@ -33,6 +33,7 @@ import {
   calculateGiftTax,
   calculateHousingLoanCredit,
   calculateInheritanceTax,
+  calculateMedicalDeduction,
   calculatePropertyTax,
   calculateStampDuty,
   CATEGORY_LABELS,
@@ -65,6 +66,8 @@ import {
   EN_SALARY_LIST,
   EN_TAXES_PATH,
   enSalaryPath,
+  FAMILY_NENSHU_LIST,
+  familyNenshuPath,
   FREELANCE_NENSHO_LIST,
   FREELANCE_PATH,
   freelanceNenshoPath,
@@ -74,12 +77,15 @@ import {
   GEKKYU_LIST,
   gekkyuPath,
   HIKAKU_FURUSATO_PATH,
+  HIKAKU_HUB_PATH,
   HIKAKU_KAIKEI_PATH,
   HIKAKU_SHOKEN_PATH,
   HOUJINKA_PATH,
   HOUSING_LOAN_PATH,
   HUB_PATH,
+  IRYOUHI_PATH,
   KABE_PATH,
+  KAKUTEI_PATH,
   KO_HOME_PATH,
   koSalaryPath,
   METHOD_PATH,
@@ -88,6 +94,7 @@ import {
   nenshuPath,
   prefecturePath,
   PRIVACY_PATH,
+  PT_HOME_PATH,
   requiredSalaryFor,
   SHINSOTSU_LIST,
   SHINSOTSU_PATH,
@@ -98,6 +105,7 @@ import {
   TEDORI_LIST,
   tedoriPath,
   TOUSHI_PATH,
+  VI_HOME_PATH,
   ZH_HOME_PATH,
   zhSalaryPath,
 } from './pages';
@@ -110,8 +118,8 @@ import {
 
 export interface PageSpec {
   path: string;
-  lang?: 'ja' | 'en' | 'zh-Hans' | 'ko';
-  alternates?: { ja: string; en: string; 'zh-Hans'?: string; ko?: string };
+  lang?: 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
+  alternates?: { ja: string; en: string; 'zh-Hans'?: string; ko?: string; vi?: string; pt?: string };
   title: string;
   description: string;
   /** 構造化データ（JSON-LD） */
@@ -1413,7 +1421,7 @@ const homePage = (): PageSpec => {
 
   return {
     path: '/',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH },
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `給与計算・手取り計算（${YEAR}）｜日本の税金一覧と手取りシミュレーター｜${SITE_NAME}`,
     description: `月給・年収・賞与やフリーランスの売上から、所得税・住民税・社会保険料と手取りを明細の形で計算。${TAX_YEAR_LABEL}の税率・47都道府県に対応。日本に存在する全${taxStats.total}種の税金一覧も確認できます。`,
     jsonLd: [websiteLd(), appLd(), faqLd(homeFaqs)],
@@ -1492,6 +1500,18 @@ const homePage = (): PageSpec => {
               <a href={CRYPTO_TAX_PATH}>
                 <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
                 <span>仮想通貨の税金</span>
+              </a>
+            </li>
+            <li>
+              <a href={IRYOUHI_PATH}>
+                <FileSignature size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>医療費控除</span>
+              </a>
+            </li>
+            <li>
+              <a href={KAKUTEI_PATH}>
+                <FileCheck2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>確定申告30秒判定</span>
               </a>
             </li>
           </ul>
@@ -1585,6 +1605,14 @@ const homePage = (): PageSpec => {
               { href: SHINSOTSU_PATH, label: '新卒1年目の手取り（住民税なし）' },
               { href: FURUSATO_PATH, label: 'ふるさと納税の控除上限額と手取り計算' },
             ]}
+          />
+        </Section>
+        <Section title="家族構成別（独身・夫婦・子あり）の年収手取り比較">
+          <LinkList
+            items={FAMILY_NENSHU_LIST.map((m) => ({
+              href: familyNenshuPath(m),
+              label: `年収${m}万円・家族別手取り`,
+            }))}
           />
         </Section>
         <Section title="都道府県別の手取り・健康保険料率（47都道府県）">
@@ -2241,7 +2269,7 @@ const enHomePage = (): PageSpec => {
   return {
     path: EN_HOME_PATH,
     lang: 'en',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH },
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `Japan Salary & Take-Home Pay Calculator (${YEAR})｜Income Tax & All Taxes｜${SITE_NAME}`,
     description: desc,
     jsonLd: [
@@ -2889,7 +2917,7 @@ const zhHomePage = (): PageSpec => {
   return {
     path: ZH_HOME_PATH,
     lang: 'zh-Hans',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH },
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `日本工资税后计算器（${YEAR}）｜年薪到手・所得税・社保与日本全税金｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} 日本工资税后计算器`, ZH_HOME_PATH, desc), faqLd(faqs)],
@@ -2959,7 +2987,7 @@ const koHomePage = (): PageSpec => {
   return {
     path: KO_HOME_PATH,
     lang: 'ko',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH },
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `일본 연봉 실수령액 계산기 (${YEAR})｜일본 세금・사회보험료 계산｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} 일본 연봉 실수령액 계산기`, KO_HOME_PATH, desc), faqLd(faqs)],
@@ -3257,6 +3285,419 @@ const koSalaryPage = (million: number): PageSpec => {
           />
         </Section>
         <AffiliateSection context="global-en" heading="일본 거주자・해외송금・세무 추천 서비스" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 世帯構成×年収別・医療費控除・確定申告判定・比較ハブ・VI/PT ───────── */
+
+const familyNenshuPage = (man: number): PageSpec => {
+  const monthly = Math.floor((man * MAN) / 12);
+  const patterns = [
+    { label: '独身（扶養なし）', overrides: {} },
+    { label: '夫婦（配偶者控除あり）', overrides: { spouse: { income: 0, elderly: false } } },
+    {
+      label: '夫婦＋子1人（高校生）',
+      overrides: { spouse: { income: 0, elderly: false }, dependents: { general: 1 } },
+    },
+    {
+      label: '夫婦＋子2人（高校生＋大学生）',
+      overrides: { spouse: { income: 0, elderly: false }, dependents: { general: 1, specific: 1 } },
+    },
+  ] as const;
+
+  const computed = patterns.map((p) => {
+    const input = { ...baseInput(monthly), ...p.overrides };
+    const r = calculatePay(input).employee;
+    const furusato = furusatoLimitFor(input);
+    return { label: p.label, r, furusato };
+  });
+
+  const single = computed[0];
+  const couple2 = computed[3];
+  const diff = couple2.r.takeHome.annual - single.r.takeHome.annual;
+  const path = familyNenshuPath(man);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: `年収${man}万円`, path: nenshuPath(man) },
+    { name: '家族構成別手取り', path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `年収${man}万円で扶養家族がいると手取りはいくら増えますか`,
+      a: `独身（年${yen(single.r.takeHome.annual)}円）と比べ、夫婦＋子2人（高校生・大学生）では配偶者控除・扶養控除により年間手取りが${yen(diff)}円増えて${yen(couple2.r.takeHome.annual)}円になります。`,
+    },
+    {
+      q: `年収${man}万円のふるさと納税上限は家族構成でどれくらい変わりますか`,
+      a: `独身は${yen(single.furusato)}円目安、夫婦＋子2人（高校生・大学生）は${yen(couple2.furusato)}円目安となります。`,
+    },
+  ];
+
+  return {
+    path,
+    title: `年収${man}万円の手取りを家族構成別に比較（独身・夫婦・子あり・${YEAR}）｜${SITE_NAME}`,
+    description: `年収${man}万円の手取りとふるさと納税上限を、独身・配偶者あり・子1人・子2人で比較（${YEAR}）。扶養控除による年間手取り差は最大${yen(diff)}円。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: {
+      ...defaultInputs(Math.round(man / 12)),
+      extra: { ...DEFAULT_EXTRA, spouse: true, depGeneral: '1' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`年収${man}万円・家族構成別の手取り比較（${YEAR}）`}>
+          <p className="intro__lead">
+            同じ年収{man}万円でも、配偶者控除や扶養控除があると所得税・住民税が軽減され、手取りは最大で年
+            <strong className="num">+{yen(diff)}円</strong>変わります。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`年収${man}万円の家族構成別 手取り・ふるさと納税上限比較表`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京都・40歳未満・賞与なしでの比較</caption>
+              <thead>
+                <tr>
+                  <th scope="col">家族構成</th>
+                  <th scope="col">年間手取り</th>
+                  <th scope="col">月額手取り</th>
+                  <th scope="col">ふるさと納税上限目安</th>
+                </tr>
+              </thead>
+              <tbody>
+                {computed.map((c) => (
+                  <tr key={c.label}>
+                    <th scope="row">{c.label}</th>
+                    <td className="num">{yen(c.r.takeHome.annual)}円</td>
+                    <td className="num">{yen(c.r.takeHome.monthly)}円</td>
+                    <td className="num">{yen(c.furusato)}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Premise />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="ほかの年収の家族別比較">
+          <LinkList
+            items={FAMILY_NENSHU_LIST.filter((m) => m !== man).map((m) => ({
+              href: familyNenshuPath(m),
+              label: `年収${m}万円・家族別`,
+            }))}
+          />
+        </Section>
+        <AffiliateSection context="salary" />
+      </article>
+    ),
+  };
+};
+
+const iryouhiPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '医療費控除シミュレーター', path: IRYOUHI_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '医療費控除はいくらから戻ってきますか',
+      a: '1年間（1月1日〜12月31日）に支払った自己負担医療費（生計を一にする家族分を合算可）が、保険金等の補填を引いた後に10万円（総所得200万円未満は所得の5%）を超えた分が控除対象になります。',
+    },
+    {
+      q: '医療費控除は年末調整で手続きできますか',
+      a: '年末調整では手続きできないため、翌年に確定申告（還付申告は5年間さかのぼって申請可能）を行います。',
+    },
+  ];
+  return {
+    path: IRYOUHI_PATH,
+    title: `医療費控除いくら戻る？還付金シミュレーターと早見表（${YEAR}）｜${SITE_NAME}`,
+    description: `1年間の医療費と課税所得から、医療費控除で戻る所得税還付額と翌年住民税の減額合計を即計算（${YEAR}）。医療費15万〜100万円の早見表つき。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 医療費控除シミュレーター', IRYOUHI_PATH, '医療費控除による所得税還付額と住民税減額を計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'medical',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`医療費控除の還付金シミュレーター（${YEAR}）`}>
+          <p className="intro__lead">
+            家族全員の医療費・通院交通費・出産費用などが年10万円を超えたら、確定申告で所得税が還付され翌年の住民税も下がります。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="医療費別の還付・減額早見表（課税所得300万円の場合）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>年間医療費ごとの控除額と節税合計目安（補填0円）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">年間医療費</th>
+                  <th scope="col">医療費控除額</th>
+                  <th scope="col">所得税還付</th>
+                  <th scope="col">住民税減額</th>
+                  <th scope="col">節税合計</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[150000, 200000, 300000, 500000, 1000000].map((c) => {
+                  const r = calculateMedicalDeduction(3_000_000, c, 0);
+                  return (
+                    <tr key={c}>
+                      <th scope="row" className="num">{yen(c)}円</th>
+                      <td className="num">{yen(r.deductionAmount)}円</td>
+                      <td className="num">{yen(r.incomeTaxRefund)}円</td>
+                      <td className="num">{yen(r.residentTaxReduction)}円</td>
+                      <td className="num">{yen(r.totalBenefit)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="freelance" heading="確定申告を簡単に済ませるサービス（PR）" />
+      </article>
+    ),
+  };
+};
+
+const kakuteiPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '確定申告が必要か30秒判定', path: KAKUTEI_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '会社員でも確定申告が必要なのはどんな人ですか',
+      a: '給与以外の副業・暗号資産等の所得が年20万円超の人、年収2,000万円超の人、2か所以上から給与を受けている人などは確定申告が必要です。',
+    },
+    {
+      q: '還付申告はいつまでに提出すればよいですか',
+      a: '医療費控除や住宅ローン控除1年目、ふるさと納税などの還付申告は、対象年の翌年1月1日から5年間提出できます。',
+    },
+  ];
+  return {
+    path: KAKUTEI_PATH,
+    title: `確定申告は必要？30秒セルフ判定チェックツール（${YEAR}）｜${SITE_NAME}`,
+    description: `会社員・フリーランス・副業・医療費控除・ふるさと納税・住宅ローン控除1年目など、確定申告が必要か還付されるかを8項目で即判定（${YEAR}）。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 確定申告30秒判定ツール', KAKUTEI_PATH, '確定申告の義務や還付の可能性をチェックリストで判定します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'filing-check',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`確定申告は必要？30秒セルフ判定（${YEAR}）`}>
+          <p className="intro__lead">
+            当てはまる項目をオンにするだけで、確定申告の義務があるか、あるいは申告すると税金が戻るかを即判定します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="freelance" heading="確定申告・e-Tax対応サービス（PR）" />
+      </article>
+    ),
+  };
+};
+
+const hikakuHubPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '節税・確定申告サービス比較', path: HIKAKU_HUB_PATH },
+  ];
+  return {
+    path: HIKAKU_HUB_PATH,
+    title: `節税・確定申告・資産運用サービス比較まとめ（${YEAR}）｜${SITE_NAME}`,
+    description: `クラウド会計ソフト・ふるさと納税・iDeCo/新NISAネット証券・住宅ローン・暗号資産損益計算ツールの比較ガイドまとめ（${YEAR}・PR）。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`節税・確定申告・資産運用サービス比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            計算結果に合わせて手取りを増やすためのサービスをジャンル別に比較しています。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="比較ガイド一覧">
+          <LinkList
+            items={[
+              { href: HIKAKU_KAIKEI_PATH, label: 'クラウド会計ソフト3社比較（青色65万円控除）' },
+              { href: HIKAKU_FURUSATO_PATH, label: 'ふるさと納税サイト4社比較' },
+              { href: HIKAKU_SHOKEN_PATH, label: 'iDeCo・新NISAおすすめネット証券3社比較' },
+              { href: HOUSING_LOAN_PATH, label: '住宅ローン控除シミュレーター＆金利比較' },
+              { href: CRYPTO_TAX_PATH, label: '仮想通貨（暗号資産）税金計算＆損益ツール' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="salary" />
+        <AffiliateSection context="freelance" heading="フリーランス・法人化向け（PR）" />
+      </article>
+    ),
+  };
+};
+
+const viHomePage = (): PageSpec => {
+  const taxStats = getTaxCatalogStats();
+  const faqs: Faq[] = [
+    {
+      q: 'Lương 5 triệu yên/năm tại Nhật Bản năm 2026 thực nhận bao nhiêu?',
+      a: `Với nhân viên độc thân dưới 40 tuổi tại Tokyo (không thưởng), lương 5.000.000 JPY/năm thực nhận khoảng ${yen(calcNenshu(500).employee.takeHome.annual)} JPY/năm (khoảng ${yen(calcNenshu(500).employee.takeHome.monthly)} JPY/tháng).`,
+    },
+    {
+      q: 'Năm đầu tiên sang Nhật có phải đóng thuế thị dân (Juminzei) không?',
+      a: 'Không. Thuế thị dân Nhật Bản tính theo thu nhập năm trước đó, nên năm đầu tiên đến Nhật được miễn và bắt đầu khấu trừ từ tháng 6 năm thứ hai.',
+    },
+  ];
+  const desc = `Công cụ tính lương thực nhận (Tedori), thuế thu nhập, thuế thị dân và bảo hiểm xã hội tại Nhật Bản 2026 (47 tỉnh thành, ${taxStats.total} loại thuế).`;
+  return {
+    path: VI_HOME_PATH,
+    lang: 'vi',
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
+    title: `Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR})｜Tedori Calculator｜${SITE_NAME}`,
+    description: desc,
+    jsonLd: [toolAppLd(`${SITE_NAME} Tính lương thực nhận Nhật Bản`, VI_HOME_PATH, desc), faqLd(faqs)],
+    priority: 0.9,
+    app: defaultInputs(25),
+    top: (
+      <Intro title={`Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR})`}>
+        <p className="intro__lead">
+          Tính nhanh lương thực nhận (手取り), thuế thu nhập, thuế thị dân và bảo hiểm xã hội (47 tỉnh thành) theo mức thuế mới nhất năm 2026.
+        </p>
+      </Intro>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="Bảng tra cứu lương thực nhận tại Nhật (2026, Tokyo)">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>Nhân viên độc thân dưới 40 tuổi tại Tokyo (chia đều 12 tháng)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Lương gộp/năm</th>
+                  <th scope="col">Thực nhận/năm</th>
+                  <th scope="col">Thực nhận/tháng</th>
+                  <th scope="col">Tỷ lệ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EN_SALARY_LIST.map((m) => {
+                  const e = calcNenshu(m * 100).employee;
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="num">{m}M JPY</th>
+                      <td className="num">{yen(e.takeHome.annual)} JPY</td>
+                      <td className="num">{yen(e.takeHome.monthly)} JPY</td>
+                      <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="Câu hỏi thường gặp">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="global-en" heading="Dịch vụ chuyển tiền & thuế hữu ích tại Nhật" />
+      </article>
+    ),
+  };
+};
+
+const ptHomePage = (): PageSpec => {
+  const taxStats = getTaxCatalogStats();
+  const faqs: Faq[] = [
+    {
+      q: 'Quanto é o salário líquido no Japão para 5 milhões de ienes em 2026?',
+      a: `Para um funcionário solteiro com menos de 40 anos em Tóquio (sem bônus), 5.000.000 JPY/ano resulta em cerca de ${yen(calcNenshu(500).employee.takeHome.annual)} JPY líquidos por ano (aprox. ${yen(calcNenshu(500).employee.takeHome.monthly)} JPY/mês).`,
+    },
+    {
+      q: 'Recém-chegados ao Japão pagam imposto residencial (Juminzei) no primeiro ano?',
+      a: 'Não. O imposto residencial japonês é calculado sobre a renda do ano anterior, começando a ser cobrado em junho do segundo ano.',
+    },
+  ];
+  const desc = `Calculadora de salário líquido, imposto de renda, imposto residencial e seguro social no Japão 2026 (47 províncias e lista dos ${taxStats.total} impostos).`;
+  return {
+    path: PT_HOME_PATH,
+    lang: 'pt',
+    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
+    title: `Calculadora de Salário Líquido e Impostos no Japão (${YEAR})｜${SITE_NAME}`,
+    description: desc,
+    jsonLd: [toolAppLd(`${SITE_NAME} Calculadora Salário Japão`, PT_HOME_PATH, desc), faqLd(faqs)],
+    priority: 0.9,
+    app: defaultInputs(30),
+    top: (
+      <Intro title={`Calculadora de Salário Líquido e Impostos no Japão (${YEAR})`}>
+        <p className="intro__lead">
+          Calcule instantaneamente seu salário líquido, imposto de renda, imposto residencial e Shakai Hoken em Tóquio e todas as 47 províncias do Japão.
+        </p>
+      </Intro>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="Tabela de Salário Líquido no Japão (2026, Tóquio)">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>Funcionário solteiro, menor de 40 anos, Tóquio (12 meses)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Bruto anual</th>
+                  <th scope="col">Líquido anual</th>
+                  <th scope="col">Líquido mensal</th>
+                  <th scope="col">Taxa líquida</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EN_SALARY_LIST.map((m) => {
+                  const e = calcNenshu(m * 100).employee;
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="num">{m}M JPY</th>
+                      <td className="num">{yen(e.takeHome.annual)} JPY</td>
+                      <td className="num">{yen(e.takeHome.monthly)} JPY</td>
+                      <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="Perguntas Frequentes">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="global-en" heading="Serviços úteis para residentes no Japão (Remessa & Impostos)" />
       </article>
     ),
   };
@@ -3708,6 +4149,8 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   enHomePage(),
   zhHomePage(),
   koHomePage(),
+  viHomePage(),
+  ptHomePage(),
   enTaxesPage(),
   ...EN_SALARY_LIST.map(enSalaryPage),
   ...EN_SALARY_LIST.map(zhSalaryPage),
@@ -3717,6 +4160,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   hubPage(),
   ...GEKKYU_LIST.map(gekkyuPage),
   ...NENSHU_LIST.map(nenshuPage),
+  ...FAMILY_NENSHU_LIST.map(familyNenshuPage),
   ...TEDORI_LIST.map(tedoriPage),
   ...PREFECTURES.map(prefecturePage),
   shinsotsuPage(),
@@ -3727,11 +4171,14 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   toushiPage(),
   housingLoanPage(),
   cryptoTaxPage(),
+  iryouhiPage(),
+  kakuteiPage(),
   houjinkaPage(),
   freelanceHubPage(),
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   futsuchoshuPage(),
   furusatoPage(),
+  hikakuHubPage(),
   hikakuKaikeiPage(),
   hikakuFurusatoPage(),
   hikakuShokenPage(),
@@ -3765,7 +4212,7 @@ export const SiteHeader = ({
   alternateHref,
 }: {
   currentPath?: string;
-  lang?: 'ja' | 'en' | 'zh-Hans' | 'ko';
+  lang?: 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
   alternateHref?: string;
 }) => {
   const isEn = lang !== 'ja';
@@ -3820,30 +4267,20 @@ export const SiteHeader = ({
   );
 };
 
-export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | 'ko' }) => {
+export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt' }) => {
   if (lang !== 'ja') {
     return (
       <footer className="site-footer">
         <nav aria-label="Site navigation">
           <ul>
-            <li>
-              <a href={EN_HOME_PATH}>English</a>
-            </li>
-            <li>
-              <a href={ZH_HOME_PATH}>中文</a>
-            </li>
-            <li>
-              <a href={KO_HOME_PATH}>한국어</a>
-            </li>
-            <li>
-              <a href={EN_TAXES_PATH}>All 52 Taxes</a>
-            </li>
-            <li>
-              <a href="/">日本語</a>
-            </li>
-            <li>
-              <a href={PRIVACY_PATH}>Privacy</a>
-            </li>
+            <li><a href={EN_HOME_PATH}>English</a></li>
+            <li><a href={ZH_HOME_PATH}>中文</a></li>
+            <li><a href={KO_HOME_PATH}>한국어</a></li>
+            <li><a href={VI_HOME_PATH}>Tiếng Việt</a></li>
+            <li><a href={PT_HOME_PATH}>Português</a></li>
+            <li><a href={EN_TAXES_PATH}>All 52 Taxes</a></li>
+            <li><a href="/">日本語</a></li>
+            <li><a href={PRIVACY_PATH}>Privacy</a></li>
           </ul>
         </nav>
         <p>
@@ -3891,15 +4328,12 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
           <li>
             <a href={HIKAKU_SHOKEN_PATH}>NISA・iDeCo比較</a>
           </li>
-          <li>
-            <a href={EN_HOME_PATH}>English</a>
-          </li>
-          <li>
-            <a href={ZH_HOME_PATH}>中文</a>
-          </li>
-          <li>
-            <a href={KO_HOME_PATH}>한국어</a>
-          </li>
+          <li><a href={HIKAKU_HUB_PATH}>サービス比較まとめ</a></li>
+          <li><a href={EN_HOME_PATH}>English</a></li>
+          <li><a href={ZH_HOME_PATH}>中文</a></li>
+          <li><a href={KO_HOME_PATH}>한국어</a></li>
+          <li><a href={VI_HOME_PATH}>Tiếng Việt</a></li>
+          <li><a href={PT_HOME_PATH}>Português</a></li>
           <li>
             <a href={METHOD_PATH}>計算の方法と出典</a>
           </li>

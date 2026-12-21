@@ -12,8 +12,11 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 | `/tedori/furusato/`・`/` | ふるさと納税ポータル | 楽天アフィリエイト / バリューコマース / A8.net | 寄附額の 1%〜4% | `VITE_AFF_FURUSATO_URL` / `VITE_AFF_SATOFULL_URL` |
 | `/freelance/*`・`/tedori/fukugyo/` | クラウド会計（freee・MF） | A8.net / アクセストレード | 1,000〜5,000円 / 無料登録・有料契約 | `VITE_AFF_FREEE_URL` / `VITE_AFF_MF_URL` |
 | `/freelance/*`・`/zeikin/sozokuzei/` | 税理士紹介（顧問・相続） | A8.net / afb | 5,000〜30,000円 / 相談完了 | `VITE_AFF_ZEIRISHI_URL` / `VITE_AFF_INHERITANCE_URL` |
-| `/zeikin/koteishisanzei/` | 不動産一括査定 | A8.net / バリューコマース | 5,000〜15,000円 / 査定依頼 | `VITE_AFF_REALESTATE_URL` |
-| `/en/*`（英語・海外向け） | 海外送金（Wise） | Wise Partner Program (Partnerize) | £10〜£50 / 初回送金 | `VITE_AFF_WISE_URL` |
+| `/zeikin/koteishisanzei/`・`/tedori/housing-loan/` | 住宅ローン比較・不動産一括査定 | A8.net / バリューコマース | 5,000〜20,000円 / 診断・査定 | `VITE_AFF_HOUSING_LOAN_URL` / `VITE_AFF_REALESTATE_URL` |
+| `/tedori/crypto-tax/` | 暗号資産損益計算・取引所 | アクセストレード / A8.net | 3,000〜15,000円 / 口座・登録 | `VITE_AFF_CRYPTO_TAX_URL` / `VITE_AFF_CRYPTO_EXCHANGE_URL` |
+| `/zeikin/jidoshazei-shubetsuwari/` | 自動車保険一括見積もり | A8.net / アクセストレード | 1,000〜3,000円 / 見積もり | `VITE_AFF_CAR_INSURANCE_URL` |
+| `/en/`・`/zh/`・`/ko/`・`/vi/`・`/pt/` | 海外送金（Wise） | Wise Partner Program (Partnerize) | £10〜£50 / 初回送金 | `VITE_AFF_WISE_URL` |
+| アクセス解析（任意） | Cloudflare Web Analytics | Cloudflare（無料・Cookie不要） | — | `VITE_CF_ANALYTICS_TOKEN` |
 | `/en/*`（英語・海外向け） | 日本の英語求人・移住 | 直接提携 / 各種グローバル ASP | 案件別 | `VITE_AFF_JAPAN_JOBS_URL` |
 
 ## 2. 収益化を最大化する4層構造

@@ -56,6 +56,12 @@ const sitemap = [
           ...(p.alternates.ko
             ? [`    <xhtml:link rel="alternate" hreflang="ko" href="${origin}${p.alternates.ko}" />`]
             : []),
+          ...(p.alternates.vi
+            ? [`    <xhtml:link rel="alternate" hreflang="vi" href="${origin}${p.alternates.vi}" />`]
+            : []),
+          ...(p.alternates.pt
+            ? [`    <xhtml:link rel="alternate" hreflang="pt" href="${origin}${p.alternates.pt}" />`]
+            : []),
           `    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${p.alternates.en}" />`,
         ].join('\n')
       : '';
@@ -100,17 +106,22 @@ const llmsTxt = [
   `- [不動産取得税計算](${origin}/zeikin/fudosan-shutokuzei/)`,
   `- [登録免許税計算](${origin}/zeikin/toroku-menkyozei/)`,
   `- [仮想通貨（暗号資産）の税金計算](${origin}/tedori/crypto-tax/)`,
+  `- [医療費控除の還付金シミュレーター](${origin}/tedori/iryouhi-koujo/)`,
+  `- [確定申告が必要か30秒判定](${origin}/tedori/kakutei-shinkoku/)`,
   `- [個人事業主の法人化（法人成り）シミュレーション](${origin}/freelance/houjinka/)`,
+  `- [家族構成別（独身・夫婦・子あり）年収手取り比較](${origin}/tedori/kazoku/nenshu-500man/)`,
   `- [47都道府県別の手取り・協会けんぽ健康保険料率](${origin}/tedori/prefecture/tokyo/)`,
   '',
   '## 計算方法と出典',
   `- [計算の方法と出典](${origin}/keisan-houhou/): 財務省・国税庁・協会けんぽ・厚生労働省・日本年金機構の一次資料に基づく2026年（令和8年）基準`,
   '',
-  '## Global / Multilingual Pages (EN / ZH / KO)',
+  '## Global / Multilingual Pages (EN / ZH / KO / VI / PT)',
   `- [Japan Salary & Take-Home Pay Calculator (English)](${origin}/en/)`,
   `- [Complete List of All 52 Taxes in Japan (English)](${origin}/en/taxes/)`,
   `- [日本工资税后计算器 (简体中文)](${origin}/zh/)`,
   `- [일본 연봉 실수령액 계산기 (한국어)](${origin}/ko/)`,
+  `- [Tính Lương Thực Nhận Tại Nhật Bản (Tiếng Việt)](${origin}/vi/)`,
+  `- [Calculadora de Salário Líquido no Japão (Português)](${origin}/pt/)`,
   '',
 ].join('\n');
 writeFileSync(join(dist, 'llms.txt'), llmsTxt);

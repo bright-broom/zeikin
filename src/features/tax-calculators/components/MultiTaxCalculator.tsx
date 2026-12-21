@@ -36,6 +36,7 @@ import {
   calculateHousingLoanCredit,
   calculateInheritanceTax,
   calculateInvestmentTax,
+  calculateMedicalDeduction,
   calculatePropertyTax,
   calculateRealEstateAcquisitionTax,
   calculateRegistrationTax,
@@ -74,6 +75,8 @@ const TOOL_LINKS: { id: TaxToolId; label: string; href: string; Icon: typeof Sho
   { id: 'taishokukin', label: '退職金', href: '/tedori/taishokukin/', Icon: Briefcase },
   { id: 'toushi', label: '株・新NISA', href: '/tedori/toushi-zeikin/', Icon: TrendingUp },
   { id: 'crypto', label: '仮想通貨', href: '/tedori/crypto-tax/', Icon: Coins },
+  { id: 'medical', label: '医療費控除', href: '/tedori/iryouhi-koujo/', Icon: FileSignature },
+  { id: 'filing-check', label: '確定申告判定', href: '/tedori/kakutei-shinkoku/', Icon: Check },
 ];
 
 const ToolSwitcher = ({ active }: { active: TaxToolId }) => (
@@ -1497,6 +1500,160 @@ const CryptoTaxTool = () => {
   );
 };
 
+/* ───────── 13. 医療費控除シミュレーター ───────── */
+
+const MedicalTool = () => {
+  const costId = useId();
+  const reimbId = useId();
+  const incId = useId();
+  const [cost, setCost] = useState('300000');
+  const [reimbursed, setReimbursed] = useState('0');
+  const [taxableMan, setTaxableMan] = useState('300');
+
+  const res = useMemo(
+    () => calculateMedicalDeduction((Number(taxableMan) || 0) * 10_000, Number(cost) || 0, Number(reimbursed) || 0),
+    [taxableMan, cost, reimbursed],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="医療費控除の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={costId}>1年間の医療費合計（家族合算可）</label>
+          <div className="amount amount--large">
+            <input id={costId} className="amount__input" inputMode="numeric" value={cost} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setCost(v); }} />
+            <span className="amount__unit">円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([cost])}
+            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setCost(String(next)); }}
+            aria-label="医療費の候補"
+          >
+            {[150000, 200000, 300000, 500000, 1000000].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">{v / 10000}万</ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={reimbId}>保険金・高額療養費などの補填額</label>
+          <div className="amount">
+            <input id={reimbId} className="amount__input" inputMode="numeric" value={reimbursed} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setReimbursed(v); }} />
+            <span className="amount__unit">円</span>
+          </div>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={incId}>課税所得の目安（年収500万なら約230万円）</label>
+          <div className="amount">
+            <input id={incId} className="amount__input" inputMode="numeric" value={taxableMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setTaxableMan(v); }} />
+            <span className="amount__unit">万円</span>
+          </div>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="医療費控除の還付・減額結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>医療費控除で戻る・減る税金</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">所得税還付 ＋ 翌年住民税減額 合計</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.totalBenefit)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              医療費控除額 <span className="num">{yen(res.deductionAmount)}円</span>
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row"><dt>所得税の還付目安</dt><dd className="num">{yen(res.incomeTaxRefund)}円</dd></div>
+          <div className="row"><dt>翌年住民税の減額目安（10%）</dt><dd className="num">{yen(res.residentTaxReduction)}円</dd></div>
+          <div className="row row--total"><dt>トータル節税額</dt><dd className="num">{yen(res.totalBenefit)}円</dd></div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
+/* ───────── 14. 確定申告が必要か30秒判定ツール ───────── */
+
+const FILING_QUESTIONS = [
+  { id: 'freelance', label: '個人事業主・フリーランスで所得が基礎控除を超える', must: true },
+  { id: 'sidejob', label: '会社員で、給与以外の副業・暗号資産等の所得が年20万円超', must: true },
+  { id: 'highsalary', label: '給与収入が年2,000万円を超えている', must: true },
+  { id: 'twojobs', label: '2か所以上から給与をもらっている（従たる給与20万円超）', must: true },
+  { id: 'medical', label: '1年間の医療費が10万円（または所得の5%）を超えた', must: false },
+  { id: 'furusato6', label: 'ふるさと納税を6自治体以上にした（またはワンストップ未申請）', must: false },
+  { id: 'housing1', label: '住宅ローン控除の1年目である', must: false },
+  { id: 'retired', label: '年の途中で退職し、年末調整を受けていない', must: false },
+] as const;
+
+const TaxFilingCheckerTool = () => {
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const toggle = (id: string, val: boolean) => setChecked((prev) => ({ ...prev, [id]: val }));
+
+  const mustCount = FILING_QUESTIONS.filter((q) => q.must && checked[q.id]).length;
+  const refundCount = FILING_QUESTIONS.filter((q) => !q.must && checked[q.id]).length;
+
+  const verdict =
+    mustCount > 0
+      ? '確定申告が必要です'
+      : refundCount > 0
+        ? '確定申告をすると税金が戻る可能性が高いです'
+        : '原則として確定申告は不要です';
+
+  const detail =
+    mustCount > 0
+      ? '該当項目があるため、翌年2月16日〜3月15日（原則）に確定申告と納税を行います。クラウド会計を使うとe-Taxまで自動化できます。'
+      : refundCount > 0
+        ? '義務はありませんが、還付申告（5年間有効）を行うことで払いすぎた所得税の還付や翌年住民税の減額を受けられます。'
+        : '勤務先の年末調整のみで完了します（ただし20万円以下の副業所得がある場合は別途住民税の申告が必要です）。';
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="当てはまる項目を選択">
+        {FILING_QUESTIONS.map((q) => (
+          <Switch key={q.id} className="option ra-switch" isSelected={Boolean(checked[q.id])} onChange={(v) => toggle(q.id, v)}>
+            <span className="option__title">{q.label}</span>
+            <span className="ra-switch__track" aria-hidden="true">
+              <span className="ra-switch__thumb" />
+            </span>
+            <span className="option__note">{q.must ? '申告義務に関わる項目' : '還付（節税）に関わる項目'}</span>
+          </Switch>
+        ))}
+      </section>
+
+      <article className="slip" aria-label="確定申告の判定結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <Check size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>判定結果</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">あなたの状況</p>
+            <p className="net__rate" aria-live="polite">
+              <strong>{verdict}</strong>
+            </p>
+            <p className="net__sub">{detail}</p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row"><dt>申告義務に該当した項目</dt><dd className="num">{mustCount}件</dd></div>
+          <div className="row"><dt>還付・節税に該当した項目</dt><dd className="num">{refundCount}件</dd></div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
 const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; href: string }> = {
   shohizei: { tag: 'インボイス・確定申告', text: '消費税申告・2割特例を自動計算するクラウド会計', cta: 'freee会計を見る', href: AFF_URLS.freee },
   zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', href: AFF_URLS.inheritance },
@@ -1510,6 +1667,8 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; href:
   taishokukin: { tag: '退職金の資産運用', text: '新NISA・債券・投資信託で退職金を非課税運用', cta: 'SBI証券を見る', href: AFF_URLS.sbiSec },
   toushi: { tag: '新NISA口座', text: '売買手数料無料の主要ネット証券で非課税運用を始める', cta: 'SBI証券を見る', href: AFF_URLS.sbiSec },
   crypto: { tag: '損益計算を自動化', text: '取引所・DeFi履歴から確定申告用の損益を自動算出', cta: 'クリプタクトを見る', href: AFF_URLS.cryptoTax },
+  medical: { tag: '確定申告を簡単に', text: 'スマホから医療費控除・e-Taxを簡単に作成できるクラウド会計', cta: 'freee会計を見る', href: AFF_URLS.freee },
+  'filing-check': { tag: '確定申告・青色65万', text: '質問に答えるだけで確定申告書を自動作成・e-Tax提出', cta: 'freee会計を無料で試す', href: AFF_URLS.freee },
 };
 
 export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
@@ -1529,6 +1688,8 @@ export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
       {tool === 'taishokukin' && <RetirementTool />}
       {tool === 'toushi' && <InvestmentTool />}
       {tool === 'crypto' && <CryptoTaxTool />}
+      {tool === 'medical' && <MedicalTool />}
+      {tool === 'filing-check' && <TaxFilingCheckerTool />}
       <aside className="tool-pr" aria-label="関連サービス（PR）">
         <div className="tool-pr__body">
           <span className="affiliate__pr">PR</span>

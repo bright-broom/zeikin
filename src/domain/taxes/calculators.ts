@@ -15,7 +15,9 @@ export type TaxToolId =
   | 'housing-loan'
   | 'fudosan-shutokuzei'
   | 'toroku-menkyozei'
-  | 'crypto';
+  | 'crypto'
+  | 'medical'
+  | 'filing-check';
 
 /* ───────── 1. 消費税 ───────── */
 
@@ -679,5 +681,56 @@ export const calculateCryptoTax = (baseTaxableIncome: number, cryptoProfit: numb
     totalAdditionalTax,
     netCryptoProfit: Math.max(0, safeProfit - totalAdditionalTax),
     effectiveRate: safeProfit > 0 ? Math.round((totalAdditionalTax / safeProfit) * 1000) / 10 : 0,
+  };
+};
+
+/* ───────── 13. 医療費控除の還付金シミュレーター ───────── */
+
+export interface MedicalDeductionResult {
+  medicalCost: number;
+  reimbursed: number;
+  threshold: number;
+  deductionAmount: number;
+  incomeTaxRefund: number;
+  residentTaxReduction: number;
+  totalBenefit: number;
+}
+
+export const calculateMedicalDeduction = (
+  taxableIncome: number,
+  medicalCost: number,
+  reimbursed = 0,
+): MedicalDeductionResult => {
+  const safeTaxable = Math.max(0, Math.floor(taxableIncome));
+  const safeCost = Math.max(0, Math.floor(medicalCost));
+  const safeReimbursed = Math.max(0, Math.floor(reimbursed));
+  // 基準額：原則10万円（総所得200万円未満は5%だが、ここでは課税所得ベースで簡易判定）
+  const threshold = safeTaxable < 1_000_000 ? Math.min(100_000, Math.floor(Math.max(0, safeTaxable) * 0.05)) : 100_000;
+  const deductionAmount = Math.min(2_000_000, Math.max(0, safeCost - safeReimbursed - threshold));
+
+  if (deductionAmount === 0) {
+    return {
+      medicalCost: safeCost,
+      reimbursed: safeReimbursed,
+      threshold,
+      deductionAmount: 0,
+      incomeTaxRefund: 0,
+      residentTaxReduction: 0,
+      totalBenefit: 0,
+    };
+  }
+
+  const taxBefore = calcIncomeTaxQuick(safeTaxable);
+  const taxAfter = calcIncomeTaxQuick(Math.max(0, safeTaxable - deductionAmount));
+  const incomeTaxRefund = Math.max(0, taxBefore - taxAfter);
+  const residentTaxReduction = Math.floor(deductionAmount * 0.1);
+  return {
+    medicalCost: safeCost,
+    reimbursed: safeReimbursed,
+    threshold,
+    deductionAmount,
+    incomeTaxRefund,
+    residentTaxReduction,
+    totalBenefit: incomeTaxRefund + residentTaxReduction,
   };
 };

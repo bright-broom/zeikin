@@ -43,10 +43,15 @@ export const EN_HOME_PATH = '/en/';
 export const EN_TAXES_PATH = '/en/taxes/';
 export const ZH_HOME_PATH = '/zh/';
 export const KO_HOME_PATH = '/ko/';
+export const VI_HOME_PATH = '/vi/';
+export const PT_HOME_PATH = '/pt/';
 export const EN_SALARY_LIST = [3, 4, 5, 6, 7, 8, 10, 12, 15, 20] as const;
 export const enSalaryPath = (million: number) => `/en/salary-${million}m/`;
 export const zhSalaryPath = (million: number) => `/zh/salary-${million}m/`;
 export const koSalaryPath = (million: number) => `/ko/salary-${million}m/`;
+export const FAMILY_NENSHU_LIST = [300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500] as const;
+export const familyNenshuPath = (man: number) => `/tedori/kazoku/nenshu-${man}man/`;
+export const HIKAKU_HUB_PATH = '/hikaku/';
 export const HIKAKU_KAIKEI_PATH = '/hikaku/kaikei/';
 export const HIKAKU_FURUSATO_PATH = '/hikaku/furusato/';
 export const HIKAKU_SHOKEN_PATH = '/hikaku/shoken/';
@@ -54,6 +59,8 @@ export const TAISHOKUKIN_PATH = '/tedori/taishokukin/';
 export const TOUSHI_PATH = '/tedori/toushi-zeikin/';
 export const HOUSING_LOAN_PATH = '/tedori/housing-loan/';
 export const CRYPTO_TAX_PATH = '/tedori/crypto-tax/';
+export const IRYOUHI_PATH = '/tedori/iryouhi-koujo/';
+export const KAKUTEI_PATH = '/tedori/kakutei-shinkoku/';
 export const HOUJINKA_PATH = '/freelance/houjinka/';
 export const PREFECTURE_SLUGS: Record<Prefecture, string> = {
   北海道: 'hokkaido', 青森県: 'aomori', 岩手県: 'iwate', 宮城県: 'miyagi', 秋田県: 'akita', 山形県: 'yamagata', 福島県: 'fukushima',
