@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateCarTax,
   calculateConsumptionTax,
+  calculateCryptoTax,
   calculateGiftTax,
+  calculateHousingLoanCredit,
   calculateInheritanceTax,
   calculateInvestmentTax,
   calculatePropertyTax,
+  calculateRealEstateAcquisitionTax,
+  calculateRegistrationTax,
   calculateRetirementTax,
   calculateStampDuty,
 } from './calculators';
@@ -85,5 +89,30 @@ describe('各種税金の計算ロジック（calculators.ts）', () => {
     expect(res.taxableAccountTax).toBe(203_150);
     expect(res.nisaTaxSaved).toBe(203_150);
     expect(res.taxableAccountNet).toBe(796_850);
+  });
+
+  it('住宅ローン控除：長期優良住宅4,000万円借入の初年度控除と13年合計が正しい', () => {
+    const res = calculateHousingLoanCredit(40_000_000, 'long-term', false);
+    expect(res.firstYearMaxCredit).toBe(280_000);
+    expect(res.estimatedTotalCredit).toBeGreaterThan(2_500_000);
+  });
+
+  it('不動産取得税・登録免許税：軽減特例が正しく適用される', () => {
+    const acq = calculateRealEstateAcquisitionTax(15_000_000, 12_000_000, true);
+    expect(acq.buildingTax).toBe(0);
+    expect(acq.landTax).toBe(180_000);
+
+    const reg = calculateRegistrationTax(15_000_000, 12_000_000, 35_000_000, true);
+    expect(reg.landTransferTax).toBe(225_000);
+    expect(reg.buildingPreserveTax).toBe(18_000);
+    expect(reg.mortgageTax).toBe(35_000);
+    expect(reg.totalTax).toBe(278_000);
+  });
+
+  it('暗号資産（仮想通貨）：総合課税の追加税額と手残りが整合する', () => {
+    const res = calculateCryptoTax(3_000_000, 2_000_000);
+    expect(res.additionalResidentTax).toBe(200_000);
+    expect(res.additionalIncomeTax).toBeGreaterThan(300_000);
+    expect(res.netCryptoProfit + res.totalAdditionalTax).toBe(2_000_000);
   });
 });

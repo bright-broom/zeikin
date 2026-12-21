@@ -7,12 +7,14 @@ import {
   Building2,
   Calculator,
   Car,
+  Coins,
   ExternalLink,
   FileCheck2,
   FileSignature,
   Gift,
   Globe,
   Home,
+  KeyRound,
   Landmark,
   MapPin,
   Scale,
@@ -27,7 +29,9 @@ import {
   AUTHORITY_LABELS,
   calculateCarTax,
   calculateConsumptionTax,
+  calculateCryptoTax,
   calculateGiftTax,
+  calculateHousingLoanCredit,
   calculateInheritanceTax,
   calculatePropertyTax,
   calculateStampDuty,
@@ -56,6 +60,7 @@ import {
   calcSalary,
   calcNenshu,
   calcNenshuWithBonus,
+  CRYPTO_TAX_PATH,
   EN_HOME_PATH,
   EN_SALARY_LIST,
   EN_TAXES_PATH,
@@ -72,9 +77,11 @@ import {
   HIKAKU_KAIKEI_PATH,
   HIKAKU_SHOKEN_PATH,
   HOUJINKA_PATH,
+  HOUSING_LOAN_PATH,
   HUB_PATH,
   KABE_PATH,
   KO_HOME_PATH,
+  koSalaryPath,
   METHOD_PATH,
   neighbors,
   NENSHU_LIST,
@@ -92,6 +99,7 @@ import {
   tedoriPath,
   TOUSHI_PATH,
   ZH_HOME_PATH,
+  zhSalaryPath,
 } from './pages';
 
 /*
@@ -578,7 +586,9 @@ const nenshuPage = (man: number): PageSpec => {
 
   return {
     path: nenshuPath(man),
-    alternates: enMillion ? { ja: nenshuPath(man), en: enSalaryPath(enMillion) } : undefined,
+    alternates: enMillion
+      ? { ja: nenshuPath(man), en: enSalaryPath(enMillion), 'zh-Hans': zhSalaryPath(enMillion), ko: koSalaryPath(enMillion) }
+      : undefined,
     title: `年収${man}万円の手取りはいくら？月の手取りと内訳（${YEAR}）｜${SITE_NAME}`,
     description: `年収${man}万円の手取りは年${yen(e.takeHome.annual)}円、月${yen(e.takeHome.monthly)}円（${YEAR}・${BASE_PREFECTURE}・40歳未満・賞与なし）。賞与ありの場合、所得税・住民税・社会保険料の内訳、40歳以上の場合も計算します。`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
@@ -1472,6 +1482,18 @@ const homePage = (): PageSpec => {
                 <span>株・新NISA節税</span>
               </a>
             </li>
+            <li>
+              <a href={HOUSING_LOAN_PATH}>
+                <KeyRound size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>住宅ローン控除</span>
+              </a>
+            </li>
+            <li>
+              <a href={CRYPTO_TAX_PATH}>
+                <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>仮想通貨の税金</span>
+              </a>
+            </li>
           </ul>
         </Section>
         <Section title="日本にあるすべての税金" id="all-taxes">
@@ -1727,6 +1749,8 @@ const TOOL_BY_SLUG: Partial<Record<string, TaxToolId>> = {
   'jidoshazei-shubetsuwari': 'jidoshazei-shubetsuwari',
   koteishisanzei: 'koteishisanzei',
   toshikeikakuzei: 'koteishisanzei',
+  'fudosan-shutokuzei': 'fudosan-shutokuzei',
+  'toroku-menkyozei': 'toroku-menkyozei',
 };
 
 const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
@@ -1889,6 +1913,7 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
       </Section>
     );
   }
+  if (tool !== 'koteishisanzei') return null;
   const vals = [
     [1000, 1000],
     [1500, 1200],
@@ -2417,7 +2442,7 @@ const enSalaryPage = (million: number): PageSpec => {
   return {
     path,
     lang: 'en',
-    alternates: { ja: nenshuPath(man), en: path },
+    alternates: { ja: nenshuPath(man), en: path, 'zh-Hans': zhSalaryPath(million), ko: koSalaryPath(million) },
     title: `${million} Million Yen Salary in Japan: Take-Home Pay & Tax (${YEAR})｜${SITE_NAME}`,
     description: `${million}M JPY salary in Japan (${YEAR}, Tokyo): ${yen(e.takeHome.annual)} JPY/year net (${yen(e.takeHome.monthly)} JPY/month, ${rate}%). Full income tax, resident tax & social insurance breakdown.`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
@@ -2896,7 +2921,9 @@ const zhHomePage = (): PageSpec => {
                   const e = calcNenshu(m * 100).employee;
                   return (
                     <tr key={m}>
-                      <th scope="row" className="num">{m * 100}万日元</th>
+                      <th scope="row" className="num">
+                        <a href={zhSalaryPath(m)}>{m * 100}万日元</a>
+                      </th>
                       <td className="num">{yen(e.takeHome.annual)}日元</td>
                       <td className="num">{yen(e.takeHome.monthly)}日元</td>
                       <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
@@ -2964,7 +2991,9 @@ const koHomePage = (): PageSpec => {
                   const e = calcNenshu(m * 100).employee;
                   return (
                     <tr key={m}>
-                      <th scope="row" className="num">{m * 100}만엔</th>
+                      <th scope="row" className="num">
+                        <a href={koSalaryPath(m)}>{m * 100}만엔</a>
+                      </th>
                       <td className="num">{yen(e.takeHome.annual)}엔</td>
                       <td className="num">{yen(e.takeHome.monthly)}엔</td>
                       <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
@@ -2977,6 +3006,255 @@ const koHomePage = (): PageSpec => {
         </Section>
         <Section title="자주 묻는 질문">
           <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="global-en" heading="일본 거주자・해외송금・세무 추천 서비스" />
+      </article>
+    ),
+  };
+};
+
+const housingLoanPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '住宅ローン控除シミュレーター', path: HOUSING_LOAN_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '住宅ローン控除は最大何年間・いくら戻ってきますか',
+      a: '新築の長期優良住宅・ZEH水準省エネ住宅・省エネ基準適合住宅は最大13年間、年末残高の0.7%が所得税・住民税から控除されます。借入4,000万円なら初年度最大28万円、13年累計で約300万円規模の減税メリットが見込めます。',
+    },
+    {
+      q: '所得税から引ききれない住宅ローン控除はどうなりますか',
+      a: '所得税から控除しきれなかった分は、翌年度の個人住民税から上限97,500円（課税総所得の5%以内）まで差し引かれます。',
+    },
+  ];
+  return {
+    path: HOUSING_LOAN_PATH,
+    title: `住宅ローン控除（減税）13年間シミュレーター（${YEAR}）｜借入額別早見表｜${SITE_NAME}`,
+    description: `住宅ローン借入額・省エネ区分（長期優良・ZEH・省エネ）・子育て世帯上乗せから、初年度と13年間の最大控除額を即計算（${YEAR}）。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 住宅ローン控除シミュレーター', HOUSING_LOAN_PATH, '住宅ローン控除（0.7%・最大13年間）の減税総額を計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'housing-loan',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`住宅ローン控除（減税）シミュレーター（${YEAR}）`}>
+          <p className="intro__lead">
+            借入額と住宅区分を入れるだけで、初年度の控除上限と13年間（中古は10年間）の累計減税見込額を即試算します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="借入額別の住宅ローン控除早見表（長期優良住宅・13年間）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>子育て世帯（上限5,000万円）・35年返済想定の累計控除目安</caption>
+              <thead>
+                <tr>
+                  <th scope="col">借入額</th>
+                  <th scope="col">初年度上限（0.7%）</th>
+                  <th scope="col">13年間 累計目安</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[2500, 3000, 3500, 4000, 4500, 5000].map((m) => {
+                  const r = calculateHousingLoanCredit(m * MAN, 'long-term', true);
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                      <td className="num">{yen(r.firstYearMaxCredit)}円</td>
+                      <td className="num">{yen(r.estimatedTotalCredit)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <LinkList
+            items={[
+              { href: taxDetailPath('fudosan-shutokuzei'), label: '不動産取得税を計算する' },
+              { href: taxDetailPath('toroku-menkyozei'), label: '登録免許税を計算する' },
+              { href: taxDetailPath('koteishisanzei'), label: '固定資産税・都市計画税を計算する' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="housing" />
+      </article>
+    ),
+  };
+};
+
+const cryptoTaxPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '仮想通貨（暗号資産）の税金計算', path: CRYPTO_TAX_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '暗号資産（仮想通貨）の利益は最大何%の税金がかかりますか',
+      a: '暗号資産の売却・交換・決済益は原則「雑所得（総合課税）」となり、給与所得などと合算して所得税5%〜45%（復興特別所得税2.1%含む）＋住民税10%（最大約55%）が課されます。',
+    },
+    {
+      q: '会社員が暗号資産で確定申告が必要になるラインはいくらですか',
+      a: '給与以外の雑所得（暗号資産の利益など）の合計が年間20万円を超えると所得税の確定申告が必要です（20万円以下でも住民税の申告が必要）。',
+    },
+  ];
+  return {
+    path: CRYPTO_TAX_PATH,
+    title: `仮想通貨（暗号資産）の税金計算シミュレーター（${YEAR}）｜総合課税・手残り早見表｜${SITE_NAME}`,
+    description: `ビットコイン等暗号資産の売却益と本業所得から、総合課税で増える所得税・住民税・実効税率を即計算（${YEAR}）。利益50万〜3,000万円の早見表つき。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 仮想通貨の税金計算', CRYPTO_TAX_PATH, '暗号資産（仮想通貨）の利益にかかる所得税・住民税を計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'crypto',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`仮想通貨（暗号資産）の税金計算シミュレーター（${YEAR}）`}>
+          <p className="intro__lead">
+            暗号資産の利益は給与などと合算する総合課税です。本業の課税所得と暗号資産の利益を入れて、追加で納める税額と手残りを確認できます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="暗号資産の利益別 税額早見表（本業課税所得300万円の場合）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>利益額ごとの追加所得税・住民税と手残り目安</caption>
+              <thead>
+                <tr>
+                  <th scope="col">暗号資産の利益</th>
+                  <th scope="col">追加税額合計</th>
+                  <th scope="col">実効税率</th>
+                  <th scope="col">税引後の手残り</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[50, 100, 200, 500, 1000, 3000].map((m) => {
+                  const r = calculateCryptoTax(3_000_000, m * MAN);
+                  return (
+                    <tr key={m}>
+                      <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                      <td className="num">{yen(r.totalAdditionalTax)}円</td>
+                      <td className="num">{r.effectiveRate.toFixed(1)}%</td>
+                      <td className="num">{yen(r.netCryptoProfit)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="crypto" />
+      </article>
+    ),
+  };
+};
+
+const zhSalaryPage = (million: number): PageSpec => {
+  const man = million * 100;
+  const r = calcNenshu(man);
+  const e = r.employee;
+  const rate = takeHomeRate(e.takeHome.annual, e.grossIncome.annual);
+  const path = zhSalaryPath(million);
+  const crumbs = [
+    { name: `${SITE_NAME} (中文)`, path: ZH_HOME_PATH },
+    { name: `年薪${man}万日元`, path },
+  ];
+  return {
+    path,
+    lang: 'zh-Hans',
+    alternates: { ja: nenshuPath(man), en: enSalaryPath(million), 'zh-Hans': path, ko: koSalaryPath(million) },
+    title: `日本年薪${man}万日元税后到手多少？（${YEAR}・东京都）｜${SITE_NAME}`,
+    description: `2026年日本年薪${man}万日元（东京都・单身・40岁以下）：年度税后到手${yen(e.takeHome.annual)}日元（每月${yen(e.takeHome.monthly)}日元・到手率${rate}%）。含所得税・住民税・社保明细。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.7,
+    app: defaultInputs(Math.round(man / 12)),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`日本年薪${man}万日元税后到手（${YEAR}）`}>
+          <p className="intro__lead">
+            东京都40岁以下单身会社员（无奖金）年薪<strong>{man}万日元</strong>时，年度税后到手约
+            <strong className="num">{yen(e.takeHome.annual)}日元</strong>（每月约{yen(e.takeHome.monthly)}日元，到手率{rate}%）。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="其他年薪到手速查">
+          <LinkList
+            items={EN_SALARY_LIST.filter((m) => m !== million).map((m) => ({
+              href: zhSalaryPath(m),
+              label: `年薪${m * 100}万日元到手`,
+            }))}
+          />
+        </Section>
+        <AffiliateSection context="global-en" heading="在日工作・跨境汇款与报税推荐服务" />
+      </article>
+    ),
+  };
+};
+
+const koSalaryPage = (million: number): PageSpec => {
+  const man = million * 100;
+  const r = calcNenshu(man);
+  const e = r.employee;
+  const rate = takeHomeRate(e.takeHome.annual, e.grossIncome.annual);
+  const path = koSalaryPath(million);
+  const crumbs = [
+    { name: `${SITE_NAME} (한국어)`, path: KO_HOME_PATH },
+    { name: `연봉 ${man}만엔`, path },
+  ];
+  return {
+    path,
+    lang: 'ko',
+    alternates: { ja: nenshuPath(man), en: enSalaryPath(million), 'zh-Hans': zhSalaryPath(million), ko: path },
+    title: `일본 연봉 ${man}만엔 실수령액은 얼마? (${YEAR}・도쿄 기준)｜${SITE_NAME}`,
+    description: `2026년 일본 연봉 ${man}만엔(도쿄・40세 미만 미혼): 연간 실수령액 ${yen(e.takeHome.annual)}엔(월 ${yen(e.takeHome.monthly)}엔・실수령률 ${rate}%). 소득세・주민세・사회보험 상세 내역.`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.7,
+    app: defaultInputs(Math.round(man / 12)),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`일본 연봉 ${man}만엔 실수령액 (${YEAR})`}>
+          <p className="intro__lead">
+            도쿄 40세 미만 미혼 직장인 기준 연봉 <strong>{man}만엔</strong>의 연간 실수령액은 약
+            <strong className="num">{yen(e.takeHome.annual)}엔</strong>(월 약 {yen(e.takeHome.monthly)}엔, 실수령률 {rate}%)입니다.
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="다른 일본 연봉 구간 보기">
+          <LinkList
+            items={EN_SALARY_LIST.filter((m) => m !== million).map((m) => ({
+              href: koSalaryPath(m),
+              label: `연봉 ${m * 100}만엔 실수령액`,
+            }))}
+          />
         </Section>
         <AffiliateSection context="global-en" heading="일본 거주자・해외송금・세무 추천 서비스" />
       </article>
@@ -3117,6 +3395,9 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
             <a href={TAXES_PATH}>日本のすべての税金一覧に戻る</a>
           </p>
         </Section>
+        {(tax.slug === 'fudosan-shutokuzei' || tax.slug === 'toroku-menkyozei') && (
+          <AffiliateSection context="housing" />
+        )}
         {(tax.slug === 'sozokuzei' || tax.slug === 'zoyozei' || tax.slug === 'koteishisanzei' || tax.slug === 'toshikeikakuzei') && (
           <AffiliateSection context="asset" />
         )}
@@ -3429,6 +3710,8 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   koHomePage(),
   enTaxesPage(),
   ...EN_SALARY_LIST.map(enSalaryPage),
+  ...EN_SALARY_LIST.map(zhSalaryPage),
+  ...EN_SALARY_LIST.map(koSalaryPage),
   taxesCatalogPage(),
   ...JAPAN_TAXES.map(taxDetailPage),
   hubPage(),
@@ -3442,6 +3725,8 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   fukugyoPage(),
   taishokukinPage(),
   toushiPage(),
+  housingLoanPage(),
+  cryptoTaxPage(),
   houjinkaPage(),
   freelanceHubPage(),
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),

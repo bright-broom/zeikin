@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildPages } from './content';
-import { BONUS_PATH, calcGekkyu, calcSalary, EN_HOME_PATH, EN_SALARY_LIST, EN_TAXES_PATH, FREELANCE_NENSHO_LIST, FUKUGYO_PATH, GEKKYU_LIST, gekkyuPath, HIKAKU_FURUSATO_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HOUJINKA_PATH, KABE_PATH, KO_HOME_PATH, neighbors, NENSHU_LIST, prefecturePath, requiredSalaryFor, TAISHOKUKIN_PATH, taxDetailPath, TAXES_PATH, TEDORI_LIST, TOUSHI_PATH, ZH_HOME_PATH } from './pages';
+import { BONUS_PATH, calcGekkyu, calcSalary, CRYPTO_TAX_PATH, EN_HOME_PATH, EN_SALARY_LIST, EN_TAXES_PATH, FREELANCE_NENSHO_LIST, FUKUGYO_PATH, GEKKYU_LIST, gekkyuPath, HIKAKU_FURUSATO_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HOUJINKA_PATH, HOUSING_LOAN_PATH, KABE_PATH, KO_HOME_PATH, koSalaryPath, neighbors, NENSHU_LIST, prefecturePath, requiredSalaryFor, TAISHOKUKIN_PATH, taxDetailPath, TAXES_PATH, TEDORI_LIST, TOUSHI_PATH, ZH_HOME_PATH, zhSalaryPath } from './pages';
 import { JAPAN_TAXES } from '@domain/taxes';
 import { PREFECTURES } from '@domain/tax';
 import { formatYen } from '@utils';
@@ -22,9 +22,9 @@ describe('検索から来る人のためのページ', () => {
         TEDORI_LIST.length +
         FREELANCE_NENSHO_LIST.length +
         JAPAN_TAXES.length +
-        EN_SALARY_LIST.length +
+        EN_SALARY_LIST.length * 3 +
         PREFECTURES.length +
-        23,
+        25,
     );
     const taxesPage = pages.find((p) => p.path === TAXES_PATH);
     expect(taxesPage?.catalog).toBe(true);
@@ -40,11 +40,15 @@ describe('検索から来る人のためのページ', () => {
     expect(pages.find((p) => p.path === HIKAKU_SHOKEN_PATH)).toBeDefined();
     expect(pages.find((p) => p.path === TAISHOKUKIN_PATH)?.tool).toBe('taishokukin');
     expect(pages.find((p) => p.path === TOUSHI_PATH)?.tool).toBe('toushi');
+    expect(pages.find((p) => p.path === HOUSING_LOAN_PATH)?.tool).toBe('housing-loan');
+    expect(pages.find((p) => p.path === CRYPTO_TAX_PATH)?.tool).toBe('crypto');
     expect(pages.find((p) => p.path === HOUJINKA_PATH)).toBeDefined();
     expect(pages.find((p) => p.path === prefecturePath('東京都'))).toBeDefined();
     expect(pages.find((p) => p.path === EN_HOME_PATH)?.lang).toBe('en');
     expect(pages.find((p) => p.path === ZH_HOME_PATH)?.lang).toBe('zh-Hans');
     expect(pages.find((p) => p.path === KO_HOME_PATH)?.lang).toBe('ko');
+    expect(pages.find((p) => p.path === zhSalaryPath(5))?.lang).toBe('zh-Hans');
+    expect(pages.find((p) => p.path === koSalaryPath(5))?.lang).toBe('ko');
     expect(pages.find((p) => p.path === EN_TAXES_PATH)?.lang).toBe('en');
     const home = pages.find((p) => p.path === '/')!;
     const homeBottomHtml = renderToStaticMarkup(<>{home.bottom}</>);

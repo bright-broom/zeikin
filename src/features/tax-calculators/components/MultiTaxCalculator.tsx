@@ -13,14 +13,17 @@ import {
 } from 'react-aria-components';
 import {
   Briefcase,
+  Building,
   Calculator,
   Car,
   Check,
   ChevronDown,
+  Coins,
   ExternalLink,
   FileSignature,
   Gift,
   Home,
+  KeyRound,
   Scale,
   ShoppingBag,
   TrendingUp,
@@ -28,10 +31,14 @@ import {
 import {
   calculateCarTax,
   calculateConsumptionTax,
+  calculateCryptoTax,
   calculateGiftTax,
+  calculateHousingLoanCredit,
   calculateInheritanceTax,
   calculateInvestmentTax,
   calculatePropertyTax,
+  calculateRealEstateAcquisitionTax,
+  calculateRegistrationTax,
   calculateRetirementTax,
   calculateStampDuty,
   ENGINE_BAND_LABELS,
@@ -43,6 +50,7 @@ import type {
   ConsumptionRate,
   EngineBand,
   GiftTaxType,
+  HousingType,
   StampDocType,
   TaxToolId,
 } from '@domain/taxes';
@@ -60,8 +68,12 @@ const TOOL_LINKS: { id: TaxToolId; label: string; href: string; Icon: typeof Sho
   { id: 'inshizei', label: '印紙税', href: '/zeikin/inshizei/', Icon: FileSignature },
   { id: 'jidoshazei-shubetsuwari', label: '自動車税', href: '/zeikin/jidoshazei-shubetsuwari/', Icon: Car },
   { id: 'koteishisanzei', label: '固定資産税', href: '/zeikin/koteishisanzei/', Icon: Home },
+  { id: 'housing-loan', label: '住宅ローン控除', href: '/tedori/housing-loan/', Icon: KeyRound },
+  { id: 'fudosan-shutokuzei', label: '不動産取得税', href: '/zeikin/fudosan-shutokuzei/', Icon: Building },
+  { id: 'toroku-menkyozei', label: '登録免許税', href: '/zeikin/toroku-menkyozei/', Icon: FileSignature },
   { id: 'taishokukin', label: '退職金', href: '/tedori/taishokukin/', Icon: Briefcase },
   { id: 'toushi', label: '株・新NISA', href: '/tedori/toushi-zeikin/', Icon: TrendingUp },
+  { id: 'crypto', label: '仮想通貨', href: '/tedori/crypto-tax/', Icon: Coins },
 ];
 
 const ToolSwitcher = ({ active }: { active: TaxToolId }) => (
@@ -1050,16 +1062,484 @@ const InvestmentTool = () => {
   );
 };
 
-export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => (
-  <div className="tax-tool">
-    <ToolSwitcher active={tool} />
-    {tool === 'shohizei' && <ConsumptionTool />}
-    {tool === 'zoyozei' && <GiftTool />}
-    {tool === 'sozokuzei' && <InheritanceTool />}
-    {tool === 'inshizei' && <StampTool />}
-    {tool === 'jidoshazei-shubetsuwari' && <CarTaxTool />}
-    {tool === 'koteishisanzei' && <PropertyTaxTool />}
-    {tool === 'taishokukin' && <RetirementTool />}
-    {tool === 'toushi' && <InvestmentTool />}
-  </div>
-);
+/* ───────── 9. 住宅ローン控除（13年間） ───────── */
+
+const HOUSING_TYPE_OPTIONS: [HousingType, string][] = [
+  ['long-term', '長期優良住宅・低炭素住宅（13年）'],
+  ['zeh', 'ZEH水準省エネ住宅（13年）'],
+  ['energy', '省エネ基準適合住宅（13年）'],
+  ['existing', '中古住宅・既存住宅（10年）'],
+];
+
+const HousingLoanTool = () => {
+  const id = useId();
+  const [loanMan, setLoanMan] = useState('4000');
+  const [housingType, setHousingType] = useState<HousingType>('long-term');
+  const [isChildRaising, setIsChildRaising] = useState(true);
+
+  const res = useMemo(
+    () => calculateHousingLoanCredit((Number(loanMan) || 0) * 10_000, housingType, isChildRaising),
+    [loanMan, housingType, isChildRaising],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="住宅ローン控除の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={id}>
+            住宅ローン借入額
+          </label>
+          <div className="amount amount--large">
+            <input
+              id={id}
+              className="amount__input"
+              inputMode="numeric"
+              value={loanMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setLoanMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([loanMan])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setLoanMan(String(next));
+            }}
+            aria-label="借入額の候補"
+          >
+            {[2500, 3000, 4000, 5000, 6000].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">
+                {v}万
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+
+        <Select
+          className="field ra-select"
+          selectedKey={housingType}
+          onSelectionChange={(key) => {
+            if (key !== null) setHousingType(String(key) as HousingType);
+          }}
+        >
+          <Label className="field__label">住宅の省エネ区分</Label>
+          <Button className="ra-select__trigger">
+            <SelectValue className="ra-select__value" />
+            <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
+          </Button>
+          <Popover className="ra-popover" offset={4}>
+            <ListBox className="ra-listbox">
+              {HOUSING_TYPE_OPTIONS.map(([v, label]) => (
+                <ListBoxItem key={v} id={v} textValue={label} className="ra-option">
+                  {({ isSelected }) => (
+                    <>
+                      <span>{label}</span>
+                      {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
+                    </>
+                  )}
+                </ListBoxItem>
+              ))}
+            </ListBox>
+          </Popover>
+        </Select>
+
+        <Switch className="option ra-switch" isSelected={isChildRaising} onChange={setIsChildRaising}>
+          <span className="option__title">子育て世帯・若者夫婦世帯</span>
+          <span className="ra-switch__track" aria-hidden="true">
+            <span className="ra-switch__thumb" />
+          </span>
+          <span className="option__note">借入限度額の上乗せを適用</span>
+        </Switch>
+      </section>
+
+      <article className="slip" aria-label="住宅ローン控除の計算結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <KeyRound size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>住宅ローン控除（{res.years}年間）</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">{res.years}年間の最大控除見込額</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.estimatedTotalCredit)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              初年度控除上限 <span className="num">{yen(res.firstYearMaxCredit)}円</span>（限度額{' '}
+              <span className="num">{yen(res.capAmount)}円</span>）
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row">
+            <dt>控除対象借入残高（初年度）</dt>
+            <dd className="num">{yen(res.eligibleBalance)}円</dd>
+          </div>
+          <div className="row">
+            <dt>控除率 / 控除期間</dt>
+            <dd className="num">0.7% / {res.years}年間</dd>
+          </div>
+          <div className="row row--total">
+            <dt>累計減税メリット目安</dt>
+            <dd className="num">{yen(res.estimatedTotalCredit)}円</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
+/* ───────── 10. 不動産取得税 ───────── */
+
+const RealEstateAcqTool = () => {
+  const landId = useId();
+  const bldgId = useId();
+  const [landMan, setLandMan] = useState('1500');
+  const [bldgMan, setBldgMan] = useState('1400');
+  const [isNew, setIsNew] = useState(true);
+
+  const res = useMemo(
+    () => calculateRealEstateAcquisitionTax((Number(landMan) || 0) * 10_000, (Number(bldgMan) || 0) * 10_000, isNew),
+    [landMan, bldgMan, isNew],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="不動産取得税の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={landId}>
+            土地の固定資産税評価額
+          </label>
+          <div className="amount">
+            <input
+              id={landId}
+              className="amount__input"
+              inputMode="numeric"
+              value={landMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setLandMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={bldgId}>
+            建物の固定資産税評価額
+          </label>
+          <div className="amount">
+            <input
+              id={bldgId}
+              className="amount__input"
+              inputMode="numeric"
+              value={bldgMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setBldgMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+        </div>
+        <Switch className="option ra-switch" isSelected={isNew} onChange={setIsNew}>
+          <span className="option__title">新築住宅の軽減特例を適用</span>
+          <span className="ra-switch__track" aria-hidden="true">
+            <span className="ra-switch__thumb" />
+          </span>
+          <span className="option__note">建物評価額から1,200万円控除・土地軽減</span>
+        </Switch>
+      </section>
+
+      <article className="slip" aria-label="不動産取得税の計算結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <Building size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>不動産取得税の目安</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">不動産取得税 合計</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.totalTax)}
+              <span className="net__yen">円</span>
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row">
+            <dt>土地の不動産取得税（宅地1/2特例×3%）</dt>
+            <dd className="num">{yen(res.landTax)}円</dd>
+          </div>
+          <div className="row">
+            <dt>建物の不動産取得税（3%）</dt>
+            <dd className="num">{yen(res.buildingTax)}円</dd>
+          </div>
+          <div className="row row--total">
+            <dt>合計</dt>
+            <dd className="num">{yen(res.totalTax)}円</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
+/* ───────── 11. 登録免許税 ───────── */
+
+const RegistrationTaxTool = () => {
+  const landId = useId();
+  const bldgId = useId();
+  const loanId = useId();
+  const [landMan, setLandMan] = useState('1500');
+  const [bldgMan, setBldgMan] = useState('1200');
+  const [loanMan, setLoanMan] = useState('3500');
+  const [useReduction, setUseReduction] = useState(true);
+
+  const res = useMemo(
+    () =>
+      calculateRegistrationTax(
+        (Number(landMan) || 0) * 10_000,
+        (Number(bldgMan) || 0) * 10_000,
+        (Number(loanMan) || 0) * 10_000,
+        useReduction,
+      ),
+    [landMan, bldgMan, loanMan, useReduction],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="登録免許税の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={landId}>土地の評価額</label>
+          <div className="amount">
+            <input id={landId} className="amount__input" inputMode="numeric" value={landMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setLandMan(v); }} />
+            <span className="amount__unit">万円</span>
+          </div>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={bldgId}>新築建物の評価額</label>
+          <div className="amount">
+            <input id={bldgId} className="amount__input" inputMode="numeric" value={bldgMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setBldgMan(v); }} />
+            <span className="amount__unit">万円</span>
+          </div>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={loanId}>住宅ローン借入額（抵当権）</label>
+          <div className="amount">
+            <input id={loanId} className="amount__input" inputMode="numeric" value={loanMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setLoanMan(v); }} />
+            <span className="amount__unit">万円</span>
+          </div>
+        </div>
+        <Switch className="option ra-switch" isSelected={useReduction} onChange={setUseReduction}>
+          <span className="option__title">マイホーム軽減税率を適用</span>
+          <span className="ra-switch__track" aria-hidden="true">
+            <span className="ra-switch__thumb" />
+          </span>
+          <span className="option__note">土地1.5%・新築0.15%・抵当権0.1%</span>
+        </Switch>
+      </section>
+
+      <article className="slip" aria-label="登録免許税の計算結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>登録免許税の合計</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">登記にかかる登録免許税</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.totalTax)}
+              <span className="net__yen">円</span>
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row">
+            <dt>土地の所有権移転登記</dt>
+            <dd className="num">{yen(res.landTransferTax)}円</dd>
+          </div>
+          <div className="row">
+            <dt>新築建物の所有権保存登記</dt>
+            <dd className="num">{yen(res.buildingPreserveTax)}円</dd>
+          </div>
+          <div className="row">
+            <dt>住宅ローンの抵当権設定登記</dt>
+            <dd className="num">{yen(res.mortgageTax)}円</dd>
+          </div>
+          <div className="row row--total">
+            <dt>登録免許税 合計</dt>
+            <dd className="num">{yen(res.totalTax)}円</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
+/* ───────── 12. 暗号資産（仮想通貨）の税金 ───────── */
+
+const CryptoTaxTool = () => {
+  const baseId = useId();
+  const profId = useId();
+  const [baseMan, setBaseMan] = useState('300');
+  const [profitMan, setProfitMan] = useState('200');
+
+  const res = useMemo(
+    () => calculateCryptoTax((Number(baseMan) || 0) * 10_000, (Number(profitMan) || 0) * 10_000),
+    [baseMan, profitMan],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="暗号資産の税金条件">
+        <div className="field">
+          <label className="field__label" htmlFor={profId}>
+            暗号資産の年間利益（売却・交換益）
+          </label>
+          <div className="amount amount--large">
+            <input
+              id={profId}
+              className="amount__input"
+              inputMode="numeric"
+              value={profitMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setProfitMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([profitMan])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setProfitMan(String(next));
+            }}
+            aria-label="利益の候補"
+          >
+            {[50, 100, 200, 500, 1000, 3000].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">
+                {v}万
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+
+        <div className="field">
+          <label className="field__label" htmlFor={baseId}>
+            本業の課税所得（目安：年収500万なら約230万円）
+          </label>
+          <div className="amount">
+            <input
+              id={baseId}
+              className="amount__input"
+              inputMode="numeric"
+              value={baseMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setBaseMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="暗号資産の税金計算結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <Coins size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>暗号資産（仮想通貨）の税金目安</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">暗号資産の利益にかかる追加税額</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.totalAdditionalTax)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              実効税率 <span className="num">{res.effectiveRate.toFixed(1)}%</span>（税引後{' '}
+              <span className="num">{yen(res.netCryptoProfit)}円</span>）
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row">
+            <dt>増加する所得税（復興特別所得税含む）</dt>
+            <dd className="num">{yen(res.additionalIncomeTax)}円</dd>
+          </div>
+          <div className="row">
+            <dt>増加する住民税（10%）</dt>
+            <dd className="num">{yen(res.additionalResidentTax)}円</dd>
+          </div>
+          <div className="row row--total">
+            <dt>税引後の手残り利益</dt>
+            <dd className="num">{yen(res.netCryptoProfit)}円</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
+const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; href: string }> = {
+  shohizei: { tag: 'インボイス・確定申告', text: '消費税申告・2割特例を自動計算するクラウド会計', cta: 'freee会計を見る', href: AFF_URLS.freee },
+  zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', href: AFF_URLS.inheritance },
+  sozokuzei: { tag: '相続税対策', text: '土地評価・小規模宅地特例で相続税を下げる専門家比較', cta: '相続税理士を比較', href: AFF_URLS.inheritance },
+  inshizei: { tag: '電子契約で非課税', text: 'クラウド会計・電子契約で印紙代と経理の手間を削減', cta: 'freeeを見る', href: AFF_URLS.freee },
+  'jidoshazei-shubetsuwari': { tag: '自動車保険の見直し', text: '毎年の維持費を下げる自動車保険一括見積もり', cta: '保険料を比較', href: AFF_URLS.carInsurance },
+  koteishisanzei: { tag: '不動産の相場確認', text: '所有する土地・マンションの売却・活用相場を一括査定', cta: '無料で一括査定', href: AFF_URLS.realEstate },
+  'housing-loan': { tag: '住宅ローン低金利比較', text: '銀行ごとの金利と審査通過確率を無料で一括診断', cta: '金利を比較する', href: AFF_URLS.housingLoan },
+  'fudosan-shutokuzei': { tag: '住宅ローン・不動産', text: '購入諸費用と住宅ローン低金利をまとめて比較', cta: 'ローン金利を比較', href: AFF_URLS.housingLoan },
+  'toroku-menkyozei': { tag: '住宅ローン・不動産', text: '登記費用を抑えつつ低金利の住宅ローンを比較', cta: 'ローン金利を比較', href: AFF_URLS.housingLoan },
+  taishokukin: { tag: '退職金の資産運用', text: '新NISA・債券・投資信託で退職金を非課税運用', cta: 'SBI証券を見る', href: AFF_URLS.sbiSec },
+  toushi: { tag: '新NISA口座', text: '売買手数料無料の主要ネット証券で非課税運用を始める', cta: 'SBI証券を見る', href: AFF_URLS.sbiSec },
+  crypto: { tag: '損益計算を自動化', text: '取引所・DeFi履歴から確定申告用の損益を自動算出', cta: 'クリプタクトを見る', href: AFF_URLS.cryptoTax },
+};
+
+export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
+  const pr = TOOL_PR[tool];
+  return (
+    <div className="tax-tool">
+      <ToolSwitcher active={tool} />
+      {tool === 'shohizei' && <ConsumptionTool />}
+      {tool === 'zoyozei' && <GiftTool />}
+      {tool === 'sozokuzei' && <InheritanceTool />}
+      {tool === 'inshizei' && <StampTool />}
+      {tool === 'jidoshazei-shubetsuwari' && <CarTaxTool />}
+      {tool === 'koteishisanzei' && <PropertyTaxTool />}
+      {tool === 'housing-loan' && <HousingLoanTool />}
+      {tool === 'fudosan-shutokuzei' && <RealEstateAcqTool />}
+      {tool === 'toroku-menkyozei' && <RegistrationTaxTool />}
+      {tool === 'taishokukin' && <RetirementTool />}
+      {tool === 'toushi' && <InvestmentTool />}
+      {tool === 'crypto' && <CryptoTaxTool />}
+      <aside className="tool-pr" aria-label="関連サービス（PR）">
+        <div className="tool-pr__body">
+          <span className="affiliate__pr">PR</span>
+          <span className="affiliate__tag">{pr.tag}</span>
+          <span className="tool-pr__text">{pr.text}</span>
+        </div>
+        <a href={pr.href} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+          <span>{pr.cta}</span>
+          <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      </aside>
+    </div>
+  );
+};

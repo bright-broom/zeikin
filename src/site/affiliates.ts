@@ -4,7 +4,7 @@
  * 景品表示法（ステマ規制）に従い、表示箇所には必ず「PR」表記と rel="sponsored noopener noreferrer" を付与する。
  */
 
-export type AffiliateContext = 'salary' | 'freelance' | 'furusato' | 'asset' | 'global-en';
+export type AffiliateContext = 'salary' | 'freelance' | 'furusato' | 'asset' | 'housing' | 'crypto' | 'global-en';
 
 export interface AffiliateOffer {
   id: string;
@@ -38,6 +38,10 @@ export const AFF_URLS = {
   zeirishi: env('VITE_AFF_ZEIRISHI_URL', 'https://www.zeiri4.com/'),
   inheritance: env('VITE_AFF_INHERITANCE_URL', 'https://www.zeiri4.com/'),
   realEstate: env('VITE_AFF_REALESTATE_URL', 'https://www.home4u.jp/'),
+  housingLoan: env('VITE_AFF_HOUSING_LOAN_URL', 'https://mogecheck.jp/'),
+  cryptoTax: env('VITE_AFF_CRYPTO_TAX_URL', 'https://www.cryptact.com/'),
+  cryptoExchange: env('VITE_AFF_CRYPTO_EXCHANGE_URL', 'https://coin.z.com/jp/'),
+  carInsurance: env('VITE_AFF_CAR_INSURANCE_URL', 'https://www.insweb.co.jp/'),
   wise: env('VITE_AFF_WISE_URL', 'https://wise.com/'),
   japanJobs: env('VITE_AFF_JAPAN_JOBS_URL', 'https://www.tokyodev.com/'),
 } as const;
@@ -129,6 +133,42 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
       summary: '固定資産税・相続した不動産の活用や売却価格を複数社で比較。',
       cta: '相場を調べる',
       url: env('VITE_AFF_REALESTATE_URL', 'https://www.home4u.jp/'),
+    },
+  ],
+  housing: [
+    {
+      id: 'housing-loan-compare',
+      tag: '住宅ローン比較',
+      title: '住宅ローンの低金利ランキングを一括診断',
+      summary: '主要銀行の変動・固定金利と審査通過確率を無料で比較できる住宅ローン診断。',
+      cta: '金利を比較する',
+      url: env('VITE_AFF_HOUSING_LOAN_URL', 'https://mogecheck.jp/'),
+    },
+    {
+      id: 'housing-real-estate',
+      tag: '不動産査定・売却',
+      title: '住み替え・所有物件の査定相場を一括比較',
+      summary: '複数社の査定額と諸費用（不動産取得税・登録免許税）を事前に把握。',
+      cta: '無料で一括査定',
+      url: env('VITE_AFF_REALESTATE_URL', 'https://www.home4u.jp/'),
+    },
+  ],
+  crypto: [
+    {
+      id: 'crypto-tax-tool',
+      tag: '損益計算・確定申告',
+      title: '暗号資産の損益・確定申告を自動計算',
+      summary: '国内外の取引所・DeFi履歴を取り込み、総平均法・移動平均法で損益を自動算出。',
+      cta: '無料で試す',
+      url: env('VITE_AFF_CRYPTO_TAX_URL', 'https://www.cryptact.com/'),
+    },
+    {
+      id: 'crypto-exchange',
+      tag: '暗号資産取引所',
+      title: '各種手数料無料の国内暗号資産取引所',
+      summary: '入出金・送金手数料を抑えて取引できる金融庁登録済みの主要取引所。',
+      cta: '口座の詳細を見る',
+      url: env('VITE_AFF_CRYPTO_EXCHANGE_URL', 'https://coin.z.com/jp/'),
     },
   ],
   'global-en': [
