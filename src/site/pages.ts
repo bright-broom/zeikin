@@ -31,6 +31,12 @@ export const tedoriPath = (man: number) => `/tedori/tedori-${man}man/`;
 export const freelanceNenshoPath = (man: number) => `/freelance/nensho-${man}man/`;
 export const SHINSOTSU_PATH = '/tedori/shinsotsu/';
 export const BONUS_PATH = '/tedori/bonus/';
+/** 賞与 1回の額（万円）ごとのページ。「ボーナス50万 手取り」で探す人向け */
+export const BONUS_AMOUNT_LIST = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 150, 200] as const;
+export const bonusAmountPath = (man: number) => `/tedori/bonus/${man}man/`;
+/** 時給（円）ごとのページ。「時給1200円 月収 手取り」で探す人向け */
+export const JIKYU_LIST = [1000, 1050, 1100, 1150, 1200, 1250, 1300, 1400, 1500, 1600, 1700, 1800, 2000, 2500, 3000] as const;
+export const jikyuPath = (yen: number) => `/tedori/jikyu-${yen}yen/`;
 export const KABE_PATH = '/tedori/nenshu-no-kabe/';
 export const FUKUGYO_PATH = '/tedori/fukugyo/';
 export const FREELANCE_PATH = '/freelance/';

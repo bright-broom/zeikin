@@ -99,6 +99,8 @@ const llmsTxt = [
   `- [月給・年収別の手取り早見表](${origin}/tedori/)`,
   `- [ボーナス（賞与）の手取り計算と早見表](${origin}/tedori/bonus/)`,
   `- [年収の壁（106万・130万・178万）の比較](${origin}/tedori/nenshu-no-kabe/)`,
+  `- [ボーナス1回の額別（10万〜200万円）の手取りと内訳](${origin}/tedori/bonus/50man/)`,
+  `- [時給別（1,000円〜3,000円）の月収・年収・手取りと扶養内の時間](${origin}/tedori/jikyu-1200yen/)`,
   `- [副業の税金（20万円ルール・住民税普通徴収）](${origin}/tedori/fukugyo/)`,
   `- [フリーランス・個人事業主の手取り計算](${origin}/freelance/)`,
   `- [ふるさと納税の控除上限額と手取り計算](${origin}/tedori/furusato/)`,

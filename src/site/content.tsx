@@ -24,7 +24,7 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react';
-import { BLUE_RETURN_MAX, calculatePay, furusatoLimitFor, MAN, sideJobTax, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
+import { BLUE_RETURN_MAX, bonusPayment, calculatePay, furusatoLimitFor, MAN, sideJobTax, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
 import type { BlueReturnDeduction, Prefecture, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import {
   AUTHORITY_LABELS,
@@ -74,6 +74,10 @@ import {
   freelanceNenshoPath,
   FUKUGYO_PATH,
   FURUSATO_PATH,
+  BONUS_AMOUNT_LIST,
+  bonusAmountPath,
+  JIKYU_LIST,
+  jikyuPath,
   FUKUGYO_SHOTOKU_LIST,
   KAKUTEI_HUB_PATH,
   kakuteiFukugyoPath,
@@ -1450,6 +1454,319 @@ const furusatoPage = (): PageSpec => {
   };
 };
 
+/* ───────── 賞与 1回の額ごとのページ ───────── */
+
+const BONUS_BASE_SALARY = 30;
+const BONUS_SALARY_ROWS = [20, 25, 30, 35, 40, 50, 60] as const;
+
+const bonusAmountPage = (man: number): PageSpec => {
+  const gross = man * MAN;
+  const young = bonusPayment(baseInput(BONUS_BASE_SALARY * MAN), gross);
+  const older = bonusPayment({ ...baseInput(BONUS_BASE_SALARY * MAN), isCareInsured: true }, gross);
+  const rate = takeHomeRate(young.takeHome, gross);
+  const path = bonusAmountPath(man);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'ボーナスの手取り', path: BONUS_PATH },
+    { name: `ボーナス${man}万円`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `ボーナス${man}万円の手取りはいくらですか`,
+      a: `月給${BONUS_BASE_SALARY}万円・東京都・40歳未満・扶養なしの会社員なら、社会保険料${yen(young.socialTotal)}円と所得税${yen(young.incomeTax)}円が引かれ、手取りは約${yen(young.takeHome)}円（額面の${rate}%）です。40〜64歳は介護保険料が加わり約${yen(older.takeHome)}円です。`,
+    },
+    {
+      q: 'ボーナスから住民税は引かれますか',
+      a: `住民税は毎月の給与から引かれ、ボーナスからは引かれません。ただしボーナスも翌年度の住民税の計算に入るため、${man}万円のボーナスで翌年度の住民税が約${yen(young.residentTaxNextYear)}円増えます。`,
+    },
+    {
+      q: '明細の所得税がこのページの額と違うのはなぜですか',
+      a: 'ボーナスの所得税は、前月の給与（社会保険料を引いた額）と扶養の人数で決まる率を掛けて源泉徴収されます。このページは年末調整で精算したあとの実際の負担で計算しているため、支給時の天引き額とは差があり、その差は年末調整で精算されます。',
+    },
+  ];
+  const nearby = neighbors([...BONUS_AMOUNT_LIST], man);
+  const rows = [
+    { label: '健康保険（支援金を含む）', a: young.health, b: older.health },
+    { label: '厚生年金', a: young.pension, b: older.pension },
+    { label: '雇用保険', a: young.employment, b: older.employment },
+    { label: '所得税（年末調整後）', a: young.incomeTax, b: older.incomeTax },
+  ];
+  return {
+    path,
+    title: `ボーナス${man}万円の手取りはいくら？社会保険料・所得税の内訳（${YEAR}）｜${SITE_NAME}`,
+    description: `ボーナス（賞与）${man}万円の手取りは約${yen(young.takeHome)}円（${YEAR}・月給${BONUS_BASE_SALARY}万円・40歳未満）。健康保険・厚生年金・雇用保険・所得税の内訳、40歳以上の場合、月給別の早見表。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: man >= 20 && man <= 100 ? 0.8 : 0.7,
+    app: defaultInputs(BONUS_BASE_SALARY, man * 2),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`ボーナス${man}万円の手取りは約${manLabel(young.takeHome)}（${YEAR}）`}>
+          <p className="intro__lead">
+            月給{BONUS_BASE_SALARY}万円・40歳未満の会社員がボーナスを{man}万円もらうと、社会保険料{yen(young.socialTotal)}円と所得税{yen(young.incomeTax)}円が引かれ、手取りは
+            <strong className="num">{yen(young.takeHome)}円</strong>
+            （額面の{rate}%）です。住民税はボーナスからは引かれません。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`ボーナス${man}万円から引かれるもの`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>月給{BONUS_BASE_SALARY}万円・東京都（協会けんぽ）・扶養なし。夏と冬に同じ額をもらう場合の1回分</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">40歳未満</th>
+                  <th scope="col">40〜64歳</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">ボーナスの額面</th>
+                  <td className="num">{yen(gross)}円</td>
+                  <td className="num">{yen(gross)}円</td>
+                </tr>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">{r.label}</th>
+                    <td className="num">−{yen(r.a)}円</td>
+                    <td className="num">−{yen(r.b)}円</td>
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">手取り</th>
+                  <td className="num">
+                    <strong>{yen(young.takeHome)}円</strong>
+                  </td>
+                  <td className="num">
+                    <strong>{yen(older.takeHome)}円</strong>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            社会保険料は標準賞与額（千円未満切り捨て）に料率を掛けた額で、厚生年金は1回150万円が上限です。所得税は年末調整で精算したあとの負担で、支給時の天引き額（前月の給与で決まる率）とは異なります。
+          </p>
+        </Section>
+        <Section title={`月給別 ボーナス${man}万円の手取り`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京都・40歳未満・扶養なし。月給が高いほど所得税の率が上がり、手取りは少なくなる</caption>
+              <thead>
+                <tr>
+                  <th scope="col">月給</th>
+                  <th scope="col">社会保険料</th>
+                  <th scope="col">所得税</th>
+                  <th scope="col">手取り</th>
+                  <th scope="col">手取り率</th>
+                </tr>
+              </thead>
+              <tbody>
+                {BONUS_SALARY_ROWS.map((m) => {
+                  const b = bonusPayment(baseInput(m * MAN), gross);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={gekkyuPath(m)}>{m}万円</a>
+                      </th>
+                      <td className="num">{yen(b.socialTotal)}円</td>
+                      <td className="num">{yen(b.incomeTax)}円</td>
+                      <td className="num">{yen(b.takeHome)}円</td>
+                      <td className="num">{takeHomeRate(b.takeHome, gross)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="ボーナスの手取りを増やす使い道">
+          <p>
+            ボーナスを新NISAで運用すると、値上がり益と配当に税金がかかりません。iDeCoの掛金は全額が所得控除になり、所得税と住民税が下がります。ふるさと納税は上限までなら自己負担2,000円で返礼品を受け取れます。
+          </p>
+          <LinkList
+            items={[
+              { href: HIKAKU_SHOKEN_PATH, label: '新NISA・iDeCoのネット証券の比較' },
+              { href: IDECO_PATH, label: 'iDeCoで減る税金のシミュレーター' },
+              { href: furusatoNenshuPath(500), label: '年収別のふるさと納税の上限' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="ほかの金額のボーナス">
+          <LinkList
+            items={[
+              ...nearby.map((m) => ({ href: bonusAmountPath(m), label: `ボーナス${m}万円の手取り` })),
+              { href: BONUS_PATH, label: 'ボーナスの手取り計算と早見表' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="salary" heading="ボーナスの使い道に役立つサービス" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 時給ごとのページ ───────── */
+
+const JIKYU_PATTERNS = [
+  { label: 'フルタイム（1日8時間×月20日）', hours: 160, social: true, employment: true },
+  { label: '1日6時間×月20日（週30時間）', hours: 120, social: true, employment: true },
+  { label: '1日5時間×月18日・社会保険あり', hours: 90, social: true, employment: true },
+  { label: '1日5時間×月18日・社会保険なし', hours: 90, social: false, employment: true },
+  { label: '1日4時間×月12日（週11時間）', hours: 48, social: false, employment: false },
+] as const;
+
+/** 扶養（130万円）・社会保険（月8.8万円）の壁に収まる月の時間 */
+const hoursUnder = (limitYen: number, wage: number) => Math.floor((limitYen - 1) / wage);
+
+const jikyuPage = (wage: number): PageSpec => {
+  const rows = JIKYU_PATTERNS.map((p) => {
+    const monthly = wage * p.hours;
+    const e = calculatePay({ ...baseInput(monthly), hasSocialInsurance: p.social, hasEmploymentInsurance: p.employment }).employee;
+    return { ...p, monthly, annual: monthly * 12, e };
+  })
+    // 社会保険なしは家族の扶養に入れる年130万円未満だけ（超えると国保・国民年金がかかり、この計算では表せない）
+    .filter((r) => r.social || r.annual < 1_300_000);
+  const full = rows[0];
+  const fusoku130 = hoursUnder(Math.ceil(1_300_000 / 12), wage);
+  const fusoku106 = hoursUnder(88_000, wage);
+  const label = wage.toLocaleString('ja-JP');
+  const path = jikyuPath(wage);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り早見表', path: HUB_PATH },
+    { name: `時給${label}円`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `時給${label}円でフルタイムだと月収と手取りはいくらですか`,
+      a: `1日8時間・月20日（160時間）働くと月収は${yen(full.monthly)}円、年収は${yen(full.annual)}円です。社会保険に入る場合、税金と社会保険料を引いた月の手取りは約${yen(full.e.takeHome.monthly)}円です（東京都・40歳未満・扶養なし）。`,
+    },
+    {
+      q: `時給${label}円で扶養内（年130万円未満）に収めるには月何時間までですか`,
+      a: `月${fusoku130}時間までなら年収130万円未満に収まります。勤務先の社会保険に入る条件（従業員51人以上・週20時間以上・月額8.8万円以上など）に当てはまる場合は、月${fusoku106}時間以下が目安です。`,
+    },
+    {
+      q: '所得税がかかるのは年収いくらからですか',
+      a: '令和8年分の所得税は、給与所得控除（最低74万円）と基礎控除（104万円）を合わせた年収178万円以下ならかかりません。住民税は自治体により年収100万〜110万円前後からかかります。',
+    },
+  ];
+  const nearby = neighbors([...JIKYU_LIST], wage);
+  const fullMan = Math.round(full.annual / MAN);
+  return {
+    path,
+    title: `時給${label}円の月収・年収と手取りはいくら？働き方別の早見表（${YEAR}）｜${SITE_NAME}`,
+    description: `時給${label}円でフルタイム（月160時間）なら月収${yen(full.monthly)}円・年収${yen(full.annual)}円、手取りは月約${yen(full.e.takeHome.monthly)}円（${YEAR}）。週30時間・扶養内などの働き方別の手取りと、年収の壁に収まる時間。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.7,
+    app: {
+      ...defaultInputs(fullMan),
+      extra: { ...DEFAULT_EXTRA, inputMode: 'annual' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`時給${label}円の月収・年収と手取り（${YEAR}）`}>
+          <p className="intro__lead">
+            時給{label}円で1日8時間・月20日働くと、月収は{yen(full.monthly)}円、年収は{yen(full.annual)}円です。税金と社会保険料を引いた手取りは月
+            <strong className="num">{yen(full.e.takeHome.monthly)}円</strong>
+            です。扶養内（年130万円未満）に収めるには月{fusoku130}時間までです。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`時給${label}円の働き方別 月収と手取り`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京都・40歳未満・扶養なし。住民税は前年も同じ収入だった場合</caption>
+              <thead>
+                <tr>
+                  <th scope="col">働き方</th>
+                  <th scope="col">月収</th>
+                  <th scope="col">年収</th>
+                  <th scope="col">月の手取り</th>
+                  <th scope="col">年の手取り</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">{r.label}</th>
+                    <td className="num">{yen(r.monthly)}円</td>
+                    <td className="num">{yen(r.annual)}円</td>
+                    <td className="num">{yen(r.e.takeHome.monthly)}円</td>
+                    <td className="num">{yen(r.e.takeHome.annual)}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            社会保険あり：健康保険・厚生年金・雇用保険を給与から引く。社会保険なし：年130万円未満で家族の扶養に入っている場合（年130万円以上は国民健康保険・国民年金がかかるため表に出していません）。雇用保険は週20時間以上で加入します。
+          </p>
+          <Premise />
+        </Section>
+        <Section title={`時給${label}円で年収の壁に収まる月の時間`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <thead>
+                <tr>
+                  <th scope="col">壁</th>
+                  <th scope="col">内容</th>
+                  <th scope="col">月の時間の目安</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">月額8.8万円（106万円の壁）</th>
+                  <td>従業員51人以上の勤務先などで、週20時間以上なら社会保険に加入</td>
+                  <td className="num">{fusoku106}時間まで</td>
+                </tr>
+                <tr>
+                  <th scope="row">年130万円の壁</th>
+                  <td>家族の社会保険の扶養から外れる</td>
+                  <td className="num">{fusoku130}時間まで</td>
+                </tr>
+                <tr>
+                  <th scope="row">年178万円の壁（令和8年分）</th>
+                  <td>所得税がかかりはじめる</td>
+                  <td className="num">{hoursUnder(Math.floor(1_780_000 / 12) + 1, wage)}時間まで</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            年収は交通費を含む場合があり、判定のしかたは制度ごとに異なります。詳しくは<a href={KABE_PATH}>年収の壁の比較</a>で確かめられます。
+          </p>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              ...nearby.map((w) => ({ href: jikyuPath(w), label: `時給${w.toLocaleString('ja-JP')}円の手取り` })),
+              { href: KABE_PATH, label: '年収の壁（106万・130万・178万）の手取り比較' },
+              { href: TENSHOKU_PATH, label: '転職で年収が上がったときの手取りの増え方' },
+              { href: HIKAKU_TENSHOKU_PATH, label: '転職エージェント・スカウトの比較' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="salary" />
+      </article>
+    ),
+  };
+};
+
 /* ───────── 確定申告（まとめ・副業の所得別・青色申告の差） ───────── */
 
 /** 2026年分（令和8年分）の申告期限。曜日は2027年の暦 */
@@ -2723,6 +3040,9 @@ const bonusPage = (): PageSpec => {
           </div>
           <Premise />
         </Section>
+        <Section title="ボーナス1回の額ごとの手取り">
+          <LinkList items={BONUS_AMOUNT_LIST.map((m) => ({ href: bonusAmountPath(m), label: `ボーナス${m}万円の手取り` }))} />
+        </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
@@ -2795,6 +3115,9 @@ const kabePage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+        </Section>
+        <Section title="時給ごとの月収と手取り">
+          <LinkList items={JIKYU_LIST.map((w) => ({ href: jikyuPath(w), label: `時給${w.toLocaleString('ja-JP')}円` }))} />
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
@@ -5288,6 +5611,8 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...PREFECTURES.map(prefecturePage),
   shinsotsuPage(),
   bonusPage(),
+  ...BONUS_AMOUNT_LIST.map(bonusAmountPage),
+  ...JIKYU_LIST.map(jikyuPage),
   kabePage(),
   fukugyoPage(),
   taishokukinPage(),

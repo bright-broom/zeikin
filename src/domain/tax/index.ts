@@ -22,3 +22,5 @@ export { MAN, splitDeductions, takeHomeRate } from './summary';
 export { ageGroupOf } from './premiums';
 export { BLUE_RETURN_MAX, SIDE_JOB_FILING_THRESHOLD, sideJobTax } from './side-job';
 export type { SideJobTaxResult } from './side-job';
+export { bonusPayment } from './bonus';
+export type { BonusPaymentResult } from './bonus';
