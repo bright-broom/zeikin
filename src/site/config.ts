@@ -18,4 +18,7 @@ export const APP_STORE_ID: string = import.meta.env.VITE_APP_STORE_ID || '';
 /** Google AdSense のパブリッシャー ID（例: ca-pub-xxxxxxxxxxxxxxxx）。空のあいだは外部スクリプトを読み込まない */
 export const ADSENSE_CLIENT: string = import.meta.env.VITE_ADSENSE_CLIENT || '';
 
+/** Cloudflare Web Analytics トークン（Cookie不要の無料アクセス解析）。空のあいだは読み込まない */
+export const CF_ANALYTICS_TOKEN: string = import.meta.env.VITE_CF_ANALYTICS_TOKEN || '';
+
 export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;

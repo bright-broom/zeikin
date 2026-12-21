@@ -5,7 +5,7 @@ import { TaxCatalog } from '@features/tax-catalog';
 import { MultiTaxCalculator } from '@features/tax-calculators';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { TextSources } from './site/content';
-import { absoluteUrl, ADSENSE_CLIENT, APP_STORE_ID, SITE_NAME, SITE_URL } from './site/config';
+import { absoluteUrl, ADSENSE_CLIENT, APP_STORE_ID, CF_ANALYTICS_TOKEN, SITE_NAME, SITE_URL } from './site/config';
 import type { PageData } from './pageData';
 
 /*
@@ -18,13 +18,15 @@ const escapeAttr = (value: string) =>
 /** JSON-LD を script に入れるとき、</script> で途切れないようにする */
 const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 
-export type SiteLang = 'ja' | 'en' | 'zh-Hans' | 'ko';
+export type SiteLang = 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
 
 export interface PageAlternates {
   ja: string;
   en: string;
   'zh-Hans'?: string;
   ko?: string;
+  vi?: string;
+  pt?: string;
 }
 
 export interface RenderedPage {
@@ -42,6 +44,8 @@ const OG_LOCALE: Record<SiteLang, string> = {
   en: 'en_US',
   'zh-Hans': 'zh_CN',
   ko: 'ko_KR',
+  vi: 'vi_VN',
+  pt: 'pt_BR',
 };
 
 export const renderPages = (text: TextSources): RenderedPage[] =>
@@ -58,6 +62,12 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
           ...(page.alternates.ko
             ? [`<link rel="alternate" hreflang="ko" href="${absoluteUrl(page.alternates.ko)}" />`]
             : []),
+          ...(page.alternates.vi
+            ? [`<link rel="alternate" hreflang="vi" href="${absoluteUrl(page.alternates.vi)}" />`]
+            : []),
+          ...(page.alternates.pt
+            ? [`<link rel="alternate" hreflang="pt" href="${absoluteUrl(page.alternates.pt)}" />`]
+            : []),
           `<link rel="alternate" hreflang="x-default" href="${absoluteUrl(page.alternates.en)}" />`,
         ]
       : [
@@ -72,7 +82,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       ...altLinks,
       `<meta property="og:title" content="${escapeAttr(page.title)}" />`,
       `<meta property="og:description" content="${escapeAttr(page.description)}" />`,
-      `<meta property="og:type" content="${page.path === '/' || page.path === '/en/' || page.path === '/zh/' || page.path === '/ko/' ? 'website' : 'article'}" />`,
+      `<meta property="og:type" content="${page.path === '/' || page.path === '/en/' || page.path === '/zh/' || page.path === '/ko/' || page.path === '/vi/' || page.path === '/pt/' ? 'website' : 'article'}" />`,
       `<meta property="og:url" content="${url}" />`,
       `<meta property="og:site_name" content="${SITE_NAME}" />`,
       `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
@@ -88,6 +98,11 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       ...(ADSENSE_CLIENT
         ? [
             `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeAttr(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`,
+          ]
+        : []),
+      ...(CF_ANALYTICS_TOKEN
+        ? [
+            `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${escapeAttr(JSON.stringify({ token: CF_ANALYTICS_TOKEN }))}'></script>`,
           ]
         : []),
       ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),

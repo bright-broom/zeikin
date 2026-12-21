@@ -7,6 +7,7 @@ import {
   calculateHousingLoanCredit,
   calculateInheritanceTax,
   calculateInvestmentTax,
+  calculateMedicalDeduction,
   calculatePropertyTax,
   calculateRealEstateAcquisitionTax,
   calculateRegistrationTax,
@@ -114,5 +115,12 @@ describe('各種税金の計算ロジック（calculators.ts）', () => {
     expect(res.additionalResidentTax).toBe(200_000);
     expect(res.additionalIncomeTax).toBeGreaterThan(300_000);
     expect(res.netCryptoProfit + res.totalAdditionalTax).toBe(2_000_000);
+  });
+
+  it('医療費控除：年間医療費30万円（補填5万円）の控除額と還付・減額が正しい', () => {
+    const res = calculateMedicalDeduction(3_000_000, 300_000, 50_000);
+    expect(res.deductionAmount).toBe(150_000);
+    expect(res.residentTaxReduction).toBe(15_000);
+    expect(res.totalBenefit).toBe(res.incomeTaxRefund + res.residentTaxReduction);
   });
 });
