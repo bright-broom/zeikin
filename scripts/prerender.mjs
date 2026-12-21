@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { marked } from 'marked';
+import { renderOg } from './og.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -36,6 +37,22 @@ for (const page of pages) {
   const file = join(dist, page.path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
+}
+
+// ページ別の OGP 画像（<ページ>/ogp.png）。VITE_SKIP_OG=1 で省ける（手元で急ぐとき）
+if (process.env.VITE_SKIP_OG !== '1') {
+  const host = SITE_URL.replace(/^https?:\/\//, '');
+  const started = Date.now();
+  let made = 0;
+  for (const page of pages) {
+    if (!page.og) continue;
+    const png = await renderOg({ ...page.og, site: `${host}${page.path}` }, root);
+    const file = join(dist, page.ogImage);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, png);
+    made += 1;
+  }
+  console.log(`prerender: OGP 画像 ${made} 枚（${((Date.now() - started) / 1000).toFixed(1)} 秒）`);
 }
 
 // サイトマップ・robots.txt・llms.txt・404.html。URL は src/site/config.ts の SITE_URL（環境変数 VITE_SITE_URL）

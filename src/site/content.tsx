@@ -137,8 +137,22 @@ import type { IdecoJobSlug } from './pages';
  * 書き方は docs/design.md の決まりに従う（飾らない、呼びかけない、数字と罫線で伝える）。
  */
 
+/** ページ別の OGP 画像（scripts/og.mjs が 1200×630 の PNG にする） */
+export interface OgSpec {
+  /** 右上の小さな見出し */
+  kicker: string;
+  title: string;
+  figure?: string;
+  figureLabel?: string;
+  note?: string;
+  /** 手取り・税金・社会保険の割合の帯 */
+  bar?: { takeHome: number; tax: number; insurance: number };
+}
+
 export interface PageSpec {
   path: string;
+  /** OGP 画像の中身。省くとタイトルから作る（日本語・英語・ポルトガル語のページ） */
+  og?: OgSpec;
   lang?: 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
   alternates?: { ja: string; en: string; 'zh-Hans'?: string; ko?: string; vi?: string; pt?: string };
   title: string;
@@ -160,6 +174,8 @@ export interface PageSpec {
 }
 
 const YEAR = '2026年';
+/** 日本語・中国語以外のページで使う年（「年」の字を付けない） */
+const YEAR_NUM = '2026';
 
 /** 23万4,567円 → 「23.5万円」 */
 const manLabel = (amount: number) => `${(Math.round(amount / 1000) / 10).toLocaleString('ja-JP')}万円`;
@@ -500,6 +516,7 @@ const gekkyuPage = (man: number): PageSpec => {
     path: gekkyuPath(man),
     title: `月給${man}万円の手取りはいくら？税金・社会保険料の内訳と年収（${YEAR}）｜${SITE_NAME}`,
     description: `月給${man}万円の手取りは${yen(e.takeHome.monthly)}円（${YEAR}・${BASE_PREFECTURE}・40歳未満・賞与なし）。所得税・住民税・健康保険・厚生年金・雇用保険の内訳、年間の手取り、40歳以上や賞与ありの場合、会社が払っている額まで給与明細の形で計算します。`,
+    og: { kicker: `月給の手取り（${YEAR}）`, title: `月給${man}万円の手取り`, figureLabel: '毎月の手取り', figure: `約${manLabel(e.takeHome.monthly)}`, note: '東京都・40歳未満・扶養なし・賞与なし', bar: { takeHome: e.takeHome.monthly, tax, insurance } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: defaultInputs(man),
@@ -637,6 +654,7 @@ const nenshuPage = (man: number): PageSpec => {
       : undefined,
     title: `年収${man}万円の手取りはいくら？月の手取りと内訳（${YEAR}）｜${SITE_NAME}`,
     description: `年収${man}万円の手取りは年${yen(e.takeHome.annual)}円、月${yen(e.takeHome.monthly)}円（${YEAR}・${BASE_PREFECTURE}・40歳未満・賞与なし）。賞与ありの場合、所得税・住民税・社会保険料の内訳、40歳以上の場合も計算します。`,
+    og: { kicker: `年収の手取り（${YEAR}）`, title: `年収${man}万円の手取り`, figureLabel: '年間の手取り', figure: `約${manLabel(e.takeHome.annual)}`, note: `毎月 約${manLabel(e.takeHome.monthly)}・東京都・40歳未満・扶養なし・賞与なし`, bar: { takeHome: e.takeHome.annual, tax, insurance } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: defaultInputs(monthlyMan),
@@ -764,6 +782,7 @@ const tedoriPage = (man: number): PageSpec => {
     path: tedoriPath(man),
     title: `手取り${man}万円の額面・年収はいくら？必要な月給を逆算（${YEAR}）｜${SITE_NAME}`,
     description: `毎月の手取り${man}万円に必要な額面の月給は${yen(salary)}円、賞与なしの年収は約${manLabel(e.grossIncome.annual)}（${YEAR}・${BASE_PREFECTURE}・40歳未満）。税金・社会保険料の内訳、賞与ありの年収、40歳以上の場合も出します。`,
+    og: { kicker: `手取りから額面を逆算（${YEAR}）`, title: `手取り${man}万円に必要な月給`, figureLabel: '額面の月給', figure: `約${manLabel(salary)}`, note: '東京都・40歳未満・扶養なし・賞与なし', bar: { takeHome: e.takeHome.monthly, ...splitDeductions(e, 'monthly') } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: defaultInputs(salaryMan),
@@ -1193,6 +1212,7 @@ const freelanceNenshoPage = (man: number): PageSpec => {
     path: freelanceNenshoPath(man),
     title: `フリーランス年商${man}万円の手取りはいくら？税金・国保・年金の内訳（${YEAR}）｜${SITE_NAME}`,
     description: `フリーランス年商${man}万円の手取りは経費20%で年${yen(e20.takeHome.annual)}円、経費なしで年${yen(e0.takeHome.annual)}円（${YEAR}・青色65万円控除）。所得税・住民税・個人事業税・国保・国民年金の内訳と会社員との比較。`,
+    og: { kicker: `フリーランスの手取り（${YEAR}）`, title: `年商${man.toLocaleString('ja-JP')}万円のフリーランスの手取り`, figureLabel: '年間の手取り', figure: `約${manLabel(e20.takeHome.annual)}`, note: `経費${exp20}万円・青色申告65万円控除・国保・国民年金` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     app: freelanceInputs(man, exp20),
@@ -1589,6 +1609,7 @@ const idecoJobPage = (job: IdecoJob): PageSpec => {
       job.calc === 'dependent'
         ? `${job.name}のiDeCo掛金の上限は月${yen(job.limit)}円（${YEAR}）。所得税・住民税がかからない人は節税効果がないため、運用益非課税・受取時の控除の利点と新NISAとの違いを整理。`
         : `${job.name}のiDeCo掛金の上限は月${yen(job.limit)}円（${YEAR}）。${incomeWord}${mid}万円なら上限まで積み立てて年${yen(midRow.max)}円の節税。${incomeWord}別・掛金別の所得税と住民税の減り方を早見表で。`,
+    og: { kicker: `iDeCo（${YEAR}）`, title: `${job.name}のiDeCo`, figureLabel: '掛金の上限', figure: `月${yen(job.limit)}円`, note: job.calc === 'dependent' ? '所得税・住民税がかからない人は節税効果なし' : `${incomeWord}${mid}万円なら年${yen(midRow.max)}円の節税` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     top: (
@@ -1764,6 +1785,7 @@ const bonusAmountPage = (man: number): PageSpec => {
     path,
     title: `ボーナス${man}万円の手取りはいくら？社会保険料・所得税の内訳（${YEAR}）｜${SITE_NAME}`,
     description: `ボーナス（賞与）${man}万円の手取りは約${yen(young.takeHome)}円（${YEAR}・月給${BONUS_BASE_SALARY}万円・40歳未満）。健康保険・厚生年金・雇用保険・所得税の内訳、40歳以上の場合、月給別の早見表。`,
+    og: { kicker: `ボーナスの手取り（${YEAR}）`, title: `ボーナス${man}万円の手取り`, figureLabel: '手取り', figure: `約${manLabel(young.takeHome)}`, note: `月給${BONUS_BASE_SALARY}万円・40歳未満・東京都`, bar: { takeHome: young.takeHome, tax: young.incomeTax, insurance: young.socialTotal } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: man >= 20 && man <= 100 ? 0.8 : 0.7,
     app: defaultInputs(BONUS_BASE_SALARY, man * 2),
@@ -1933,6 +1955,7 @@ const jikyuPage = (wage: number): PageSpec => {
     path,
     title: `時給${label}円の月収・年収と手取りはいくら？働き方別の早見表（${YEAR}）｜${SITE_NAME}`,
     description: `時給${label}円でフルタイム（月160時間）なら月収${yen(full.monthly)}円・年収${yen(full.annual)}円、手取りは月約${yen(full.e.takeHome.monthly)}円（${YEAR}）。週30時間・扶養内などの働き方別の手取りと、年収の壁に収まる時間。`,
+    og: { kicker: `時給の手取り（${YEAR}）`, title: `時給${label}円の月収と手取り`, figureLabel: 'フルタイムの月の手取り', figure: `${yen(full.e.takeHome.monthly)}円`, note: `月収 ${yen(full.monthly)}円（1日8時間×月20日）`, bar: { takeHome: full.e.takeHome.monthly, ...splitDeductions(full.e, 'monthly') } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     app: {
@@ -2242,6 +2265,7 @@ const kakuteiFukugyoPage = (man: number): PageSpec => {
     path,
     title: `副業で年${man}万円稼ぐと税金はいくら？確定申告の要否と手元に残る額（${YEAR}）｜${SITE_NAME}`,
     description: `会社員が副業で年${man}万円の所得を得ると、税金は所得税${yen(white.incomeTax)}円・住民税${yen(white.residentTax)}円の合計${yen(white.total)}円増（本業年収${SIDE_MAIN_BASE}万円）。確定申告は${white.filingRequired ? '必要' : '不要（住民税の申告は必要）'}。本業の年収別の表つき。`,
+    og: { kicker: `確定申告（${YEAR}分）`, title: `副業で年${man}万円稼いだときの税金`, figureLabel: '増える税金', figure: `${yen(white.total)}円`, note: `確定申告は${white.filingRequired ? '必要' : '不要（住民税の申告は必要）'}・本業 年収${SIDE_MAIN_BASE}万円` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     top: (
@@ -2391,6 +2415,7 @@ const aoiroPage = (man: number): PageSpec => {
     path,
     title: `年商${label}万円で青色申告65万円控除はいくら得？白色申告との差（${YEAR}）｜${SITE_NAME}`,
     description: `フリーランス年商${label}万円（経費20%）で、青色申告65万円控除は白色申告より年${yen(gain)}円手取りが多い（${YEAR}）。10万・55万・65万円控除の条件と、所得税・住民税・国保の差を比較。`,
+    og: { kicker: `確定申告（${YEAR}分）`, title: `年商${label}万円 青色申告65万円控除の効果`, figureLabel: '白色申告より手取りが', figure: `+${yen(gain)}円`, note: `経費${exp}万円・東京都・独身` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     app: freelanceInputs(man, exp),
@@ -2503,6 +2528,7 @@ const furusatoNenshuPage = (man: number): PageSpec => {
     path,
     title: `年収${man}万円のふるさと納税上限額はいくら？家族構成別の早見表（${YEAR}）｜${SITE_NAME}`,
     description: `年収${man}万円のふるさと納税の控除上限額は、独身・共働きで${yen(single)}円、配偶者控除ありの夫婦で${yen(couple)}円が目安（${YEAR}）。子ども・iDeCoありの場合と、主要4サイトの比較つき。`,
+    og: { kicker: `ふるさと納税（${YEAR}）`, title: `年収${man}万円のふるさと納税 上限額`, figureLabel: '独身・共働き', figure: `${yen(single)}円`, note: `配偶者控除のある夫婦は ${yen(couple)}円` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: {
@@ -3519,7 +3545,7 @@ const enHomePage = (): PageSpec => {
     path: EN_HOME_PATH,
     lang: 'en',
     alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `Japan Salary & Take-Home Pay Calculator (${YEAR})｜Income Tax & All Taxes｜${SITE_NAME}`,
+    title: `Japan Salary & Take-Home Pay Calculator (${YEAR_NUM})｜Income Tax & All Taxes｜${SITE_NAME}`,
     description: desc,
     jsonLd: [
       {
@@ -3539,7 +3565,7 @@ const enHomePage = (): PageSpec => {
     priority: 1,
     app: defaultInputs(42),
     top: (
-      <Intro title={`Japan Salary & Take-Home Pay Calculator (${YEAR})`}>
+      <Intro title={`Japan Salary & Take-Home Pay Calculator (${YEAR_NUM})`}>
         <p className="intro__lead">
           Calculate your 2026 Japanese take-home pay, income tax, resident tax, and social insurance (Tokyo & all 47
           prefectures). Instant client-side calculation with zero tracking.
@@ -3617,14 +3643,14 @@ const enTaxesPage = (): PageSpec => {
     path: EN_TAXES_PATH,
     lang: 'en',
     alternates: { ja: TAXES_PATH, en: EN_TAXES_PATH },
-    title: `Complete List of All ${stats.total} Taxes in Japan (${YEAR})｜National & Local｜${SITE_NAME}`,
+    title: `Complete List of All ${stats.total} Taxes in Japan (${YEAR_NUM})｜National & Local｜${SITE_NAME}`,
     description: `All ${stats.total} statutory taxes in Japan (${stats.byAuthority.national} national, ${stats.byAuthority.prefectural} prefectural, ${stats.byAuthority.municipal} municipal) plus local hotel taxes explained.`,
     jsonLd: [
       breadcrumbLd(crumbs),
       {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: `Complete List of All ${stats.total} Taxes in Japan (${YEAR})`,
+        name: `Complete List of All ${stats.total} Taxes in Japan (${YEAR_NUM})`,
         url: absoluteUrl(EN_TAXES_PATH),
         inLanguage: 'en',
         mainEntity: {
@@ -3643,7 +3669,7 @@ const enTaxesPage = (): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`Complete List of All ${stats.total} Taxes in Japan (${YEAR})`}>
+        <Intro title={`Complete List of All ${stats.total} Taxes in Japan (${YEAR_NUM})`}>
           <p className="intro__lead">
             Japan levies {stats.byAuthority.national} national taxes, {stats.byAuthority.prefectural} prefectural taxes,
             and {stats.byAuthority.municipal} municipal taxes ({stats.total} statutory taxes total), plus local
@@ -3720,15 +3746,15 @@ const enSalaryPage = (million: number): PageSpec => {
     path,
     lang: 'en',
     alternates: { ja: nenshuPath(man), en: path, 'zh-Hans': zhSalaryPath(million), ko: koSalaryPath(million) },
-    title: `${million} Million Yen Salary in Japan: Take-Home Pay & Tax (${YEAR})｜${SITE_NAME}`,
-    description: `${million}M JPY salary in Japan (${YEAR}, Tokyo): ${yen(e.takeHome.annual)} JPY/year net (${yen(e.takeHome.monthly)} JPY/month, ${rate}%). Full income tax, resident tax & social insurance breakdown.`,
+    title: `${million} Million Yen Salary in Japan: Take-Home Pay & Tax (${YEAR_NUM})｜${SITE_NAME}`,
+    description: `${million}M JPY salary in Japan (${YEAR_NUM}, Tokyo): ${yen(e.takeHome.annual)} JPY/year net (${yen(e.takeHome.monthly)} JPY/month, ${rate}%). Full income tax, resident tax & social insurance breakdown.`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: defaultInputs(Math.round(man / 12)),
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`${million} Million Yen Salary in Japan — Take-Home Pay (${YEAR})`}>
+        <Intro title={`${million} Million Yen Salary in Japan — Take-Home Pay (${YEAR_NUM})`}>
           <p className="intro__lead">
             On a gross salary of <strong>{million},000,000 JPY</strong> in Tokyo (under 40, single, no bonus), your net
             take-home pay is <strong className="num">{yen(e.takeHome.annual)} JPY/year</strong> ({yen(e.takeHome.monthly)}{' '}
@@ -3852,6 +3878,7 @@ const prefecturePage = (prefecture: Prefecture): PageSpec => {
     path,
     title: `${prefecture}の手取り計算・健康保険料率（${healthPct}%・${YEAR}）｜月給別早見表｜${SITE_NAME}`,
     description: `${prefecture}の協会けんぽ健康保険料率（${healthPct}%・全国${rank}位）で月給20万〜80万円の手取りを計算（${YEAR}）。月給30万円の手取りは月${yen(r30.employee.takeHome.monthly)}円。`,
+    og: { kicker: `都道府県別の手取り（${YEAR}）`, title: `${prefecture}の手取り`, figureLabel: '月給30万円の手取り', figure: `${yen(r30.employee.takeHome.monthly)}円`, note: `協会けんぽの健康保険料率 ${healthPct}%`, bar: { takeHome: r30.employee.takeHome.monthly, ...splitDeductions(r30.employee, 'monthly') } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     app: { ...defaultInputs(30), prefecture },
@@ -4237,13 +4264,13 @@ const koHomePage = (): PageSpec => {
     path: KO_HOME_PATH,
     lang: 'ko',
     alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `일본 연봉 실수령액 계산기 (${YEAR})｜일본 세금・사회보험료 계산｜${SITE_NAME}`,
+    title: `일본 연봉 실수령액 계산기 (${YEAR_NUM}년)｜일본 세금・사회보험료 계산｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} 일본 연봉 실수령액 계산기`, KO_HOME_PATH, desc), faqLd(faqs)],
     priority: 0.9,
     app: defaultInputs(42),
     top: (
-      <Intro title={`일본 연봉 실수령액 계산기 (${YEAR}년 최신 세율)`}>
+      <Intro title={`일본 연봉 실수령액 계산기 (${YEAR_NUM}년 최신 세율)`}>
         <p className="intro__lead">
           2026년 일본 소득세, 주민세, 건강보험(47개 도도부현), 후생연금, 고용보험을 반영하여 월별・연간 실수령액을 즉시 계산합니다.
         </p>
@@ -4507,7 +4534,7 @@ const koSalaryPage = (million: number): PageSpec => {
     path,
     lang: 'ko',
     alternates: { ja: nenshuPath(man), en: enSalaryPath(million), 'zh-Hans': zhSalaryPath(million), ko: path },
-    title: `일본 연봉 ${man}만엔 실수령액은 얼마? (${YEAR}・도쿄 기준)｜${SITE_NAME}`,
+    title: `일본 연봉 ${man}만엔 실수령액은 얼마? (${YEAR_NUM}년・도쿄 기준)｜${SITE_NAME}`,
     description: `2026년 일본 연봉 ${man}만엔(도쿄・40세 미만 미혼): 연간 실수령액 ${yen(e.takeHome.annual)}엔(월 ${yen(e.takeHome.monthly)}엔・실수령률 ${rate}%). 소득세・주민세・사회보험 상세 내역.`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.7,
@@ -4515,7 +4542,7 @@ const koSalaryPage = (million: number): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`일본 연봉 ${man}만엔 실수령액 (${YEAR})`}>
+        <Intro title={`일본 연봉 ${man}만엔 실수령액 (${YEAR_NUM}년)`}>
           <p className="intro__lead">
             도쿄 40세 미만 미혼 직장인 기준 연봉 <strong>{man}만엔</strong>의 연간 실수령액은 약
             <strong className="num">{yen(e.takeHome.annual)}엔</strong>(월 약 {yen(e.takeHome.monthly)}엔, 실수령률 {rate}%)입니다.
@@ -4587,6 +4614,7 @@ const familyNenshuPage = (man: number): PageSpec => {
     path,
     title: `年収${man}万円の手取りを家族構成別に比較（独身・夫婦・子あり・${YEAR}）｜${SITE_NAME}`,
     description: `年収${man}万円の手取りとふるさと納税上限を、独身・配偶者あり・子1人・子2人で比較（${YEAR}）。扶養控除による年間手取り差は最大${yen(diff)}円。`,
+    og: { kicker: `家族構成別の手取り（${YEAR}）`, title: `年収${man}万円 独身と子2人世帯の手取り差`, figureLabel: '年間の手取り差', figure: `+${yen(diff)}円`, note: '配偶者控除・扶養控除（高校生・大学生）あり' },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: {
@@ -5004,13 +5032,13 @@ const viHomePage = (): PageSpec => {
     path: VI_HOME_PATH,
     lang: 'vi',
     alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR})｜Tedori Calculator｜${SITE_NAME}`,
+    title: `Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR_NUM})｜Tedori Calculator｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} Tính lương thực nhận Nhật Bản`, VI_HOME_PATH, desc), faqLd(faqs)],
     priority: 0.9,
     app: defaultInputs(25),
     top: (
-      <Intro title={`Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR})`}>
+      <Intro title={`Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR_NUM})`}>
         <p className="intro__lead">
           Tính nhanh lương thực nhận (手取り), thuế thu nhập, thuế thị dân và bảo hiểm xã hội (47 tỉnh thành) theo mức thuế mới nhất năm 2026.
         </p>
@@ -5072,13 +5100,13 @@ const ptHomePage = (): PageSpec => {
     path: PT_HOME_PATH,
     lang: 'pt',
     alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `Calculadora de Salário Líquido e Impostos no Japão (${YEAR})｜${SITE_NAME}`,
+    title: `Calculadora de Salário Líquido e Impostos no Japão (${YEAR_NUM})｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} Calculadora Salário Japão`, PT_HOME_PATH, desc), faqLd(faqs)],
     priority: 0.9,
     app: defaultInputs(30),
     top: (
-      <Intro title={`Calculadora de Salário Líquido e Impostos no Japão (${YEAR})`}>
+      <Intro title={`Calculadora de Salário Líquido e Impostos no Japão (${YEAR_NUM})`}>
         <p className="intro__lead">
           Calcule instantaneamente seu salário líquido, imposto de renda, imposto residencial e Shakai Hoken em Tóquio e todas as 47 províncias do Japão.
         </p>
