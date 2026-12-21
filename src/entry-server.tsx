@@ -32,7 +32,10 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
     const head = [
       `<title>${escapeAttr(page.title)}</title>`,
       `<meta name="description" content="${escapeAttr(page.description)}" />`,
+      `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />`,
       `<link rel="canonical" href="${url}" />`,
+      `<link rel="alternate" hreflang="ja" href="${url}" />`,
+      `<link rel="alternate" hreflang="x-default" href="${url}" />`,
       `<meta property="og:title" content="${escapeAttr(page.title)}" />`,
       `<meta property="og:description" content="${escapeAttr(page.description)}" />`,
       `<meta property="og:type" content="${page.path === '/' ? 'website' : 'article'}" />`,
@@ -42,7 +45,11 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       `<meta property="og:image" content="${SITE_URL}/og.png" />`,
       `<meta property="og:image:width" content="1200" />`,
       `<meta property="og:image:height" content="630" />`,
+      `<meta property="og:image:alt" content="${escapeAttr(page.title)}" />`,
       `<meta name="twitter:card" content="summary_large_image" />`,
+      `<meta name="twitter:title" content="${escapeAttr(page.title)}" />`,
+      `<meta name="twitter:description" content="${escapeAttr(page.description)}" />`,
+      `<meta name="twitter:image" content="${SITE_URL}/og.png" />`,
       ...(APP_STORE_ID ? [`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />`] : []),
       ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
     ].join('\n    ');

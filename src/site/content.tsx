@@ -21,7 +21,14 @@ import { calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, take
 import type { TaxCalculationResult } from '@domain/tax';
 import {
   AUTHORITY_LABELS,
+  calculateCarTax,
+  calculateConsumptionTax,
+  calculateGiftTax,
+  calculateInheritanceTax,
+  calculatePropertyTax,
+  calculateStampDuty,
   CATEGORY_LABELS,
+  ENGINE_BAND_LABELS,
   getCategorySummaries,
   getTaxCatalogStats,
   JAPAN_TAXES,
@@ -29,7 +36,7 @@ import {
   PURPOSE_LABELS,
   TAXPAYER_LABELS,
 } from '@domain/taxes';
-import type { TaxItem, TaxToolId } from '@domain/taxes';
+import type { EngineBand, TaxItem, TaxToolId } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
@@ -37,6 +44,7 @@ import { absoluteUrl, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from '
 import {
   BASE_PREFECTURE,
   baseInput,
+  BONUS_PATH,
   calcFreelanceNensho,
   calcGekkyu,
   calcSalary,
@@ -45,11 +53,13 @@ import {
   FREELANCE_NENSHO_LIST,
   FREELANCE_PATH,
   freelanceNenshoPath,
+  FUKUGYO_PATH,
   FURUSATO_PATH,
   FUTSUCHOSHU_PATH,
   GEKKYU_LIST,
   gekkyuPath,
   HUB_PATH,
+  KABE_PATH,
   METHOD_PATH,
   neighbors,
   NENSHU_LIST,
@@ -162,8 +172,54 @@ const websiteLd = () => ({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: SITE_NAME,
+  alternateName: 'ZEIKIN 税金・手取り計算と日本の全税金一覧',
   url: `${SITE_URL}/`,
   inLanguage: 'ja',
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
+  },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${SITE_URL}${TAXES_PATH}?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+});
+
+const toolAppLd = (name: string, path: string, description: string) => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name,
+  url: absoluteUrl(path),
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'ja',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+  description,
+});
+
+const taxCatalogLd = () => ({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `日本に存在するすべての税金一覧（全${JAPAN_TAXES.length}種・${YEAR}）`,
+  url: absoluteUrl(TAXES_PATH),
+  inLanguage: 'ja',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: JAPAN_TAXES.length,
+    itemListElement: JAPAN_TAXES.map((tax, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: tax.name,
+      url: absoluteUrl(taxDetailPath(tax.slug)),
+    })),
+  },
 });
 
 /* ───────── 共通の部品 ───────── */
@@ -1430,6 +1486,9 @@ const homePage = (): PageSpec => {
         <Section title="働き方・状況別の計算ページ">
           <LinkList
             items={[
+              { href: BONUS_PATH, label: 'ボーナス（賞与）の手取り計算と早見表' },
+              { href: KABE_PATH, label: '年収の壁（106万・130万・178万）の比較' },
+              { href: FUKUGYO_PATH, label: '副業の税金（20万円ルール・住民税普通徴収）' },
               { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
               { href: FUTSUCHOSHU_PATH, label: '住民税を別払い（普通徴収）にする場合' },
               { href: SHINSOTSU_PATH, label: '新卒1年目の手取り（住民税なし）' },
@@ -1504,7 +1563,7 @@ const taxesCatalogPage = (): PageSpec => {
     path: TAXES_PATH,
     title: `日本に存在するすべての税金一覧（全${stats.total}種・${YEAR}）｜国税・地方税の分類と税率目安｜${SITE_NAME}`,
     description: `日本にある国税${stats.byAuthority.national}種・地方税${localTotal}種（計${stats.total}種）の法定税目と、宿泊税などの法定外税を一覧で整理。国税/地方税・所得/資産/消費・個人/法人・キーワードで絞り込めます。`,
-    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    jsonLd: [breadcrumbLd(crumbs), taxCatalogLd(), faqLd(faqs)],
     priority: 0.9,
     catalog: true,
     top: (
@@ -1591,6 +1650,451 @@ const TOOL_BY_SLUG: Partial<Record<string, TaxToolId>> = {
   toshikeikakuzei: 'koteishisanzei',
 };
 
+const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
+  if (tool === 'shohizei') {
+    const amounts = [1000, 3000, 5000, 10000, 30000, 50000, 100000, 500000, 1000000];
+    return (
+      <Section title="消費税の金額別早見表（10%・8%）">
+        <div className="doc__scroll">
+          <table className="doc__table">
+            <caption>税抜金額ごとの消費税額と税込金額</caption>
+            <thead>
+              <tr>
+                <th scope="col">税抜金額</th>
+                <th scope="col">10%の消費税</th>
+                <th scope="col">10%税込</th>
+                <th scope="col">8%の消費税</th>
+                <th scope="col">8%税込</th>
+              </tr>
+            </thead>
+            <tbody>
+              {amounts.map((a) => {
+                const r10 = calculateConsumptionTax(a, 0.1, 'exclusive');
+                const r8 = calculateConsumptionTax(a, 0.08, 'exclusive');
+                return (
+                  <tr key={a}>
+                    <th scope="row" className="num">{yen(a)}円</th>
+                    <td className="num">{yen(r10.taxAmount)}円</td>
+                    <td className="num">{yen(r10.taxIncluded)}円</td>
+                    <td className="num">{yen(r8.taxAmount)}円</td>
+                    <td className="num">{yen(r8.taxIncluded)}円</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+    );
+  }
+  if (tool === 'zoyozei') {
+    const amounts = [110, 200, 300, 500, 700, 1000, 1500, 2000, 3000];
+    return (
+      <Section title="贈与税の金額別早見表（暦年課税）">
+        <div className="doc__scroll">
+          <table className="doc__table">
+            <caption>年間贈与額ごとの特例贈与・一般贈与の税額</caption>
+            <thead>
+              <tr>
+                <th scope="col">年間贈与額</th>
+                <th scope="col">特例贈与（親→18歳以上）</th>
+                <th scope="col">一般贈与</th>
+              </tr>
+            </thead>
+            <tbody>
+              {amounts.map((m) => {
+                const sp = calculateGiftTax(m * MAN, 'special');
+                const gen = calculateGiftTax(m * MAN, 'general');
+                return (
+                  <tr key={m}>
+                    <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                    <td className="num">{yen(sp.taxAmount)}円</td>
+                    <td className="num">{yen(gen.taxAmount)}円</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+    );
+  }
+  if (tool === 'sozokuzei') {
+    const estates = [5000, 6000, 8000, 10000, 15000, 20000, 30000];
+    return (
+      <Section title="相続税の遺産額別早見表（配偶者＋子2人）">
+        <div className="doc__scroll">
+          <table className="doc__table">
+            <caption>法定相続人3人（基礎控除4,800万円）の場合の相続税目安</caption>
+            <thead>
+              <tr>
+                <th scope="col">遺産総額</th>
+                <th scope="col">軽減前の総額</th>
+                <th scope="col">配偶者軽減後の納付目安</th>
+              </tr>
+            </thead>
+            <tbody>
+              {estates.map((m) => {
+                const r = calculateInheritanceTax(m * MAN, true, 2);
+                return (
+                  <tr key={m}>
+                    <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                    <td className="num">{yen(r.totalTaxBeforeSpouseRelief)}円</td>
+                    <td className="num">{yen(r.estimatedTotalTax)}円</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+    );
+  }
+  if (tool === 'inshizei') {
+    const amounts = [30000, 100000, 1000000, 2000000, 5000000, 10000000, 50000000, 100000000];
+    return (
+      <Section title="印紙税の記載金額別早見表">
+        <div className="doc__scroll">
+          <table className="doc__table">
+            <caption>領収書（第17号）と不動産売買・請負契約書（軽減税率）の収入印紙額</caption>
+            <thead>
+              <tr>
+                <th scope="col">記載金額</th>
+                <th scope="col">領収書</th>
+                <th scope="col">不動産売買・請負（軽減）</th>
+                <th scope="col">金銭消費貸借</th>
+              </tr>
+            </thead>
+            <tbody>
+              {amounts.map((a) => (
+                <tr key={a}>
+                  <th scope="row" className="num">{yen(a)}円</th>
+                  <td className="num">{yen(calculateStampDuty(a, 'receipt').stampTax)}円</td>
+                  <td className="num">{yen(calculateStampDuty(a, 'real-estate').stampTax)}円</td>
+                  <td className="num">{yen(calculateStampDuty(a, 'loan').stampTax)}円</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+    );
+  }
+  if (tool === 'jidoshazei-shubetsuwari') {
+    const bands = Object.keys(ENGINE_BAND_LABELS) as EngineBand[];
+    return (
+      <Section title="排気量別の自動車税（種別割）早見表">
+        <div className="doc__scroll">
+          <table className="doc__table">
+            <caption>自家用乗用車の排気量・登録時期ごとの年額</caption>
+            <thead>
+              <tr>
+                <th scope="col">総排気量</th>
+                <th scope="col">2019年10月以降</th>
+                <th scope="col">2019年9月以前</th>
+                <th scope="col">13年超（重課）</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bands.map((b) => (
+                <tr key={b}>
+                  <th scope="row">{ENGINE_BAND_LABELS[b]}</th>
+                  <td className="num">{yen(calculateCarTax(b, 'new-era').annualTax)}円</td>
+                  <td className="num">{yen(calculateCarTax(b, 'old-era').annualTax)}円</td>
+                  <td className="num">{yen(calculateCarTax(b, 'over-13y').annualTax)}円</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+    );
+  }
+  const vals = [
+    [1000, 1000],
+    [1500, 1200],
+    [2000, 1500],
+    [3000, 2000],
+    [5000, 2500],
+  ] as const;
+  return (
+    <Section title="評価額別の固定資産税・都市計画税早見表">
+      <div className="doc__scroll">
+        <table className="doc__table">
+          <caption>小規模住宅用地（200㎡以下）・市街化区域の年間合計目安</caption>
+          <thead>
+            <tr>
+              <th scope="col">土地 / 家屋評価額</th>
+              <th scope="col">固定資産税</th>
+              <th scope="col">都市計画税</th>
+              <th scope="col">年間合計</th>
+            </tr>
+          </thead>
+          <tbody>
+            {vals.map(([l, b]) => {
+              const r = calculatePropertyTax({
+                landValue: l * MAN,
+                buildingValue: b * MAN,
+                isResidentialLand: true,
+                isNewBuilding: false,
+                inUrbanizationArea: true,
+              });
+              return (
+                <tr key={`${l}-${b}`}>
+                  <th scope="row" className="num">土地{l}万 / 家屋{b}万</th>
+                  <td className="num">{yen(r.fixedAssetTax)}円</td>
+                  <td className="num">{yen(r.cityPlanningTax)}円</td>
+                  <td className="num">{yen(r.totalAnnualTax)}円</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Section>
+  );
+};
+
+/* ───────── ボーナス・年収の壁・副業の専用ページ ───────── */
+
+const bonusPage = (): PageSpec => {
+  const bonuses = [20, 30, 40, 50, 60, 80, 100, 150, 200];
+  const baseNoBonus = calcGekkyu(30).employee;
+  const faqs: Faq[] = [
+    {
+      q: 'ボーナス（賞与）の手取りは額面の何割くらいですか',
+      a: '月給30万円・40歳未満の会社員の場合、賞与から健康保険・厚生年金・雇用保険と所得税が引かれ、手取りは額面のおおむね75%〜80%前後になります。',
+    },
+    {
+      q: 'ボーナスから住民税は引かれますか',
+      a: '住民税は毎月の給与から12回に分けて天引きされるため、ボーナスからは引かれません。ただし翌年度の住民税の計算対象にはボーナスも含まれます。',
+    },
+    {
+      q: 'ボーナスの社会保険料に上限はありますか',
+      a: '厚生年金は1回の賞与につき150万円、健康保険・介護保険は年度の累計573万円が上限です。上限を超える部分には社会保険料がかかりません。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り早見表', path: HUB_PATH },
+    { name: 'ボーナスの手取り計算', path: BONUS_PATH },
+  ];
+
+  return {
+    path: BONUS_PATH,
+    title: `ボーナス（賞与）の手取り計算と早見表（${YEAR}）｜いくら引かれるか試算｜${SITE_NAME}`,
+    description: `ボーナス（賞与）20万〜200万円の手取り早見表とシミュレーター（${YEAR}）。健康保険・厚生年金・雇用保険・所得税の内訳と手取り率を給与明細の形で計算します。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN ボーナス手取り計算', BONUS_PATH, 'ボーナス（賞与）から社会保険料・所得税と手取りを計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    app: defaultInputs(30, 60),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`ボーナス（賞与）の手取り計算と早見表（${YEAR}）`}>
+          <p className="intro__lead">
+            賞与からは健康保険・厚生年金・雇用保険と所得税が引かれ、住民税は天引きされません。下の計算機で月給と年間賞与を入れると、賞与込みの年間手取りと内訳が出ます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="年間賞与額ごとの手取り増減早見表（月給30万円ベース）">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>月給30万円・東京都・40歳未満・扶養なしで年間賞与を変えた場合の増加手取り</caption>
+              <thead>
+                <tr>
+                  <th scope="col">年間賞与</th>
+                  <th scope="col">賞与による手取り増</th>
+                  <th scope="col">賞与の手取り率</th>
+                  <th scope="col">年間の手取り合計</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bonuses.map((b) => {
+                  const r = calcGekkyu(30, { annualBonus: b * MAN }).employee;
+                  const diff = r.takeHome.annual - baseNoBonus.takeHome.annual;
+                  return (
+                    <tr key={b}>
+                      <th scope="row" className="num">{b}万円</th>
+                      <td className="num">{yen(diff)}円</td>
+                      <td className="num">{takeHomeRate(diff, b * MAN)}%</td>
+                      <td className="num">{yen(r.takeHome.annual)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Premise />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+const kabePage = (): PageSpec => {
+  const walls = [
+    { wall: '100万〜110万円前後', target: '住民税', detail: '自治体（1級地〜3級地）の非課税基準を超えると個人住民税（均等割＋所得割）がかかる。' },
+    { wall: '106万円の壁', target: '社会保険（従業員51人以上等）', detail: '週20時間以上・月額8.8万円以上などの要件を満たすと勤務先の健康保険・厚生年金に加入。' },
+    { wall: '130万円の壁', target: '社会保険（扶養）', detail: '配偶者などの社会保険の扶養から外れ、自身で国民健康保険・国民年金または勤務先の社会保険に加入。' },
+    { wall: '178万円の壁（令和8年分）', target: '所得税', detail: '給与所得控除（最低74万円）＋基礎控除（104万円）＝178万円以下は所得税が非課税。' },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '2026年（令和8年）の所得税の壁はいくらですか',
+      a: '令和8年分の所得税では、給与所得控除の最低額が74万円、基礎控除（合計所得489万円以下）が104万円となり、合計178万円以下であれば所得税がかかりません。',
+    },
+    {
+      q: '106万円・130万円の壁を超えると手取りは減りますか',
+      a: '社会保険に新しく加入すると保険料負担が発生するため、一時的に手取りが減る年収帯（働き損ゾーン）が生じます。下の計算機で社会保険あり/なしを切り替えて比較できます。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り早見表', path: HUB_PATH },
+    { name: '年収の壁（2026年）', path: KABE_PATH },
+  ];
+
+  return {
+    path: KABE_PATH,
+    title: `年収の壁（106万・130万・178万）の手取り比較（${YEAR}・令和8年最新）｜${SITE_NAME}`,
+    description: `${YEAR}（令和8年）最新の年収の壁（所得税178万円・住民税・社会保険106万/130万円）を一覧で整理。社会保険の加入有無による手取り差を計算機で試算できます。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.9,
+    app: { ...defaultInputs(15), hasSocialInsurance: true },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`年収の壁（106万・130万・178万）の手取り比較（${YEAR}）`}>
+          <p className="intro__lead">
+            {TAX_YEAR_LABEL}の税制では、所得税の非課税ラインが178万円（給与所得控除74万円＋基礎控除104万円）に引き上げられました。税金と社会保険の壁をまとめて確認できます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="2026年（令和8年）の主な年収の壁一覧">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>税金と社会保険の主な年収の壁</caption>
+              <thead>
+                <tr>
+                  <th scope="col">壁の目安</th>
+                  <th scope="col">関わる制度</th>
+                  <th scope="col">内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                {walls.map((w) => (
+                  <tr key={w.wall}>
+                    <th scope="row">{w.wall}</th>
+                    <td>{w.target}</td>
+                    <td>{w.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+const fukugyoPage = (): PageSpec => {
+  const faqs: Faq[] = [
+    {
+      q: '副業の所得が20万円以下なら税金はかかりませんか',
+      a: '給与所得以外の所得（売上−経費）が年20万円以下であれば所得税の確定申告は不要ですが、住民税の申告は必要です。また医療費控除やふるさと納税で確定申告をする場合は、20万円以下の副業所得も併せて申告します。',
+    },
+    {
+      q: '副業分の住民税だけ自分で納付（普通徴収）できますか',
+      a: '事業所得・雑所得の副業であれば、確定申告書の「住民税・事業税に関する事項」で「自分で納付（普通徴収）」を選ぶことで、副業分の住民税を自宅に届く納付書で別払いできます。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'フリーランス計算', path: FREELANCE_PATH },
+    { name: '副業の税金計算', path: FUKUGYO_PATH },
+  ];
+
+  return {
+    path: FUKUGYO_PATH,
+    title: `副業の税金計算（20万円ルール・住民税普通徴収）（${YEAR}）｜${SITE_NAME}`,
+    description: `会社員の副業（事業所得・雑所得）にかかる所得税・住民税のしくみと20万円ルール、住民税を自分で納付（普通徴収）する方法を解説。計算機で税額を試算できます。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: {
+      ...defaultInputs(30),
+      extra: { ...DEFAULT_EXTRA, residentTaxPayment: 'ordinary' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`副業の税金計算と20万円ルール（${YEAR}）`}>
+          <p className="intro__lead">
+            副業の税金は「売上 − 経費 ＝ 所得」に対してかかります。下の計算機では本業と合わせた年収や、フリーランス切替での事業所得・経費・住民税普通徴収を試算できます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="副業で押さえるべき3つのポイント">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>副業と税金の基本ルール</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">ルール</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">所得税の確定申告</th>
+                  <td>給与以外の副業所得（売上−経費）が年20万円超で確定申告が必要。</td>
+                </tr>
+                <tr>
+                  <th scope="row">住民税の申告</th>
+                  <td>20万円以下でも住民税は課税対象。市区町村へ住民税申告を行う。</td>
+                </tr>
+                <tr>
+                  <th scope="row">住民税の納付方法</th>
+                  <td>雑所得・事業所得なら「自分で納付（普通徴収）」を選択可能（給与所得の副業は原則特別徴収）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <LinkList
+            items={[
+              { href: FUTSUCHOSHU_PATH, label: '住民税を普通徴収（別払い）にする場合' },
+              { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の税金計算' },
+              { href: taxDetailPath('shohizei'), label: '消費税・インボイス2割特例の計算' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
 const taxDetailPage = (tax: TaxItem): PageSpec => {
   const authorityLabel = AUTHORITY_LABELS[tax.authority];
   const categoryLabel = CATEGORY_LABELS[tax.category];
@@ -1630,7 +2134,11 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
       ? `${tax.name}計算シミュレーター（${YEAR}）｜${authorityLabel}の仕組みと税率目安｜${SITE_NAME}`
       : `${tax.name}とは？${authorityLabel}の仕組みと税率目安（${YEAR}）｜${SITE_NAME}`,
     description,
-    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      ...(tool ? [toolAppLd(`${SITE_NAME} ${tax.name}計算シミュレーター`, path, description)] : []),
+      faqLd(faqs),
+    ],
     priority: tool ? 0.8 : 0.6,
     tool,
     top: (
@@ -1647,6 +2155,7 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
     ),
     bottom: (
       <article className="doc">
+        {tool && <TaxToolQuickTable tool={tool} />}
         <Section title={`${tax.name}の基本情報`}>
           <div className="doc__scroll">
             <table className="doc__table tax-nonstat">
@@ -1762,6 +2271,9 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...NENSHU_LIST.map(nenshuPage),
   ...TEDORI_LIST.map(tedoriPage),
   shinsotsuPage(),
+  bonusPage(),
+  kabePage(),
+  fukugyoPage(),
   freelanceHubPage(),
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   futsuchoshuPage(),
@@ -1838,6 +2350,15 @@ export const SiteFooter = () => (
         </li>
         <li>
           <a href={HUB_PATH}>手取り早見表</a>
+        </li>
+        <li>
+          <a href={BONUS_PATH}>ボーナス計算</a>
+        </li>
+        <li>
+          <a href={KABE_PATH}>年収の壁</a>
+        </li>
+        <li>
+          <a href={FUKUGYO_PATH}>副業の税金</a>
         </li>
         <li>
           <a href={FREELANCE_PATH}>フリーランス計算</a>

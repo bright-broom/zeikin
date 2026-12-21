@@ -37,14 +37,16 @@ for (const page of pages) {
   writeFileSync(file, html);
 }
 
-// サイトマップと robots.txt。URL は src/site/config.ts の SITE_URL（環境変数 VITE_SITE_URL）
+// サイトマップ・robots.txt・llms.txt・404.html。URL は src/site/config.ts の SITE_URL（環境変数 VITE_SITE_URL）
 const origin = SITE_URL;
 const today = new Date().toISOString().slice(0, 10);
+const changefreqFor = (priority) => (priority >= 0.9 ? 'weekly' : 'monthly');
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...pages.map(
-    (p) => `  <url><loc>${origin}${p.path}</loc><lastmod>${today}</lastmod><priority>${p.priority.toFixed(1)}</priority></url>`,
+    (p) =>
+      `  <url><loc>${origin}${p.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreqFor(p.priority)}</changefreq><priority>${p.priority.toFixed(1)}</priority></url>`,
   ),
   '</urlset>',
   '',
@@ -52,5 +54,50 @@ const sitemap = [
 writeFileSync(join(dist, 'sitemap.xml'), sitemap);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 
+// AI検索クローラー・LLM 向けのサイト概要ファイル（llms.txt）
+const llmsTxt = [
+  '# ZEIKIN',
+  '',
+  '> 2026年（令和8年）の日本の税制・社会保険料率に対応した、給与・フリーランスの手取り計算機、日本に存在する全52法定税目一覧、および各種税金シミュレーター（消費税・贈与税・相続税・印紙税・自動車税・固定資産税）を提供する日本語 Web サイト。',
+  '',
+  '## 主なツール・ハブページ',
+  `- [給与・手取り計算（トップ）](${origin}/): 月給・年収・賞与・47都道府県・フリーランス・普通徴収・各種控除対応`,
+  `- [日本に存在するすべての税金一覧（全52種＋法定外税）](${origin}/zeikin/): 国税・道府県税・市町村税の検索・絞り込み`,
+  `- [月給・年収別の手取り早見表](${origin}/tedori/)`,
+  `- [ボーナス（賞与）の手取り計算と早見表](${origin}/tedori/bonus/)`,
+  `- [年収の壁（106万・130万・178万）の比較](${origin}/tedori/nenshu-no-kabe/)`,
+  `- [副業の税金（20万円ルール・住民税普通徴収）](${origin}/tedori/fukugyo/)`,
+  `- [フリーランス・個人事業主の手取り計算](${origin}/freelance/)`,
+  `- [ふるさと納税の控除上限額と手取り計算](${origin}/tedori/furusato/)`,
+  `- [住民税の普通徴収（別払い）計算](${origin}/tedori/juminzei-futsuchoshu/)`,
+  `- [新卒1年目の手取り計算](${origin}/tedori/shinsotsu/)`,
+  '',
+  '## 各種税金シミュレーター',
+  `- [消費税計算（10%・8%・税抜/税込・インボイス2割特例）](${origin}/zeikin/shohizei/)`,
+  `- [贈与税計算（暦年課税・特例/一般）](${origin}/zeikin/zoyozei/)`,
+  `- [相続税計算（基礎控除・配偶者軽減）](${origin}/zeikin/sozokuzei/)`,
+  `- [印紙税計算（領収書・売買/請負契約書・電子契約非課税）](${origin}/zeikin/inshizei/)`,
+  `- [自動車税（種別割）計算](${origin}/zeikin/jidoshazei-shubetsuwari/)`,
+  `- [固定資産税・都市計画税計算](${origin}/zeikin/koteishisanzei/)`,
+  '',
+  '## 計算方法と出典',
+  `- [計算の方法と出典](${origin}/keisan-houhou/): 財務省・国税庁・協会けんぽ・厚生労働省・日本年金機構の一次資料に基づく2026年（令和8年）基準`,
+  '',
+].join('\n');
+writeFileSync(join(dist, 'llms.txt'), llmsTxt);
+
+// Cloudflare Pages 用カスタム 404 ページ
+const notFoundHead = [
+  '<title>ページが見つかりません｜ZEIKIN</title>',
+  '<meta name="robots" content="noindex,follow" />',
+].join('\n    ');
+const notFoundBody = `<div class="site"><header class="masthead"><div class="masthead__top"><a class="masthead__name" href="/">ZEIKIN</a></div></header><main class="doc"><section class="doc__section"><h1 class="intro__title">ページが見つかりません</h1><p>お探しのページは移動または削除された可能性があります。</p><ul class="links"><li><a href="/">給与・手取り計算トップ</a></li><li><a href="/zeikin/">日本のすべての税金一覧</a></li><li><a href="/tedori/">手取り早見表</a></li></ul></section></main></div>`;
+const notFoundHtml = template
+  .replace(/<!--head:start-->[\s\S]*?<!--head:end-->/, notFoundHead)
+  .replace('<div id="root"></div>', notFoundBody)
+  .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
+  .replace(/\s*<link rel="modulepreload"[^>]*>/g, '');
+writeFileSync(join(dist, '404.html'), notFoundHtml);
+
 rmSync(ssrDir, { recursive: true, force: true });
-console.log(`prerender: ${pages.length} ページ、sitemap.xml、robots.txt を書き出しました（${origin}）`);
+console.log(`prerender: ${pages.length} ページ、sitemap.xml、robots.txt、llms.txt、404.html を書き出しました（${origin}）`);
