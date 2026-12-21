@@ -15,4 +15,7 @@ export const APP_STORE_URL: string = import.meta.env.VITE_APP_STORE_URL || '';
 /** App Store の App ID（数字）。入れると Safari でアプリの案内の帯（スマートバナー）が出る */
 export const APP_STORE_ID: string = import.meta.env.VITE_APP_STORE_ID || '';
 
+/** Google AdSense のパブリッシャー ID（例: ca-pub-xxxxxxxxxxxxxxxx）。空のあいだは外部スクリプトを読み込まない */
+export const ADSENSE_CLIENT: string = import.meta.env.VITE_ADSENSE_CLIENT || '';
+
 export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;

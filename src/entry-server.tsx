@@ -5,7 +5,7 @@ import { TaxCatalog } from '@features/tax-catalog';
 import { MultiTaxCalculator } from '@features/tax-calculators';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { TextSources } from './site/content';
-import { absoluteUrl, APP_STORE_ID, SITE_NAME, SITE_URL } from './site/config';
+import { absoluteUrl, ADSENSE_CLIENT, APP_STORE_ID, SITE_NAME, SITE_URL } from './site/config';
 import type { PageData } from './pageData';
 
 /*
@@ -66,6 +66,11 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       `<meta name="twitter:description" content="${escapeAttr(page.description)}" />`,
       `<meta name="twitter:image" content="${SITE_URL}/og.png" />`,
       ...(APP_STORE_ID ? [`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />`] : []),
+      ...(ADSENSE_CLIENT
+        ? [
+            `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeAttr(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`,
+          ]
+        : []),
       ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
     ].join('\n    ');
 

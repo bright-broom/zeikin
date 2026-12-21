@@ -43,7 +43,7 @@ import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
-import { AFFILIATE_OFFERS } from './affiliates';
+import { AFF_URLS, AFFILIATE_OFFERS } from './affiliates';
 import type { AffiliateContext } from './affiliates';
 import {
   BASE_PREFECTURE,
@@ -66,6 +66,9 @@ import {
   FUTSUCHOSHU_PATH,
   GEKKYU_LIST,
   gekkyuPath,
+  HIKAKU_FURUSATO_PATH,
+  HIKAKU_KAIKEI_PATH,
+  HIKAKU_SHOKEN_PATH,
   HUB_PATH,
   KABE_PATH,
   METHOD_PATH,
@@ -2623,6 +2626,271 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
   };
 };
 
+/* ───────── 高CVR 比較ページ（/hikaku/kaikei・furusato・shoken） ───────── */
+
+const hikakuKaikeiPage = (): PageSpec => {
+  const rows = [
+    {
+      name: 'freee会計',
+      blue65: '対応（スマホe-Tax可）',
+      invoice: '対応',
+      strength: '簿記知識がなくても質問形式で確定申告書を作成しやすい。',
+      url: AFF_URLS.freee,
+    },
+    {
+      name: 'マネーフォワード クラウド確定申告',
+      blue65: '対応（e-Tax連携）',
+      invoice: '対応',
+      strength: '銀行・カード・決済サービスとの自動連携数が豊富。',
+      url: AFF_URLS.moneyForward,
+    },
+    {
+      name: 'やよいの青色申告 オンライン',
+      blue65: '対応（e-Tax連携）',
+      invoice: '対応',
+      strength: '初年度無料プランがあり、コストを抑えて青色申告を始められる。',
+      url: AFF_URLS.yayoi,
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'フリーランス計算', path: FREELANCE_PATH },
+    { name: 'クラウド会計ソフト比較', path: HIKAKU_KAIKEI_PATH },
+  ];
+  return {
+    path: HIKAKU_KAIKEI_PATH,
+    title: `フリーランス・個人事業主向けクラウド会計ソフト比較（${YEAR}）｜青色申告65万円控除対応｜${SITE_NAME}`,
+    description: `freee・マネーフォワード・弥生の3大クラウド会計ソフトを比較（${YEAR}）。青色申告特別控除65万円・インボイス・電子帳簿保存法への対応と選び方を整理。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`クラウド会計ソフト比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            青色申告特別控除65万円を受けるには、複式簿記と e-Tax（電子申告）または電子帳簿保存が必要です。主要な3社を機能と向き・不向きで比較します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="主要3社の比較表（PR）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>個人事業主・フリーランス向けクラウド会計ソフト比較</caption>
+              <thead>
+                <tr>
+                  <th scope="col">サービス</th>
+                  <th scope="col">青色65万円控除</th>
+                  <th scope="col">インボイス</th>
+                  <th scope="col">特徴</th>
+                  <th scope="col">公式サイト</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.blue65}</td>
+                    <td>{r.invoice}</td>
+                    <td>{r.strength}</td>
+                    <td>
+                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                        <span>公式を見る</span>
+                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            先に節税額を確かめたい場合は<a href={FREELANCE_PATH}>フリーランス手取り計算機</a>で青色65万円控除と白色申告の差を試算できます。
+          </p>
+        </Section>
+        <AffiliateSection context="freelance" />
+      </article>
+    ),
+  };
+};
+
+const hikakuFurusatoPage = (): PageSpec => {
+  const rows = [
+    {
+      name: '楽天ふるさと納税',
+      onestop: 'オンライン対応自治体多数',
+      strength: '普段の楽天アカウントで寄附でき、返礼品の種類が非常に豊富。',
+      url: AFF_URLS.rakutenFurusato,
+    },
+    {
+      name: 'さとふる',
+      onestop: 'アプリでオンライン完結',
+      strength: '配送状況の確認やワンストップ特例申請のわかりやすさに定評。',
+      url: AFF_URLS.satofull,
+    },
+    {
+      name: 'ふるなび',
+      onestop: 'オンライン対応',
+      strength: '家電・旅行体験・飲食系など高単価の返礼品や独自ポイントが充実。',
+      url: AFF_URLS.furunavi,
+    },
+    {
+      name: 'ふるさとチョイス',
+      onestop: 'オンライン対応',
+      strength: '掲載自治体数・返礼品数が国内最大級。災害支援寄附にも対応。',
+      url: AFF_URLS.furusatoChoice,
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'ふるさと納税上限計算', path: FURUSATO_PATH },
+    { name: 'ふるさと納税サイト比較', path: HIKAKU_FURUSATO_PATH },
+  ];
+  return {
+    path: HIKAKU_FURUSATO_PATH,
+    title: `ふるさと納税サイト4社比較（${YEAR}）｜上限額シミュレーション付き｜${SITE_NAME}`,
+    description: `楽天ふるさと納税・さとふる・ふるなび・ふるさとチョイスの4社を比較（${YEAR}）。ワンストップ特例対応や返礼品の特徴を一覧で整理。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`ふるさと納税サイト比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            どのサイトから寄附しても税金の控除額（自己負担2,000円）は同じです。返礼品の探しやすさやワンストップ特例の手軽さで選べます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="主要4サイトの比較表（PR）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>ふるさと納税ポータル4社比較</caption>
+              <thead>
+                <tr>
+                  <th scope="col">サイト名</th>
+                  <th scope="col">ワンストップ特例</th>
+                  <th scope="col">特徴</th>
+                  <th scope="col">公式サイト</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.onestop}</td>
+                    <td>{r.strength}</td>
+                    <td>
+                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                        <span>公式を見る</span>
+                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            上限額がわからない場合は<a href={FURUSATO_PATH}>ふるさと納税の上限目安シミュレーター</a>で年収・家族構成から計算できます。
+          </p>
+        </Section>
+      </article>
+    ),
+  };
+};
+
+const hikakuShokenPage = (): PageSpec => {
+  const rows = [
+    {
+      name: 'SBI証券',
+      ideco: '運営管理手数料 0円',
+      nisa: '売買手数料 0円（対象条件）',
+      strength: '口座数国内トップクラス。投資信託・米国株・iDeCoの商品ラインナップが豊富。',
+      url: AFF_URLS.sbiSec,
+    },
+    {
+      name: '楽天証券',
+      ideco: '運営管理手数料 0円',
+      nisa: '売買手数料 0円（対象条件）',
+      strength: '楽天カード・楽天キャッシュ積立や見やすい管理画面が人気。',
+      url: AFF_URLS.rakutenSec,
+    },
+    {
+      name: 'マネックス証券',
+      ideco: '運営管理手数料 0円',
+      nisa: '売買手数料 0円（対象条件）',
+      strength: 'dカード積立や銘柄分析ツール・米国株の取扱いに強み。',
+      url: AFF_URLS.monexSec,
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: 'iDeCo・新NISA 証券会社比較', path: HIKAKU_SHOKEN_PATH },
+  ];
+  return {
+    path: HIKAKU_SHOKEN_PATH,
+    title: `iDeCo・新NISAおすすめネット証券比較（${YEAR}）｜節税メリットと手数料｜${SITE_NAME}`,
+    description: `SBI証券・楽天証券・マネックス証券の3社を比較（${YEAR}）。iDeCoの全額所得控除と新NISAの非課税運用を始めるための選び方を整理。`,
+    jsonLd: [breadcrumbLd(crumbs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`iDeCo・新NISA ネット証券比較（${YEAR}・PR）`}>
+          <p className="intro__lead">
+            iDeCoは掛金全額が所得控除となり所得税・住民税が直接減ります。運営管理手数料が無料の主要ネット証券3社を比較します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="主要ネット証券3社の比較表（PR）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>iDeCo・新NISA対応ネット証券比較</caption>
+              <thead>
+                <tr>
+                  <th scope="col">証券会社</th>
+                  <th scope="col">iDeCo手数料</th>
+                  <th scope="col">新NISA</th>
+                  <th scope="col">特徴</th>
+                  <th scope="col">公式サイト</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.ideco}</td>
+                    <td>{r.nisa}</td>
+                    <td>{r.strength}</td>
+                    <td>
+                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                        <span>公式を見る</span>
+                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            <a href="/">手取り計算機</a>の「控除」欄に iDeCo 掛金を入れると、実際の節税額をその場で確認できます。
+          </p>
+        </Section>
+      </article>
+    ),
+  };
+};
+
 /* ───────── 文章だけのページ（計算方法・プライバシー・サポート） ───────── */
 
 const textPage = (path: string, name: string, title: string, description: string, html: string): PageSpec => {
@@ -2671,6 +2939,9 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   futsuchoshuPage(),
   furusatoPage(),
+  hikakuKaikeiPage(),
+  hikakuFurusatoPage(),
+  hikakuShokenPage(),
   textPage(
     METHOD_PATH,
     '計算の方法と出典',
@@ -2820,6 +3091,15 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' }) => {
           </li>
           <li>
             <a href={FURUSATO_PATH}>ふるさと納税上限</a>
+          </li>
+          <li>
+            <a href={HIKAKU_KAIKEI_PATH}>会計ソフト比較</a>
+          </li>
+          <li>
+            <a href={HIKAKU_FURUSATO_PATH}>ふるさと納税比較</a>
+          </li>
+          <li>
+            <a href={HIKAKU_SHOKEN_PATH}>NISA・iDeCo比較</a>
           </li>
           <li>
             <a href={EN_HOME_PATH}>English</a>
