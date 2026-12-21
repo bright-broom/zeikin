@@ -69,3 +69,9 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 
 - `/tedori/bonus/{10〜200}man/`（17ページ）：賞与1回分の健康保険・厚生年金・雇用保険・所得税（年末調整後、`bonusPayment`）と手取り、40歳以上、月給別の表。送客は新NISA・iDeCo・ふるさと納税（`salary` の PR 枠と `/hikaku/shoken/`）。検索の山は6〜7月と12月。
 - `/tedori/jikyu-{1000〜3000}yen/`（15ページ）：働き方別（フルタイム・週30時間・扶養内など）の月収・年収・手取りと、106万・130万・178万円の壁に収まる月の時間。送客は転職（`/hikaku/tenshoku/`・`salary` の PR 枠）。
+
+## 8. iDeCo 職業別ページ（`/tedori/ideco/{kaishain|kigyo-nenkin|koumuin|jieigyo|shufu}/`）
+
+- 職業別の掛金上限（2.3万・2万・2万・6.8万・2.3万円）と、年収（年商）別・掛金別に減る所得税＋住民税（`calculatePay` の `idecoMonthly` で計算）、20年の累計。
+- 専業主婦・主夫は節税効果がないことを明記し、新NISA（`/hikaku/shoken/`）へ案内する。送客は `fp` の PR 枠（FP相談・ネット証券）。
+- 上限の引き上げ（自営業 7.5万円・会社員 6.2万円）は施行時期を確定させずに「予定」と記載。施行されたら `IDECO_JOBS` の `limit` と注記を更新する。

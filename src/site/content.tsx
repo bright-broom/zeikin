@@ -74,6 +74,7 @@ import {
   freelanceNenshoPath,
   FUKUGYO_PATH,
   FURUSATO_PATH,
+  idecoJobPath,
   BONUS_AMOUNT_LIST,
   bonusAmountPath,
   JIKYU_LIST,
@@ -128,6 +129,7 @@ import {
   ZH_HOME_PATH,
   zhSalaryPath,
 } from './pages';
+import type { IdecoJobSlug } from './pages';
 
 /*
  * 静的なページの中身。ビルドのときに HTML にする（scripts/prerender.mjs）。
@@ -1449,6 +1451,276 @@ const furusatoPage = (): PageSpec => {
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── iDeCo の職業別ページ ───────── */
+
+interface IdecoJob {
+  slug: IdecoJobSlug;
+  /** 見出しに使う呼び方 */
+  name: string;
+  /** 被保険者の種別 */
+  kind: string;
+  /** 掛金の上限（月額・円） */
+  limit: number;
+  limitNote: string;
+  /** 節税額の表の前提 */
+  calc: 'employee' | 'freelance' | 'dependent';
+}
+
+const IDECO_JOBS: IdecoJob[] = [
+  {
+    slug: 'kaishain',
+    name: '会社員（企業年金なし）',
+    kind: '国民年金の第2号被保険者',
+    limit: 23_000,
+    limitNote: '勤務先に企業型DC・確定給付企業年金（DB）がない会社員',
+    calc: 'employee',
+  },
+  {
+    slug: 'kigyo-nenkin',
+    name: '会社員（企業型DC・DBあり）',
+    kind: '国民年金の第2号被保険者',
+    limit: 20_000,
+    limitNote: '企業型DCの事業主掛金・DBの掛金相当額と合わせて月5.5万円まで、iDeCoは月2万円が上限',
+    calc: 'employee',
+  },
+  {
+    slug: 'koumuin',
+    name: '公務員',
+    kind: '国民年金の第2号被保険者',
+    limit: 20_000,
+    limitNote: '共済組合の年金払い退職給付の掛金相当額と合わせて月5.5万円まで、iDeCoは月2万円が上限',
+    calc: 'employee',
+  },
+  {
+    slug: 'jieigyo',
+    name: '自営業・フリーランス',
+    kind: '国民年金の第1号被保険者',
+    limit: 68_000,
+    limitNote: '国民年金基金の掛金・国民年金の付加保険料と合わせて月6.8万円まで',
+    calc: 'freelance',
+  },
+  {
+    slug: 'shufu',
+    name: '専業主婦・主夫（扶養内パート）',
+    kind: '国民年金の第3号被保険者',
+    limit: 23_000,
+    limitNote: '会社員・公務員の配偶者の扶養に入っている人',
+    calc: 'dependent',
+  },
+];
+
+const IDECO_EMPLOYEE_ROWS = [300, 400, 500, 600, 700, 800, 1000, 1200] as const;
+const IDECO_FREELANCE_ROWS = [300, 500, 700, 1000, 1500] as const;
+const IDECO_DEPENDENT_ROWS = [0, 60, 100, 120] as const;
+const IDECO_YEARS = 20;
+
+const idecoInput = (job: IdecoJob, man: number): TaxCalculationInput => {
+  if (job.calc === 'freelance') {
+    return {
+      ...baseInput(Math.floor((man * MAN) / 12)),
+      workStyle: 'freelance',
+      freelance: {
+        annualExpenses: Math.round(man * 0.2) * MAN,
+        blueReturnDeduction: 650_000,
+        businessTaxRate: 0.05,
+        hasNationalHealth: true,
+        hasNationalPension: true,
+        nhiMembers: 1,
+      },
+    };
+  }
+  if (job.calc === 'dependent') {
+    return { ...baseInput(Math.floor((man * MAN) / 12)), hasSocialInsurance: false, hasEmploymentInsurance: man >= 100 };
+  }
+  return baseInput(Math.floor((man * MAN) / 12));
+};
+
+/** iDeCo の掛金で 1年に減る所得税＋住民税 */
+const idecoSaving = (input: TaxCalculationInput, monthly: number) => {
+  const tax = (i: TaxCalculationInput) => {
+    const e = calculatePay(i).employee;
+    return e.incomeTax.annual + e.residentTax.annual;
+  };
+  return tax(input) - tax({ ...input, deductions: { ...input.deductions, idecoMonthly: monthly } });
+};
+
+const idecoJobPage = (job: IdecoJob): PageSpec => {
+  const rows = (job.calc === 'employee' ? IDECO_EMPLOYEE_ROWS : job.calc === 'freelance' ? IDECO_FREELANCE_ROWS : IDECO_DEPENDENT_ROWS).map(
+    (man) => {
+      const input = idecoInput(job, man);
+      return { man, s5: idecoSaving(input, 5_000), s10: idecoSaving(input, 10_000), max: idecoSaving(input, job.limit) };
+    },
+  );
+  const mid = job.calc === 'employee' ? 500 : job.calc === 'freelance' ? 500 : 100;
+  const midRow = rows.find((r) => r.man === mid)!;
+  const limitMan = job.limit / MAN;
+  const incomeWord = job.calc === 'freelance' ? '年商' : '年収';
+  const path = idecoJobPath(job.slug);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'iDeCo節税シミュレーター', path: IDECO_PATH },
+    { name: job.name, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `${job.name}のiDeCoの掛金の上限はいくらですか`,
+      a: `月${yen(job.limit)}円（年${yen(job.limit * 12)}円）です。${job.limitNote}。下限は月5,000円で、1,000円単位で決められます。`,
+    },
+    job.calc === 'dependent'
+      ? {
+          q: '専業主婦（主夫）がiDeCoに入る意味はありますか',
+          a: '所得税・住民税がかからない人は、掛金の所得控除による節税はありません。運用益が非課税になること、受け取るときに退職所得控除・公的年金等控除が使えることが利点です。60歳まで引き出せないため、いつでも引き出せる新NISAと比べて選びます。',
+        }
+      : {
+          q: `${job.name}で${incomeWord}${mid}万円なら、iDeCoでいくら節税できますか`,
+          a: `上限の月${yen(job.limit)}円を積み立てると、所得税と住民税が年${yen(midRow.max)}円減ります。${IDECO_YEARS}年続けると${yen(midRow.max * IDECO_YEARS)}円です（東京都・40歳未満・扶養なし）。`,
+        },
+    {
+      q: 'iDeCoの掛金はいつまで払えますか',
+      a: '国民年金の被保険者であれば65歳になるまで掛金を払えます。受け取りは原則60歳から75歳までの間で選び、加入期間が10年に満たないと受け取りを始められる年齢が遅くなります。',
+    },
+  ];
+  return {
+    path,
+    title: `${job.name}のiDeCo上限は月${limitMan}万円｜${incomeWord}別の節税額早見表（${YEAR}）｜${SITE_NAME}`,
+    description:
+      job.calc === 'dependent'
+        ? `${job.name}のiDeCo掛金の上限は月${yen(job.limit)}円（${YEAR}）。所得税・住民税がかからない人は節税効果がないため、運用益非課税・受取時の控除の利点と新NISAとの違いを整理。`
+        : `${job.name}のiDeCo掛金の上限は月${yen(job.limit)}円（${YEAR}）。${incomeWord}${mid}万円なら上限まで積み立てて年${yen(midRow.max)}円の節税。${incomeWord}別・掛金別の所得税と住民税の減り方を早見表で。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`${job.name}のiDeCo 上限と節税額（${YEAR}）`}>
+          <p className="intro__lead">
+            {job.name}（{job.kind}）のiDeCoの掛金の上限は
+            <strong className="num">月{yen(job.limit)}円</strong>
+            です。
+            {job.calc === 'dependent'
+              ? '所得税・住民税がかからない場合は掛金の所得控除による節税はなく、運用益の非課税と受け取るときの控除が利点です。'
+              : `${incomeWord}${mid}万円なら、上限まで積み立てると所得税と住民税が年${yen(midRow.max)}円減ります。`}
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`${incomeWord}別 iDeCoで1年に減る税金`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>
+                {job.calc === 'freelance'
+                  ? '経費20%・青色申告65万円控除・東京都・40歳未満・独身。国民健康保険料は所得控除の前の所得で決まるため変わらない'
+                  : job.calc === 'dependent'
+                    ? 'パート収入（給与）のみ・社会保険は配偶者の扶養・東京都'
+                    : '東京都・40歳未満・扶養なし・賞与なし'}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{job.calc === 'dependent' ? 'パートの年収' : incomeWord}</th>
+                  <th scope="col">月5,000円</th>
+                  <th scope="col">月1万円</th>
+                  <th scope="col">上限 月{yen(job.limit)}円</th>
+                  <th scope="col">上限で{IDECO_YEARS}年</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.man}>
+                    <th scope="row">
+                      {job.calc === 'employee' ? <a href={nenshuPath(r.man)}>{r.man}万円</a> : r.man === 0 ? '収入なし' : `${r.man}万円`}
+                    </th>
+                    <td className="num">{yen(r.s5)}円</td>
+                    <td className="num">{yen(r.s10)}円</td>
+                    <td className="num">{yen(r.max)}円</td>
+                    <td className="num">{yen(r.max * IDECO_YEARS)}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            節税額は掛金の全額が所得控除（小規模企業共済等掛金控除）になることで減る所得税（復興特別所得税を含む）と住民税です。年末調整（会社員・公務員）か確定申告で控除を受けます。
+          </p>
+        </Section>
+        <Section title="職業別のiDeCo掛金の上限">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">職業</th>
+                  <th scope="col">上限（月額）</th>
+                  <th scope="col">条件</th>
+                </tr>
+              </thead>
+              <tbody>
+                {IDECO_JOBS.map((j) => (
+                  <tr key={j.slug}>
+                    <th scope="row">{j.slug === job.slug ? j.name : <a href={idecoJobPath(j.slug)}>{j.name}</a>}</th>
+                    <td className="num">{yen(j.limit)}円</td>
+                    <td>{j.limitNote}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            2025年の制度改正で、上限の引き上げ（自営業 月7.5万円、会社員・公務員は企業年金と合わせて月6.2万円）と、加入できる年齢の引き上げが予定されています。始まる時期はiDeCo公式サイト・厚生労働省の発表で確かめられます。
+          </p>
+        </Section>
+        <Section title="iDeCoと新NISAの違い">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">iDeCo</th>
+                  <th scope="col">新NISA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">積み立てた額の控除</th>
+                  <td>全額が所得控除（所得税・住民税が減る）</td>
+                  <td>なし</td>
+                </tr>
+                <tr>
+                  <th scope="row">運用益</th>
+                  <td>非課税</td>
+                  <td>非課税</td>
+                </tr>
+                <tr>
+                  <th scope="row">引き出し</th>
+                  <td>原則60歳まで不可</td>
+                  <td>いつでも可</td>
+                </tr>
+                <tr>
+                  <th scope="row">受け取るとき</th>
+                  <td>退職所得控除・公的年金等控除の対象（超えると課税）</td>
+                  <td>非課税</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <LinkList
+            items={[
+              { href: HIKAKU_SHOKEN_PATH, label: 'iDeCo・新NISAのネット証券の比較' },
+              { href: IDECO_PATH, label: '年齢と課税所得からiDeCoの累計節税額を計算' },
+              { href: HIKAKU_FP_PATH, label: '無料のFP相談サービスの比較' },
+              ...(job.calc === 'freelance' ? [{ href: HOUJINKA_PATH, label: '法人化したときの手取りの比較' }] : []),
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="fp" heading="iDeCo・新NISAの口座と老後資金の相談" />
       </article>
     ),
   };
@@ -4587,7 +4859,10 @@ const idecoPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <AffiliateSection context="fp" heading="iDeCo・老後資金づくりに役立つサービス（PR）" />
+<Section title="職業別のiDeCo上限と節税額">
+          <LinkList items={IDECO_JOBS.map((j) => ({ href: idecoJobPath(j.slug), label: `${j.name}：上限 月${yen(j.limit)}円` }))} />
+        </Section>
+                <AffiliateSection context="fp" heading="iDeCo・老後資金づくりに役立つサービス（PR）" />
       </article>
     ),
   };
@@ -5625,6 +5900,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...FUKUGYO_SHOTOKU_LIST.map(kakuteiFukugyoPage),
   ...FREELANCE_NENSHO_LIST.map(aoiroPage),
   idecoPage(),
+  ...IDECO_JOBS.map(idecoJobPage),
   tenshokuPage(),
   taxCardPayPage(),
   houjinkaPage(),

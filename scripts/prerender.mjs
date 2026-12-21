@@ -127,6 +127,7 @@ const llmsTxt = [
   `- [医療費控除の還付金シミュレーター](${origin}/tedori/iryouhi-koujo/)`,
   `- [確定申告が必要か30秒判定](${origin}/tedori/kakutei-shinkoku/)`,
   `- [iDeCo（イデコ）60歳までの累計節税シミュレーター](${origin}/tedori/ideco/)`,
+  `- [職業別のiDeCo掛金の上限と年収別の節税額（会社員・公務員・自営業・専業主婦）](${origin}/tedori/ideco/kaishain/)`,
   `- [転職で年収が上がると手取りはいくら増えるか](${origin}/tedori/tenshoku/)`,
   `- [税金クレジットカード納付の損益分岐点計算](${origin}/tedori/tax-card-pay/)`,
   `- [個人事業主の法人化（法人成り）シミュレーション](${origin}/freelance/houjinka/)`,

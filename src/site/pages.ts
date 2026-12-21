@@ -76,6 +76,10 @@ export const CRYPTO_TAX_PATH = '/tedori/crypto-tax/';
 export const IRYOUHI_PATH = '/tedori/iryouhi-koujo/';
 export const KAKUTEI_PATH = '/tedori/kakutei-shinkoku/';
 export const IDECO_PATH = '/tedori/ideco/';
+/** iDeCo の職業別ページ（掛金の上限と年収別の節税額） */
+export const IDECO_JOB_SLUGS = ['kaishain', 'kigyo-nenkin', 'koumuin', 'jieigyo', 'shufu'] as const;
+export type IdecoJobSlug = (typeof IDECO_JOB_SLUGS)[number];
+export const idecoJobPath = (slug: IdecoJobSlug) => `/tedori/ideco/${slug}/`;
 export const TENSHOKU_PATH = '/tedori/tenshoku/';
 export const TAX_CARD_PAY_PATH = '/tedori/tax-card-pay/';
 export const HOUJINKA_PATH = '/freelance/houjinka/';
