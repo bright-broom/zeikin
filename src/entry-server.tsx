@@ -5,8 +5,8 @@ import { TaxCatalog } from '@features/tax-catalog';
 import { MultiTaxCalculator } from '@features/tax-calculators';
 import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
-import type { TextSources } from './site/content';
-import { absoluteUrl, ADSENSE_CLIENT, APP_STORE_ID, CF_ANALYTICS_TOKEN, GA4_ID, SITE_NAME, SITE_URL } from './site/config';
+import type { OgSpec, TextSources } from './site/content';
+import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, CF_ANALYTICS_TOKEN, GA4_ID, SITE_NAME, SITE_URL } from './site/config';
 import type { PageData } from './pageData';
 
 /*
@@ -38,7 +38,27 @@ export interface RenderedPage {
   head: string;
   body: string;
   hasApp: boolean;
+  /** ページ別の OGP 画像。null のページは共通の /og.png を使う */
+  og: OgSpec | null;
+  /** OGP 画像の URL のパス（/og.png または <ページ>/ogp.png） */
+  ogImage: string;
 }
+
+/** ページ別の画像を作る言語（同梱の書体で描ける字だけのもの）。韓国語・ベトナム語・簡体字は共通の画像 */
+const OG_LANGS: SiteLang[] = ['ja', 'en', 'pt'];
+
+/** 説明文の最初の 1文（長ければ切る） */
+const firstSentence = (text: string, lang: SiteLang) => {
+  const first = (lang === 'ja' ? text.split('。')[0] : text.split(/\.\s/)[0]).trim();
+  const max = lang === 'ja' ? 46 : 90;
+  return first.length > max ? `${first.slice(0, max - 1)}…` : first;
+};
+
+const defaultOg = (title: string, description: string, lang: SiteLang): OgSpec => ({
+  kicker: lang === 'ja' ? '2026年（令和8年）の税制' : 'Japan Tax 2026',
+  title: title.split(/[｜|]/)[0].trim(),
+  note: firstSentence(description, lang),
+});
 
 const OG_LOCALE: Record<SiteLang, string> = {
   ja: 'ja_JP',
@@ -53,6 +73,8 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
   buildPages(text).map((page) => {
     const lang: SiteLang = page.lang ?? 'ja';
     const url = absoluteUrl(page.path);
+    const og = OG_LANGS.includes(lang) ? (page.og ?? defaultOg(page.title, page.description, lang)) : null;
+    const ogImage = og ? `${page.path}ogp.png` : '/og.png';
     const altLinks = page.alternates
       ? [
           `<link rel="alternate" hreflang="ja" href="${absoluteUrl(page.alternates.ja)}" />`,
@@ -87,14 +109,14 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       `<meta property="og:url" content="${url}" />`,
       `<meta property="og:site_name" content="${SITE_NAME}" />`,
       `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
-      `<meta property="og:image" content="${SITE_URL}/og.png" />`,
+      `<meta property="og:image" content="${SITE_URL}${ogImage}" />`,
       `<meta property="og:image:width" content="1200" />`,
       `<meta property="og:image:height" content="630" />`,
       `<meta property="og:image:alt" content="${escapeAttr(page.title)}" />`,
       `<meta name="twitter:card" content="summary_large_image" />`,
       `<meta name="twitter:title" content="${escapeAttr(page.title)}" />`,
       `<meta name="twitter:description" content="${escapeAttr(page.description)}" />`,
-      `<meta name="twitter:image" content="${SITE_URL}/og.png" />`,
+      `<meta name="twitter:image" content="${SITE_URL}${ogImage}" />`,
       ...(APP_STORE_ID ? [`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />`] : []),
       ...(ADSENSE_CLIENT
         ? [
@@ -108,6 +130,12 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
         : []),
       ...(GA4_ID
         ? [`<script async src="https://www.googletagmanager.com/gtag/js?id=${escapeAttr(GA4_ID)}"></script>`]
+        : []),
+      // gtag('config') と AdSense 明示スロットの push、PR クリック計測（public/zk.js）
+      ...(GA4_ID || (ADSENSE_CLIENT && ADSENSE_SLOT)
+        ? [
+            `<script defer src="/zk.js"${GA4_ID ? ` data-ga4="${escapeAttr(GA4_ID)}"` : ''}${ADSENSE_CLIENT && ADSENSE_SLOT ? ' data-ads="1"' : ''}></script>`,
+          ]
         : []),
       ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
     ].join('\n    ');
@@ -172,6 +200,8 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       head,
       body: `<div class="site">${top}${app}${bottom}</div>`,
       hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis),
+      og,
+      ogImage,
     };
   });
 export { SITE_URL } from './site/config';

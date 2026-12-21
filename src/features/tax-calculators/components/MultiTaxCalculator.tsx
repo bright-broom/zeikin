@@ -48,7 +48,8 @@ import {
   ENGINE_BAND_LABELS,
   IDECO_MAX_MONTHLY,
 } from '@domain/taxes';
-import { AFF_URLS } from '../../../site/affiliates';
+import { prLink } from '../../../site/affiliates';
+import type { AffKey } from '../../../site/affiliates';
 import type {
   CarTaxCondition,
   ConsumptionMode,
@@ -1063,7 +1064,7 @@ const InvestmentTool = () => {
         </dl>
         <div className="slip__foot">
           <span>PR：新NISA口座（手数料無料）</span>
-          <a href={AFF_URLS.sbiSec} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+          <a {...prLink('sbiSec', 'tool')} className="affiliate__cta">
             <span>SBI証券を見る</span>
             <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
           </a>
@@ -1949,24 +1950,24 @@ const CardPayTool = () => {
   );
 };
 
-const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; href: string }> = {
-  shohizei: { tag: 'インボイス・確定申告', text: '消費税申告・2割特例を自動計算するクラウド会計', cta: 'freee会計を見る', href: AFF_URLS.freee },
-  zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', href: AFF_URLS.inheritance },
-  sozokuzei: { tag: '相続税対策', text: '土地評価・小規模宅地特例で相続税を下げる専門家比較', cta: '相続税理士を比較', href: AFF_URLS.inheritance },
-  inshizei: { tag: '電子契約で非課税', text: 'クラウド会計・電子契約で印紙代と経理の手間を削減', cta: 'freeeを見る', href: AFF_URLS.freee },
-  'jidoshazei-shubetsuwari': { tag: '自動車保険の見直し', text: '毎年の維持費を下げる自動車保険一括見積もり', cta: '保険料を比較', href: AFF_URLS.carInsurance },
-  koteishisanzei: { tag: '不動産の相場確認', text: '所有する土地・マンションの売却・活用相場を一括査定', cta: '無料で一括査定', href: AFF_URLS.realEstate },
-  'housing-loan': { tag: '住宅ローン低金利比較', text: '銀行ごとの金利と審査通過確率を無料で一括診断', cta: '金利を比較する', href: AFF_URLS.housingLoan },
-  'fudosan-shutokuzei': { tag: '住宅ローン・不動産', text: '購入諸費用と住宅ローン低金利をまとめて比較', cta: 'ローン金利を比較', href: AFF_URLS.housingLoan },
-  'toroku-menkyozei': { tag: '住宅ローン・不動産', text: '登記費用を抑えつつ低金利の住宅ローンを比較', cta: 'ローン金利を比較', href: AFF_URLS.housingLoan },
-  taishokukin: { tag: '退職金の資産運用', text: '新NISA・債券・投資信託で退職金を非課税運用', cta: 'SBI証券を見る', href: AFF_URLS.sbiSec },
-  toushi: { tag: '新NISA口座', text: '売買手数料無料の主要ネット証券で非課税運用を始める', cta: 'SBI証券を見る', href: AFF_URLS.sbiSec },
-  crypto: { tag: '損益計算を自動化', text: '取引所・DeFi履歴から確定申告用の損益を自動算出', cta: 'クリプタクトを見る', href: AFF_URLS.cryptoTax },
-  medical: { tag: '確定申告を簡単に', text: 'スマホから医療費控除・e-Taxを簡単に作成できるクラウド会計', cta: 'freee会計を見る', href: AFF_URLS.freee },
-  'filing-check': { tag: '確定申告・青色65万', text: '質問に答えるだけで確定申告書を自動作成・e-Tax提出', cta: 'freee会計を無料で試す', href: AFF_URLS.freee },
-  ideco: { tag: 'iDeCo運営管理手数料0円', text: '商品数・手数料で選ばれる主要ネット証券でiDeCoを始める', cta: 'SBI証券を見る', href: AFF_URLS.sbiSec },
-  tenshoku: { tag: 'ハイクラス年収査定', text: '登録するだけで企業・ヘッドハンターから年収スカウトが届く', cta: 'ビズリーチを見る', href: AFF_URLS.bizreach },
-  'card-pay': { tag: '高還元ビジネスカード', text: '税金納付・経費決済で還元率を高め、会計連携も自動化', cta: 'カード詳細を見る', href: AFF_URLS.bizCard },
+const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer: AffKey }> = {
+  shohizei: { tag: 'インボイス・確定申告', text: '消費税申告・2割特例を自動計算するクラウド会計', cta: 'freee会計を見る', offer: 'freee' },
+  zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', offer: 'inheritance' },
+  sozokuzei: { tag: '相続税対策', text: '土地評価・小規模宅地特例で相続税を下げる専門家比較', cta: '相続税理士を比較', offer: 'inheritance' },
+  inshizei: { tag: '電子契約で非課税', text: 'クラウド会計・電子契約で印紙代と経理の手間を削減', cta: 'freeeを見る', offer: 'freee' },
+  'jidoshazei-shubetsuwari': { tag: '自動車保険の見直し', text: '毎年の維持費を下げる自動車保険一括見積もり', cta: '保険料を比較', offer: 'carInsurance' },
+  koteishisanzei: { tag: '不動産の相場確認', text: '所有する土地・マンションの売却・活用相場を一括査定', cta: '無料で一括査定', offer: 'realEstate' },
+  'housing-loan': { tag: '住宅ローン低金利比較', text: '銀行ごとの金利と審査通過確率を無料で一括診断', cta: '金利を比較する', offer: 'housingLoan' },
+  'fudosan-shutokuzei': { tag: '住宅ローン・不動産', text: '購入諸費用と住宅ローン低金利をまとめて比較', cta: 'ローン金利を比較', offer: 'housingLoan' },
+  'toroku-menkyozei': { tag: '住宅ローン・不動産', text: '登記費用を抑えつつ低金利の住宅ローンを比較', cta: 'ローン金利を比較', offer: 'housingLoan' },
+  taishokukin: { tag: '退職金の資産運用', text: '新NISA・債券・投資信託で退職金を非課税運用', cta: 'SBI証券を見る', offer: 'sbiSec' },
+  toushi: { tag: '新NISA口座', text: '売買手数料無料の主要ネット証券で非課税運用を始める', cta: 'SBI証券を見る', offer: 'sbiSec' },
+  crypto: { tag: '損益計算を自動化', text: '取引所・DeFi履歴から確定申告用の損益を自動算出', cta: 'クリプタクトを見る', offer: 'cryptoTax' },
+  medical: { tag: '確定申告を簡単に', text: 'スマホから医療費控除・e-Taxを簡単に作成できるクラウド会計', cta: 'freee会計を見る', offer: 'freee' },
+  'filing-check': { tag: '確定申告・青色65万', text: '質問に答えるだけで確定申告書を自動作成・e-Tax提出', cta: 'freee会計を無料で試す', offer: 'freee' },
+  ideco: { tag: 'iDeCo運営管理手数料0円', text: '商品数・手数料で選ばれる主要ネット証券でiDeCoを始める', cta: 'SBI証券を見る', offer: 'sbiSec' },
+  tenshoku: { tag: 'ハイクラス年収査定', text: '登録するだけで企業・ヘッドハンターから年収スカウトが届く', cta: 'ビズリーチを見る', offer: 'bizreach' },
+  'card-pay': { tag: '高還元ビジネスカード', text: '税金納付・経費決済で還元率を高め、会計連携も自動化', cta: 'カード詳細を見る', offer: 'bizCard' },
 };
 
 export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
@@ -1997,7 +1998,7 @@ export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
           <span className="affiliate__tag">{pr.tag}</span>
           <span className="tool-pr__text">{pr.text}</span>
         </div>
-        <a href={pr.href} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+        <a {...prLink(pr.offer, 'tool')} className="affiliate__cta">
           <span>{pr.cta}</span>
           <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
         </a>

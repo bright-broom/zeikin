@@ -31,11 +31,19 @@ export const tedoriPath = (man: number) => `/tedori/tedori-${man}man/`;
 export const freelanceNenshoPath = (man: number) => `/freelance/nensho-${man}man/`;
 export const SHINSOTSU_PATH = '/tedori/shinsotsu/';
 export const BONUS_PATH = '/tedori/bonus/';
+/** 賞与 1回の額（万円）ごとのページ。「ボーナス50万 手取り」で探す人向け */
+export const BONUS_AMOUNT_LIST = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 150, 200] as const;
+export const bonusAmountPath = (man: number) => `/tedori/bonus/${man}man/`;
+/** 時給（円）ごとのページ。「時給1200円 月収 手取り」で探す人向け */
+export const JIKYU_LIST = [1000, 1050, 1100, 1150, 1200, 1250, 1300, 1400, 1500, 1600, 1700, 1800, 2000, 2500, 3000] as const;
+export const jikyuPath = (yen: number) => `/tedori/jikyu-${yen}yen/`;
 export const KABE_PATH = '/tedori/nenshu-no-kabe/';
 export const FUKUGYO_PATH = '/tedori/fukugyo/';
 export const FREELANCE_PATH = '/freelance/';
 export const FUTSUCHOSHU_PATH = '/tedori/juminzei-futsuchoshu/';
 export const FURUSATO_PATH = '/tedori/furusato/';
+/** 年収別のふるさと納税上限ページ（「年収500万 ふるさと納税 上限」で探す人向け） */
+export const furusatoNenshuPath = (man: number) => `/tedori/furusato/nenshu-${man}man/`;
 export const HUB_PATH = '/tedori/';
 export const TAXES_PATH = '/zeikin/';
 export const taxDetailPath = (slug: string) => `/zeikin/${slug}/`;
@@ -68,9 +76,20 @@ export const CRYPTO_TAX_PATH = '/tedori/crypto-tax/';
 export const IRYOUHI_PATH = '/tedori/iryouhi-koujo/';
 export const KAKUTEI_PATH = '/tedori/kakutei-shinkoku/';
 export const IDECO_PATH = '/tedori/ideco/';
+/** iDeCo の職業別ページ（掛金の上限と年収別の節税額） */
+export const IDECO_JOB_SLUGS = ['kaishain', 'kigyo-nenkin', 'koumuin', 'jieigyo', 'shufu'] as const;
+export type IdecoJobSlug = (typeof IDECO_JOB_SLUGS)[number];
+export const idecoJobPath = (slug: IdecoJobSlug) => `/tedori/ideco/${slug}/`;
 export const TENSHOKU_PATH = '/tedori/tenshoku/';
 export const TAX_CARD_PAY_PATH = '/tedori/tax-card-pay/';
 export const HOUJINKA_PATH = '/freelance/houjinka/';
+/** 確定申告のまとめ（期限・必要な人・やり方） */
+export const KAKUTEI_HUB_PATH = '/kakutei-shinkoku/';
+/** 副業の所得（万円）ごとのページ。「副業 20万 税金」「副業 年100万 確定申告」で探す人向け */
+export const FUKUGYO_SHOTOKU_LIST = [5, 10, 20, 30, 50, 80, 100, 150, 200, 300] as const;
+export const kakuteiFukugyoPath = (man: number) => `/kakutei-shinkoku/fukugyo-${man}man/`;
+/** 年商（万円）ごとの青色申告と白色申告の差のページ */
+export const aoiroPath = (man: number) => `/kakutei-shinkoku/aoiro-${man}man/`;
 export const PREFECTURE_SLUGS: Record<Prefecture, string> = {
   北海道: 'hokkaido', 青森県: 'aomori', 岩手県: 'iwate', 宮城県: 'miyagi', 秋田県: 'akita', 山形県: 'yamagata', 福島県: 'fukushima',
   茨城県: 'ibaraki', 栃木県: 'tochigi', 群馬県: 'gunma', 埼玉県: 'saitama', 千葉県: 'chiba', 東京都: 'tokyo', 神奈川県: 'kanagawa',

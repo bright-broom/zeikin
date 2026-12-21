@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { marked } from 'marked';
+import { renderOg } from './og.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -36,6 +37,22 @@ for (const page of pages) {
   const file = join(dist, page.path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
+}
+
+// ページ別の OGP 画像（<ページ>/ogp.png）。VITE_SKIP_OG=1 で省ける（手元で急ぐとき）
+if (process.env.VITE_SKIP_OG !== '1') {
+  const host = SITE_URL.replace(/^https?:\/\//, '');
+  const started = Date.now();
+  let made = 0;
+  for (const page of pages) {
+    if (!page.og) continue;
+    const png = await renderOg({ ...page.og, site: `${host}${page.path}` }, root);
+    const file = join(dist, page.ogImage);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, png);
+    made += 1;
+  }
+  console.log(`prerender: OGP 画像 ${made} 枚（${((Date.now() - started) / 1000).toFixed(1)} 秒）`);
 }
 
 // サイトマップ・robots.txt・llms.txt・404.html。URL は src/site/config.ts の SITE_URL（環境変数 VITE_SITE_URL）
@@ -99,9 +116,15 @@ const llmsTxt = [
   `- [月給・年収別の手取り早見表](${origin}/tedori/)`,
   `- [ボーナス（賞与）の手取り計算と早見表](${origin}/tedori/bonus/)`,
   `- [年収の壁（106万・130万・178万）の比較](${origin}/tedori/nenshu-no-kabe/)`,
+  `- [ボーナス1回の額別（10万〜200万円）の手取りと内訳](${origin}/tedori/bonus/50man/)`,
+  `- [時給別（1,000円〜3,000円）の月収・年収・手取りと扶養内の時間](${origin}/tedori/jikyu-1200yen/)`,
   `- [副業の税金（20万円ルール・住民税普通徴収）](${origin}/tedori/fukugyo/)`,
   `- [フリーランス・個人事業主の手取り計算](${origin}/freelance/)`,
   `- [ふるさと納税の控除上限額と手取り計算](${origin}/tedori/furusato/)`,
+  `- [確定申告（2026年分）の期限・必要な人・やり方まとめ](${origin}/kakutei-shinkoku/): 副業の所得別の税金、青色申告と白色申告の差`,
+  `- [副業の所得別の税金と確定申告の要否（年5万〜300万円）](${origin}/kakutei-shinkoku/fukugyo-50man/)`,
+  `- [フリーランス年商別 青色申告65万円控除と白色申告の差](${origin}/kakutei-shinkoku/aoiro-500man/)`,
+  `- [年収別ふるさと納税の上限額（家族構成別・200万〜2000万円）](${origin}/tedori/furusato/nenshu-500man/)`,
   `- [住民税の普通徴収（別払い）計算](${origin}/tedori/juminzei-futsuchoshu/)`,
   `- [新卒1年目の手取り計算](${origin}/tedori/shinsotsu/)`,
   '',
@@ -121,6 +144,7 @@ const llmsTxt = [
   `- [医療費控除の還付金シミュレーター](${origin}/tedori/iryouhi-koujo/)`,
   `- [確定申告が必要か30秒判定](${origin}/tedori/kakutei-shinkoku/)`,
   `- [iDeCo（イデコ）60歳までの累計節税シミュレーター](${origin}/tedori/ideco/)`,
+  `- [職業別のiDeCo掛金の上限と年収別の節税額（会社員・公務員・自営業・専業主婦）](${origin}/tedori/ideco/kaishain/)`,
   `- [転職で年収が上がると手取りはいくら増えるか](${origin}/tedori/tenshoku/)`,
   `- [税金クレジットカード納付の損益分岐点計算](${origin}/tedori/tax-card-pay/)`,
   `- [個人事業主の法人化（法人成り）シミュレーション](${origin}/freelance/houjinka/)`,

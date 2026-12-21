@@ -16,8 +16,8 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 | `/tedori/crypto-tax/`・`/hikaku/crypto/` | 暗号資産損益計算・取引所 | アクセストレード / A8.net | 3,000〜15,000円 / 口座・登録 | `VITE_AFF_CRYPTO_TAX_URL` / `VITE_AFF_GTAX_URL` / `VITE_AFF_CRYPTO_EXCHANGE_URL` |
 | `/hikaku/tenshoku/`・`/tedori/tenshoku/` | ハイクラス転職・スカウト | バリューコマース / A8.net | 5,000〜20,000円 / 登録・面談 | `VITE_AFF_CAREER_URL` / `VITE_AFF_RECRUIT_DIRECT_URL` / `VITE_AFF_DODA_URL` |
 | `/hikaku/housing-loan/`・`/tedori/housing-loan/` | 住宅ローン比較・銀行 | A8.net / バリューコマース | 5,000〜20,000円 / 診断・実行 | `VITE_AFF_HOUSING_LOAN_URL` / `VITE_AFF_SBI_SHINSEI_URL` / `VITE_AFF_AU_JIBUN_URL` |
-| `/hikaku/card/`・`/tedori/tax-card-pay/` | ビジネスカード・高還元カード | A8.net / アクセストレード | 5,000〜15,000円 / 発行 | `VITE_AFF_BIZ_CARD_URL` / `VITE_AFF_HIGH_REWARD_CARD_URL` |
-| `/hikaku/fp/`・`/tedori/ideco/` | 無料FP相談 | A8.net / afb | 5,000〜15,000円 / 面談完了 | `VITE_AFF_FP_CONSULT_URL` |
+| `/hikaku/card/`・`/tedori/tax-card-pay/` | ビジネスカード・高還元カード | A8.net / アクセストレード | 5,000〜15,000円 / 発行 | `VITE_AFF_BIZ_CARD_URL` / `VITE_AFF_HIGH_REWARD_CARD_URL`（旧名 `VITE_AFF_REWARD_CARD_URL` も可） |
+| `/hikaku/fp/`・`/tedori/ideco/` | 無料FP相談 | A8.net / afb | 5,000〜15,000円 / 面談完了 | `VITE_AFF_FP_CONSULT_URL`（旧名 `VITE_AFF_FP_URL` も可） |
 | アクセス解析（任意） | Cloudflare Web Analytics / GA4 | Cloudflare / Google Analytics 4 | — | `VITE_CF_ANALYTICS_TOKEN` / `VITE_GA4_ID` |
 | 広告枠（任意） | Google AdSense（自動＋明示スロット） | Google AdSense | クリック・インプレッション | `VITE_ADSENSE_CLIENT` / `VITE_ADSENSE_SLOT` |
 | `/zeikin/jidoshazei-shubetsuwari/` | 自動車保険一括見積もり | A8.net / アクセストレード | 1,000〜3,000円 / 見積もり | `VITE_AFF_CAR_INSURANCE_URL` |
@@ -43,3 +43,43 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 
 - すべての紹介枠に「PR」表記を明示し、リンクには `rel="sponsored noopener noreferrer"` を付与しています。
 - 計算結果の中立性や見やすさを損なわないよう、計算機本体の中ではなく下部の関連セクションに配置しています。
+
+## 4. 計測（GA4）と広告スロットの初期化
+
+- `VITE_GA4_ID` または `VITE_ADSENSE_CLIENT`＋`VITE_ADSENSE_SLOT` を設定すると、全ページの head に `public/zk.js` が入る（CSP が inline script を禁止しているため自前ドメインの外部ファイル）。
+  - `gtag('config', <ID>)` を呼んで GA4 の計測を開始する（gtag.js を読むだけでは計測されない）。
+  - ページ内の AdSense 明示スロット（`ins.adsbygoogle`）を `adsbygoogle.push({})` で埋める。
+  - `rel` に `sponsored` を含むリンクのクリックを GA4 イベント `affiliate_click` として送る。パラメータは `offer_id`（`AFF_URLS` のキー）・`offer_genre`・`placement`・`link_domain`・`link_text`・`page_path`。
+- PR リンクはすべて `prLink(キー, 置き場所)`（`src/site/affiliates.ts`）で作る。ASP の計測 URL に切り替えると遷移先ドメインでは案件を見分けられないため、`data-offer` が案件を表す。
+- GA4 の設定（キーイベント・カスタム ディメンション）と Looker Studio のレポートの作り方は `docs/looker-studio.md`。
+
+## 5. 年収別ふるさと納税上限ページ（`/tedori/furusato/nenshu-{年収}man/`）
+
+- 年収200万〜2,000万円の27ページ。家族構成6パターンの上限目安・返礼品の目安（寄附額の3割）・ポータル4社比較（PR）を掲載。
+- 「年収○○万 ふるさと納税 上限」は10〜12月に検索が集中し、寄附額の数％が成果報酬になる高CVRキーワード。
+
+## 6. 確定申告ページ群（`/kakutei-shinkoku/`）
+
+- `/kakutei-shinkoku/`：2026年分の期限（2027年2月16日〜3月15日）・必要な人・副業の所得別の税金・e-Tax の流れ。毎年1月に期限の日付（`KAKUTEI_SCHEDULE`）を翌年分へ更新する。
+- `/kakutei-shinkoku/fukugyo-{5〜300}man/`（10ページ）：副業の所得で増える所得税・住民税（`sideJobTax`）、確定申告の要否、本業の年収別の表、青色65万円控除なら。
+- `/kakutei-shinkoku/aoiro-{300〜1500}man/`（9ページ）：年商別に白色・青色10万・55万・65万円控除の手取りの差。
+- いずれもクラウド会計（freee・マネーフォワード）の PR 枠へ送客する。検索の山は1月〜3月15日。
+
+## 7. ボーナス額別・時給別ページ
+
+- `/tedori/bonus/{10〜200}man/`（17ページ）：賞与1回分の健康保険・厚生年金・雇用保険・所得税（年末調整後、`bonusPayment`）と手取り、40歳以上、月給別の表。送客は新NISA・iDeCo・ふるさと納税（`salary` の PR 枠と `/hikaku/shoken/`）。検索の山は6〜7月と12月。
+- `/tedori/jikyu-{1000〜3000}yen/`（15ページ）：働き方別（フルタイム・週30時間・扶養内など）の月収・年収・手取りと、106万・130万・178万円の壁に収まる月の時間。送客は転職（`/hikaku/tenshoku/`・`salary` の PR 枠）。
+
+## 8. iDeCo 職業別ページ（`/tedori/ideco/{kaishain|kigyo-nenkin|koumuin|jieigyo|shufu}/`）
+
+- 職業別の掛金上限（2.3万・2万・2万・6.8万・2.3万円）と、年収（年商）別・掛金別に減る所得税＋住民税（`calculatePay` の `idecoMonthly` で計算）、20年の累計。
+- 専業主婦・主夫は節税効果がないことを明記し、新NISA（`/hikaku/shoken/`）へ案内する。送客は `fp` の PR 枠（FP相談・ネット証券）。
+- 上限の引き上げ（自営業 7.5万円・会社員 6.2万円）は施行時期を確定させずに「予定」と記載。施行されたら `IDECO_JOBS` の `limit` と注記を更新する。
+
+## 9. ページ別の OGP 画像（`<ページ>/ogp.png`）
+
+- ビルドの最後に `scripts/og.mjs`（satori → resvg）が 1200×630 の PNG を作る（362枚・約10秒）。見た目は `public/og.png` と同じ帳票の形。
+- 金額のページ（月給・年収・逆算・都道府県・家族別・フリーランス・ふるさと納税・副業・青色申告・ボーナス・時給・iDeCo）は `PageSpec.og` で見出し・数字・手取り/税金/社会保険の帯を載せる。それ以外はタイトルと説明の1文から作る。
+- 書体は同梱の BIZ UDPゴシック。字形のないハングル・簡体字・ベトナム語のページは共通の `/og.png`。
+- 手元で急ぐときは `VITE_SKIP_OG=1 npm run build` で画像作りを省ける（本番では省かない）。
+- 新しい金額のページを作るときは、`og: { kicker, title, figureLabel, figure, note, bar? }` を書くと SNS で数字が見える。

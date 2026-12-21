@@ -24,8 +24,8 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react';
-import { calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
-import type { Prefecture, TaxCalculationResult } from '@domain/tax';
+import { BLUE_RETURN_MAX, bonusPayment, calculatePay, furusatoLimitFor, MAN, sideJobTax, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
+import type { BlueReturnDeduction, Prefecture, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import {
   AUTHORITY_LABELS,
   calculateCarTax,
@@ -51,8 +51,8 @@ import { formatYen as yen } from '@utils';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
-import { AFF_URLS, AFFILIATE_OFFERS } from './affiliates';
-import type { AffiliateContext } from './affiliates';
+import { AFFILIATE_OFFERS, prLink } from './affiliates';
+import type { AffiliateContext, AffKey } from './affiliates';
 import {
   BASE_PREFECTURE,
   baseInput,
@@ -74,6 +74,16 @@ import {
   freelanceNenshoPath,
   FUKUGYO_PATH,
   FURUSATO_PATH,
+  idecoJobPath,
+  BONUS_AMOUNT_LIST,
+  bonusAmountPath,
+  JIKYU_LIST,
+  jikyuPath,
+  FUKUGYO_SHOTOKU_LIST,
+  KAKUTEI_HUB_PATH,
+  kakuteiFukugyoPath,
+  aoiroPath,
+  furusatoNenshuPath,
   FUTSUCHOSHU_PATH,
   GEKKYU_LIST,
   gekkyuPath,
@@ -119,6 +129,7 @@ import {
   ZH_HOME_PATH,
   zhSalaryPath,
 } from './pages';
+import type { IdecoJobSlug } from './pages';
 
 /*
  * 静的なページの中身。ビルドのときに HTML にする（scripts/prerender.mjs）。
@@ -126,8 +137,22 @@ import {
  * 書き方は docs/design.md の決まりに従う（飾らない、呼びかけない、数字と罫線で伝える）。
  */
 
+/** ページ別の OGP 画像（scripts/og.mjs が 1200×630 の PNG にする） */
+export interface OgSpec {
+  /** 右上の小さな見出し */
+  kicker: string;
+  title: string;
+  figure?: string;
+  figureLabel?: string;
+  note?: string;
+  /** 手取り・税金・社会保険の割合の帯 */
+  bar?: { takeHome: number; tax: number; insurance: number };
+}
+
 export interface PageSpec {
   path: string;
+  /** OGP 画像の中身。省くとタイトルから作る（日本語・英語・ポルトガル語のページ） */
+  og?: OgSpec;
   lang?: 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
   alternates?: { ja: string; en: string; 'zh-Hans'?: string; ko?: string; vi?: string; pt?: string };
   title: string;
@@ -149,6 +174,8 @@ export interface PageSpec {
 }
 
 const YEAR = '2026年';
+/** 日本語・中国語以外のページで使う年（「年」の字を付けない） */
+const YEAR_NUM = '2026';
 
 /** 23万4,567円 → 「23.5万円」 */
 const manLabel = (amount: number) => `${(Math.round(amount / 1000) / 10).toLocaleString('ja-JP')}万円`;
@@ -425,10 +452,8 @@ const AffiliateSection = ({ context, heading }: { context: AffiliateContext; hea
             <h3 className="affiliate__title">{offer.title}</h3>
             <p className="affiliate__summary">{offer.summary}</p>
             <a
-              href={offer.url}
+              {...prLink(offer.offer, 'section')}
               className="affiliate__cta"
-              target="_blank"
-              rel="sponsored noopener noreferrer"
             >
               <span>{offer.cta}</span>
               <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
@@ -491,6 +516,7 @@ const gekkyuPage = (man: number): PageSpec => {
     path: gekkyuPath(man),
     title: `月給${man}万円の手取りはいくら？税金・社会保険料の内訳と年収（${YEAR}）｜${SITE_NAME}`,
     description: `月給${man}万円の手取りは${yen(e.takeHome.monthly)}円（${YEAR}・${BASE_PREFECTURE}・40歳未満・賞与なし）。所得税・住民税・健康保険・厚生年金・雇用保険の内訳、年間の手取り、40歳以上や賞与ありの場合、会社が払っている額まで給与明細の形で計算します。`,
+    og: { kicker: `月給の手取り（${YEAR}）`, title: `月給${man}万円の手取り`, figureLabel: '毎月の手取り', figure: `約${manLabel(e.takeHome.monthly)}`, note: '東京都・40歳未満・扶養なし・賞与なし', bar: { takeHome: e.takeHome.monthly, tax, insurance } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: defaultInputs(man),
@@ -628,6 +654,7 @@ const nenshuPage = (man: number): PageSpec => {
       : undefined,
     title: `年収${man}万円の手取りはいくら？月の手取りと内訳（${YEAR}）｜${SITE_NAME}`,
     description: `年収${man}万円の手取りは年${yen(e.takeHome.annual)}円、月${yen(e.takeHome.monthly)}円（${YEAR}・${BASE_PREFECTURE}・40歳未満・賞与なし）。賞与ありの場合、所得税・住民税・社会保険料の内訳、40歳以上の場合も計算します。`,
+    og: { kicker: `年収の手取り（${YEAR}）`, title: `年収${man}万円の手取り`, figureLabel: '年間の手取り', figure: `約${manLabel(e.takeHome.annual)}`, note: `毎月 約${manLabel(e.takeHome.monthly)}・東京都・40歳未満・扶養なし・賞与なし`, bar: { takeHome: e.takeHome.annual, tax, insurance } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: defaultInputs(monthlyMan),
@@ -755,6 +782,7 @@ const tedoriPage = (man: number): PageSpec => {
     path: tedoriPath(man),
     title: `手取り${man}万円の額面・年収はいくら？必要な月給を逆算（${YEAR}）｜${SITE_NAME}`,
     description: `毎月の手取り${man}万円に必要な額面の月給は${yen(salary)}円、賞与なしの年収は約${manLabel(e.grossIncome.annual)}（${YEAR}・${BASE_PREFECTURE}・40歳未満）。税金・社会保険料の内訳、賞与ありの年収、40歳以上の場合も出します。`,
+    og: { kicker: `手取りから額面を逆算（${YEAR}）`, title: `手取り${man}万円に必要な月給`, figureLabel: '額面の月給', figure: `約${manLabel(salary)}`, note: '東京都・40歳未満・扶養なし・賞与なし', bar: { takeHome: e.takeHome.monthly, ...splitDeductions(e, 'monthly') } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: defaultInputs(salaryMan),
@@ -1184,6 +1212,7 @@ const freelanceNenshoPage = (man: number): PageSpec => {
     path: freelanceNenshoPath(man),
     title: `フリーランス年商${man}万円の手取りはいくら？税金・国保・年金の内訳（${YEAR}）｜${SITE_NAME}`,
     description: `フリーランス年商${man}万円の手取りは経費20%で年${yen(e20.takeHome.annual)}円、経費なしで年${yen(e0.takeHome.annual)}円（${YEAR}・青色65万円控除）。所得税・住民税・個人事業税・国保・国民年金の内訳と会社員との比較。`,
+    og: { kicker: `フリーランスの手取り（${YEAR}）`, title: `年商${man.toLocaleString('ja-JP')}万円のフリーランスの手取り`, figureLabel: '年間の手取り', figure: `約${manLabel(e20.takeHome.annual)}`, note: `経費${exp20}万円・青色申告65万円控除・国保・国民年金` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     app: freelanceInputs(man, exp20),
@@ -1334,6 +1363,34 @@ const futsuchoshuPage = (): PageSpec => {
 
 /* ───────── ふるさと納税の上限と手取り ───────── */
 
+/** ふるさと納税ポータル（比較表・年収別上限ページで共通） */
+const FURUSATO_PORTALS = [
+  {
+    name: '楽天ふるさと納税',
+    onestop: 'オンライン対応自治体多数',
+    strength: '普段の楽天アカウントで寄附でき、返礼品の種類が非常に豊富。',
+    offer: 'rakutenFurusato' as AffKey,
+  },
+  {
+    name: 'さとふる',
+    onestop: 'アプリでオンライン完結',
+    strength: '配送状況の確認やワンストップ特例申請のわかりやすさに定評。',
+    offer: 'satofull' as AffKey,
+  },
+  {
+    name: 'ふるなび',
+    onestop: 'オンライン対応',
+    strength: '家電・旅行体験・飲食系など高単価の返礼品や独自ポイントが充実。',
+    offer: 'furunavi' as AffKey,
+  },
+  {
+    name: 'ふるさとチョイス',
+    onestop: 'オンライン対応',
+    strength: '掲載自治体数・返礼品数が国内最大級。災害支援寄附にも対応。',
+    offer: 'furusatoChoice' as AffKey,
+  },
+];
+
 const furusatoPage = (): PageSpec => {
   const faqs: Faq[] = [
     {
@@ -1395,7 +1452,7 @@ const furusatoPage = (): PageSpec => {
                   return (
                     <tr key={m}>
                       <th scope="row">
-                        <a href={nenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
+                        <a href={furusatoNenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
                       </th>
                       <td className="num">{yen(single)}円</td>
                       <td className="num">{yen(couple)}円</td>
@@ -1411,6 +1468,1168 @@ const furusatoPage = (): PageSpec => {
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── iDeCo の職業別ページ ───────── */
+
+interface IdecoJob {
+  slug: IdecoJobSlug;
+  /** 見出しに使う呼び方 */
+  name: string;
+  /** 被保険者の種別 */
+  kind: string;
+  /** 掛金の上限（月額・円） */
+  limit: number;
+  limitNote: string;
+  /** 節税額の表の前提 */
+  calc: 'employee' | 'freelance' | 'dependent';
+}
+
+const IDECO_JOBS: IdecoJob[] = [
+  {
+    slug: 'kaishain',
+    name: '会社員（企業年金なし）',
+    kind: '国民年金の第2号被保険者',
+    limit: 23_000,
+    limitNote: '勤務先に企業型DC・確定給付企業年金（DB）がない会社員',
+    calc: 'employee',
+  },
+  {
+    slug: 'kigyo-nenkin',
+    name: '会社員（企業型DC・DBあり）',
+    kind: '国民年金の第2号被保険者',
+    limit: 20_000,
+    limitNote: '企業型DCの事業主掛金・DBの掛金相当額と合わせて月5.5万円まで、iDeCoは月2万円が上限',
+    calc: 'employee',
+  },
+  {
+    slug: 'koumuin',
+    name: '公務員',
+    kind: '国民年金の第2号被保険者',
+    limit: 20_000,
+    limitNote: '共済組合の年金払い退職給付の掛金相当額と合わせて月5.5万円まで、iDeCoは月2万円が上限',
+    calc: 'employee',
+  },
+  {
+    slug: 'jieigyo',
+    name: '自営業・フリーランス',
+    kind: '国民年金の第1号被保険者',
+    limit: 68_000,
+    limitNote: '国民年金基金の掛金・国民年金の付加保険料と合わせて月6.8万円まで',
+    calc: 'freelance',
+  },
+  {
+    slug: 'shufu',
+    name: '専業主婦・主夫（扶養内パート）',
+    kind: '国民年金の第3号被保険者',
+    limit: 23_000,
+    limitNote: '会社員・公務員の配偶者の扶養に入っている人',
+    calc: 'dependent',
+  },
+];
+
+const IDECO_EMPLOYEE_ROWS = [300, 400, 500, 600, 700, 800, 1000, 1200] as const;
+const IDECO_FREELANCE_ROWS = [300, 500, 700, 1000, 1500] as const;
+const IDECO_DEPENDENT_ROWS = [0, 60, 100, 120] as const;
+const IDECO_YEARS = 20;
+
+const idecoInput = (job: IdecoJob, man: number): TaxCalculationInput => {
+  if (job.calc === 'freelance') {
+    return {
+      ...baseInput(Math.floor((man * MAN) / 12)),
+      workStyle: 'freelance',
+      freelance: {
+        annualExpenses: Math.round(man * 0.2) * MAN,
+        blueReturnDeduction: 650_000,
+        businessTaxRate: 0.05,
+        hasNationalHealth: true,
+        hasNationalPension: true,
+        nhiMembers: 1,
+      },
+    };
+  }
+  if (job.calc === 'dependent') {
+    return { ...baseInput(Math.floor((man * MAN) / 12)), hasSocialInsurance: false, hasEmploymentInsurance: man >= 100 };
+  }
+  return baseInput(Math.floor((man * MAN) / 12));
+};
+
+/** iDeCo の掛金で 1年に減る所得税＋住民税 */
+const idecoSaving = (input: TaxCalculationInput, monthly: number) => {
+  const tax = (i: TaxCalculationInput) => {
+    const e = calculatePay(i).employee;
+    return e.incomeTax.annual + e.residentTax.annual;
+  };
+  return tax(input) - tax({ ...input, deductions: { ...input.deductions, idecoMonthly: monthly } });
+};
+
+const idecoJobPage = (job: IdecoJob): PageSpec => {
+  const rows = (job.calc === 'employee' ? IDECO_EMPLOYEE_ROWS : job.calc === 'freelance' ? IDECO_FREELANCE_ROWS : IDECO_DEPENDENT_ROWS).map(
+    (man) => {
+      const input = idecoInput(job, man);
+      return { man, s5: idecoSaving(input, 5_000), s10: idecoSaving(input, 10_000), max: idecoSaving(input, job.limit) };
+    },
+  );
+  const mid = job.calc === 'employee' ? 500 : job.calc === 'freelance' ? 500 : 100;
+  const midRow = rows.find((r) => r.man === mid)!;
+  const limitMan = job.limit / MAN;
+  const incomeWord = job.calc === 'freelance' ? '年商' : '年収';
+  const path = idecoJobPath(job.slug);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'iDeCo節税シミュレーター', path: IDECO_PATH },
+    { name: job.name, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `${job.name}のiDeCoの掛金の上限はいくらですか`,
+      a: `月${yen(job.limit)}円（年${yen(job.limit * 12)}円）です。${job.limitNote}。下限は月5,000円で、1,000円単位で決められます。`,
+    },
+    job.calc === 'dependent'
+      ? {
+          q: '専業主婦（主夫）がiDeCoに入る意味はありますか',
+          a: '所得税・住民税がかからない人は、掛金の所得控除による節税はありません。運用益が非課税になること、受け取るときに退職所得控除・公的年金等控除が使えることが利点です。60歳まで引き出せないため、いつでも引き出せる新NISAと比べて選びます。',
+        }
+      : {
+          q: `${job.name}で${incomeWord}${mid}万円なら、iDeCoでいくら節税できますか`,
+          a: `上限の月${yen(job.limit)}円を積み立てると、所得税と住民税が年${yen(midRow.max)}円減ります。${IDECO_YEARS}年続けると${yen(midRow.max * IDECO_YEARS)}円です（東京都・40歳未満・扶養なし）。`,
+        },
+    {
+      q: 'iDeCoの掛金はいつまで払えますか',
+      a: '国民年金の被保険者であれば65歳になるまで掛金を払えます。受け取りは原則60歳から75歳までの間で選び、加入期間が10年に満たないと受け取りを始められる年齢が遅くなります。',
+    },
+  ];
+  return {
+    path,
+    title: `${job.name}のiDeCo上限は月${limitMan}万円｜${incomeWord}別の節税額早見表（${YEAR}）｜${SITE_NAME}`,
+    description:
+      job.calc === 'dependent'
+        ? `${job.name}のiDeCo掛金の上限は月${yen(job.limit)}円（${YEAR}）。所得税・住民税がかからない人は節税効果がないため、運用益非課税・受取時の控除の利点と新NISAとの違いを整理。`
+        : `${job.name}のiDeCo掛金の上限は月${yen(job.limit)}円（${YEAR}）。${incomeWord}${mid}万円なら上限まで積み立てて年${yen(midRow.max)}円の節税。${incomeWord}別・掛金別の所得税と住民税の減り方を早見表で。`,
+    og: { kicker: `iDeCo（${YEAR}）`, title: `${job.name}のiDeCo`, figureLabel: '掛金の上限', figure: `月${yen(job.limit)}円`, note: job.calc === 'dependent' ? '所得税・住民税がかからない人は節税効果なし' : `${incomeWord}${mid}万円なら年${yen(midRow.max)}円の節税` },
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`${job.name}のiDeCo 上限と節税額（${YEAR}）`}>
+          <p className="intro__lead">
+            {job.name}（{job.kind}）のiDeCoの掛金の上限は
+            <strong className="num">月{yen(job.limit)}円</strong>
+            です。
+            {job.calc === 'dependent'
+              ? '所得税・住民税がかからない場合は掛金の所得控除による節税はなく、運用益の非課税と受け取るときの控除が利点です。'
+              : `${incomeWord}${mid}万円なら、上限まで積み立てると所得税と住民税が年${yen(midRow.max)}円減ります。`}
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`${incomeWord}別 iDeCoで1年に減る税金`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>
+                {job.calc === 'freelance'
+                  ? '経費20%・青色申告65万円控除・東京都・40歳未満・独身。国民健康保険料は所得控除の前の所得で決まるため変わらない'
+                  : job.calc === 'dependent'
+                    ? 'パート収入（給与）のみ・社会保険は配偶者の扶養・東京都'
+                    : '東京都・40歳未満・扶養なし・賞与なし'}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{job.calc === 'dependent' ? 'パートの年収' : incomeWord}</th>
+                  <th scope="col">月5,000円</th>
+                  <th scope="col">月1万円</th>
+                  <th scope="col">上限 月{yen(job.limit)}円</th>
+                  <th scope="col">上限で{IDECO_YEARS}年</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.man}>
+                    <th scope="row">
+                      {job.calc === 'employee' ? <a href={nenshuPath(r.man)}>{r.man}万円</a> : r.man === 0 ? '収入なし' : `${r.man}万円`}
+                    </th>
+                    <td className="num">{yen(r.s5)}円</td>
+                    <td className="num">{yen(r.s10)}円</td>
+                    <td className="num">{yen(r.max)}円</td>
+                    <td className="num">{yen(r.max * IDECO_YEARS)}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            節税額は掛金の全額が所得控除（小規模企業共済等掛金控除）になることで減る所得税（復興特別所得税を含む）と住民税です。年末調整（会社員・公務員）か確定申告で控除を受けます。
+          </p>
+        </Section>
+        <Section title="職業別のiDeCo掛金の上限">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">職業</th>
+                  <th scope="col">上限（月額）</th>
+                  <th scope="col">条件</th>
+                </tr>
+              </thead>
+              <tbody>
+                {IDECO_JOBS.map((j) => (
+                  <tr key={j.slug}>
+                    <th scope="row">{j.slug === job.slug ? j.name : <a href={idecoJobPath(j.slug)}>{j.name}</a>}</th>
+                    <td className="num">{yen(j.limit)}円</td>
+                    <td>{j.limitNote}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            2025年の制度改正で、上限の引き上げ（自営業 月7.5万円、会社員・公務員は企業年金と合わせて月6.2万円）と、加入できる年齢の引き上げが予定されています。始まる時期はiDeCo公式サイト・厚生労働省の発表で確かめられます。
+          </p>
+        </Section>
+        <Section title="iDeCoと新NISAの違い">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">iDeCo</th>
+                  <th scope="col">新NISA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">積み立てた額の控除</th>
+                  <td>全額が所得控除（所得税・住民税が減る）</td>
+                  <td>なし</td>
+                </tr>
+                <tr>
+                  <th scope="row">運用益</th>
+                  <td>非課税</td>
+                  <td>非課税</td>
+                </tr>
+                <tr>
+                  <th scope="row">引き出し</th>
+                  <td>原則60歳まで不可</td>
+                  <td>いつでも可</td>
+                </tr>
+                <tr>
+                  <th scope="row">受け取るとき</th>
+                  <td>退職所得控除・公的年金等控除の対象（超えると課税）</td>
+                  <td>非課税</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <LinkList
+            items={[
+              { href: HIKAKU_SHOKEN_PATH, label: 'iDeCo・新NISAのネット証券の比較' },
+              { href: IDECO_PATH, label: '年齢と課税所得からiDeCoの累計節税額を計算' },
+              { href: HIKAKU_FP_PATH, label: '無料のFP相談サービスの比較' },
+              ...(job.calc === 'freelance' ? [{ href: HOUJINKA_PATH, label: '法人化したときの手取りの比較' }] : []),
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="fp" heading="iDeCo・新NISAの口座と老後資金の相談" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 賞与 1回の額ごとのページ ───────── */
+
+const BONUS_BASE_SALARY = 30;
+const BONUS_SALARY_ROWS = [20, 25, 30, 35, 40, 50, 60] as const;
+
+const bonusAmountPage = (man: number): PageSpec => {
+  const gross = man * MAN;
+  const young = bonusPayment(baseInput(BONUS_BASE_SALARY * MAN), gross);
+  const older = bonusPayment({ ...baseInput(BONUS_BASE_SALARY * MAN), isCareInsured: true }, gross);
+  const rate = takeHomeRate(young.takeHome, gross);
+  const path = bonusAmountPath(man);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'ボーナスの手取り', path: BONUS_PATH },
+    { name: `ボーナス${man}万円`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `ボーナス${man}万円の手取りはいくらですか`,
+      a: `月給${BONUS_BASE_SALARY}万円・東京都・40歳未満・扶養なしの会社員なら、社会保険料${yen(young.socialTotal)}円と所得税${yen(young.incomeTax)}円が引かれ、手取りは約${yen(young.takeHome)}円（額面の${rate}%）です。40〜64歳は介護保険料が加わり約${yen(older.takeHome)}円です。`,
+    },
+    {
+      q: 'ボーナスから住民税は引かれますか',
+      a: `住民税は毎月の給与から引かれ、ボーナスからは引かれません。ただしボーナスも翌年度の住民税の計算に入るため、${man}万円のボーナスで翌年度の住民税が約${yen(young.residentTaxNextYear)}円増えます。`,
+    },
+    {
+      q: '明細の所得税がこのページの額と違うのはなぜですか',
+      a: 'ボーナスの所得税は、前月の給与（社会保険料を引いた額）と扶養の人数で決まる率を掛けて源泉徴収されます。このページは年末調整で精算したあとの実際の負担で計算しているため、支給時の天引き額とは差があり、その差は年末調整で精算されます。',
+    },
+  ];
+  const nearby = neighbors([...BONUS_AMOUNT_LIST], man);
+  const rows = [
+    { label: '健康保険（支援金を含む）', a: young.health, b: older.health },
+    { label: '厚生年金', a: young.pension, b: older.pension },
+    { label: '雇用保険', a: young.employment, b: older.employment },
+    { label: '所得税（年末調整後）', a: young.incomeTax, b: older.incomeTax },
+  ];
+  return {
+    path,
+    title: `ボーナス${man}万円の手取りはいくら？社会保険料・所得税の内訳（${YEAR}）｜${SITE_NAME}`,
+    description: `ボーナス（賞与）${man}万円の手取りは約${yen(young.takeHome)}円（${YEAR}・月給${BONUS_BASE_SALARY}万円・40歳未満）。健康保険・厚生年金・雇用保険・所得税の内訳、40歳以上の場合、月給別の早見表。`,
+    og: { kicker: `ボーナスの手取り（${YEAR}）`, title: `ボーナス${man}万円の手取り`, figureLabel: '手取り', figure: `約${manLabel(young.takeHome)}`, note: `月給${BONUS_BASE_SALARY}万円・40歳未満・東京都`, bar: { takeHome: young.takeHome, tax: young.incomeTax, insurance: young.socialTotal } },
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: man >= 20 && man <= 100 ? 0.8 : 0.7,
+    app: defaultInputs(BONUS_BASE_SALARY, man * 2),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`ボーナス${man}万円の手取りは約${manLabel(young.takeHome)}（${YEAR}）`}>
+          <p className="intro__lead">
+            月給{BONUS_BASE_SALARY}万円・40歳未満の会社員がボーナスを{man}万円もらうと、社会保険料{yen(young.socialTotal)}円と所得税{yen(young.incomeTax)}円が引かれ、手取りは
+            <strong className="num">{yen(young.takeHome)}円</strong>
+            （額面の{rate}%）です。住民税はボーナスからは引かれません。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`ボーナス${man}万円から引かれるもの`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>月給{BONUS_BASE_SALARY}万円・東京都（協会けんぽ）・扶養なし。夏と冬に同じ額をもらう場合の1回分</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">40歳未満</th>
+                  <th scope="col">40〜64歳</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">ボーナスの額面</th>
+                  <td className="num">{yen(gross)}円</td>
+                  <td className="num">{yen(gross)}円</td>
+                </tr>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">{r.label}</th>
+                    <td className="num">−{yen(r.a)}円</td>
+                    <td className="num">−{yen(r.b)}円</td>
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">手取り</th>
+                  <td className="num">
+                    <strong>{yen(young.takeHome)}円</strong>
+                  </td>
+                  <td className="num">
+                    <strong>{yen(older.takeHome)}円</strong>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            社会保険料は標準賞与額（千円未満切り捨て）に料率を掛けた額で、厚生年金は1回150万円が上限です。所得税は年末調整で精算したあとの負担で、支給時の天引き額（前月の給与で決まる率）とは異なります。
+          </p>
+        </Section>
+        <Section title={`月給別 ボーナス${man}万円の手取り`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京都・40歳未満・扶養なし。月給が高いほど所得税の率が上がり、手取りは少なくなる</caption>
+              <thead>
+                <tr>
+                  <th scope="col">月給</th>
+                  <th scope="col">社会保険料</th>
+                  <th scope="col">所得税</th>
+                  <th scope="col">手取り</th>
+                  <th scope="col">手取り率</th>
+                </tr>
+              </thead>
+              <tbody>
+                {BONUS_SALARY_ROWS.map((m) => {
+                  const b = bonusPayment(baseInput(m * MAN), gross);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={gekkyuPath(m)}>{m}万円</a>
+                      </th>
+                      <td className="num">{yen(b.socialTotal)}円</td>
+                      <td className="num">{yen(b.incomeTax)}円</td>
+                      <td className="num">{yen(b.takeHome)}円</td>
+                      <td className="num">{takeHomeRate(b.takeHome, gross)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="ボーナスの手取りを増やす使い道">
+          <p>
+            ボーナスを新NISAで運用すると、値上がり益と配当に税金がかかりません。iDeCoの掛金は全額が所得控除になり、所得税と住民税が下がります。ふるさと納税は上限までなら自己負担2,000円で返礼品を受け取れます。
+          </p>
+          <LinkList
+            items={[
+              { href: HIKAKU_SHOKEN_PATH, label: '新NISA・iDeCoのネット証券の比較' },
+              { href: IDECO_PATH, label: 'iDeCoで減る税金のシミュレーター' },
+              { href: furusatoNenshuPath(500), label: '年収別のふるさと納税の上限' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="ほかの金額のボーナス">
+          <LinkList
+            items={[
+              ...nearby.map((m) => ({ href: bonusAmountPath(m), label: `ボーナス${m}万円の手取り` })),
+              { href: BONUS_PATH, label: 'ボーナスの手取り計算と早見表' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="salary" heading="ボーナスの使い道に役立つサービス" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 時給ごとのページ ───────── */
+
+const JIKYU_PATTERNS = [
+  { label: 'フルタイム（1日8時間×月20日）', hours: 160, social: true, employment: true },
+  { label: '1日6時間×月20日（週30時間）', hours: 120, social: true, employment: true },
+  { label: '1日5時間×月18日・社会保険あり', hours: 90, social: true, employment: true },
+  { label: '1日5時間×月18日・社会保険なし', hours: 90, social: false, employment: true },
+  { label: '1日4時間×月12日（週11時間）', hours: 48, social: false, employment: false },
+] as const;
+
+/** 扶養（130万円）・社会保険（月8.8万円）の壁に収まる月の時間 */
+const hoursUnder = (limitYen: number, wage: number) => Math.floor((limitYen - 1) / wage);
+
+const jikyuPage = (wage: number): PageSpec => {
+  const rows = JIKYU_PATTERNS.map((p) => {
+    const monthly = wage * p.hours;
+    const e = calculatePay({ ...baseInput(monthly), hasSocialInsurance: p.social, hasEmploymentInsurance: p.employment }).employee;
+    return { ...p, monthly, annual: monthly * 12, e };
+  })
+    // 社会保険なしは家族の扶養に入れる年130万円未満だけ（超えると国保・国民年金がかかり、この計算では表せない）
+    .filter((r) => r.social || r.annual < 1_300_000);
+  const full = rows[0];
+  const fusoku130 = hoursUnder(Math.ceil(1_300_000 / 12), wage);
+  const fusoku106 = hoursUnder(88_000, wage);
+  const label = wage.toLocaleString('ja-JP');
+  const path = jikyuPath(wage);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り早見表', path: HUB_PATH },
+    { name: `時給${label}円`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `時給${label}円でフルタイムだと月収と手取りはいくらですか`,
+      a: `1日8時間・月20日（160時間）働くと月収は${yen(full.monthly)}円、年収は${yen(full.annual)}円です。社会保険に入る場合、税金と社会保険料を引いた月の手取りは約${yen(full.e.takeHome.monthly)}円です（東京都・40歳未満・扶養なし）。`,
+    },
+    {
+      q: `時給${label}円で扶養内（年130万円未満）に収めるには月何時間までですか`,
+      a: `月${fusoku130}時間までなら年収130万円未満に収まります。勤務先の社会保険に入る条件（従業員51人以上・週20時間以上・月額8.8万円以上など）に当てはまる場合は、月${fusoku106}時間以下が目安です。`,
+    },
+    {
+      q: '所得税がかかるのは年収いくらからですか',
+      a: '令和8年分の所得税は、給与所得控除（最低74万円）と基礎控除（104万円）を合わせた年収178万円以下ならかかりません。住民税は自治体により年収100万〜110万円前後からかかります。',
+    },
+  ];
+  const nearby = neighbors([...JIKYU_LIST], wage);
+  const fullMan = Math.round(full.annual / MAN);
+  return {
+    path,
+    title: `時給${label}円の月収・年収と手取りはいくら？働き方別の早見表（${YEAR}）｜${SITE_NAME}`,
+    description: `時給${label}円でフルタイム（月160時間）なら月収${yen(full.monthly)}円・年収${yen(full.annual)}円、手取りは月約${yen(full.e.takeHome.monthly)}円（${YEAR}）。週30時間・扶養内などの働き方別の手取りと、年収の壁に収まる時間。`,
+    og: { kicker: `時給の手取り（${YEAR}）`, title: `時給${label}円の月収と手取り`, figureLabel: 'フルタイムの月の手取り', figure: `${yen(full.e.takeHome.monthly)}円`, note: `月収 ${yen(full.monthly)}円（1日8時間×月20日）`, bar: { takeHome: full.e.takeHome.monthly, ...splitDeductions(full.e, 'monthly') } },
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.7,
+    app: {
+      ...defaultInputs(fullMan),
+      extra: { ...DEFAULT_EXTRA, inputMode: 'annual' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`時給${label}円の月収・年収と手取り（${YEAR}）`}>
+          <p className="intro__lead">
+            時給{label}円で1日8時間・月20日働くと、月収は{yen(full.monthly)}円、年収は{yen(full.annual)}円です。税金と社会保険料を引いた手取りは月
+            <strong className="num">{yen(full.e.takeHome.monthly)}円</strong>
+            です。扶養内（年130万円未満）に収めるには月{fusoku130}時間までです。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`時給${label}円の働き方別 月収と手取り`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京都・40歳未満・扶養なし。住民税は前年も同じ収入だった場合</caption>
+              <thead>
+                <tr>
+                  <th scope="col">働き方</th>
+                  <th scope="col">月収</th>
+                  <th scope="col">年収</th>
+                  <th scope="col">月の手取り</th>
+                  <th scope="col">年の手取り</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">{r.label}</th>
+                    <td className="num">{yen(r.monthly)}円</td>
+                    <td className="num">{yen(r.annual)}円</td>
+                    <td className="num">{yen(r.e.takeHome.monthly)}円</td>
+                    <td className="num">{yen(r.e.takeHome.annual)}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            社会保険あり：健康保険・厚生年金・雇用保険を給与から引く。社会保険なし：年130万円未満で家族の扶養に入っている場合（年130万円以上は国民健康保険・国民年金がかかるため表に出していません）。雇用保険は週20時間以上で加入します。
+          </p>
+          <Premise />
+        </Section>
+        <Section title={`時給${label}円で年収の壁に収まる月の時間`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <thead>
+                <tr>
+                  <th scope="col">壁</th>
+                  <th scope="col">内容</th>
+                  <th scope="col">月の時間の目安</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">月額8.8万円（106万円の壁）</th>
+                  <td>従業員51人以上の勤務先などで、週20時間以上なら社会保険に加入</td>
+                  <td className="num">{fusoku106}時間まで</td>
+                </tr>
+                <tr>
+                  <th scope="row">年130万円の壁</th>
+                  <td>家族の社会保険の扶養から外れる</td>
+                  <td className="num">{fusoku130}時間まで</td>
+                </tr>
+                <tr>
+                  <th scope="row">年178万円の壁（令和8年分）</th>
+                  <td>所得税がかかりはじめる</td>
+                  <td className="num">{hoursUnder(Math.floor(1_780_000 / 12) + 1, wage)}時間まで</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            年収は交通費を含む場合があり、判定のしかたは制度ごとに異なります。詳しくは<a href={KABE_PATH}>年収の壁の比較</a>で確かめられます。
+          </p>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              ...nearby.map((w) => ({ href: jikyuPath(w), label: `時給${w.toLocaleString('ja-JP')}円の手取り` })),
+              { href: KABE_PATH, label: '年収の壁（106万・130万・178万）の手取り比較' },
+              { href: TENSHOKU_PATH, label: '転職で年収が上がったときの手取りの増え方' },
+              { href: HIKAKU_TENSHOKU_PATH, label: '転職エージェント・スカウトの比較' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="salary" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 確定申告（まとめ・副業の所得別・青色申告の差） ───────── */
+
+/** 2026年分（令和8年分）の申告期限。曜日は2027年の暦 */
+const KAKUTEI_SCHEDULE = [
+  { item: '所得税の確定申告・納付', period: '2027年2月16日（火）〜3月15日（月）' },
+  { item: '還付申告（医療費控除・住宅ローン控除1年目など）', period: '2027年1月1日から5年間' },
+  { item: '個人事業者の消費税・地方消費税', period: '2027年3月31日（水）まで' },
+  { item: '贈与税の申告・納付', period: '2027年2月1日（月）〜3月15日（月）' },
+  { item: '振替納税の引き落とし（所得税）', period: '2027年4月中旬〜下旬（国税庁が公表）' },
+];
+
+const KAKUTEI_WHO = [
+  { who: '会社員で副業の所得（売上−経費）が年20万円超', need: '必要' },
+  { who: 'フリーランス・個人事業主', need: '必要（所得が基礎控除以下なら不要な場合あり）' },
+  { who: '給与の年収が2,000万円超', need: '必要' },
+  { who: '2か所以上から給与を受け、従たる給与が年20万円超', need: '必要' },
+  { who: '暗号資産・FX・源泉徴収なし口座の株で利益が年20万円超（会社員）', need: '必要' },
+  { who: '医療費控除・住宅ローン控除1年目・寄附先6自治体以上のふるさと納税', need: '還付のために申告' },
+  { who: '年の途中で退職し、年末調整を受けていない', need: '還付のために申告' },
+];
+
+/** 本業（会社員・扶養なし・東京都・40歳未満・賞与なし）の年収で比べる */
+const SIDE_MAIN_LIST = [300, 400, 500, 600, 700, 800, 1000] as const;
+const SIDE_MAIN_BASE = 500;
+const sideMain = (man: number) => baseInput(Math.floor((man * MAN) / 12));
+
+const kakuteiHubPage = (): PageSpec => {
+  const faqs: Faq[] = [
+    {
+      q: `${YEAR}分の確定申告はいつからいつまでですか`,
+      a: `所得税の確定申告と納付は2027年2月16日（火）から3月15日（月）までです。還付申告は2027年1月1日から提出でき、5年間さかのぼれます。個人事業者の消費税は3月31日（水）までです。`,
+    },
+    {
+      q: '会社員でも確定申告が必要なのはどんな人ですか',
+      a: '副業の所得が年20万円を超える人、給与の年収が2,000万円を超える人、2か所以上から給与を受けている人などです。医療費控除やふるさと納税（寄附先6自治体以上）、住宅ローン控除1年目は、申告すると税金が戻ります。',
+    },
+    {
+      q: '確定申告はスマホやパソコンだけでできますか',
+      a: 'マイナンバーカードがあれば、国税庁の確定申告書等作成コーナーや会計ソフトから e-Tax で提出でき、税務署に行く必要はありません。青色申告の65万円控除は e-Tax での提出（または優良な電子帳簿の保存）が条件です。',
+    },
+  ];
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '確定申告', path: KAKUTEI_HUB_PATH },
+  ];
+  const base = sideMain(SIDE_MAIN_BASE);
+  return {
+    path: KAKUTEI_HUB_PATH,
+    title: `確定申告（${YEAR}分）の期限・必要な人・やり方まとめ｜副業・フリーランス｜${SITE_NAME}`,
+    description: `${YEAR}分（令和8年分）の確定申告は2027年2月16日〜3月15日。必要な人の一覧、副業の所得別の税金、青色申告と白色申告の差、e-Taxでの進め方を表で整理。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.9,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`確定申告（${YEAR}分）の期限と必要な人・やり方`}>
+          <p className="intro__lead">
+            {YEAR}分の所得税の確定申告は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>
+            です。副業の所得が年20万円を超える会社員やフリーランスは申告が必要で、医療費控除やふるさと納税は申告すると税金が戻ります。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`${YEAR}分の申告と納付の期限`}>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">手続き</th>
+                  <th scope="col">期間・期限</th>
+                </tr>
+              </thead>
+              <tbody>
+                {KAKUTEI_SCHEDULE.map((r) => (
+                  <tr key={r.item}>
+                    <th scope="row">{r.item}</th>
+                    <td>{r.period}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="確定申告が必要な人・したほうがよい人">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">当てはまる人</th>
+                  <th scope="col">申告</th>
+                </tr>
+              </thead>
+              <tbody>
+                {KAKUTEI_WHO.map((r) => (
+                  <tr key={r.who}>
+                    <th scope="row">{r.who}</th>
+                    <td>{r.need}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            自分が当てはまるかは<a href={KAKUTEI_PATH}>確定申告が必要か30秒判定</a>で確かめられます。
+          </p>
+        </Section>
+        <Section title={`副業の所得ごとに増える税金（本業 年収${SIDE_MAIN_BASE}万円）`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>会社員・東京都・40歳未満・扶養なし。白色申告（青色申告特別控除なし）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">副業の所得</th>
+                  <th scope="col">所得税の確定申告</th>
+                  <th scope="col">増える税金（所得税＋住民税）</th>
+                  <th scope="col">手元に残る額</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FUKUGYO_SHOTOKU_LIST.map((m) => {
+                  const r = sideJobTax(base, m * MAN);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={kakuteiFukugyoPath(m)}>{m}万円</a>
+                      </th>
+                      <td>{r.filingRequired ? '必要' : '不要（住民税の申告は必要）'}</td>
+                      <td className="num">{yen(r.total)}円</td>
+                      <td className="num">{yen(r.sideIncome - r.total)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="青色申告と白色申告の差（フリーランス・年商別）">
+          <p>
+            青色申告で65万円の特別控除を受けると、所得税・住民税・国民健康保険料・個人事業税が下がります。年商ごとの差は次のページで確かめられます。
+          </p>
+          <LinkList
+            items={FREELANCE_NENSHO_LIST.map((m) => ({ href: aoiroPath(m), label: `年商${m.toLocaleString('ja-JP')}万円の青色申告と白色申告の差` }))}
+          />
+        </Section>
+        <Section title="e-Taxで申告する流れ">
+          <ol className="doc__steps">
+            <li>1年分の売上・経費を帳簿にまとめる（会計ソフトなら銀行・カードの明細を取り込める）</li>
+            <li>源泉徴収票、医療費・ふるさと納税・iDeCo・生命保険料などの控除の証明書をそろえる</li>
+            <li>会計ソフトか国税庁の確定申告書等作成コーナーで申告書を作る</li>
+            <li>マイナンバーカードで e-Tax から提出する（青色申告の65万円控除の条件）</li>
+            <li>3月15日までに納付する（振替納税・クレジットカード・スマホ決済も使える）</li>
+          </ol>
+          <LinkList
+            items={[
+              { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフト（freee・マネーフォワード・弥生）の比較' },
+              { href: IRYOUHI_PATH, label: '医療費控除で戻る税金の計算' },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
+              { href: CRYPTO_TAX_PATH, label: '暗号資産（仮想通貨）の税金の計算' },
+              { href: TAX_CARD_PAY_PATH, label: '税金をクレジットカードで納付したときの損得' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="freelance" heading="確定申告を e-Tax で済ませられるサービス" />
+      </article>
+    ),
+  };
+};
+
+const kakuteiFukugyoPage = (man: number): PageSpec => {
+  const income = man * MAN;
+  const base = sideMain(SIDE_MAIN_BASE);
+  const white = sideJobTax(base, income);
+  const blue = sideJobTax(base, income, BLUE_RETURN_MAX);
+  const keep = income - white.total;
+  const path = kakuteiFukugyoPath(man);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '確定申告', path: KAKUTEI_HUB_PATH },
+    { name: `副業 年${man}万円`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `副業で年${man}万円稼ぐと確定申告は必要ですか`,
+      a: white.filingRequired
+        ? `副業の所得（売上−経費）が年${man}万円なら20万円を超えるので、所得税の確定申告が必要です。期限は2027年3月15日（月）です（${YEAR}分）。`
+        : `副業の所得が年20万円以下なので、ほかに申告する理由がなければ所得税の確定申告は要りません。ただし住民税の申告は市区町村に必要です。医療費控除やふるさと納税で確定申告をするときは、副業の所得も含めて申告します。`,
+    },
+    {
+      q: `副業${man}万円で税金はいくら増えますか`,
+      a: `本業の年収${SIDE_MAIN_BASE}万円・扶養なしの会社員なら、所得税が${yen(white.incomeTax)}円、住民税が${yen(white.residentTax)}円、合わせて${yen(white.total)}円増え、手元に残るのは${yen(keep)}円です。`,
+    },
+    {
+      q: '副業が会社に知られないようにできますか',
+      a: '事業所得・雑所得の副業なら、確定申告書で住民税を「自分で納付（普通徴収）」にすると、副業分の住民税が給与からの天引きに含まれません。給与所得の副業（アルバイト）は原則として天引きに含まれます。',
+    },
+  ];
+  const nearby = neighbors([...FUKUGYO_SHOTOKU_LIST], man);
+  return {
+    path,
+    title: `副業で年${man}万円稼ぐと税金はいくら？確定申告の要否と手元に残る額（${YEAR}）｜${SITE_NAME}`,
+    description: `会社員が副業で年${man}万円の所得を得ると、税金は所得税${yen(white.incomeTax)}円・住民税${yen(white.residentTax)}円の合計${yen(white.total)}円増（本業年収${SIDE_MAIN_BASE}万円）。確定申告は${white.filingRequired ? '必要' : '不要（住民税の申告は必要）'}。本業の年収別の表つき。`,
+    og: { kicker: `確定申告（${YEAR}分）`, title: `副業で年${man}万円稼いだときの税金`, figureLabel: '増える税金', figure: `${yen(white.total)}円`, note: `確定申告は${white.filingRequired ? '必要' : '不要（住民税の申告は必要）'}・本業 年収${SIDE_MAIN_BASE}万円` },
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.7,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`副業で年${man}万円稼いだときの税金と確定申告（${YEAR}）`}>
+          <p className="intro__lead">
+            本業の年収{SIDE_MAIN_BASE}万円の会社員が副業で年{man}万円の所得を得ると、税金は
+            <strong className="num">{yen(white.total)}円</strong>
+            増え、手元に残るのは{yen(keep)}円です。所得税の確定申告は
+            {white.filingRequired ? '必要です（期限は2027年3月15日）。' : '不要ですが、住民税の申告は必要です。'}
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`本業の年収別 副業${man}万円で増える税金`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>会社員・東京都・40歳未満・扶養なし・賞与なし。副業は事業所得または雑所得</caption>
+              <thead>
+                <tr>
+                  <th scope="col">本業の年収</th>
+                  <th scope="col">所得税</th>
+                  <th scope="col">住民税</th>
+                  <th scope="col">合計</th>
+                  <th scope="col">青色申告65万円控除なら</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SIDE_MAIN_LIST.map((m) => {
+                  const w = sideJobTax(sideMain(m), income);
+                  const b = sideJobTax(sideMain(m), income, BLUE_RETURN_MAX);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={nenshuPath(m)}>{m}万円</a>
+                      </th>
+                      <td className="num">+{yen(w.incomeTax)}円</td>
+                      <td className="num">+{yen(w.residentTax)}円</td>
+                      <td className="num">+{yen(w.total)}円</td>
+                      <td className="num">+{yen(b.total)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            所得は売上から経費を引いた額です。青色申告の65万円控除は、副業が事業所得にあたり、青色申告の承認を受け、複式簿記で記帳して e-Tax で申告した場合に使えます。本業{SIDE_MAIN_BASE}万円なら、税金は{yen(white.total)}円から{yen(blue.total)}円に減ります。
+          </p>
+        </Section>
+        <Section title="副業の税金で押さえること">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <tbody>
+                <tr>
+                  <th scope="row">所得税の確定申告</th>
+                  <td>副業の所得が年20万円を超えると必要。{YEAR}分は2027年2月16日〜3月15日。</td>
+                </tr>
+                <tr>
+                  <th scope="row">住民税の申告</th>
+                  <td>20万円以下でも必要。確定申告をした人は不要（申告書の情報が市区町村に送られる）。</td>
+                </tr>
+                <tr>
+                  <th scope="row">住民税の納め方</th>
+                  <td>事業所得・雑所得なら確定申告書で「自分で納付（普通徴収）」を選べる。</td>
+                </tr>
+                <tr>
+                  <th scope="row">経費</th>
+                  <td>副業のために使ったパソコン・通信費・書籍・交通費などは、按分して経費にできる。領収書と帳簿を保存する。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              ...nearby.map((m) => ({ href: kakuteiFukugyoPath(m), label: `副業 年${m}万円の税金` })),
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: FUKUGYO_PATH, label: '副業の税金と20万円ルール' },
+              { href: FUTSUCHOSHU_PATH, label: '住民税を普通徴収（自分で納付）にした場合' },
+              { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフトの比較' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="freelance" heading="副業の帳簿と確定申告を済ませられるサービス" />
+      </article>
+    ),
+  };
+};
+
+const freelanceBlueCalc = (nenshoMan: number, blue: BlueReturnDeduction) =>
+  calculatePay({
+    ...baseInput(Math.floor((nenshoMan * MAN) / 12)),
+    workStyle: 'freelance',
+    freelance: {
+      annualExpenses: Math.round(nenshoMan * 0.2) * MAN,
+      blueReturnDeduction: blue,
+      businessTaxRate: 0.05,
+      hasNationalHealth: true,
+      hasNationalPension: true,
+      nhiMembers: 1,
+    },
+  }).employee;
+
+const BLUE_OPTIONS: { blue: BlueReturnDeduction; label: string; need: string }[] = [
+  { blue: 0, label: '白色申告', need: '簡易な記帳。事前の届け出は不要' },
+  { blue: 100_000, label: '青色申告 10万円控除', need: '簡易簿記で記帳' },
+  { blue: 550_000, label: '青色申告 55万円控除', need: '複式簿記で記帳し、貸借対照表を添付。期限内に申告' },
+  { blue: 650_000, label: '青色申告 65万円控除', need: '55万円の条件＋ e-Tax で提出（または優良な電子帳簿の保存）' },
+];
+
+const aoiroPage = (man: number): PageSpec => {
+  const rows = BLUE_OPTIONS.map((o) => ({ ...o, e: freelanceBlueCalc(man, o.blue) }));
+  const white = rows[0].e.takeHome.annual;
+  const gain = rows[3].e.takeHome.annual - white;
+  const exp = Math.round(man * 0.2);
+  const path = aoiroPath(man);
+  const label = man.toLocaleString('ja-JP');
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '確定申告', path: KAKUTEI_HUB_PATH },
+    { name: `年商${label}万円の青色申告`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `年商${label}万円で青色申告にするといくら得ですか`,
+      a: `経費20%（${exp}万円）・東京都・40歳未満・独身の場合、65万円控除の青色申告は白色申告より年間の手取りが${yen(gain)}円多くなります。所得税・住民税に加え、国民健康保険料も所得に応じて下がるためです。`,
+    },
+    {
+      q: '青色申告にするにはいつまでに何を出せばよいですか',
+      a: '青色申告にしたい年の3月15日までに、税務署へ「所得税の青色申告承認申請書」を出します。1月16日以降に開業した場合は開業日から2か月以内です。2027年分から青色申告にするなら2027年3月15日が期限です。',
+    },
+    {
+      q: '65万円控除を受ける条件は何ですか',
+      a: '複式簿記で記帳し、貸借対照表と損益計算書を確定申告書に添付して期限内に申告したうえで、e-Tax で提出するか優良な電子帳簿の保存をしていることが条件です。会計ソフトを使うと複式簿記の帳簿と e-Tax の提出までまとめて済みます。',
+    },
+  ];
+  const nearby = neighbors([...FREELANCE_NENSHO_LIST], man);
+  return {
+    path,
+    title: `年商${label}万円で青色申告65万円控除はいくら得？白色申告との差（${YEAR}）｜${SITE_NAME}`,
+    description: `フリーランス年商${label}万円（経費20%）で、青色申告65万円控除は白色申告より年${yen(gain)}円手取りが多い（${YEAR}）。10万・55万・65万円控除の条件と、所得税・住民税・国保の差を比較。`,
+    og: { kicker: `確定申告（${YEAR}分）`, title: `年商${label}万円 青色申告65万円控除の効果`, figureLabel: '白色申告より手取りが', figure: `+${yen(gain)}円`, note: `経費${exp}万円・東京都・独身` },
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.7,
+    app: freelanceInputs(man, exp),
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`年商${label}万円の青色申告と白色申告の差（${YEAR}）`}>
+          <p className="intro__lead">
+            年商{label}万円・経費{exp}万円のフリーランスが青色申告で65万円の控除を受けると、白色申告より年間の手取りが
+            <strong className="num">{yen(gain)}円</strong>
+            多くなります。差の内訳は所得税・住民税・国民健康保険料です。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`年商${label}万円の申告方法ごとの手取り`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>経費20%・東京都・40歳未満・独身・国民健康保険（東京23区）・国民年金・個人事業税5%</caption>
+              <thead>
+                <tr>
+                  <th scope="col">申告方法</th>
+                  <th scope="col">条件</th>
+                  <th scope="col">年間の手取り</th>
+                  <th scope="col">白色申告との差</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">{r.label}</th>
+                    <td>{r.need}</td>
+                    <td className="num">{yen(r.e.takeHome.annual)}円</td>
+                    <td className="num">{r.blue === 0 ? '—' : `+${yen(r.e.takeHome.annual - white)}円`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            個人事業税は青色申告特別控除の前の所得にかかるため、控除による差はありません。経費や家族構成を変えた手取りは上の計算機で確かめられます。
+          </p>
+          <Premise />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              ...nearby.map((m) => ({ href: aoiroPath(m), label: `年商${m.toLocaleString('ja-JP')}万円の青色申告の差` })),
+              { href: freelanceNenshoPath(man), label: `フリーランス年商${label}万円の手取り` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: HOUJINKA_PATH, label: '法人化（法人成り）したときの手取りの比較' },
+              { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフトの比較' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="freelance" heading="複式簿記と e-Tax 提出を済ませられる会計ソフト" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 年収別のふるさと納税上限 ───────── */
+
+const FURUSATO_PATTERNS: { label: string; overrides: Partial<TaxCalculationInput> }[] = [
+  { label: '独身・共働き（扶養なし）', overrides: {} },
+  { label: '独身＋iDeCo 月2.3万円', overrides: { deductions: { idecoMonthly: 23_000 } } },
+  { label: '夫婦（配偶者控除あり）', overrides: { spouse: { income: 0, elderly: false } } },
+  { label: '夫婦＋子2人（中学生以下）', overrides: { spouse: { income: 0, elderly: false }, dependents: { under16: 2 } } },
+  { label: '夫婦＋子1人（高校生）', overrides: { spouse: { income: 0, elderly: false }, dependents: { general: 1 } } },
+  {
+    label: '夫婦＋子2人（高校生＋大学生）',
+    overrides: { spouse: { income: 0, elderly: false }, dependents: { general: 1, specific: 1 } },
+  },
+];
+
+const furusatoNenshuPage = (man: number): PageSpec => {
+  const base = baseInput(Math.floor((man * MAN) / 12));
+  const rows = FURUSATO_PATTERNS.map((p) => ({ label: p.label, limit: furusatoLimitFor({ ...base, ...p.overrides }) }));
+  const single = rows[0].limit;
+  const couple = rows[2].limit;
+  /** 返礼品は寄附額の3割以下（総務省の基準）。上限いっぱいに寄附したときの返礼品の価値の目安 */
+  const gift = Math.floor((single * 0.3) / 100) * 100;
+  const path = furusatoNenshuPath(man);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'ふるさと納税の上限目安', path: FURUSATO_PATH },
+    { name: `年収${man}万円`, path },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `年収${man}万円のふるさと納税の上限額はいくらですか`,
+      a: `東京都・40歳未満・賞与なしの会社員で、独身・共働きは${yen(single)}円、配偶者控除のある夫婦は${yen(couple)}円が目安です。上限までの寄附なら自己負担は2,000円で、残りは所得税と住民税から引かれます。`,
+    },
+    {
+      q: `${YEAR}分のふるさと納税はいつまでに寄附すればよいですか`,
+      a: `${YEAR}分の控除の対象は、${YEAR}1月1日から12月31日までに決済した寄附です。ワンストップ特例は寄附先が5自治体以内で確定申告をしない給与所得者が使え、申請書は寄附した翌年の1月10日必着です。`,
+    },
+    {
+      q: '上限額を超えて寄附するとどうなりますか',
+      a: '上限を超えた分は控除されず、そのまま自己負担になります。年収が見込みより下がる、iDeCoや医療費控除・住宅ローン控除が増えると上限も下がるため、上限の8〜9割程度にとどめると安全です。',
+    },
+  ];
+  const nearby = neighbors(NENSHU_LIST, man);
+  return {
+    path,
+    title: `年収${man}万円のふるさと納税上限額はいくら？家族構成別の早見表（${YEAR}）｜${SITE_NAME}`,
+    description: `年収${man}万円のふるさと納税の控除上限額は、独身・共働きで${yen(single)}円、配偶者控除ありの夫婦で${yen(couple)}円が目安（${YEAR}）。子ども・iDeCoありの場合と、主要4サイトの比較つき。`,
+    og: { kicker: `ふるさと納税（${YEAR}）`, title: `年収${man}万円のふるさと納税 上限額`, figureLabel: '独身・共働き', figure: `${yen(single)}円`, note: `配偶者控除のある夫婦は ${yen(couple)}円` },
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    app: {
+      ...defaultInputs(man),
+      extra: { ...DEFAULT_EXTRA, inputMode: 'annual' },
+    },
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`年収${man}万円のふるさと納税 上限額（${YEAR}）`}>
+          <p className="intro__lead">
+            年収{man}万円の会社員（独身・共働き）が自己負担2,000円で寄附できる上限の目安は
+            <strong className="num">{yen(single)}円</strong>
+            です。配偶者控除のある夫婦では{yen(couple)}円になります。
+            {gift > 2_000 && <>上限いっぱいに寄附すると、返礼品は最大でおよそ{yen(gift)}円相当（寄附額の3割）です。</>}
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`年収${man}万円の家族構成別 ふるさと納税上限目安`}>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京都・40歳未満・賞与なしの会社員。住宅ローン控除・医療費控除なし</caption>
+              <thead>
+                <tr>
+                  <th scope="col">家族構成</th>
+                  <th scope="col">上限目安</th>
+                  <th scope="col">返礼品の目安（3割）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">{r.label}</th>
+                    <td className="num">{yen(r.limit)}円</td>
+                    <td className="num">{yen(Math.floor((r.limit * 0.3) / 100) * 100)}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            16歳未満の子どもは扶養控除の対象ではないため、中学生以下の子がいても上限はほぼ変わりません。iDeCo・医療費控除・住宅ローン控除があると上限は下がります。賞与や控除を入れた正確な額は上の計算機で確かめられます。
+          </p>
+          <Premise />
+        </Section>
+        <Section title="寄附するサイトの比較（PR）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>どのサイトから寄附しても控除額は同じ</caption>
+              <thead>
+                <tr>
+                  <th scope="col">サイト名</th>
+                  <th scope="col">ワンストップ特例</th>
+                  <th scope="col">特徴</th>
+                  <th scope="col">公式サイト</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FURUSATO_PORTALS.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.onestop}</td>
+                    <td>{r.strength}</td>
+                    <td>
+                      <a
+                        {...prLink(r.offer, 'furusato-table')}
+                        className="affiliate__cta"
+                      >
+                        <span>公式を見る</span>
+                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            <a href={HIKAKU_FURUSATO_PATH}>ふるさと納税サイト4社の詳しい比較</a>
+          </p>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              ...nearby.map((m) => ({ href: furusatoNenshuPath(m), label: `年収${m}万円のふるさと納税上限` })),
+              { href: nenshuPath(man), label: `年収${man}万円の手取り` },
+              ...((FAMILY_NENSHU_LIST as readonly number[]).includes(man)
+                ? [{ href: familyNenshuPath(man), label: `年収${man}万円の手取りを家族構成別に比較` }]
+                : []),
+              { href: IDECO_PATH, label: 'iDeCoの節税額シミュレーター' },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限シミュレーター' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="furusato" heading="上限額の範囲で寄附できるサイト" />
       </article>
     ),
   };
@@ -2113,6 +3332,9 @@ const bonusPage = (): PageSpec => {
           </div>
           <Premise />
         </Section>
+        <Section title="ボーナス1回の額ごとの手取り">
+          <LinkList items={BONUS_AMOUNT_LIST.map((m) => ({ href: bonusAmountPath(m), label: `ボーナス${m}万円の手取り` }))} />
+        </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
@@ -2185,6 +3407,9 @@ const kabePage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+        </Section>
+        <Section title="時給ごとの月収と手取り">
+          <LinkList items={JIKYU_LIST.map((w) => ({ href: jikyuPath(w), label: `時給${w.toLocaleString('ja-JP')}円` }))} />
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
@@ -2261,6 +3486,8 @@ const fukugyoPage = (): PageSpec => {
           </div>
           <LinkList
             items={[
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: kakuteiFukugyoPath(50), label: '副業で年50万円稼いだときの税金' },
               { href: FUTSUCHOSHU_PATH, label: '住民税を普通徴収（別払い）にする場合' },
               { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の税金計算' },
               { href: taxDetailPath('shohizei'), label: '消費税・インボイス2割特例の計算' },
@@ -2318,7 +3545,7 @@ const enHomePage = (): PageSpec => {
     path: EN_HOME_PATH,
     lang: 'en',
     alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `Japan Salary & Take-Home Pay Calculator (${YEAR})｜Income Tax & All Taxes｜${SITE_NAME}`,
+    title: `Japan Salary & Take-Home Pay Calculator (${YEAR_NUM})｜Income Tax & All Taxes｜${SITE_NAME}`,
     description: desc,
     jsonLd: [
       {
@@ -2338,7 +3565,7 @@ const enHomePage = (): PageSpec => {
     priority: 1,
     app: defaultInputs(42),
     top: (
-      <Intro title={`Japan Salary & Take-Home Pay Calculator (${YEAR})`}>
+      <Intro title={`Japan Salary & Take-Home Pay Calculator (${YEAR_NUM})`}>
         <p className="intro__lead">
           Calculate your 2026 Japanese take-home pay, income tax, resident tax, and social insurance (Tokyo & all 47
           prefectures). Instant client-side calculation with zero tracking.
@@ -2416,14 +3643,14 @@ const enTaxesPage = (): PageSpec => {
     path: EN_TAXES_PATH,
     lang: 'en',
     alternates: { ja: TAXES_PATH, en: EN_TAXES_PATH },
-    title: `Complete List of All ${stats.total} Taxes in Japan (${YEAR})｜National & Local｜${SITE_NAME}`,
+    title: `Complete List of All ${stats.total} Taxes in Japan (${YEAR_NUM})｜National & Local｜${SITE_NAME}`,
     description: `All ${stats.total} statutory taxes in Japan (${stats.byAuthority.national} national, ${stats.byAuthority.prefectural} prefectural, ${stats.byAuthority.municipal} municipal) plus local hotel taxes explained.`,
     jsonLd: [
       breadcrumbLd(crumbs),
       {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: `Complete List of All ${stats.total} Taxes in Japan (${YEAR})`,
+        name: `Complete List of All ${stats.total} Taxes in Japan (${YEAR_NUM})`,
         url: absoluteUrl(EN_TAXES_PATH),
         inLanguage: 'en',
         mainEntity: {
@@ -2442,7 +3669,7 @@ const enTaxesPage = (): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`Complete List of All ${stats.total} Taxes in Japan (${YEAR})`}>
+        <Intro title={`Complete List of All ${stats.total} Taxes in Japan (${YEAR_NUM})`}>
           <p className="intro__lead">
             Japan levies {stats.byAuthority.national} national taxes, {stats.byAuthority.prefectural} prefectural taxes,
             and {stats.byAuthority.municipal} municipal taxes ({stats.total} statutory taxes total), plus local
@@ -2519,15 +3746,15 @@ const enSalaryPage = (million: number): PageSpec => {
     path,
     lang: 'en',
     alternates: { ja: nenshuPath(man), en: path, 'zh-Hans': zhSalaryPath(million), ko: koSalaryPath(million) },
-    title: `${million} Million Yen Salary in Japan: Take-Home Pay & Tax (${YEAR})｜${SITE_NAME}`,
-    description: `${million}M JPY salary in Japan (${YEAR}, Tokyo): ${yen(e.takeHome.annual)} JPY/year net (${yen(e.takeHome.monthly)} JPY/month, ${rate}%). Full income tax, resident tax & social insurance breakdown.`,
+    title: `${million} Million Yen Salary in Japan: Take-Home Pay & Tax (${YEAR_NUM})｜${SITE_NAME}`,
+    description: `${million}M JPY salary in Japan (${YEAR_NUM}, Tokyo): ${yen(e.takeHome.annual)} JPY/year net (${yen(e.takeHome.monthly)} JPY/month, ${rate}%). Full income tax, resident tax & social insurance breakdown.`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: defaultInputs(Math.round(man / 12)),
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`${million} Million Yen Salary in Japan — Take-Home Pay (${YEAR})`}>
+        <Intro title={`${million} Million Yen Salary in Japan — Take-Home Pay (${YEAR_NUM})`}>
           <p className="intro__lead">
             On a gross salary of <strong>{million},000,000 JPY</strong> in Tokyo (under 40, single, no bonus), your net
             take-home pay is <strong className="num">{yen(e.takeHome.annual)} JPY/year</strong> ({yen(e.takeHome.monthly)}{' '}
@@ -2651,6 +3878,7 @@ const prefecturePage = (prefecture: Prefecture): PageSpec => {
     path,
     title: `${prefecture}の手取り計算・健康保険料率（${healthPct}%・${YEAR}）｜月給別早見表｜${SITE_NAME}`,
     description: `${prefecture}の協会けんぽ健康保険料率（${healthPct}%・全国${rank}位）で月給20万〜80万円の手取りを計算（${YEAR}）。月給30万円の手取りは月${yen(r30.employee.takeHome.monthly)}円。`,
+    og: { kicker: `都道府県別の手取り（${YEAR}）`, title: `${prefecture}の手取り`, figureLabel: '月給30万円の手取り', figure: `${yen(r30.employee.takeHome.monthly)}円`, note: `協会けんぽの健康保険料率 ${healthPct}%`, bar: { takeHome: r30.employee.takeHome.monthly, ...splitDeductions(r30.employee, 'monthly') } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     app: { ...defaultInputs(30), prefecture },
@@ -3036,13 +4264,13 @@ const koHomePage = (): PageSpec => {
     path: KO_HOME_PATH,
     lang: 'ko',
     alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `일본 연봉 실수령액 계산기 (${YEAR})｜일본 세금・사회보험료 계산｜${SITE_NAME}`,
+    title: `일본 연봉 실수령액 계산기 (${YEAR_NUM}년)｜일본 세금・사회보험료 계산｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} 일본 연봉 실수령액 계산기`, KO_HOME_PATH, desc), faqLd(faqs)],
     priority: 0.9,
     app: defaultInputs(42),
     top: (
-      <Intro title={`일본 연봉 실수령액 계산기 (${YEAR}년 최신 세율)`}>
+      <Intro title={`일본 연봉 실수령액 계산기 (${YEAR_NUM}년 최신 세율)`}>
         <p className="intro__lead">
           2026년 일본 소득세, 주민세, 건강보험(47개 도도부현), 후생연금, 고용보험을 반영하여 월별・연간 실수령액을 즉시 계산합니다.
         </p>
@@ -3306,7 +4534,7 @@ const koSalaryPage = (million: number): PageSpec => {
     path,
     lang: 'ko',
     alternates: { ja: nenshuPath(man), en: enSalaryPath(million), 'zh-Hans': zhSalaryPath(million), ko: path },
-    title: `일본 연봉 ${man}만엔 실수령액은 얼마? (${YEAR}・도쿄 기준)｜${SITE_NAME}`,
+    title: `일본 연봉 ${man}만엔 실수령액은 얼마? (${YEAR_NUM}년・도쿄 기준)｜${SITE_NAME}`,
     description: `2026년 일본 연봉 ${man}만엔(도쿄・40세 미만 미혼): 연간 실수령액 ${yen(e.takeHome.annual)}엔(월 ${yen(e.takeHome.monthly)}엔・실수령률 ${rate}%). 소득세・주민세・사회보험 상세 내역.`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.7,
@@ -3314,7 +4542,7 @@ const koSalaryPage = (million: number): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`일본 연봉 ${man}만엔 실수령액 (${YEAR})`}>
+        <Intro title={`일본 연봉 ${man}만엔 실수령액 (${YEAR_NUM}년)`}>
           <p className="intro__lead">
             도쿄 40세 미만 미혼 직장인 기준 연봉 <strong>{man}만엔</strong>의 연간 실수령액은 약
             <strong className="num">{yen(e.takeHome.annual)}엔</strong>(월 약 {yen(e.takeHome.monthly)}엔, 실수령률 {rate}%)입니다.
@@ -3386,6 +4614,7 @@ const familyNenshuPage = (man: number): PageSpec => {
     path,
     title: `年収${man}万円の手取りを家族構成別に比較（独身・夫婦・子あり・${YEAR}）｜${SITE_NAME}`,
     description: `年収${man}万円の手取りとふるさと納税上限を、独身・配偶者あり・子1人・子2人で比較（${YEAR}）。扶養控除による年間手取り差は最大${yen(diff)}円。`,
+    og: { kicker: `家族構成別の手取り（${YEAR}）`, title: `年収${man}万円 独身と子2人世帯の手取り差`, figureLabel: '年間の手取り差', figure: `+${yen(diff)}円`, note: '配偶者控除・扶養控除（高校生・大学生）あり' },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: {
@@ -3568,6 +4797,14 @@ const kakuteiPage = (): PageSpec => {
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
+        <Section title="あわせて読む">
+          <LinkList
+            items={[
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+              ...FUKUGYO_SHOTOKU_LIST.filter((m) => m >= 20 && m <= 100).map((m) => ({ href: kakuteiFukugyoPath(m), label: `副業 年${m}万円の税金と確定申告` })),
+            ]}
+          />
+        </Section>
         <AffiliateSection context="freelance" heading="確定申告・e-Tax対応サービス（PR）" />
       </article>
     ),
@@ -3644,7 +4881,10 @@ const idecoPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <AffiliateSection context="fp" heading="iDeCo・老後資金づくりに役立つサービス（PR）" />
+<Section title="職業別のiDeCo上限と節税額">
+          <LinkList items={IDECO_JOBS.map((j) => ({ href: idecoJobPath(j.slug), label: `${j.name}：上限 月${yen(j.limit)}円` }))} />
+        </Section>
+                <AffiliateSection context="fp" heading="iDeCo・老後資金づくりに役立つサービス（PR）" />
       </article>
     ),
   };
@@ -3792,13 +5032,13 @@ const viHomePage = (): PageSpec => {
     path: VI_HOME_PATH,
     lang: 'vi',
     alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR})｜Tedori Calculator｜${SITE_NAME}`,
+    title: `Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR_NUM})｜Tedori Calculator｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} Tính lương thực nhận Nhật Bản`, VI_HOME_PATH, desc), faqLd(faqs)],
     priority: 0.9,
     app: defaultInputs(25),
     top: (
-      <Intro title={`Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR})`}>
+      <Intro title={`Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR_NUM})`}>
         <p className="intro__lead">
           Tính nhanh lương thực nhận (手取り), thuế thu nhập, thuế thị dân và bảo hiểm xã hội (47 tỉnh thành) theo mức thuế mới nhất năm 2026.
         </p>
@@ -3860,13 +5100,13 @@ const ptHomePage = (): PageSpec => {
     path: PT_HOME_PATH,
     lang: 'pt',
     alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `Calculadora de Salário Líquido e Impostos no Japão (${YEAR})｜${SITE_NAME}`,
+    title: `Calculadora de Salário Líquido e Impostos no Japão (${YEAR_NUM})｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} Calculadora Salário Japão`, PT_HOME_PATH, desc), faqLd(faqs)],
     priority: 0.9,
     app: defaultInputs(30),
     top: (
-      <Intro title={`Calculadora de Salário Líquido e Impostos no Japão (${YEAR})`}>
+      <Intro title={`Calculadora de Salário Líquido e Impostos no Japão (${YEAR_NUM})`}>
         <p className="intro__lead">
           Calcule instantaneamente seu salário líquido, imposto de renda, imposto residencial e Shakai Hoken em Tóquio e todas as 47 províncias do Japão.
         </p>
@@ -4067,21 +5307,21 @@ const hikakuKaikeiPage = (): PageSpec => {
       blue65: '対応（スマホe-Tax可）',
       invoice: '対応',
       strength: '簿記知識がなくても質問形式で確定申告書を作成しやすい。',
-      url: AFF_URLS.freee,
+      offer: 'freee' as AffKey,
     },
     {
       name: 'マネーフォワード クラウド確定申告',
       blue65: '対応（e-Tax連携）',
       invoice: '対応',
       strength: '銀行・カード・決済サービスとの自動連携数が豊富。',
-      url: AFF_URLS.moneyForward,
+      offer: 'moneyForward' as AffKey,
     },
     {
       name: 'やよいの青色申告 オンライン',
       blue65: '対応（e-Tax連携）',
       invoice: '対応',
       strength: '初年度無料プランがあり、コストを抑えて青色申告を始められる。',
-      url: AFF_URLS.yayoi,
+      offer: 'yayoi' as AffKey,
     },
   ];
   const crumbs = [
@@ -4128,7 +5368,7 @@ const hikakuKaikeiPage = (): PageSpec => {
                     <td>{r.invoice}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -4149,32 +5389,7 @@ const hikakuKaikeiPage = (): PageSpec => {
 };
 
 const hikakuFurusatoPage = (): PageSpec => {
-  const rows = [
-    {
-      name: '楽天ふるさと納税',
-      onestop: 'オンライン対応自治体多数',
-      strength: '普段の楽天アカウントで寄附でき、返礼品の種類が非常に豊富。',
-      url: AFF_URLS.rakutenFurusato,
-    },
-    {
-      name: 'さとふる',
-      onestop: 'アプリでオンライン完結',
-      strength: '配送状況の確認やワンストップ特例申請のわかりやすさに定評。',
-      url: AFF_URLS.satofull,
-    },
-    {
-      name: 'ふるなび',
-      onestop: 'オンライン対応',
-      strength: '家電・旅行体験・飲食系など高単価の返礼品や独自ポイントが充実。',
-      url: AFF_URLS.furunavi,
-    },
-    {
-      name: 'ふるさとチョイス',
-      onestop: 'オンライン対応',
-      strength: '掲載自治体数・返礼品数が国内最大級。災害支援寄附にも対応。',
-      url: AFF_URLS.furusatoChoice,
-    },
-  ];
+  const rows = FURUSATO_PORTALS;
   const crumbs = [
     { name: SITE_NAME, path: '/' },
     { name: 'ふるさと納税上限計算', path: FURUSATO_PATH },
@@ -4217,7 +5432,7 @@ const hikakuFurusatoPage = (): PageSpec => {
                     <td>{r.onestop}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -4243,21 +5458,21 @@ const hikakuShokenPage = (): PageSpec => {
       ideco: '運営管理手数料 0円',
       nisa: '売買手数料 0円（対象条件）',
       strength: '口座数国内トップクラス。投資信託・米国株・iDeCoの商品ラインナップが豊富。',
-      url: AFF_URLS.sbiSec,
+      offer: 'sbiSec' as AffKey,
     },
     {
       name: '楽天証券',
       ideco: '運営管理手数料 0円',
       nisa: '売買手数料 0円（対象条件）',
       strength: '楽天カード・楽天キャッシュ積立や見やすい管理画面が人気。',
-      url: AFF_URLS.rakutenSec,
+      offer: 'rakutenSec' as AffKey,
     },
     {
       name: 'マネックス証券',
       ideco: '運営管理手数料 0円',
       nisa: '売買手数料 0円（対象条件）',
       strength: 'dカード積立や銘柄分析ツール・米国株の取扱いに強み。',
-      url: AFF_URLS.monexSec,
+      offer: 'monexSec' as AffKey,
     },
   ];
   const crumbs = [
@@ -4304,7 +5519,7 @@ const hikakuShokenPage = (): PageSpec => {
                     <td>{r.nisa}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -4389,21 +5604,21 @@ const hikakuTenshokuPage = (): PageSpec => {
       type: 'ハイクラススカウト型',
       target: '年収500万円以上・管理職・専門職',
       strength: '企業やヘッドハンターから直接スカウトが届き、自分の市場価値・適正年収を把握しやすい。',
-      url: AFF_URLS.bizreach,
+      offer: 'bizreach' as AffKey,
     },
     {
       name: 'リクルートダイレクトスカウト',
       type: 'ハイクラススカウト型',
       target: '年収600万〜2,000万円クラス',
       strength: 'リクルート運営の大型データベース。非公開の高年収求人やAIレコメンドが充実。',
-      url: AFF_URLS.recruitDirect,
+      offer: 'recruitDirect' as AffKey,
     },
     {
       name: 'doda（デューダ）',
       type: '総合転職エージェント',
       target: '20代〜40代の幅広い職種・年収帯',
       strength: '求人数が豊富で、エージェント相談とスカウトの両方を無料で併用できる。',
-      url: AFF_URLS.doda,
+      offer: 'doda' as AffKey,
     },
   ];
   const crumbs = [
@@ -4450,7 +5665,7 @@ const hikakuTenshokuPage = (): PageSpec => {
                     <td>{r.target}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -4476,21 +5691,21 @@ const hikakuHousingPage = (): PageSpec => {
       type: '一括比較・無料診断',
       merit: '複数銀行の金利と審査通過確率を一括提案',
       strength: '新規借入・借り換えの両方に対応。オンライン完結で最適な住宅ローンを絞り込める。',
-      url: AFF_URLS.housingLoan,
+      offer: 'housingLoan' as AffKey,
     },
     {
       name: 'SBI新生銀行 住宅ローン',
       type: 'ネット銀行',
       merit: '事務手数料定額型・低金利プラン',
       strength: '初期費用を抑えやすい定額手数料プランや安心パックなど選択肢が明確。',
-      url: AFF_URLS.sbiShinsei,
+      offer: 'sbiShinsei' as AffKey,
     },
     {
       name: 'auじぶん銀行 住宅ローン',
       type: 'ネット銀行',
       merit: '業界屈指の低水準変動金利・団信充実',
       strength: 'がん50%保障団信などが標準付帯し、通信セット割による金利引き下げにも対応。',
-      url: AFF_URLS.auJibun,
+      offer: 'auJibun' as AffKey,
     },
   ];
   const crumbs = [
@@ -4537,7 +5752,7 @@ const hikakuHousingPage = (): PageSpec => {
                     <td>{r.merit}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -4563,21 +5778,21 @@ const hikakuCryptoPage = (): PageSpec => {
       type: '損益計算ツール',
       support: '国内外130以上の取引所・DeFi対応',
       strength: '取引履歴をアップロードするだけで総平均法・移動平均法の確定申告用損益を自動算出。',
-      url: AFF_URLS.cryptoTax,
+      offer: 'cryptoTax' as AffKey,
     },
     {
       name: 'Gtax（ジータックス）',
       type: '損益計算ツール',
       support: '国内主要取引所・海外・NFT対応',
       strength: '税理士監修のシンプルな画面で、確定申告が初めての個人投資家でも操作しやすい。',
-      url: AFF_URLS.gtax,
+      offer: 'gtax' as AffKey,
     },
     {
       name: 'GMOコイン',
       type: '暗号資産取引所',
       support: '入出金・送金手数料無料（条件あり）',
       strength: '年間取引報告書が分かりやすく、現物・積立・ステーキングまで幅広く対応。',
-      url: AFF_URLS.cryptoExchange,
+      offer: 'cryptoExchange' as AffKey,
     },
   ];
   const crumbs = [
@@ -4624,7 +5839,7 @@ const hikakuCryptoPage = (): PageSpec => {
                     <td>{r.support}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a href={r.url} className="affiliate__cta" target="_blank" rel="sponsored noopener noreferrer">
+                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
                         <span>公式を見る</span>
                         <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
@@ -4693,6 +5908,8 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...PREFECTURES.map(prefecturePage),
   shinsotsuPage(),
   bonusPage(),
+  ...BONUS_AMOUNT_LIST.map(bonusAmountPage),
+  ...JIKYU_LIST.map(jikyuPage),
   kabePage(),
   fukugyoPage(),
   taishokukinPage(),
@@ -4701,7 +5918,11 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   cryptoTaxPage(),
   iryouhiPage(),
   kakuteiPage(),
+  kakuteiHubPage(),
+  ...FUKUGYO_SHOTOKU_LIST.map(kakuteiFukugyoPage),
+  ...FREELANCE_NENSHO_LIST.map(aoiroPage),
   idecoPage(),
+  ...IDECO_JOBS.map(idecoJobPage),
   tenshokuPage(),
   taxCardPayPage(),
   houjinkaPage(),
@@ -4709,6 +5930,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   futsuchoshuPage(),
   furusatoPage(),
+  ...NENSHU_LIST.map(furusatoNenshuPage),
   hikakuHubPage(),
   hikakuKaikeiPage(),
   hikakuFurusatoPage(),
