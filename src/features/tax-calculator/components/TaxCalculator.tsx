@@ -11,6 +11,7 @@ import { EmployerCost } from './EmployerCost';
 import { Basis } from './Basis';
 import { Curve } from './Curve';
 import { Actions } from './Actions';
+import { NextActionCard } from './NextActionCard';
 import { ExportPanel } from './ExportPanel';
 import { AppFooter } from './AppFooter';
 import { readInputsFromUrl, useSyncInputsToUrl } from '../hooks/useUrlState';
@@ -125,6 +126,7 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
             <>
               <PaySlip result={result} input={calc.input} period={period} onPeriodChange={setPeriod} />
               <Actions />
+              {embedded && <NextActionCard input={calc.input} result={result} furusatoLimit={furusatoLimit} />}
               <ExportPanel input={calc.input} result={result} />
               <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} />
               {!isFreelance && <EmployerCost result={result} period={period} />}

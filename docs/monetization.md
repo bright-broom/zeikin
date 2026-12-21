@@ -16,7 +16,14 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 | `/en/*`（英語・海外向け） | 海外送金（Wise） | Wise Partner Program (Partnerize) | £10〜£50 / 初回送金 | `VITE_AFF_WISE_URL` |
 | `/en/*`（英語・海外向け） | 日本の英語求人・移住 | 直接提携 / 各種グローバル ASP | 案件別 | `VITE_AFF_JAPAN_JOBS_URL` |
 
-## 2. 本番反映の手順（Cloudflare Pages）
+## 2. 収益化を最大化する4層構造
+
+1. **計算直下の動的「次の一手」カード（`NextActionCard`）**：計算結果に応じて「あなたのふるさと納税上限◯◯円」「iDeCo で年◯◯円節税目安」「年商◯◯万円は法人化検討ライン」をリアルタイム表示し、140ページ以上の計算結果直下から高確率で送客。
+2. **高CVR 比較ページ（3本）**：`/hikaku/kaikei/`（クラウド会計3社）・`/hikaku/furusato/`（ふるさと納税4社）・`/hikaku/shoken/`（iDeCo・新NISA証券3社）。
+3. **コンテキスト型 PR 枠（`AffiliateSection`）**：日本語・英語（`/en/*`）の各ページ下部に配置。
+4. **Google AdSense オプトイン**：Cloudflare Pages の環境変数 `VITE_ADSENSE_CLIENT`（例 `ca-pub-xxxxxxxxxxxxxxxx`）を設定すると全ページに自動挿入。未設定時は外部スクリプトゼロ。
+
+## 3. 本番反映の手順（Cloudflare Pages）
 
 1. 各 ASP にサイト（`https://zeikin-tedori.pages.dev` または独自ドメイン）を登録し、提携申請を行う。
 2. 発行されたアフィリエイト計測 URL を、Cloudflare Pages の **Settings → Environment variables** に上記キーで登録する。

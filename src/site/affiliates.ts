@@ -15,10 +15,32 @@ export interface AffiliateOffer {
   url: string;
 }
 
-const env = (key: string, fallback: string): string => {
+export const envAff = (key: string, fallback: string): string => {
   const v = (import.meta.env as Record<string, string | undefined>)[key];
   return v && v.trim() ? v.trim() : fallback;
 };
+
+const env = envAff;
+
+/** 比較表ページ・動的おすすめカードからも参照する個別 URL */
+export const AFF_URLS = {
+  rakutenFurusato: env('VITE_AFF_FURUSATO_URL', 'https://event.rakuten.co.jp/furusato/'),
+  satofull: env('VITE_AFF_SATOFULL_URL', 'https://www.satofull.jp/'),
+  furunavi: env('VITE_AFF_FURUNAVI_URL', 'https://furunavi.jp/'),
+  furusatoChoice: env('VITE_AFF_CHOICE_URL', 'https://www.furusato-tax.jp/'),
+  sbiSec: env('VITE_AFF_BROKER_URL', 'https://www.sbisec.co.jp/'),
+  rakutenSec: env('VITE_AFF_RAKUTEN_SEC_URL', 'https://www.rakuten-sec.co.jp/'),
+  monexSec: env('VITE_AFF_MONEX_SEC_URL', 'https://www.monex.co.jp/'),
+  bizreach: env('VITE_AFF_CAREER_URL', 'https://www.bizreach.jp/'),
+  freee: env('VITE_AFF_FREEE_URL', 'https://www.freee.co.jp/'),
+  moneyForward: env('VITE_AFF_MF_URL', 'https://biz.moneyforward.com/tax_return/'),
+  yayoi: env('VITE_AFF_YAYOI_URL', 'https://www.yayoi-kk.co.jp/'),
+  zeirishi: env('VITE_AFF_ZEIRISHI_URL', 'https://www.zeiri4.com/'),
+  inheritance: env('VITE_AFF_INHERITANCE_URL', 'https://www.zeiri4.com/'),
+  realEstate: env('VITE_AFF_REALESTATE_URL', 'https://www.home4u.jp/'),
+  wise: env('VITE_AFF_WISE_URL', 'https://wise.com/'),
+  japanJobs: env('VITE_AFF_JAPAN_JOBS_URL', 'https://www.tokyodev.com/'),
+} as const;
 
 export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
   salary: [
