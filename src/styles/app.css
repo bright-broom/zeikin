@@ -2370,6 +2370,98 @@ a.masthead__name {
   overflow: visible;
 }
 
+/* ───────── 言語切替 & 関連サービス（PR） ───────── */
+
+.masthead__lang-item {
+  margin-left: auto;
+}
+
+.affiliate__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.affiliate__pr {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.affiliate__grid {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .affiliate__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.affiliate__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.affiliate__tag {
+  align-self: flex-start;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.affiliate__title {
+  margin: 0;
+  font-size: var(--fs-s);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.affiliate__summary {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  flex: 1;
+}
+
+.affiliate__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: var(--control-h);
+  margin-top: 0.4rem;
+  padding: 0 var(--control-px);
+  border: 1px solid var(--ai);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ai);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.affiliate__cta:hover {
+  background: var(--ai);
+  color: #fff;
+}
+
 @media (min-width: 960px) {
   .site {
     padding: 2.5rem 2rem 4rem;
