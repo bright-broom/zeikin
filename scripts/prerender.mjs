@@ -75,6 +75,13 @@ const sitemap = [
 writeFileSync(join(dist, 'sitemap.xml'), sitemap);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 
+// Google AdSense 用の ads.txt（VITE_ADSENSE_CLIENT が設定されている場合に自動生成）
+const adsenseClient = (process.env.VITE_ADSENSE_CLIENT || '').trim();
+if (adsenseClient) {
+  const pubId = adsenseClient.replace(/^ca-/, '');
+  writeFileSync(join(dist, 'ads.txt'), `google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`);
+}
+
 // AI検索クローラー・LLM 向けのサイト概要ファイル（llms.txt）
 const llmsTxt = [
   '# ZEIKIN',
