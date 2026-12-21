@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildPages } from './content';
-import { calcGekkyu, calcSalary, FREELANCE_NENSHO_LIST, GEKKYU_LIST, gekkyuPath, neighbors, NENSHU_LIST, requiredSalaryFor, taxDetailPath, TAXES_PATH, TEDORI_LIST } from './pages';
+import { BONUS_PATH, calcGekkyu, calcSalary, FREELANCE_NENSHO_LIST, FUKUGYO_PATH, GEKKYU_LIST, gekkyuPath, KABE_PATH, neighbors, NENSHU_LIST, requiredSalaryFor, taxDetailPath, TAXES_PATH, TEDORI_LIST } from './pages';
 import { JAPAN_TAXES } from '@domain/taxes';
 import { formatYen } from '@utils';
 
@@ -21,7 +21,7 @@ describe('検索から来る人のためのページ', () => {
         TEDORI_LIST.length +
         FREELANCE_NENSHO_LIST.length +
         JAPAN_TAXES.length +
-        10,
+        13,
     );
     const taxesPage = pages.find((p) => p.path === TAXES_PATH);
     expect(taxesPage?.catalog).toBe(true);
@@ -29,6 +29,9 @@ describe('検索から来る人のためのページ', () => {
     expect(incomeTaxPage?.title).toContain('所得税');
     const consumptionTaxPage = pages.find((p) => p.path === taxDetailPath('shohizei'));
     expect(consumptionTaxPage?.tool).toBe('shohizei');
+    expect(pages.find((p) => p.path === BONUS_PATH)).toBeDefined();
+    expect(pages.find((p) => p.path === KABE_PATH)).toBeDefined();
+    expect(pages.find((p) => p.path === FUKUGYO_PATH)).toBeDefined();
     const home = pages.find((p) => p.path === '/')!;
     const homeBottomHtml = renderToStaticMarkup(<>{home.bottom}</>);
     expect(homeBottomHtml).toContain(TAXES_PATH);
