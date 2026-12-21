@@ -381,6 +381,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '不動産の売買移転登記は原則2%（軽減措置あり）、株式会社設立は資本金の0.7%（最低15万円）',
     scenes: ['家を買う', '不動産', '起業', '会社設立', '登記'],
     status: 'active',
+    calculatorPath: '/zeikin/toroku-menkyozei/',
   },
   {
     slug: 'inshizei',
@@ -491,6 +492,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '原則4%（住宅・土地は特例で3%、課税標準の軽減あり）',
     scenes: ['家を買う', 'マイホーム', '不動産', '新築'],
     status: 'active',
+    calculatorPath: '/zeikin/fudosan-shutokuzei/',
   },
   {
     slug: 'dofuken-tabakozei',

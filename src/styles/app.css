@@ -2565,6 +2565,34 @@ a.masthead__name {
   text-decoration: underline;
 }
 
+.tool-pr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem var(--panel-pad);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.tool-pr__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tool-pr__text {
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.tool-pr .affiliate__cta {
+  margin-top: 0;
+}
+
 @media (min-width: 960px) {
   .site {
     padding: 2.5rem 2rem 4rem;

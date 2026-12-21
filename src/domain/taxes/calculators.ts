@@ -11,7 +11,11 @@ export type TaxToolId =
   | 'jidoshazei-shubetsuwari'
   | 'koteishisanzei'
   | 'taishokukin'
-  | 'toushi';
+  | 'toushi'
+  | 'housing-loan'
+  | 'fudosan-shutokuzei'
+  | 'toroku-menkyozei'
+  | 'crypto';
 
 /* ───────── 1. 消費税 ───────── */
 
@@ -531,5 +535,149 @@ export const calculateInvestmentTax = (profit: number): InvestmentTaxResult => {
     taxableAccountNet: safeProfit - taxableAccountTax,
     nisaNet: safeProfit,
     nisaTaxSaved: taxableAccountTax,
+  };
+};
+
+/* ───────── 9. 住宅ローン控除（減税）13年間シミュレーター ───────── */
+
+export type HousingType = 'long-term' | 'zeh' | 'energy' | 'existing';
+
+export interface HousingLoanCreditResult {
+  loanAmount: number;
+  capAmount: number;
+  eligibleBalance: number;
+  years: number;
+  firstYearMaxCredit: number;
+  estimatedTotalCredit: number;
+}
+
+const HOUSING_CAP: Record<HousingType, { cap: number; years: number }> = {
+  'long-term': { cap: 45_000_000, years: 13 },
+  zeh: { cap: 35_000_000, years: 13 },
+  energy: { cap: 30_000_000, years: 13 },
+  existing: { cap: 20_000_000, years: 10 },
+};
+
+export const calculateHousingLoanCredit = (
+  loanAmount: number,
+  housingType: HousingType,
+  isChildRaising = false,
+): HousingLoanCreditResult => {
+  const safeLoan = Math.max(0, Math.floor(loanAmount));
+  const spec = HOUSING_CAP[housingType];
+  // 子育て世帯・若者夫婦世帯の上乗せ（長期優良5,000万 / ZEH 4,500万 / 省エネ4,000万）
+  const childBonus =
+    isChildRaising && housingType !== 'existing'
+      ? housingType === 'long-term'
+        ? 5_000_000
+        : 10_000_000
+      : 0;
+  const capAmount = spec.cap + childBonus;
+  const eligibleBalance = Math.min(safeLoan, capAmount);
+  const firstYearMaxCredit = Math.floor(eligibleBalance * 0.007);
+  // 35年元利均等返済を想定した残高逓減係数（約0.82）で控除期間合計を概算
+  let total = 0;
+  for (let y = 0; y < spec.years; y++) {
+    const remainingRatio = Math.max(0, 1 - y / 35);
+    const bal = Math.min(Math.floor(safeLoan * remainingRatio), capAmount);
+    total += Math.floor(bal * 0.007);
+  }
+  return {
+    loanAmount: safeLoan,
+    capAmount,
+    eligibleBalance,
+    years: spec.years,
+    firstYearMaxCredit,
+    estimatedTotalCredit: total,
+  };
+};
+
+/* ───────── 10. 不動産取得税 ───────── */
+
+export interface RealEstateAcquisitionTaxResult {
+  landTax: number;
+  buildingTax: number;
+  totalTax: number;
+}
+
+export const calculateRealEstateAcquisitionTax = (
+  landValue: number,
+  buildingValue: number,
+  isNewResidence = true,
+): RealEstateAcquisitionTaxResult => {
+  const safeLand = Math.max(0, Math.floor(landValue));
+  const safeBldg = Math.max(0, Math.floor(buildingValue));
+  // 宅地の課税標準1/2特例 × 3%、新築住宅は建物評価額から1,200万円控除 × 3%
+  const landBase = Math.floor(safeLand / 2);
+  const rawLandTax = Math.floor(landBase * 0.03);
+  const landTax = isNewResidence ? Math.max(0, rawLandTax - 45_000) : rawLandTax;
+  const bldgBase = isNewResidence ? Math.max(0, safeBldg - 12_000_000) : safeBldg;
+  const buildingTax = Math.floor(bldgBase * 0.03);
+  return { landTax, buildingTax, totalTax: landTax + buildingTax };
+};
+
+/* ───────── 11. 登録免許税（不動産登記） ───────── */
+
+export interface RegistrationTaxResult {
+  landTransferTax: number;
+  buildingPreserveTax: number;
+  mortgageTax: number;
+  totalTax: number;
+}
+
+export const calculateRegistrationTax = (
+  landValue: number,
+  buildingValue: number,
+  loanAmount: number,
+  useReduction = true,
+): RegistrationTaxResult => {
+  const safeLand = Math.max(0, Math.floor(landValue));
+  const safeBldg = Math.max(0, Math.floor(buildingValue));
+  const safeLoan = Math.max(0, Math.floor(loanAmount));
+  // 土地売買移転：軽減1.5%（本則2.0%）、新築保存：軽減0.15%（本則0.4%）、抵当権設定：軽減0.1%（本則0.4%）
+  const landTransferTax = Math.floor((safeLand * (useReduction ? 0.015 : 0.02)) / 100) * 100;
+  const buildingPreserveTax = Math.floor((safeBldg * (useReduction ? 0.0015 : 0.004)) / 100) * 100;
+  const mortgageTax = Math.floor((safeLoan * (useReduction ? 0.001 : 0.004)) / 100) * 100;
+  return {
+    landTransferTax,
+    buildingPreserveTax,
+    mortgageTax,
+    totalTax: landTransferTax + buildingPreserveTax + mortgageTax,
+  };
+};
+
+/* ───────── 12. 暗号資産（仮想通貨）の税金（総合課税・雑所得） ───────── */
+
+export interface CryptoTaxResult {
+  cryptoProfit: number;
+  additionalIncomeTax: number;
+  additionalResidentTax: number;
+  totalAdditionalTax: number;
+  netCryptoProfit: number;
+  effectiveRate: number;
+}
+
+const calcIncomeTaxQuick = (taxable: number): number => {
+  if (taxable <= 0) return 0;
+  const rounded = Math.floor(taxable / 1000) * 1000;
+  const [, rate, ded] = RETIREMENT_INCOME_BRACKETS.find(([limit]) => rounded <= limit)!;
+  return Math.floor(Math.max(0, rounded * rate - ded) * 1.021);
+};
+
+export const calculateCryptoTax = (baseTaxableIncome: number, cryptoProfit: number): CryptoTaxResult => {
+  const safeBase = Math.max(0, Math.floor(baseTaxableIncome));
+  const safeProfit = Math.max(0, Math.floor(cryptoProfit));
+  const taxBefore = calcIncomeTaxQuick(safeBase);
+  const taxAfter = calcIncomeTaxQuick(safeBase + safeProfit);
+  const additionalIncomeTax = Math.max(0, taxAfter - taxBefore);
+  const additionalResidentTax = Math.floor(safeProfit * 0.1);
+  const totalAdditionalTax = additionalIncomeTax + additionalResidentTax;
+  return {
+    cryptoProfit: safeProfit,
+    additionalIncomeTax,
+    additionalResidentTax,
+    totalAdditionalTax,
+    netCryptoProfit: Math.max(0, safeProfit - totalAdditionalTax),
+    effectiveRate: safeProfit > 0 ? Math.round((totalAdditionalTax / safeProfit) * 1000) / 10 : 0,
   };
 };
