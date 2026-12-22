@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { ArrowRight, ExternalLink, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowRight, ExternalLink, FileText, TrendingUp } from 'lucide-react';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import { prLink } from '../../../site/affiliates';
@@ -145,39 +145,23 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
       <div className="next-action__head">
         <h2 className="next-action__title" id="next-action-title">
           {isFreelance ? (
-            <Sparkles size={17} strokeWidth={1.75} aria-hidden="true" />
+            <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <TrendingUp size={17} strokeWidth={1.75} aria-hidden="true" />
+            <TrendingUp size={16} strokeWidth={1.75} aria-hidden="true" />
           )}
-          <span>この試算結果からできる節税・手取りアップ</span>
+          <span>この条件で確認しておきたい手続き・サービス</span>
         </h2>
         <span className="affiliate__pr">PR</span>
       </div>
       {totalPotential >= 10_000 && (
-        <p className="next-action__banner">
-          <span>今の条件で見込める年間節税・お得ポテンシャル：</span>
-          <strong className="num">最大 約{yen(totalPotential)}円 / 年</strong>
-          <a href="/hikaku/fp/" className="next-action__banner-link">
-            無料FPにまとめて相談
-          </a>
-        </p>
-      )}
-      {totalPotential >= 10_000 && (
-        <p className="next-action__potential">
-          今の条件で見込める年間節税・お得ポテンシャル：
-          <strong className="num">最大 約{yen(totalPotential)}円 / 年</strong>
-          <a href="/hikaku/fp/" className="next-action__fp-link">無料FP相談で最適化</a>
-        </p>
-      )}
-      {totalPotential >= 10_000 && (
-        <div className="next-action__banner">
-          <span>いまの条件で見込める年間節税・お得目安</span>
-          <strong className="num">最大 約 {yen(totalPotential)}円 / 年</strong>
+        <p className="next-action__summary">
+          <span>試算条件での年間節税目安：</span>
+          <strong className="num">約{yen(totalPotential)}円 / 年</strong>
           <a href="/hikaku/fp/" className="next-action__fp-link">
-            <span>FPに無料で節税相談</span>
+            <span>FPに無料相談</span>
             <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
           </a>
-        </div>
+        </p>
       )}
       <ul className="next-action__list">
         {items.map((item) => (
