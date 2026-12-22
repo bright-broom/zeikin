@@ -11,6 +11,7 @@
     "security:audit": "npm audit",
     "security:fix": "npm audit fix",
     "test": "vitest run",
+    "seo:indexnow": "node scripts/submit-indexnow.mjs",
     "build:spa": "tsc -b && vite build",
     "build:app": "tsc -b && vite build --outDir dist-app && npm run cap -- sync ios",
     "ios:open": "npm run cap -- open ios",

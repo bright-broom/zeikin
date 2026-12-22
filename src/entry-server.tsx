@@ -6,7 +6,7 @@ import { MultiTaxCalculator } from '@features/tax-calculators';
 import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
-import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, CF_ANALYTICS_TOKEN, GA4_ID, SITE_NAME, SITE_URL } from './site/config';
+import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
 import type { PageData } from './pageData';
 
 /*
@@ -118,6 +118,8 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       `<meta name="twitter:description" content="${escapeAttr(page.description)}" />`,
       `<meta name="twitter:image" content="${SITE_URL}${ogImage}" />`,
       ...(APP_STORE_ID ? [`<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />`] : []),
+      ...(GSC_VERIFICATION ? [`<meta name="google-site-verification" content="${escapeAttr(GSC_VERIFICATION)}" />`] : []),
+      ...(BING_VERIFICATION ? [`<meta name="msvalidate.01" content="${escapeAttr(BING_VERIFICATION)}" />`] : []),
       ...(ADSENSE_CLIENT
         ? [
             `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeAttr(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`,
