@@ -5986,6 +5986,7 @@ export const SiteHeader = ({
         { href: SHINDAN_PATH, label: '30秒節税診断', active: currentPath === SHINDAN_PATH, Icon: Sparkles },
         { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
         { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
+        { href: HIKAKU_HUB_PATH, label: 'サービス比較', active: currentPath.startsWith(HIKAKU_HUB_PATH), Icon: Scale },
       ];
 
   const switchHref = alternateHref ?? (isEn ? '/' : EN_HOME_PATH);
@@ -6053,67 +6054,60 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
 
   return (
     <footer className="site-footer">
-      <nav aria-label="サイトの案内">
-        <ul>
-          <li>
-            <a href="/">手取り計算</a>
-          </li>
-          <li>
-            <a href={SHINDAN_PATH}>30秒節税診断</a>
-          </li>
-          <li>
-            <a href={TAXES_PATH}>日本の税金一覧</a>
-          </li>
-          <li>
-            <a href={HUB_PATH}>手取り早見表</a>
-          </li>
-          <li>
-            <a href={BONUS_PATH}>ボーナス計算</a>
-          </li>
-          <li>
-            <a href={KABE_PATH}>年収の壁</a>
-          </li>
-          <li>
-            <a href={FUKUGYO_PATH}>副業の税金</a>
-          </li>
-          <li>
-            <a href={FREELANCE_PATH}>フリーランス計算</a>
-          </li>
-          <li>
-            <a href={FURUSATO_PATH}>ふるさと納税上限</a>
-          </li>
-          <li>
-            <a href={HIKAKU_KAIKEI_PATH}>会計ソフト比較</a>
-          </li>
-          <li>
-            <a href={HIKAKU_FURUSATO_PATH}>ふるさと納税比較</a>
-          </li>
-          <li>
-            <a href={HIKAKU_SHOKEN_PATH}>NISA・iDeCo比較</a>
-          </li>
-          <li><a href={HIKAKU_HUB_PATH}>サービス比較まとめ</a></li>
-          <li><a href={EN_HOME_PATH}>English</a></li>
-          <li><a href={ZH_HOME_PATH}>中文</a></li>
-          <li><a href={KO_HOME_PATH}>한국어</a></li>
-          <li><a href={VI_HOME_PATH}>Tiếng Việt</a></li>
-          <li><a href={PT_HOME_PATH}>Português</a></li>
-          <li>
-            <a href={METHOD_PATH}>計算の方法と出典</a>
-          </li>
-          <li>
-            <a href={PRIVACY_PATH}>プライバシー</a>
-          </li>
-          <li>
-            <a href={SUPPORT_PATH}>サポート</a>
-          </li>
-          {APP_STORE_URL && (
-            <li>
-              <a href={APP_STORE_URL}>iPhone アプリ</a>
-            </li>
-          )}
-        </ul>
+      <nav className="site-footer__grid" aria-label="サイトの案内">
+        <div className="site-footer__col">
+          <h2 className="site-footer__heading">手取り・働き方</h2>
+          <ul>
+            <li><a href="/">給与・手取り計算</a></li>
+            <li><a href={HUB_PATH}>月給・年収 手取り早見表</a></li>
+            <li><a href={BONUS_PATH}>ボーナス（賞与）計算</a></li>
+            <li><a href={KABE_PATH}>年収の壁（106万・130万・178万）</a></li>
+            <li><a href={FUKUGYO_PATH}>副業の税金・20万円ルール</a></li>
+            <li><a href={FREELANCE_PATH}>フリーランス・個人事業主</a></li>
+            <li><a href={HOUJINKA_PATH}>法人化シミュレーション</a></li>
+          </ul>
+        </div>
+        <div className="site-footer__col">
+          <h2 className="site-footer__heading">税金一覧・シミュレーター</h2>
+          <ul>
+            <li><a href={TAXES_PATH}>日本のすべての税金一覧（52種）</a></li>
+            <li><a href={FURUSATO_PATH}>ふるさと納税 控除上限額</a></li>
+            <li><a href={IDECO_PATH}>iDeCo 累計節税シミュレーター</a></li>
+            <li><a href={HOUSING_LOAN_PATH}>住宅ローン控除 13年間計算</a></li>
+            <li><a href={CRYPTO_TAX_PATH}>仮想通貨（暗号資産）税金</a></li>
+            <li><a href={IRYOUHI_PATH}>医療費控除 還付金計算</a></li>
+            <li><a href={KAKUTEI_PATH}>確定申告 30秒判定</a></li>
+          </ul>
+        </div>
+        <div className="site-footer__col">
+          <h2 className="site-footer__heading">診断・サービス比較（PR）</h2>
+          <ul>
+            <li><a href={SHINDAN_PATH}>30秒パーソナライズ節税診断</a></li>
+            <li><a href={HIKAKU_HUB_PATH}>サービス比較まとめ</a></li>
+            <li><a href={HIKAKU_KAIKEI_PATH}>クラウド会計ソフト比較</a></li>
+            <li><a href={HIKAKU_FURUSATO_PATH}>ふるさと納税サイト比較</a></li>
+            <li><a href={HIKAKU_SHOKEN_PATH}>iDeCo・新NISA証券比較</a></li>
+            <li><a href={HIKAKU_TENSHOKU_PATH}>転職・年収査定比較</a></li>
+            <li><a href={HIKAKU_HOUSING_PATH}>住宅ローン3社比較</a></li>
+            <li><a href={HIKAKU_CRYPTO_PATH}>仮想通貨損益ツール比較</a></li>
+          </ul>
+        </div>
+        <div className="site-footer__col">
+          <h2 className="site-footer__heading">サイト情報・多言語</h2>
+          <ul>
+            <li><a href={METHOD_PATH}>計算の方法と出典</a></li>
+            <li><a href={PRIVACY_PATH}>プライバシー</a></li>
+            <li><a href={SUPPORT_PATH}>サポート・お問い合わせ</a></li>
+            {APP_STORE_URL && <li><a href={APP_STORE_URL}>iPhone アプリ</a></li>}
+            <li><a href={EN_HOME_PATH}>English</a></li>
+            <li><a href={ZH_HOME_PATH}>中文</a></li>
+            <li><a href={KO_HOME_PATH}>한국어</a></li>
+            <li><a href={VI_HOME_PATH}>Tiếng Việt</a></li>
+            <li><a href={PT_HOME_PATH}>Português</a></li>
+          </ul>
+        </div>
       </nav>
-      <p>
+      <p className="site-footer__note">
         {SITE_NAME}の計算は目安です。実際の金額は勤務先の健康保険・扶養・各種控除によって変わります。一部ページには広告（PR）リンクを含みます。
       </p>
     </footer>
