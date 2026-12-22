@@ -48,6 +48,7 @@ import {
 } from '@domain/taxes';
 import type { EngineBand, TaxItem, TaxToolId } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
+import { ZeikinMascot } from '../components/ZeikinMascot';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
@@ -312,8 +313,11 @@ const Breadcrumb = ({ items }: { items: { name: string; path?: string }[] }) => 
 
 const Intro = ({ title, children }: { title: string; children?: ReactNode }) => (
   <div className="intro">
-    <h1 className="intro__title">{title}</h1>
-    {children}
+    <div className="intro__body">
+      <h1 className="intro__title">{title}</h1>
+      {children}
+    </div>
+    <ZeikinMascot variant="full" size={96} className="intro__mascot" />
   </div>
 );
 
@@ -5994,8 +5998,9 @@ export const SiteHeader = ({
   return (
     <header className="masthead">
       <div className="masthead__top">
-        <a className="masthead__name" href={isEn ? EN_HOME_PATH : '/'}>
-          {SITE_NAME}
+        <a className="masthead__brand" href={isEn ? EN_HOME_PATH : '/'}>
+          <ZeikinMascot variant="icon" size={34} className="masthead__mascot" />
+          <span className="masthead__name">{SITE_NAME}</span>
         </a>
         <p className="masthead__lead">
           {isEn ? 'Japan Salary Calculator & Complete Tax Directory' : '手取り計算と日本の全税金一覧'}
@@ -6107,9 +6112,12 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
           </ul>
         </div>
       </nav>
-      <p className="site-footer__note">
-        {SITE_NAME}の計算は目安です。実際の金額は勤務先の健康保険・扶養・各種控除によって変わります。一部ページには広告（PR）リンクを含みます。
-      </p>
+      <div className="site-footer__note">
+        <ZeikinMascot variant="icon" size={26} className="site-footer__mascot" />
+        <p>
+          {SITE_NAME}の計算は目安です。実際の金額は勤務先の健康保険・扶養・各種控除によって変わります。一部ページには広告（PR）リンクを含みます。
+        </p>
+      </div>
     </footer>
   );
 };

@@ -62,6 +62,8 @@
 | 2026-12-22 | PR #52 (`5b5e47a`) | IndexNow 公開鍵＆送信スクリプト追加、GSC/Bing 確認タグ対応、Cloudflare Web Analytics 本番有効化 |
 | 2026-12-22 | Cloudflare & ブラウザ設定 | 独自ドメイン `zeikin.brightbroom.dpdns.org` & `brightbroom.dpdns.org` を Pages へ紐付け、Google Search Console（385 URL 成功）・Bing Webmaster Tools（385 URL 成功）・IndexNow（HTTP 200）・GA4（`G-5CE5K7H8QZ`）・AdSense 審査申請（`ca-pub-4004123073679272`）完了 |
 | 2026-12-22 | PR #54 (`0ea08b1`) | `public/_redirects` 追加（旧 `zeikin-tedori.pages.dev` → `zeikin.brightbroom.dpdns.org` 301 正規化） |
+| 2026-12-22 | PR #55 (`cf98bf5`) | `AGENTS.md`・`CLAUDE.md`・`docs/handoff.md` 追加（全AIエージェント共通引き継ぎ基盤） |
+| 2026-12-22 | マスコット追加 | Datadog風フラット線画の公式マスコット「番頭たぬき」（徳利＋通い帳・小判）を作成し、`favicon.svg`・ヘッダー・導入部・フッターへ展開 |
 
 ---
 
