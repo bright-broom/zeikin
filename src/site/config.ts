@@ -27,4 +27,10 @@ export const GA4_ID: string = import.meta.env.VITE_GA4_ID || '';
 /** Google AdSense のディスプレイ広告スロット ID（任意）。未設定時は枠を出さない */
 export const ADSENSE_SLOT: string = import.meta.env.VITE_ADSENSE_SLOT || '';
 
+/** Google Search Console 所有権確認メタタグの値（任意） */
+export const GSC_VERIFICATION: string = import.meta.env.VITE_GSC_VERIFICATION || '';
+
+/** Bing Webmaster Tools 所有権確認メタタグの値（任意） */
+export const BING_VERIFICATION: string = import.meta.env.VITE_BING_VERIFICATION || '';
+
 export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;
