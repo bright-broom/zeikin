@@ -1,0 +1,77 @@
+# ZEIKIN 引き継ぎ・作業履歴（AIエージェント共通）
+
+> このファイルは Claude Code・Codex・Antigravity など、どの AI エージェントがこのリポジトリを引き継いでも同じ文脈・ルール・最新状況で作業を継続するための単一ソース（Single Source of Truth）です。
+> **大きな変更・デプロイ・外部設定を行ったら、必ずこのファイルの「現在のステータス」と「作業履歴」を更新してからマージしてください。**
+
+---
+
+## 1. プロジェクト概要・現在の規模（2026-12-22 時点）
+
+- **リポジトリ**: `bright-broom/zeikin`（`main` ブランチ最新: `0ea08b1` / PR #54）
+- **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
+- **ページ数**: **全 385 ページ**（OGP 画像 362 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
+- **テスト**: 15 テストファイル / 141 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
+
+---
+
+## 2. 本番インフラ・SEO・計測・収益化ステータス
+
+| 項目 | 状態 | 詳細 |
+| --- | --- | --- |
+| **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/`（Cloudflare Pages `zeikin-tedori` に CNAME 紐付け・HTTPS 有効） |
+| **ルートドメイン** | 稼働中 | `https://brightbroom.dpdns.org/`（AdSense 審査用に Cloudflare Pages へ CNAME 紐付け・HTTP 200 配信） |
+| **旧 URL 正規化** | 稼働中 | `https://zeikin-tedori.pages.dev/*` → `https://zeikin.brightbroom.dpdns.org/:splat`（`public/_redirects` で 301 リダイレクト） |
+| **Cloudflare Pages 本番環境変数** | 設定済み（4種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`（PR 用 `VITE_AFF_*` は未設定・デフォルト遷移） |
+| **Google Search Console** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出）** |
+| **Bing Webmaster Tools** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出・エラー 0）** |
+| **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
+| **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `src/site/tracking.ts` 連携） |
+| **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
+| **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
+
+### AdSense 審査通過までの厳守事項（重要）
+- `VITE_ADSENSE_CLIENT`（AdSense タグと `ads.txt` 自動生成）を消さない・壊さない。
+- `https://brightbroom.dpdns.org/` をリダイレクトや 404/500 にしない（HTTP 200 で本体を返し続ける）。
+- 過剰な広告枠・ポップアップ・煽り表現を追加しない（UI/UX 改善・ツール/解説追加・自然な PR リンク差し替えは OK）。
+- 審査通過（`準備完了`）後、AdSense 管理画面の「サイト → `brightbroom.dpdns.org`」からサブドメイン `zeikin.brightbroom.dpdns.org` を追加し、必要に応じて `VITE_ADSENSE_SLOT` を設定する。
+
+---
+
+## 3. 主要機能・コンテンツ構成（385 ページ）
+
+- **給与・フリーランス手取り計算機**: 月給54・年収27・手取り逆算33・47都道府県別・家族構成別10・時給別15・ボーナス別18・副業/確定申告/青色申告21・ふるさと納税年収別28・法人化・新卒・年収の壁
+- **日本のすべての税金一覧**: `/zeikin/`（全52法定税目の絞り込み検索）＋ 個別 52 税目詳細ページ `/zeikin/{slug}/`
+- **17 種の個別税金シミュレーター**: 消費税・贈与税・相続税・印紙税・自動車税・固定資産税・退職金・株/新NISA・住宅ローン控除・不動産取得税・登録免許税・仮想通貨・医療費控除・確定申告30秒判定・iDeCo累計節税（職業別5ページ含む）・転職手取りアップ・税金クレカ納付損益
+- **条件別節税診断**: `/shindan/`（働き方・年収帯・目的の3問で優先項目とPR・計算機へ誘導）
+- **高 CVR サービス比較ページ（8本＋ハブ）**: `/hikaku/`・`kaikei`・`furusato`・`shoken`・`card`・`fp`・`tenshoku`・`housing-loan`・`crypto`
+- **多言語対応（6言語 `hreflang`）**: 日本語・英語（`/en/`）・中国語（`/zh/`）・韓国語（`/ko/`）・ベトナム語（`/vi/`）・ポルトガル語（`/pt/`）
+
+---
+
+## 4. 直近の作業履歴
+
+| 日付 | PR / Commit | 内容 |
+| --- | --- | --- |
+| 2026-12-20 | PR #37〜#39 | 日本の全52法定税目一覧＆個別ページ、React Aria + Lucide 全面移行、各種税金計算機追加 |
+| 2026-12-21 | PR #40〜#46 | SEO基盤強化、多言語6言語展開、47都道府県・家族別・17計算機・比較ページ・`NextActionCard`・`privacy.md`/`support.md` 整備 |
+| 2026-12-21 | PR #47 (`2089555`) | 条件別節税診断（`/shindan/`）、比較ページ3本追加（転職・住宅ローン・仮想通貨）、GA4 & AdSense明示スロット対応 |
+| 2026-12-21 | PR #48 (`d7723e2`) | 動的OGP画像生成（362枚）、ふるさと納税年収別・時給別・ボーナス別・iDeCo職業別・確定申告金額別ページ拡充（計385ページ）、PRクリック計測（`tracking.ts`） |
+| 2026-12-22 | PR #49 (`a374a97`) | 全ページのレイアウト・ヘッダー・表・4カラムフッター刷新 |
+| 2026-12-22 | PR #50 (`ae87567`) | AIっぽさ排除（過剰カード・左太線・Qバッジ・`Sparkles`アイコン・重複バナー・煽り文言撤廃＋`design-lint.test.ts` に `Sparkles` 禁止追加） |
+| 2026-12-22 | PR #51 (`7b411da`) | スマホ表示の全面最適化（1列目固定テーブル・タップ領域・iOS Safari自動ズーム防止・横スクロールスナップ・下部ドック整理） |
+| 2026-12-22 | PR #52 (`5b5e47a`) | IndexNow 公開鍵＆送信スクリプト追加、GSC/Bing 確認タグ対応、Cloudflare Web Analytics 本番有効化 |
+| 2026-12-22 | Cloudflare & ブラウザ設定 | 独自ドメイン `zeikin.brightbroom.dpdns.org` & `brightbroom.dpdns.org` を Pages へ紐付け、Google Search Console（385 URL 成功）・Bing Webmaster Tools（385 URL 成功）・IndexNow（HTTP 200）・GA4（`G-5CE5K7H8QZ`）・AdSense 審査申請（`ca-pub-4004123073679272`）完了 |
+| 2026-12-22 | PR #54 (`0ea08b1`) | `public/_redirects` 追加（旧 `zeikin-tedori.pages.dev` → `zeikin.brightbroom.dpdns.org` 301 正規化） |
+
+---
+
+## 5. 次に進めるべき優先タスク（バックログ）
+
+1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
+   - A8.net / アクセストレード / バリューコマース / 楽天アフィリエイト / Wise 等で発行した URL を Cloudflare Pages 本番環境変数（`VITE_AFF_*`）へ登録して再デプロイ。
+2. **AdSense 審査通過後の対応**
+   - `brightbroom.dpdns.org` が `準備完了` になったら、管理画面で `zeikin.brightbroom.dpdns.org` をサブドメイン追加し、必要に応じてディスプレイ広告ユニットを作成して `VITE_ADSENSE_SLOT` に設定。
+3. **検索流入・CVR データ分析と改善サイクル**
+   - 1〜2週間後に Google Search Console・Bing Webmaster Tools・GA4・Cloudflare Web Analytics の実データを確認し、表示回数が伸びているクエリのタイトル/ディスクリプション改善・新規ロングテールページ追加・PR 導線の AB 改善を実施。
+4. **継続的な UI/UX・コンテンツ強化**
+   - 計算機の使いやすさ改善、需要の高い追加シミュレーター・解説記事の拡充（`docs/design.md` と `src/design-lint.test.ts` の基準を厳守）。
