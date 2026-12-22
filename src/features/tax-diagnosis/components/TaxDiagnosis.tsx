@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { ArrowRight, Briefcase, Coins, ExternalLink, Home, Laptop, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowRight, Briefcase, Coins, ExternalLink, FileText, Home, Laptop, ShieldCheck, SlidersHorizontal, TrendingUp } from 'lucide-react';
 import { prLink } from '../../../site/affiliates';
 import type { AffKey } from '../../../site/affiliates';
 
@@ -177,7 +177,7 @@ export const TaxDiagnosis = () => {
             onSelectionChange={(k) => { const v = [...k][0]; if (v) setWork(String(v) as WorkType); }}
           >
             <ToggleButton id="employee" className="catalog__pill"><Briefcase size={14} strokeWidth={1.75} aria-hidden="true" /><span>会社員</span></ToggleButton>
-            <ToggleButton id="sidejob" className="catalog__pill"><Sparkles size={14} strokeWidth={1.75} aria-hidden="true" /><span>会社員＋副業</span></ToggleButton>
+            <ToggleButton id="sidejob" className="catalog__pill"><FileText size={14} strokeWidth={1.75} aria-hidden="true" /><span>会社員＋副業</span></ToggleButton>
             <ToggleButton id="freelance" className="catalog__pill"><Laptop size={14} strokeWidth={1.75} aria-hidden="true" /><span>フリーランス</span></ToggleButton>
             <ToggleButton id="executive" className="catalog__pill"><ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" /><span>法人役員・経営者</span></ToggleButton>
           </ToggleButtonGroup>
@@ -220,8 +220,8 @@ export const TaxDiagnosis = () => {
       <section className="diagnosis__result" aria-live="polite" aria-label="診断結果">
         <div className="next-action__head">
           <h2 className="next-action__title">
-            <Sparkles size={17} strokeWidth={1.75} aria-hidden="true" />
-            <span>あなたにおすすめの優先アクション TOP3</span>
+            <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>この条件で優先度の高い項目</span>
           </h2>
           <span className="affiliate__pr">PR</span>
         </div>
@@ -229,10 +229,10 @@ export const TaxDiagnosis = () => {
           {recs.map((rec) => (
             <li key={rec.title} className="diagnosis__card">
               <div className="next-action__meta">
-                <span className="diagnosis__rank">優先 {rec.priority}</span>
+                <span className="diagnosis__rank num">0{rec.priority}</span>
                 <span className="affiliate__tag">{rec.tag}</span>
-                <strong className="next-action__metric">{rec.impact}</strong>
               </div>
+              <strong className="next-action__metric">{rec.impact}</strong>
               <h3 className="diagnosis__card-title">{rec.title}</h3>
               <p className="diagnosis__reason">{rec.reason}</p>
               <div className="diagnosis__cta-row">

@@ -19,7 +19,7 @@ import {
   MapPin,
   Scale,
   ShoppingBag,
-  Sparkles,
+  SlidersHorizontal,
   Table2,
   TrendingUp,
   Wallet,
@@ -167,7 +167,7 @@ export interface PageSpec {
   catalog?: boolean;
   /** 個別の税金計算機を置くページ */
   tool?: TaxToolId;
-  /** 30秒パーソナライズ節税診断を置くページ */
+  /** 条件別の節税診断を置くページ */
   diagnosis?: boolean;
   /** サイトマップでの重み */
   priority: number;
@@ -2862,7 +2862,7 @@ const homePage = (): PageSpec => {
         <Section title="働き方・状況別の計算ページ">
           <LinkList
             items={[
-              { href: SHINDAN_PATH, label: '30秒パーソナライズ節税・手取り診断' },
+              { href: SHINDAN_PATH, label: '節税・手取りの条件診断' },
               { href: BONUS_PATH, label: 'ボーナス（賞与）の手取り計算と早見表' },
               { href: KABE_PATH, label: '年収の壁（106万・130万・178万）の比較' },
               { href: FUKUGYO_PATH, label: '副業の税金（20万円ルール・住民税普通徴収）' },
@@ -4837,7 +4837,7 @@ const hikakuHubPage = (): PageSpec => {
         <Section title="比較ガイド一覧">
           <LinkList
             items={[
-              { href: SHINDAN_PATH, label: '30秒パーソナライズ節税・手取り診断' },
+              { href: SHINDAN_PATH, label: '節税・手取りの条件診断' },
               { href: HIKAKU_KAIKEI_PATH, label: 'クラウド会計ソフト3社比較（青色65万円控除）' },
               { href: HIKAKU_FURUSATO_PATH, label: 'ふるさと納税サイト4社比較' },
               { href: HIKAKU_SHOKEN_PATH, label: 'iDeCo・新NISAおすすめネット証券3社比較' },
@@ -5538,30 +5538,30 @@ const hikakuShokenPage = (): PageSpec => {
   };
 };
 
-/* ───────── 30秒パーソナライズ節税診断 & 追加比較ページ ───────── */
+/* ───────── 条件別の節税診断 & 追加比較ページ ───────── */
 
 const shindanPage = (): PageSpec => {
   const crumbs = [
     { name: SITE_NAME, path: '/' },
-    { name: '30秒節税・手取り診断', path: SHINDAN_PATH },
+    { name: '節税・手取りの条件診断', path: SHINDAN_PATH },
   ];
   const faqs: Faq[] = [
     {
       q: 'この診断で個人情報の入力や登録は必要ですか',
-      a: '不要です。働き方・年収帯・気になるテーマの3問を選ぶだけで、ブラウザ上で即時に優先度の高い節税・手取りアップ施策TOP3を表示します。',
+      a: '不要です。働き方・年収帯・気になる項目の3点を選ぶだけで、ブラウザ上で優先度の高い手続きと節税の目安を表示します。',
     },
     {
       q: '診断後に具体的な金額をシミュレーションできますか',
-      a: 'はい。各アクションに紐づく詳細シミュレーター（手取り計算・ふるさと納税上限・iDeCo・法人化・住宅ローン控除など）や比較ガイドへそのまま移動できます。',
+      a: 'はい。各項目に紐づく詳細シミュレーター（手取り計算・ふるさと納税上限・iDeCo・法人化・住宅ローン控除など）や比較表へそのまま移動できます。',
     },
   ];
   return {
     path: SHINDAN_PATH,
-    title: `30秒パーソナライズ節税・手取りアップ診断（${YEAR}）｜あなたに最適な対策TOP3｜${SITE_NAME}`,
-    description: `働き方（会社員・副業・フリーランス・法人役員）・年収帯・目的の3問に答えるだけで、いま最優先で取り組むべき節税・手取りアップ施策TOP3を即診断（${YEAR}）。`,
+    title: `節税・手取りの条件診断（${YEAR}）｜働き方・年収別の優先手続き｜${SITE_NAME}`,
+    description: `働き方（会社員・副業・フリーランス・法人役員）・年収帯・目的の3点を選ぶだけで、優先度の高い節税手続きと関連シミュレーターを整理（${YEAR}）。`,
     jsonLd: [
       breadcrumbLd(crumbs),
-      toolAppLd('ZEIKIN 30秒節税・手取り診断', SHINDAN_PATH, '働き方・年収帯・目的に合わせて優先すべき節税・手取りアップ施策TOP3を提案します。'),
+      toolAppLd('ZEIKIN 節税・手取りの条件診断', SHINDAN_PATH, '働き方・年収帯・目的に合わせて優先すべき節税手続きと計算ツールを案内します。'),
       faqLd(faqs),
     ],
     priority: 0.9,
@@ -5569,9 +5569,9 @@ const shindanPage = (): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`30秒パーソナライズ節税・手取り診断（${YEAR}）`}>
+        <Intro title={`節税・手取りの条件診断（${YEAR}）`}>
           <p className="intro__lead">
-            働き方・年収帯・気になるテーマの3つを選ぶだけで、税金と手取りのインパクトが大きい優先アクションTOP3を表示します。
+            働き方・年収帯・気になる項目の3つを選ぶと、税金と手取りへの影響が大きい手続きを優先順に整理します。
           </p>
         </Intro>
       </>
@@ -5983,7 +5983,7 @@ export const SiteHeader = ({
       ]
     : [
         { href: '/', label: '手取り計算', active: currentPath === '/', Icon: Calculator },
-        { href: SHINDAN_PATH, label: '30秒節税診断', active: currentPath === SHINDAN_PATH, Icon: Sparkles },
+        { href: SHINDAN_PATH, label: '条件別節税診断', active: currentPath === SHINDAN_PATH, Icon: SlidersHorizontal },
         { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
         { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
         { href: HIKAKU_HUB_PATH, label: 'サービス比較', active: currentPath.startsWith(HIKAKU_HUB_PATH), Icon: Scale },
@@ -6082,7 +6082,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
         <div className="site-footer__col">
           <h2 className="site-footer__heading">診断・サービス比較（PR）</h2>
           <ul>
-            <li><a href={SHINDAN_PATH}>30秒パーソナライズ節税診断</a></li>
+            <li><a href={SHINDAN_PATH}>節税・手取りの条件診断</a></li>
             <li><a href={HIKAKU_HUB_PATH}>サービス比較まとめ</a></li>
             <li><a href={HIKAKU_KAIKEI_PATH}>クラウド会計ソフト比較</a></li>
             <li><a href={HIKAKU_FURUSATO_PATH}>ふるさと納税サイト比較</a></li>
