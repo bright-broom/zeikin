@@ -6,19 +6,21 @@
  */
 
 :root {
-  /* 机・紙・罫線・墨と、内訳の 3 色（手取り＝藍、税＝朱、社会保険＝黄土）、会社負担＝青竹 */
-  --desk: #e6ecf1;
-  --paper: #ffffff;
-  --rule: #b9c5cf;
-  --rule-faint: #dfe6ec;
-  --ink: #17202b;
-  --ink-soft: #4d5a68;
-  --ink-faint: #66727f;
-  --ai: #1f3f73;
-  --ai-tint: #e8eef7;
-  --shu: #c2412d;
-  --ocher: #a87818;
-  --aotake: #2f6f62;
+  /* 生成りの机・帳票用紙・トープ罫線・墨と、3色アクセント（手取り＝常盤ティール、税/行動＝柿朱、社会保険＝山吹）、会社負担＝深藍 */
+  --desk: #f4efe6;
+  --paper: #fffdf9;
+  --rule: #d5ccbe;
+  --rule-faint: #e8e1d5;
+  --ink: #1c1b18;
+  --ink-soft: #57534a;
+  --ink-faint: #787266;
+  --ai: #185a50;
+  --ai-tint: #e4f0ed;
+  --shu: #c84b31;
+  --shu-tint: #fbece8;
+  --ocher: #c4881c;
+  --ocher-tint: #fbf3e0;
+  --aotake: #2b4c7e;
 
   --font-text: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
   --font-num: 'BIZ UDPGothic', 'Hiragino Sans', system-ui, sans-serif;
@@ -1438,7 +1440,7 @@ a {
   gap: 1rem;
   padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--ink);
-  background: var(--ink);
+  background: var(--ai);
   color: #fff;
 }
 
@@ -2617,9 +2619,10 @@ a.masthead__name {
 .affiliate__tag {
   align-self: flex-start;
   padding: 0.05rem 0.45rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ocher);
   border-radius: var(--radius);
-  color: var(--ink-soft);
+  background: var(--ocher-tint);
+  color: var(--ink);
   font-size: var(--fs-xs);
 }
 
@@ -2646,17 +2649,17 @@ a.masthead__name {
   min-height: var(--control-h);
   margin-top: 0.4rem;
   padding: 0 var(--control-px);
-  border: 1px solid var(--ai);
+  border: 1px solid var(--shu);
   border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ai);
+  background: var(--shu-tint);
+  color: var(--shu);
   font-size: var(--fs-xs);
   font-weight: 700;
   text-decoration: none;
 }
 
 .affiliate__cta:hover {
-  background: var(--ai);
+  background: var(--shu);
   color: #fff;
 }
 
@@ -2868,7 +2871,7 @@ a.masthead__name {
 }
 
 .diagnosis__rank {
-  color: var(--ink-faint);
+  color: var(--shu);
   font-size: var(--fs-s);
   font-weight: 700;
 }
