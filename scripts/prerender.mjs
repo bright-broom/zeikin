@@ -57,7 +57,8 @@ if (process.env.VITE_SKIP_OG !== '1') {
 
 // サイトマップ・robots.txt・llms.txt・404.html。URL は src/site/config.ts の SITE_URL（環境変数 VITE_SITE_URL）
 const origin = SITE_URL;
-const today = new Date().toISOString().slice(0, 10);
+// 実際の内容更新日をページ単位で管理するまでは lastmod を出さない。
+// ビルド日時を使うと、変更していないページまで更新扱いになってしまう。
 const changefreqFor = (priority) => (priority >= 0.9 ? 'weekly' : 'monthly');
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
@@ -83,8 +84,8 @@ const sitemap = [
         ].join('\n')
       : '';
     return alts
-      ? `  <url>\n    <loc>${origin}${p.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${changefreqFor(p.priority)}</changefreq>\n    <priority>${p.priority.toFixed(1)}</priority>\n${alts}\n  </url>`
-      : `  <url><loc>${origin}${p.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreqFor(p.priority)}</changefreq><priority>${p.priority.toFixed(1)}</priority></url>`;
+      ? `  <url>\n    <loc>${origin}${p.path}</loc>\n    <changefreq>${changefreqFor(p.priority)}</changefreq>\n    <priority>${p.priority.toFixed(1)}</priority>\n${alts}\n  </url>`
+      : `  <url><loc>${origin}${p.path}</loc><changefreq>${changefreqFor(p.priority)}</changefreq><priority>${p.priority.toFixed(1)}</priority></url>`;
   }),
   '</urlset>',
   '',
