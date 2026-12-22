@@ -33,7 +33,7 @@
   --fs-xl: 1.563rem;
   --fs-hero: clamp(2rem, 8.5vw, 4rem);
 
-  --radius: 2px; /* 帳票なので角はほぼ直角 */
+  --radius: 4px; /* 帳票の清潔感を保ちつつ硬すぎない角丸 */
 
   /* 部品の寸法。押せるものは同じ高さ・同じ左右の余白、紙は同じ内側の余白にそろえる */
   --control-h: 2.75rem;
@@ -191,10 +191,13 @@ a {
   font-size: var(--fs-s);
   text-decoration: none;
   white-space: nowrap;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
 .masthead__link:hover {
-  border-color: var(--ink);
+  border-color: var(--ai);
+  background: var(--ai-tint);
+  color: var(--ai);
 }
 
 .masthead__link--active {
@@ -281,13 +284,17 @@ a {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--ink);
+  padding: 0.45rem 0.75rem 0.4rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-bottom: 2px solid var(--ink);
+  border-radius: var(--radius);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .amount:focus-within {
+  border-color: var(--ai);
   border-bottom-color: var(--ai);
-  box-shadow: 0 1px 0 var(--ai);
 }
 
 .amount__input {
@@ -369,6 +376,7 @@ a {
   font-size: var(--fs-s);
   line-height: 1.4;
   cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
 .preset:hover,
@@ -382,7 +390,8 @@ a {
 .select:hover,
 .ra-select__trigger:hover,
 .ra-select__trigger[data-hovered] {
-  border-color: var(--ink);
+  border-color: var(--ai);
+  background: var(--ai-tint);
 }
 
 .preset[aria-pressed='true'],
@@ -416,6 +425,7 @@ a {
   padding: var(--panel-pad);
   background: var(--paper);
   border: 1px solid var(--rule);
+  border-radius: var(--radius);
 }
 
 .slip__title,
@@ -441,7 +451,7 @@ a {
 .slip__title svg,
 .export__title svg,
 .employer__title svg {
-  color: var(--ink-soft);
+  color: var(--ai);
   flex: none;
 }
 
@@ -481,24 +491,24 @@ a {
   content: '';
   display: block;
   width: 100%;
-  height: 4px;
+  height: 6px;
   background: var(--rule);
-  border-radius: var(--radius);
+  border-radius: 999px;
 }
 
 .ra-slider__fill {
   position: absolute;
   left: 0;
-  height: 4px;
+  height: 6px;
   background: var(--ai);
-  border-radius: var(--radius);
+  border-radius: 999px;
   pointer-events: none;
 }
 
 .ra-slider__thumb {
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 2px solid var(--ai);
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 3px solid var(--ai);
   border-radius: 50%;
   background: var(--paper);
   top: 50%;
@@ -641,14 +651,21 @@ a {
   gap: 0.75rem;
   width: 100%;
   min-height: var(--control-h);
-  padding: 0;
+  padding: 0 0.5rem;
   border: 0;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   font-size: var(--fs-s);
   font-weight: 700;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.more__trigger:hover,
+.basis__trigger:hover {
+  background: var(--ai-tint);
 }
 
 .more__title,
@@ -660,16 +677,17 @@ a {
 
 .more__title svg,
 .basis__trigger-title svg {
-  color: var(--ink-soft);
+  color: var(--ai);
   flex: none;
 }
 
 .more__count {
   margin-left: auto;
   padding: 0.1rem 0.45rem;
-  border: 1px solid var(--ai);
+  border: 1px solid var(--ocher);
   border-radius: var(--radius);
-  color: var(--ai);
+  background: var(--ocher-tint);
+  color: var(--ink);
   font-size: var(--fs-xs);
   font-weight: 700;
 }
@@ -813,7 +831,9 @@ a {
 
 .slip {
   background: var(--paper);
-  border: 1px solid var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .slip__head {
@@ -823,6 +843,7 @@ a {
   justify-content: space-between;
   gap: 0.5rem 0.75rem;
   padding: 0.9rem 1.25rem;
+  background: var(--desk);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -909,8 +930,10 @@ a {
 
 .split__bar {
   display: flex;
-  height: 1rem;
+  height: 1.15rem;
   overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
   background: var(--rule-faint);
 }
 
@@ -991,6 +1014,10 @@ a {
   border-bottom: 1px solid var(--rule-faint);
 }
 
+.slip .row:not(.row--total):hover {
+  background: var(--desk);
+}
+
 .row dt {
   color: var(--ink-soft);
 }
@@ -1033,7 +1060,8 @@ a {
   justify-content: space-between;
   gap: 0.25rem 1rem;
   margin: 0;
-  padding: 0.85rem 1.25rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--ai-tint);
   border-top: 2px solid var(--ink);
   font-size: var(--fs-s);
   font-weight: 700;
@@ -1774,6 +1802,10 @@ a.masthead__name {
   border-bottom: 0;
 }
 
+.doc__table tbody tr:nth-child(even) {
+  background: rgba(244, 239, 230, 0.45);
+}
+
 .doc__table tbody tr:hover {
   background: var(--ai-tint);
 }
@@ -1852,10 +1884,13 @@ a.masthead__name {
   color: var(--ink);
   font-size: var(--fs-s);
   text-decoration: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
 .links a:hover {
-  border-color: var(--ink);
+  border-color: var(--ai);
+  background: var(--ai-tint);
+  color: var(--ai);
 }
 
 .links a.links__primary {
@@ -1867,6 +1902,8 @@ a.masthead__name {
 
 .links a.links__primary:hover {
   border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 
 .site-footer {
@@ -2021,11 +2058,23 @@ a.masthead__name {
 
 .catalog__counts > div {
   padding-left: 0.75rem;
-  border-left: 2px solid var(--rule);
+  border-left: 3px solid var(--rule);
 }
 
 .catalog__counts > div:first-child {
   border-left-color: var(--ink);
+}
+
+.catalog__counts > div:nth-child(2) {
+  border-left-color: var(--shu);
+}
+
+.catalog__counts > div:nth-child(3) {
+  border-left-color: var(--ai);
+}
+
+.catalog__counts > div:nth-child(4) {
+  border-left-color: var(--aotake);
 }
 
 .catalog__counts dt {
@@ -2669,6 +2718,7 @@ a.masthead__name {
   padding: var(--panel-pad);
   background: var(--paper);
   border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
   border-radius: var(--radius);
 }
 
@@ -2715,6 +2765,7 @@ a.masthead__name {
   align-items: center;
   gap: 0.25rem;
   margin-left: auto;
+  color: var(--shu);
   font-size: var(--fs-xs);
   font-weight: 700;
   text-decoration: none;
@@ -2839,6 +2890,11 @@ a.masthead__name {
 .diagnosis__step {
   display: grid;
   gap: 0.45rem;
+}
+
+.diagnosis__step + .diagnosis__step {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule-faint);
 }
 
 .diagnosis__result {
