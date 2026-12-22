@@ -1,0 +1,2 @@
+# Consolidate default pages.dev subdomain to primary custom domain for SEO
+https://zeikin-tedori.pages.dev/* https://zeikin.brightbroom.dpdns.org/:splat 301
