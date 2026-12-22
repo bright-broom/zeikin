@@ -1652,6 +1652,9 @@ a.masthead__name {
 .intro__mascot {
   flex: none;
   display: block;
+  width: auto;
+  height: 92px;
+  opacity: 0.92;
 }
 
 .intro__title {
@@ -2945,12 +2948,12 @@ a.masthead__name {
   }
 
   .intro__mascot {
-    width: 68px;
-    height: auto;
+    width: auto;
+    height: 68px;
   }
 
   .masthead__mascot {
-    width: 28px;
+    width: auto;
     height: 28px;
   }
 
