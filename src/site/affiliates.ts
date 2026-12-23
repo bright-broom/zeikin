@@ -76,13 +76,23 @@ export const parseA8Code = (code: string): A8Ad | undefined => {
   return m && m[2] === m[5] ? { href: m[1], text: m[3], pixel: m[4] } : undefined;
 };
 
+/**
+ * 楽天アフィリエイトの「URLからリンクを作成」（テキストのみ）で発行した URL。行き先ごとに1本ずつ発行したものを、
+ * 空白か改行で区切って環境変数に並べる。ガイドラインでリンク先（pc=）の書き換えと a タグの属性の変更が禁止されているため、
+ * ここで URL を組み立てず、表示は PrAnchor の RakutenLink だけで行う。
+ */
+const RAKUTEN_URL = /^https:\/\/hb\.afl\.rakuten\.co\.jp\/hgc\/[\w.]+\/\?pc=([^&\s]+)&\S+$/;
+
+export const isRakutenUrl = (url: string): boolean => RAKUTEN_URL.test(url);
+
 /** 計測 URL。A8.net は URL だけの使用が禁止されているので、URL だけなら受け付けない */
 const isTrackingUrl = (v: string): boolean => /^https:\/\/\S+$/.test(v) && !/^https:\/\/([\w-]+\.)*a8\.net\//.test(v);
 
 const envValues = (key: AffKey): string[] =>
   AFF_SERVICES[key].env
     .map((name) => (import.meta.env as Record<string, string | undefined>)[name]?.trim())
-    .filter((v): v is string => Boolean(v));
+    .filter((v): v is string => Boolean(v))
+    .flatMap((v) => (v.startsWith('https://hb.afl.rakuten.co.jp/') ? v.split(/\s+/) : [v]));
 
 /** 環境変数に A8.net の広告コードが入っているサービス */
 const A8_ADS: Partial<Record<AffKey, A8Ad>> = Object.fromEntries(
@@ -99,6 +109,53 @@ const partnerUrl = (key: AffKey): string | undefined => A8_ADS[key]?.href ?? env
 
 /** リンク先の URL（提携済みなら計測 URL、まだなら公式 URL） */
 export const AFF_URLS = Object.fromEntries(AFF_KEYS.map((k) => [k, partnerUrl(k) ?? AFF_SERVICES[k].official])) as Record<AffKey, string>;
+
+/** 発行済みの楽天ふるさと納税のリンク（行き先のページ → 発行された URL） */
+const RAKUTEN_LINKS: ReadonlyMap<string, string> = new Map(
+  envValues('rakutenFurusato').flatMap((url) => {
+    const m = RAKUTEN_URL.exec(url);
+    return m ? [[decodeURIComponent(m[1]), url] as const] : [];
+  }),
+);
+
+export interface RakutenPick {
+  label: string;
+  url: string;
+}
+
+const RAKUTEN_SEARCH = 'https://search.rakuten.co.jp/search/event/%E3%81%B5%E3%82%8B%E3%81%95%E3%81%A8%E7%B4%8D%E7%A8%8E/?ev=40';
+
+/** 寄附額の帯。楽天ふるさと納税のトップにある「寄附金額から探す」と同じ区切り */
+const RAKUTEN_BANDS = [
+  { max: 5_000, label: '5,000円まで', page: `${RAKUTEN_SEARCH}&max=5000` },
+  { max: 10_000, label: '5,001〜10,000円', page: `${RAKUTEN_SEARCH}&max=10000&min=5001` },
+  { max: 20_000, label: '10,001〜20,000円', page: `${RAKUTEN_SEARCH}&max=20000&min=10001` },
+  { max: 30_000, label: '20,001〜30,000円', page: `${RAKUTEN_SEARCH}&max=30000&min=20001` },
+  { max: 50_000, label: '30,001〜50,000円', page: `${RAKUTEN_SEARCH}&max=50000&min=30001` },
+];
+
+const RAKUTEN_GENRES = [
+  { label: '米・雑穀ランキング', page: 'https://event.rakuten.co.jp/furusato/ranking/rice/' },
+  { label: '精肉・肉加工品ランキング', page: 'https://event.rakuten.co.jp/furusato/ranking/meat/' },
+  { label: '魚介類・水産加工品ランキング', page: 'https://event.rakuten.co.jp/furusato/ranking/seafood/' },
+  { label: '日用品雑貨ランキング', page: 'https://event.rakuten.co.jp/furusato/ranking/sundries/' },
+];
+
+/** リンクを発行していない行き先は出さない */
+const issued = (items: readonly { label: string; page: string }[]): RakutenPick[] =>
+  items.flatMap(({ label, page }) => {
+    const url = RAKUTEN_LINKS.get(page);
+    return url ? [{ label, url }] : [];
+  });
+
+export const rakutenGenres = (): RakutenPick[] => issued(RAKUTEN_GENRES);
+
+/** 残りの額に収まる寄附額の帯を2つまで。返礼品の多い1万円までの帯と、収まるうちでいちばん上の帯 */
+export const rakutenBands = (left: number): RakutenPick[] => {
+  const fits = RAKUTEN_BANDS.filter((b) => b.max <= left);
+  const top = fits[fits.length - 1];
+  return issued(fits.filter((b) => b === top || b.max === (top?.max === 10_000 ? 5_000 : 10_000)));
+};
 
 const PARTNERED: ReadonlySet<AffKey> = new Set(AFF_KEYS.filter((k) => partnerUrl(k)));
 
@@ -209,7 +266,7 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
 };
 
 /** PR 枠の置き場所（GA4 の placement） */
-export type PrPlacement = 'section' | 'next-action' | 'tool' | 'comparison' | 'diagnosis' | 'furusato-table' | 'furusato-result';
+export type PrPlacement = 'section' | 'next-action' | 'tool' | 'comparison' | 'diagnosis' | 'furusato-table' | 'furusato-result' | 'furusato-shelf';
 
 /**
  * PR リンクの属性。画面では PrAnchor を通して使う。

@@ -4,6 +4,7 @@ import { ArrowRight, Gift } from 'lucide-react';
 import { formatYen as yen } from '@utils';
 import { useFurusato2026Closed } from '../../../utils/season';
 import { PrAnchor } from '../../../site/PrAnchor';
+import { RakutenShelf } from '../../../site/RakutenShelf';
 import type { ExtraInputs } from '../inputs';
 
 type Family = Pick<ExtraInputs, 'spouse' | 'spouseIncome' | 'depGeneral' | 'depSpecific' | 'depElderlyLiving' | 'depElderly'>;
@@ -105,6 +106,7 @@ export const FurusatoPanel = memo(({ limit, extra, onExtra }: FurusatoPanelProps
               {yen(Math.floor((left * 0.3) / 100) * 100)}円分ほどが目安です。
             </p>
             <PrAnchor offer="rakutenFurusato" placement="furusato-result" cta="楽天ふるさと納税で返礼品を探す" />
+            <RakutenShelf left={left} />
             <a href="/hikaku/furusato/" className="panel__link">
               <span>4サイトの違いと年内の締め切りを見る</span>
               <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />

@@ -50,10 +50,12 @@
     } catch (e) {
       host = '';
     }
+    // 楽天のリンクは a タグに属性を足せないため、外側の要素に付いている
+    var tagged = (link.closest && link.closest('[data-offer]')) || link;
     return {
-      offer_id: link.getAttribute('data-offer') || host,
-      offer_genre: link.getAttribute('data-genre') || 'unknown',
-      placement: link.getAttribute('data-placement') || 'unknown',
+      offer_id: tagged.getAttribute('data-offer') || host,
+      offer_genre: tagged.getAttribute('data-genre') || 'unknown',
+      placement: tagged.getAttribute('data-placement') || 'unknown',
       page_path: window.location.pathname,
     };
   }

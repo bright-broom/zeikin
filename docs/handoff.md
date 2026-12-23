@@ -10,7 +10,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 389 ページ**（OGP 画像 366 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 21 テストファイル / 170 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
+- **テスト**: 21 テストファイル / 173 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
 
 ---
 
@@ -21,7 +21,7 @@
 | **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/`（Cloudflare Pages `zeikin-tedori` に CNAME 紐付け・HTTPS 有効） |
 | **ルートドメイン** | 稼働中 | `https://brightbroom.dpdns.org/`（AdSense 審査用に Cloudflare Pages へ CNAME 紐付け・HTTP 200 配信） |
 | **旧 URL 正規化** | 稼働中 | `https://zeikin-tedori.pages.dev/*` → `https://zeikin.brightbroom.dpdns.org/:splat`（`public/_redirects` で 301 リダイレクト） |
-| **Cloudflare Pages 本番環境変数** | 設定済み（6種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税の計測 URL）, `VITE_AFF_YAYOI_URL`（A8.net の広告コード全体。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
+| **Cloudflare Pages 本番環境変数** | 設定済み（6種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税のリンク10本。空白区切り）, `VITE_AFF_YAYOI_URL`（A8.net の広告コード全体。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
 | **Google Search Console** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出）** |
 | **Bing Webmaster Tools** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出・エラー 0）** |
 | **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
@@ -87,6 +87,7 @@
 | 2026-12-23 | 証券の比較 | `/hikaku/shoken/` に松井証券を追加（4社）。iDeCo だけの枠を分け、`VITE_AFF_MATSUI_IDECO_URL` で切り替わるようにした |
 | 2026-12-23 | マネーフォワードの広告終了 | A8.net のプログラムが2026年12月31日18:00に終了し、以後はリンクが開かなくなるため、Cloudflare 本番の `VITE_AFF_MF_URL` を削除して公式サイトへのリンクに戻した。会計ソフトの1件だけの枠は弥生に替わる |
 | 2026-12-23 | 会計ソフトの比較 | `/hikaku/kaikei/` にタックスナップと、自動更新・解約の確認を追加（4社） |
+| 2026-12-23 | 楽天ふるさと納税の入り口 | ふるさと納税の計算結果と `/hikaku/furusato/` に、残りの額に収まる寄附額と、米・肉・魚介・日用品のランキングへの入り口を追加（`RakutenShelf.tsx`、PR 枠 `furusato-shelf`）。楽天のガイドラインに合わせ、a タグを発行された形のままにして、見た目・計測の属性・アイコンを外側の要素へ移動 |
 | 2026-12-23 | note | 住宅ローン控除の記事を12月24日7:30、ふるさと納税を12月26日9:00、源泉徴収票を12月28日7:30、ワンストップ特例を12月30日9:00、医療費控除を1月2日9:00、独立・副業1年目の確定申告を1月4日7:30に予約投稿。間隔は2日おき（平日7:30・休日9:00）。文章は Claude と Gemini（Neon 標準。必要なら ChatGPT も）で書き比べ、見出し画像は Gemini で作る |
 
 ---

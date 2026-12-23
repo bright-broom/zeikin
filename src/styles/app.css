@@ -513,6 +513,70 @@ a {
   font-size: var(--fs-s);
 }
 
+/* 楽天のリンク。a タグに手を加えず、外側の枠全体を押せるようにする */
+.rakuten-link {
+  position: relative;
+}
+
+.rakuten-link > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rakuten-link > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.rakuten-link > a:focus-visible {
+  outline: none;
+}
+
+.rakuten-link > a:focus-visible::after {
+  outline: 2px solid var(--ai);
+  outline-offset: 2px;
+}
+
+.shelf {
+  margin-top: 1rem;
+}
+
+.shelf .shelf__label {
+  margin: 0.75rem 0 0.25rem;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.shelf .shelf__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  column-gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf .shelf__list li {
+  margin: 0;
+  padding: 0;
+}
+
+.shelf__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--rule-faint);
+  color: var(--ai);
+  font-size: var(--fs-s);
+}
+
+.shelf__link:hover > a {
+  text-decoration: underline;
+}
+
 /* 手取りの使いみち・年収が変わると・年収の位置 */
 .panel {
   padding: var(--panel-pad);

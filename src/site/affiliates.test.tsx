@@ -80,3 +80,45 @@ describe('A8.net の広告コード', () => {
     }
   });
 });
+
+describe('楽天アフィリエイトのリンク', () => {
+  const SEARCH = 'https://search.rakuten.co.jp/search/event/%E3%81%B5%E3%82%8B%E3%81%95%E3%81%A8%E7%B4%8D%E7%A8%8E/?ev=40';
+  const issued = (page: string) => `https://hb.afl.rakuten.co.jp/hgc/test.test/?pc=${encodeURIComponent(page)}&link_type=text&ut=TEST`;
+  const TOP = issued('https://event.rakuten.co.jp/furusato/');
+  const env = {
+    VITE_AFF_FURUSATO_URL: [
+      TOP,
+      issued('https://event.rakuten.co.jp/furusato/ranking/rice/'),
+      issued(`${SEARCH}&max=5000`),
+      issued(`${SEARCH}&max=10000&min=5001`),
+      issued(`${SEARCH}&max=20000&min=10001`),
+    ].join(' '),
+  };
+
+  it('a タグは発行された形のままにし、見た目と計測の属性は外側に付ける', async () => {
+    const m = await load(env);
+    const { PrAnchor } = await import('./PrAnchor');
+    expect(m.AFF_URLS.rakutenFurusato).toBe(TOP);
+    const html = renderToStaticMarkup(<PrAnchor offer="rakutenFurusato" placement="section" cta="公式サイトを見る" />);
+    expect(html).toContain(
+      `<a href="${TOP.replace(/&/g, '&amp;')}" target="_blank" rel="nofollow sponsored noopener" style="word-wrap:break-word">楽天ふるさと納税を見る</a>`,
+    );
+    expect(html).toMatch(/^<span class="affiliate__cta rakuten-link" data-offer="rakutenFurusato"/);
+  });
+
+  it('残りの額に収まる帯だけを出し、発行していない行き先は出さない', async () => {
+    const m = await load(env);
+    const labels = (left: number) => m.rakutenBands(left).map((b) => b.label);
+    expect(labels(4_000)).toEqual([]);
+    expect(labels(12_000)).toEqual(['5,000円まで', '5,001〜10,000円']);
+    expect(labels(29_999)).toEqual(['5,001〜10,000円', '10,001〜20,000円']);
+    expect(labels(80_000)).toEqual(['5,001〜10,000円']);
+    expect(m.rakutenGenres().map((g) => g.label)).toEqual(['米・雑穀ランキング']);
+  });
+
+  it('リンクが1本だけでも、これまでどおり動く', async () => {
+    const m = await load({ VITE_AFF_FURUSATO_URL: TOP });
+    expect(m.isPartnered('rakutenFurusato')).toBe(true);
+    expect(m.rakutenGenres()).toEqual([]);
+  });
+});
