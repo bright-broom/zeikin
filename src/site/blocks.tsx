@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import {
   MessagesSquare,
   PiggyBank,
+  ScanLine,
   Briefcase,
   BookOpenCheck,
   Building2,
@@ -158,6 +159,7 @@ export const TopicCards = ({ items }: { items: TopicCard[] }) => (
 const OFFER_ICON: Partial<Record<AffKey, LucideIcon>> = {
   freee: Smartphone,
   moneyForward: Link2,
+  taxnap: ScanLine,
   yayoi: BookOpenCheck,
   rakutenFurusato: Gift,
   satofull: Smartphone,

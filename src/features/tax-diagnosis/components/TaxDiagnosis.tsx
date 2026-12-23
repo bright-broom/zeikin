@@ -36,7 +36,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       cta: 'freee会計を無料で試す',
       offer: 'freee',
       toolHref: '/hikaku/kaikei/',
-      toolLabel: '会計ソフト3社を比較',
+      toolLabel: '会計ソフト4社を比較',
     });
     if (income === '700to1000' || income === 'over1000') {
       list.push({

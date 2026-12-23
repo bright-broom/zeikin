@@ -10,7 +10,7 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 | `/`・`/tedori/*` | ネット証券（iDeCo・新NISA） | アクセストレード / A8.net / もしも | 3,000〜15,000円 / 口座開設 | `VITE_AFF_BROKER_URL` / `VITE_AFF_MATSUI_IDECO_URL`（A8.net・iDeCo の枠専用） |
 | `/`・`/tedori/*` | ハイクラス転職・年収査定 | バリューコマース / A8.net | 5,000〜20,000円 / 登録・面談 | `VITE_AFF_CAREER_URL` |
 | `/tedori/furusato/`・`/` | ふるさと納税ポータル | 楽天アフィリエイト / バリューコマース / A8.net | 寄附額の 1%〜4% | `VITE_AFF_FURUSATO_URL` / `VITE_AFF_SATOFULL_URL` |
-| `/freelance/*`・`/tedori/fukugyo/` | クラウド会計（freee・MF） | A8.net / アクセストレード | 1,000〜5,000円 / 無料登録・有料契約 | `VITE_AFF_FREEE_URL` / `VITE_AFF_MF_URL` |
+| `/freelance/*`・`/tedori/fukugyo/` | クラウド会計（freee・MF） | A8.net / アクセストレード | 1,000〜5,000円 / 無料登録・有料契約 | `VITE_AFF_FREEE_URL` / `VITE_AFF_MF_URL` / `VITE_AFF_TAXNAP_URL`（A8.net） |
 | `/freelance/*`・`/zeikin/sozokuzei/` | 税理士紹介（顧問・相続） | A8.net / afb | 5,000〜30,000円 / 相談完了 | `VITE_AFF_ZEIRISHI_URL` / `VITE_AFF_INHERITANCE_URL` |
 | `/zeikin/koteishisanzei/`・`/tedori/housing-loan/` | 住宅ローン比較・不動産一括査定 | A8.net / バリューコマース | 5,000〜20,000円 / 診断・査定 | `VITE_AFF_HOUSING_LOAN_URL` / `VITE_AFF_REALESTATE_URL` |
 | `/tedori/crypto-tax/`・`/hikaku/crypto/` | 暗号資産損益計算・取引所 | アクセストレード / A8.net | 3,000〜15,000円 / 口座・登録 | `VITE_AFF_CRYPTO_TAX_URL` / `VITE_AFF_GTAX_URL` / `VITE_AFF_CRYPTO_EXCHANGE_URL` |

@@ -2706,7 +2706,7 @@ const kakuteiHubPage = (): PageSpec => {
             items={[
               { href: KAKUTEI_KOJIN_PATH, label: '個人事業主・フリーランスのはじめての確定申告' },
               { href: GENSEN_PATH, label: '源泉徴収票の見方と検算' },
-              { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフト（freee・マネーフォワード・弥生）の比較' },
+              { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフト4社の比較' },
               { href: KAKUTEI_HOUSING_PATH, label: '住宅ローン控除1年目の確定申告（必要書類と流れ）' },
               { href: IRYOUHI_PATH, label: '医療費控除で戻る税金の計算' },
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
@@ -5762,7 +5762,7 @@ const hikakuHubPage = (): PageSpec => {
           <TopicCards
             items={[
               { href: HIKAKU_FURUSATO_PATH, title: 'ふるさと納税サイト', text: '4サイトの違いと年内の締め切り' },
-              { href: HIKAKU_KAIKEI_PATH, title: 'クラウド会計ソフト', text: '青色申告65万円控除に対応する3社' },
+              { href: HIKAKU_KAIKEI_PATH, title: 'クラウド会計ソフト', text: '青色申告65万円控除に対応する4社' },
               { href: HIKAKU_SHOKEN_PATH, title: 'iDeCo・新NISAの証券会社', text: '手数料と商品で比べる4社' },
               { href: HIKAKU_TENSHOKU_PATH, title: '転職・年収査定', text: 'スカウト型とエージェント型の4社' },
               { href: HIKAKU_HOUSING_PATH, title: '住宅ローン', text: '診断サービスとネット銀行の3社' },
@@ -6316,6 +6316,14 @@ const hikakuKaikeiPage = (): PageSpec => {
       strength: '初年度無料のキャンペーンがある（2027年3月15日の申し込みまで。決済情報の登録が必要で、2年目からは有料）。',
       offer: 'yayoi' as AffKey,
     },
+    {
+      name: 'タックスナップ',
+      blue65: '対応（有料プラン・アプリから e-Tax）',
+      invoice: '消費税の申告に対応（有料プラン）',
+      strength:
+        'スマホで明細を振り分けて記帳するアプリ。副業を雑所得で申告する人は無料。事業の申告は年払い12,936円から（税込、2026年12月時点の公式サイトの料金）。14日間の無料期間のあとは、解約しないと有料になる。アプリを消すだけでは解約にならない。法人は対象外。',
+      offer: 'taxnap' as AffKey,
+    },
   ];
   const crumbs = [
     { name: SITE_NAME, path: '/' },
@@ -6325,7 +6333,7 @@ const hikakuKaikeiPage = (): PageSpec => {
   return {
     path: HIKAKU_KAIKEI_PATH,
     title: `フリーランス・個人事業主向けクラウド会計ソフト比較（${YEAR}）｜青色申告65万円控除対応｜${SITE_NAME}`,
-    description: `freee・マネーフォワード・弥生の3大クラウド会計ソフトを比較（${YEAR}）。青色申告特別控除65万円・インボイス・電子帳簿保存法への対応と選び方を整理。`,
+    description: `freee・マネーフォワード・弥生・タックスナップを比較（${YEAR}）。青色申告特別控除65万円・インボイス・電子帳簿保存法への対応と選び方を整理。`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.8,
     top: (
@@ -6333,14 +6341,14 @@ const hikakuKaikeiPage = (): PageSpec => {
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`クラウド会計ソフト比較（${YEAR}・PR）`}>
           <p className="intro__lead">
-            青色申告特別控除65万円を受けるには、複式簿記と e-Tax（電子申告）または電子帳簿保存が必要です。主要な3社を機能と向き・不向きで比較します。
+            青色申告特別控除65万円を受けるには、複式簿記と e-Tax（電子申告）または電子帳簿保存が必要です。4社を機能と向き・不向きで比較します。
           </p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要3社の比較（PR）">
+        <Section title="会計ソフト4社の比較（PR）">
           <CompareCards rows={rows} specs={[{ label: '青色65万円控除', key: 'blue65' }, { label: 'インボイス', key: 'invoice' }]} />
           <PrOrderNote />
           <p className="doc__note">
@@ -6351,6 +6359,7 @@ const hikakuKaikeiPage = (): PageSpec => {
           <ul>
             <li>使っている銀行・カード・決済サービスの明細を取り込めるか。手入力の量がいちばん変わるところです。</li>
             <li>無料で使える範囲と期間、期間が終わったあとの料金。申告書の作成や e-Tax の送信に有料プランが必要な場合があります。</li>
+            <li>無料期間が終わると自動で有料になるか、解約はどこでするか。アプリの削除や退会とは別に、解約の手続きがいるものがあります。</li>
             <li>電話やチャットで質問できるプランか。はじめての申告では、2〜3月に問い合わせが混み合うことも考えておきます。</li>
             <li>スマホだけで進めるか、パソコンも使うか。提出にはマイナンバーカードも必要です。</li>
           </ul>

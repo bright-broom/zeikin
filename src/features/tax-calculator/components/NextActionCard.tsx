@@ -66,7 +66,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
           cta: 'freee会計を無料で試す',
           offer: 'freee' as AffKey,
           compareHref: '/hikaku/kaikei/',
-          compareLabel: '会計ソフト3社を比較',
+          compareLabel: '会計ソフト4社を比較',
         },
         ...(annualGross >= 7_000_000
           ? [
