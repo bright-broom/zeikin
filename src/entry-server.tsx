@@ -21,10 +21,18 @@ const escapeAttr = (value: string) =>
 /** JSON-LD を script に入れるとき、</script> で途切れないようにする */
 const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 
+/** タグを除いた文字だけを、属性に入れられる形で返す。`<` で区切るので、結果に `<` は残らない */
+const attrText = (html: string) =>
+  html
+    .split('<')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join('')
+    .replace(/"/g, '&quot;');
+
 /** 文章の表は、スマホで1行ずつのカードにする（app.css）。列の名前をマスごとに持たせておく */
 const labelCells = (html: string) =>
   html.replace(/<table class="doc__table tax-nonstat">[\s\S]*?<\/table>/g, (table) => {
-    const heads = [...table.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+    const heads = [...table.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => attrText(m[1]));
     return table.replace(/<tbody>[\s\S]*<\/tbody>/, (body) =>
       body.replace(/<tr[^>]*>[\s\S]*?<\/tr>/g, (row) => {
         let i = 0;
