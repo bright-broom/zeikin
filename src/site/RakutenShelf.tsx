@@ -9,7 +9,7 @@ const Group = ({ title, picks }: { title: string; picks: readonly RakutenPick[] 
       <ul className="shelf__list">
         {picks.map((p) => (
           <li key={p.label}>
-            <RakutenLink url={p.url} text={`楽天ふるさと納税 ${p.label}`} placement="furusato-shelf" className="shelf__link" />
+            <RakutenLink offer="rakutenFurusato" url={p.url} text={`楽天ふるさと納税 ${p.label}`} placement="furusato-shelf" className="shelf__link" />
           </li>
         ))}
       </ul>

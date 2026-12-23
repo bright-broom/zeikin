@@ -2,6 +2,9 @@ import { ExternalLink } from 'lucide-react';
 import { a8Ad, isRakutenUrl, prLink } from './affiliates';
 import type { AffKey, PrPlacement } from './affiliates';
 
+/** 楽天アフィリエイトで紹介するサービスの名前。文言に入っていないときは、これを使ったボタンにする */
+const RAKUTEN_NAMES: Partial<Record<AffKey, string>> = { rakutenFurusato: '楽天ふるさと納税', highRewardCard: '楽天カード' };
+
 /** A8.net の広告コードにある属性。border は React の型にないため、まとめて渡す */
 const PIXEL_ATTRS = { border: '0', width: 1, height: 1, alt: '' };
 
@@ -10,8 +13,8 @@ const PIXEL_ATTRS = { border: '0', width: 1, height: 1, alt: '' };
  * a タグは管理画面が発行する形のままにし、見た目・計測用の属性・アイコンは外側の要素に付ける。
  * 文言は変えてよいが、行き先（楽天ふるさと納税のどのページか）が分かるように書く。
  */
-export const RakutenLink = ({ url, text, placement, className, iconSize = 13 }: { url: string; text: string; placement: PrPlacement; className: string; iconSize?: number }) => {
-  const { 'data-offer': offer, 'data-genre': genre } = prLink('rakutenFurusato', placement);
+export const RakutenLink = ({ offer, url, text, placement, className, iconSize = 13 }: { offer: AffKey; url: string; text: string; placement: PrPlacement; className: string; iconSize?: number }) => {
+  const { 'data-genre': genre } = prLink(offer, placement);
   return (
     <span className={`${className} rakuten-link`} data-offer={offer} data-genre={genre} data-placement={placement}>
       <a href={url} target="_blank" rel="nofollow sponsored noopener" style={{ wordWrap: 'break-word' }}>
@@ -39,9 +42,10 @@ export const PrAnchor = ({ offer, placement, cta, iconSize = 13 }: { offer: AffK
       </span>
     );
   }
-  if (isRakutenUrl(link.href)) {
-    const text = cta.includes('楽天ふるさと納税') ? cta : '楽天ふるさと納税を見る';
-    return <RakutenLink url={link.href} text={text} placement={placement} className="affiliate__cta" iconSize={iconSize} />;
+  const rakuten = RAKUTEN_NAMES[offer];
+  if (rakuten && isRakutenUrl(link.href)) {
+    const text = cta.includes(rakuten) ? cta : `${rakuten}を見る`;
+    return <RakutenLink offer={offer} url={link.href} text={text} placement={placement} className="affiliate__cta" iconSize={iconSize} />;
   }
   return (
     <a {...link} className="affiliate__cta">

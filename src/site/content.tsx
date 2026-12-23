@@ -46,6 +46,7 @@ import {
   NON_STATUTORY_TAX_EXAMPLES,
   PURPOSE_LABELS,
   TAXPAYER_LABELS,
+  calculateTaxCardPay,
 } from '@domain/taxes';
 import type { EngineBand, HousingType, TaxItem, TaxToolId } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
@@ -2481,6 +2482,8 @@ const ONESTOP_FAQ: Faq = {
 };
 
 const NTA_SOURCES = {
+  kokuzeiCard: { href: 'https://www.nta.go.jp/taxes/tetsuzuki/shinsei/nofu-shomei/nofu/credit_nofu/index.htm', label: '国税庁「クレジットカード納付の手続」' },
+  rakutenCardTax: { href: 'https://www.rakuten-card.co.jp/info/news/20210601/', label: '楽天カード「公共料金等のご利用獲得ポイントに関するご案内」' },
   aoiroSystem: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2070.htm', label: '国税庁 No.2070 青色申告制度' },
   aoiroKoujo: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm', label: '国税庁 No.2072 青色申告特別控除' },
   kaigyo: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2090.htm', label: '国税庁 No.2090 新たに事業を始めたときの届出' },
@@ -5923,34 +5926,96 @@ const taxCardPayPage = (): PageSpec => {
   };
 };
 
+const CARD_TAX_FAQS: Faq[] = [
+  {
+    q: '税金をクレジットカードで払うとポイントはつきますか',
+    a: 'カード会社によって違います。ふだんの買い物と同じ率のカード、税金の支払いだけ率を下げているカード、対象外のカードがあります。楽天カードは2021年6月の利用分から、税金の支払いは500円につき1ポイントです。',
+  },
+  {
+    q: '手数料をかけずに税金を払う方法はありますか',
+    a: '国税は、口座から引き落とす振替納税やダイレクト納付なら、決済手数料なしで払えます。',
+  },
+];
+
 const hikakuCardPage = (): PageSpec => {
   const crumbs = [
     { name: SITE_NAME, path: '/' },
     { name: 'サービス比較まとめ', path: HIKAKU_HUB_PATH },
-    { name: 'ビジネスカード・高還元カード比較', path: HIKAKU_CARD_PATH },
+    { name: '税金のカード払いとカードの選び方', path: HIKAKU_CARD_PATH },
   ];
   return {
     path: HIKAKU_CARD_PATH,
-    title: `税金納付・経費決済におすすめのビジネスカード・高還元カード比較（${YEAR}）｜${SITE_NAME}`,
-    description: `個人事業主・法人・会社員の税金納付や経費決済でポイント還元と経理効率化を両立するクレジットカードを比較（${YEAR}・PR）。`,
-    jsonLd: [breadcrumbLd(crumbs)],
+    title: `税金をクレジットカードで払うと得か損か（${YEAR}）｜手数料と還元率・カードの選び方｜${SITE_NAME}`,
+    description: `国税のカード払いは1万円ごとに99円の手数料がかかる。税金の支払いだけ還元率が下がるカードの例、納税額別の損得、事業用とふだん用のカードの選び方を解説（${YEAR}・PR）。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(CARD_TAX_FAQS)],
     priority: 0.8,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`税金納付・経費決済向けカード比較（${YEAR}・PR）`}>
+        <Intro title={`税金をカードで払うと得か損か（${YEAR}・PR）`}>
           <p className="intro__lead">
-            確定申告の経費仕分けを自動化しつつ、税金や事業費の支払いで還元率を高めるカードを整理しています。
+            国税のカード払いには、約0.99%の手数料がかかります。税金の支払いでの還元率がこれを下回るカードでは、払うほど損になります。
           </p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
-        <AffiliateSection context="card" heading="おすすめカード一覧（PR）" />
-        <p>
-          <a href={TAX_CARD_PAY_PATH}>税金クレカ納付の損益分岐点シミュレーターで計算する</a>
-        </p>
+        <Section title="納税額と還元率ごとの損得">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>ポイントから手数料を引いた額（1ポイント1円）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">納税額</th>
+                  <th scope="col">手数料</th>
+                  <th scope="col">還元0.2%</th>
+                  <th scope="col">還元1.0%</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[5, 10, 30, 50, 100].map((m) => (
+                  <tr key={m}>
+                    <th scope="row">{m}万円</th>
+                    <td className="num">{yen(calculateTaxCardPay(m * MAN, 0.2).fee)}円</td>
+                    {[0.2, 1].map((r) => {
+                      const { netGain } = calculateTaxCardPay(m * MAN, r);
+                      return (
+                        <td key={r} className="num">
+                          {netGain > 0 ? '+' : ''}
+                          {yen(netGain)}円
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            還元率1.0%でも、手元に残るのは10万円の納税で10円ほどです。手数料は1万円ごとに上がるため、10万1円のような半端な額では損になることもあります。
+          </p>
+          <LinkList items={[{ href: TAX_CARD_PAY_PATH, label: '自分の納税額と還元率で計算する' }]} />
+        </Section>
+        <Section title="払う前に確かめること">
+          <ul>
+            <li>税金の支払いでの還元率：ふだんの買い物より低いカードがある。たとえば楽天カードは、ふだんは100円につき1ポイント、税金の支払いは500円につき1ポイント。</li>
+            <li>利用できる枠：手数料を含めた額が、カードの利用可能枠に収まるか。</li>
+            <li>分割やリボの手数料：分けて払うと、決済手数料とは別に、カード会社の手数料がかかる。</li>
+            <li>手数料のかからない方法：口座振替（振替納税）やダイレクト納付なら、手数料は0円。</li>
+          </ul>
+          <Sources keys={['kokuzeiCard', 'rakutenCardTax']} />
+        </Section>
+        <Section title="カード払いが向く人・向かない人">
+          <ul>
+            <li>向く人：税金の支払いでも1.0%以上の還元があるカードを持っている人、支払いを引き落とし日まで延ばしたい人。</li>
+            <li>向かない人：ポイント目当てで新しくカードを作る人。税金の支払いで還元率が下がるカードでは、手数料のほうが大きくなる。</li>
+          </ul>
+        </Section>
+        <AffiliateSection context="card" heading="事業用・ふだん用のカード（PR）" />
+        <Section title="よくある質問">
+          <FaqList faqs={CARD_TAX_FAQS} />
+        </Section>
       </article>
     ),
   };
