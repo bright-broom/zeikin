@@ -116,6 +116,14 @@ describe('楽天アフィリエイトのリンク', () => {
     expect(m.rakutenGenres().map((g) => g.label)).toEqual(['米・雑穀ランキング']);
   });
 
+  it('楽天カードも、案件の名前と計測の属性を取り違えずに出す', async () => {
+    await load({ VITE_AFF_HIGH_REWARD_CARD_URL: issued('https://www.rakuten-card.co.jp/') });
+    const { PrAnchor } = await import('./PrAnchor');
+    const html = renderToStaticMarkup(<PrAnchor offer="highRewardCard" placement="section" cta="公式サイトを見る" />);
+    expect(html).toContain('>楽天カードを見る</a>');
+    expect(html).toContain('data-offer="highRewardCard" data-genre="card"');
+  });
+
   it('リンクが1本だけでも、これまでどおり動く', async () => {
     const m = await load({ VITE_AFF_FURUSATO_URL: TOP });
     expect(m.isPartnered('rakutenFurusato')).toBe(true);

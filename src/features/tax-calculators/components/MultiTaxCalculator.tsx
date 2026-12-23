@@ -1935,13 +1935,13 @@ const CardPayTool = () => {
             }}
             aria-label="還元率の候補"
           >
-            {['0.5', '1.0', '1.2', '1.5', '2.0'].map((r) => (
+            {['0.2', '0.5', '1.0', '1.2', '1.5', '2.0'].map((r) => (
               <ToggleButton key={r} id={r} className="preset">
                 {r}%
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
-          <p className="field__hint">国税の決済手数料は1万円ごとに99円（約0.99%）です。</p>
+          <p className="field__hint">国税の決済手数料は1万円ごとに99円（約0.99%）です。税金の支払いだけ還元率を下げているカードもあるので、税金の支払いでの率を選んでください。</p>
         </div>
       </section>
 
@@ -2089,7 +2089,7 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
   'filing-check': { tag: '確定申告・青色65万', text: '質問に答えるだけで確定申告書を自動作成・e-Tax提出', cta: 'freee会計を無料で試す', offer: 'freee' },
   ideco: { tag: 'iDeCo口座', text: '商品の数と手数料で比べて選ぶ（60歳まで原則引き出せず、元本割れの可能性もあります）', cta: '松井証券 iDeCoを見る', offer: 'matsuiIdeco' },
   tenshoku: { tag: '年収の相場', text: 'いまの経験でどのくらいの年収が提示されるかを、無料の登録で確かめる', cta: 'ビズリーチを見る', offer: 'bizreach' },
-  'card-pay': { tag: '高還元ビジネスカード', text: '税金納付・経費決済で還元率を高め、会計連携も自動化', cta: 'カード詳細を見る', offer: 'bizCard' },
+  'card-pay': { tag: 'ビジネスカード', text: '事業の支払いを私用と分け、明細を会計ソフトに取り込みやすくする', cta: 'カード詳細を見る', offer: 'bizCard' },
   gensen: { tag: 'ふるさと納税', text: '上限の目安までなら、自己負担2,000円で返礼品を受け取れる', cta: '楽天ふるさと納税を見る', offer: 'rakutenFurusato' },
 };
 
