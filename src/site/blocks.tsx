@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 import {
   MessagesSquare,
+  PiggyBank,
   Briefcase,
   BookOpenCheck,
   Building2,
@@ -165,6 +166,7 @@ const OFFER_ICON: Partial<Record<AffKey, LucideIcon>> = {
   sbiSec: TrendingUp,
   rakutenSec: CreditCard,
   monexSec: Search,
+  matsuiIdeco: PiggyBank,
   bizreach: Briefcase,
   recruitDirect: Building2,
   doda: Users,

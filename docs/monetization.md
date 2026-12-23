@@ -7,7 +7,7 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 
 | 設置ページ | ジャンル | 主な ASP・提携先 | 報酬目安 | 環境変数キー |
 | --- | --- | --- | --- | --- |
-| `/`・`/tedori/*` | ネット証券（iDeCo・新NISA） | アクセストレード / A8.net / もしも | 3,000〜15,000円 / 口座開設 | `VITE_AFF_BROKER_URL` |
+| `/`・`/tedori/*` | ネット証券（iDeCo・新NISA） | アクセストレード / A8.net / もしも | 3,000〜15,000円 / 口座開設 | `VITE_AFF_BROKER_URL` / `VITE_AFF_MATSUI_IDECO_URL`（A8.net・iDeCo の枠専用） |
 | `/`・`/tedori/*` | ハイクラス転職・年収査定 | バリューコマース / A8.net | 5,000〜20,000円 / 登録・面談 | `VITE_AFF_CAREER_URL` |
 | `/tedori/furusato/`・`/` | ふるさと納税ポータル | 楽天アフィリエイト / バリューコマース / A8.net | 寄附額の 1%〜4% | `VITE_AFF_FURUSATO_URL` / `VITE_AFF_SATOFULL_URL` |
 | `/freelance/*`・`/tedori/fukugyo/` | クラウド会計（freee・MF） | A8.net / アクセストレード | 1,000〜5,000円 / 無料登録・有料契約 | `VITE_AFF_FREEE_URL` / `VITE_AFF_MF_URL` |
