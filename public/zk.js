@@ -2,7 +2,8 @@
  * 計測と広告の初期化（CSP で inline script を禁止しているため、自前ドメインの外部ファイルにしている）。
  *   data-ga4 : GA4 の測定 ID。gtag('config') を呼ばないと gtag.js を読んでも計測されない
  *   data-ads : "1" のとき、ページ内の AdSense 明示スロット（ins.adsbygoogle）を埋める
- * PR リンク（rel に sponsored を含む a）のクリックを GA4 の affiliate_click イベントとして送る。
+ * PR リンク（rel に sponsored を含む a）のクリックを affiliate_click、画面に入ったことを affiliate_view、
+ * 計算機を使ったことを calculator_use として GA4 に送る（クリック率 ＝ affiliate_click ÷ affiliate_view）。
  * パラメータは src/site/affiliates.ts の prLink が付ける data-offer・data-genre・data-placement（Looker Studio の集計軸）。
  */
 (function () {
@@ -42,27 +43,87 @@
     }
   }
 
+  function details(link) {
+    var host = '';
+    try {
+      host = new URL(link.href).hostname;
+    } catch (e) {
+      host = '';
+    }
+    return {
+      offer_id: link.getAttribute('data-offer') || host,
+      offer_genre: link.getAttribute('data-genre') || 'unknown',
+      placement: link.getAttribute('data-placement') || 'unknown',
+      page_path: window.location.pathname,
+    };
+  }
+
+  // クリック率の分母。PR リンクが画面に半分以上入ったら、同じ枠の同じ案件につき 1回だけ数える
+  if (ga4 && 'IntersectionObserver' in window) {
+    var seen = {};
+    var watched = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var viewer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          viewer.unobserve(entry.target);
+          var d = details(entry.target);
+          var id = d.placement + ':' + d.offer_id;
+          if (seen[id]) return;
+          seen[id] = true;
+          gtag('event', 'affiliate_view', d);
+        });
+      },
+      { threshold: 0.5 },
+    );
+    var watch = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('a[rel~="sponsored"]'), function (link) {
+        if (!watched || watched.has(link)) return;
+        watched.add(link);
+        viewer.observe(link);
+      });
+    };
+    watch();
+    // 計算機が描き直した枠も数えられるよう、中身が変わったら見直す
+    var timer = 0;
+    var root = document.getElementById('root');
+    if (root && 'MutationObserver' in window) {
+      new MutationObserver(function () {
+        clearTimeout(timer);
+        timer = setTimeout(watch, 500);
+      }).observe(root, { childList: true, subtree: true });
+    }
+  }
+
+  // 計算機を使ったかどうか。ページごとに 1回だけ、どの部分を使ったかを送る。入れた金額や条件は送らない
+  if (ga4) {
+    var used = {};
+    var onUse = function (event) {
+      var target = event.target;
+      if (!target || !target.closest || target.closest('a')) return;
+      var area = target.closest('.conditions, .panel, .curve');
+      if (!area) return;
+      var title = area.getAttribute('aria-labelledby');
+      var name = title ? title.replace('-title', '') : 'conditions';
+      if (used[name]) return;
+      used[name] = true;
+      gtag('event', 'calculator_use', { area: name, page_path: window.location.pathname });
+    };
+    document.addEventListener('input', onUse, true);
+    document.addEventListener('pointerdown', onUse, true);
+  }
+
   document.addEventListener(
     'click',
     function (event) {
       var target = event.target;
       var link = target && target.closest ? target.closest('a[rel~="sponsored"]') : null;
       if (!link) return;
-      var host = '';
-      try {
-        host = new URL(link.href).hostname;
-      } catch (e) {
-        host = '';
-      }
-      gtag('event', 'affiliate_click', {
-        offer_id: link.getAttribute('data-offer') || host,
-        offer_genre: link.getAttribute('data-genre') || 'unknown',
-        placement: link.getAttribute('data-placement') || 'unknown',
-        link_domain: host,
-        link_text: (link.textContent || '').trim().slice(0, 60),
-        page_path: window.location.pathname,
-        transport_type: 'beacon',
-      });
+      var d = details(link);
+      d.link_domain = link.hostname || '';
+      d.link_text = (link.textContent || '').trim().slice(0, 60);
+      d.transport_type = 'beacon';
+      gtag('event', 'affiliate_click', d);
     },
     true,
   );

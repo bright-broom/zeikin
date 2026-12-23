@@ -13,6 +13,7 @@ import { Curve } from './Curve';
 import { Actions } from './Actions';
 import { NextActionCard } from './NextActionCard';
 import { ExportPanel } from './ExportPanel';
+import { BudgetPanel, RaisePanel, RankPanel } from './LifePanels';
 import { AppFooter } from './AppFooter';
 import { readInputsFromUrl, useSyncInputsToUrl } from '../hooks/useUrlState';
 import { DEFAULT_EXTRA, toBaseInput } from '../inputs';
@@ -45,7 +46,7 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
   // 共有されたリンクから開いたときは、その条件で始める
   const [inputs, setInputs] = useState<ConditionInputs>(() => readInputsFromUrl(initial));
   useSyncInputsToUrl(inputs, initial);
-  const [period, setPeriod] = useState<Period>('monthly');
+  const [period, setPeriod] = useState<Period>(initial.extra.inputMode === 'annual' ? 'annual' : 'monthly');
   // 入力の途中（空欄など）のあいだは、直前の結果を出したままにして画面が跳ねないようにする。
   // 書き出しで条件と結果が食い違わないよう、計算に使った条件と結果は必ず 1 組で持つ
   const lastCalc = useRef<Calculation | null>(null);
@@ -127,10 +128,13 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
               <PaySlip result={result} input={calc.input} period={period} onPeriodChange={setPeriod} />
               <Actions />
               {embedded && <NextActionCard input={calc.input} result={result} furusatoLimit={furusatoLimit} />}
-              <ExportPanel input={calc.input} result={result} />
+              <BudgetPanel monthly={result.employee.takeHome.monthly} embedded={embedded} />
+              {!isFreelance && <RaisePanel input={calc.input} embedded={embedded} />}
+              {!isFreelance && <RankPanel result={result} />}
               <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} />
               {!isFreelance && <EmployerCost result={result} period={period} />}
               <Basis result={result} input={calc.input} furusatoLimit={furusatoLimit} />
+              <ExportPanel input={calc.input} result={result} />
             </>
           )}
         </main>

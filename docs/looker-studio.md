@@ -62,3 +62,9 @@ GA4 の指標は集計済みのため、Looker Studio では「ジャンルご�
 1. `src/site/affiliates.ts` の `AFF_URLS` にキーと環境変数を足し、`AFF_GENRE` にジャンルを足す（型で漏れが止まる）。
 2. リンクは `<a {...prLink('<キー>', '<置き場所>')} className="affiliate__cta">` で作る。
 3. GA4・Looker Studio 側の作業は要らない（新しい `offer_id` の値として自動で出る）。
+
+## 6. クリック率と計算機の利用（2026-12-23 追加）
+
+- `affiliate_view`：PR リンクが画面に半分以上入ったときに、ページごとに「枠＋案件」で1回だけ送る。**PR のクリック率 ＝ `affiliate_click` ÷ `affiliate_view`**（`placement`・`offer_id` で割って見る）。
+- `calculator_use`：計算機の区画（`area`：`conditions`・`budget`・`raise`・`curve`）を使ったときに、ページごとに1回だけ送る。入れた金額や条件は送らない。
+- 滞在は GA4 標準の「平均エンゲージメント時間」で見る。改善の前後は 2026-12-23 で区切る。

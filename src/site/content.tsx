@@ -52,6 +52,7 @@ import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
 import { AFFILIATE_OFFERS, hasPartners, partneredFirst } from './affiliates';
+import { AVERAGE_SALARY, salaryRank } from '@features/tax-calculator/life';
 import { PrAnchor } from './PrAnchor';
 import type { AffiliateContext, AffKey } from './affiliates';
 import {
@@ -191,6 +192,56 @@ const defaultInputs = (salaryMan: number, bonusMan = 0): ConditionInputs => ({
   isCareInsured: false,
   extra: DEFAULT_EXTRA,
 });
+
+/** 年収のページの初期値。年収をそのまま入れ、本文の金額と計算機の結果をそろえる */
+const annualInputs = (man: number): ConditionInputs => ({
+  ...defaultInputs(man),
+  extra: { ...DEFAULT_EXTRA, inputMode: 'annual' },
+});
+
+/** ページの中の移動先。計算機の区画（LifePanels など）の id に合わせる */
+const PageJump = () => (
+  <nav className="jump" aria-label="このページの内容">
+    <a href="#slip">給与明細</a>
+    <a href="#budget-title">家賃と貯金</a>
+    <a href="#raise-title">年収が変わると</a>
+    <a href="#rank-title">年収の位置</a>
+    <a href="#faq">よくある質問</a>
+  </nav>
+);
+
+/** 額面ごとの手取りの並び。いまのページの行は太字にし、ほかの行は各ページへつなぐ */
+const NearbyTable = ({ rows, unit }: { unit: '年収' | '月給'; rows: { man: number; href: string | null; annual: number; monthly: number }[] }) => (
+  <div className="doc__scroll">
+    <table className="doc__table">
+      <caption>{BASE_PREFECTURE}・40歳未満・扶養なし・賞与なし</caption>
+      <thead>
+        <tr>
+          <th scope="col">{unit}</th>
+          <th scope="col">毎月の手取り</th>
+          <th scope="col">年間の手取り</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.man} className={r.href ? undefined : 'doc__total'}>
+            <th scope="row">{r.href ? <a href={r.href}>{r.man.toLocaleString('ja-JP')}万円</a> : `${r.man.toLocaleString('ja-JP')}万円`}</th>
+            <td className="num">{yen(r.monthly)}円</td>
+            <td className="num">{yen(r.annual)}円</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
+const nearbyRows = (list: readonly number[], man: number, calc: (m: number) => TaxCalculationResult, path: (m: number) => string) =>
+  [...neighbors([...list], man), man]
+    .sort((a, b) => a - b)
+    .map((m) => {
+      const t = calc(m).employee.takeHome;
+      return { man: m, href: m === man ? null : path(m), annual: t.annual, monthly: t.monthly };
+    });
 
 /* ───────── 構造化データ ───────── */
 
@@ -472,10 +523,6 @@ const AffiliateSection = ({ context, heading }: { context: AffiliateContext; hea
   );
 };
 
-const CalculatorLead = () => (
-  <p className="intro__note">下の計算機で、賞与・都道府県・40歳以上かどうかを変えて確かめられます。</p>
-);
-
 /* ───────── 月給のページ ───────── */
 
 const gekkyuPage = (man: number): PageSpec => {
@@ -536,7 +583,7 @@ const gekkyuPage = (man: number): PageSpec => {
             、手取り率は{rate}%です。毎月引かれる{yen(e.totalTax.monthly)}円のうち、税金が{yen(tax)}円、社会保険料が
             {yen(insurance)}円です。賞与がなければ年間の手取りは{yen(e.takeHome.annual)}円になります。
           </p>
-          <CalculatorLead />
+          <PageJump />
         </Intro>
       </>
     ),
@@ -595,16 +642,11 @@ const gekkyuPage = (man: number): PageSpec => {
         <Section title="都道府県による違い">
           <PrefectureNote monthlySalary={man * MAN} annualBonus={0} />
         </Section>
-        <Section title="よくある質問">
+        <Section title="よくある質問" id="faq">
           <FaqList faqs={faqs} />
         </Section>
         <Section title="近い月給の手取り">
-          <LinkList
-            items={neighbors(GEKKYU_LIST, man).map((m) => ({
-              href: gekkyuPath(m),
-              label: `月給${m}万円の手取り`,
-            }))}
-          />
+          <NearbyTable unit="月給" rows={nearbyRows(GEKKYU_LIST, man, calcGekkyu, gekkyuPath)} />
           <p>
             <a href={HUB_PATH}>月給・年収別の手取り早見表</a>
           </p>
@@ -623,7 +665,7 @@ const nenshuPage = (man: number): PageSpec => {
   const care = calcNenshu(man, { isCareInsured: true }).employee;
   const { tax, insurance } = splitDeductions(e, 'annual');
   const rate = takeHomeRate(e.takeHome.annual, e.grossIncome.annual);
-  const monthlyMan = Math.round(man / 12);
+  const rank = salaryRank(man * MAN);
   const title = `年収${man}万円の手取りは約${manLabel(e.takeHome.annual)}`;
 
   const faqs: Faq[] = [
@@ -638,6 +680,14 @@ const nenshuPage = (man: number): PageSpec => {
     {
       q: `年収${man}万円で引かれる税金と社会保険料は`,
       a: `1年で所得税と住民税が${yen(tax)}円、社会保険料が${yen(insurance)}円、合わせて${yen(e.totalTax.annual)}円です。`,
+    },
+    {
+      q: `年収${man}万円の家賃の目安はいくらですか`,
+      a: `手取りの25〜30%で考えると、毎月の手取り${yen(e.takeHome.monthly)}円に対して約${manLabel(e.takeHome.monthly * 0.25)}〜${manLabel(e.takeHome.monthly * 0.3)}です。賞与がある人は毎月の手取りが少なくなるため、賞与を除いた手取りで考えます。`,
+    },
+    {
+      q: `年収${man}万円は全体のどのあたりですか`,
+      a: `国税庁の令和7年分の調査では、年収${man.toLocaleString('ja-JP')}万円は「${rank.label}」の階級に入り、それより上の階級の人は全体の${rank.above}%です。1年を通じて勤務した給与所得者の平均は${AVERAGE_SALARY.all}万円です。`,
     },
     {
       q: '40歳以上の場合は',
@@ -663,7 +713,7 @@ const nenshuPage = (man: number): PageSpec => {
     og: { kicker: `年収の手取り（${YEAR}）`, title: `年収${man}万円の手取り`, figureLabel: '年間の手取り', figure: `約${manLabel(e.takeHome.annual)}`, note: `毎月 約${manLabel(e.takeHome.monthly)}・東京都・40歳未満・扶養なし・賞与なし`, bar: { takeHome: e.takeHome.annual, tax, insurance } },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
-    app: defaultInputs(monthlyMan),
+    app: annualInputs(man),
     top: (
       <>
         <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
@@ -674,10 +724,7 @@ const nenshuPage = (man: number): PageSpec => {
             、毎月の手取りは{yen(e.takeHome.monthly)}円です。1年で税金が{yen(tax)}円、社会保険料が{yen(insurance)}
             円引かれ、手取り率は{rate}%です。
           </p>
-          <p className="intro__note">
-            下の計算機は月給を万円単位で入れます。年収{man}万円 ÷ 12 ＝ 月給約{monthlyMan}
-            万円で始めています。賞与がある人は、月給と賞与に分けて入れてください。
-          </p>
+          <PageJump />
         </Intro>
       </>
     ),
@@ -728,16 +775,11 @@ const nenshuPage = (man: number): PageSpec => {
         <Section title="都道府県による違い">
           <PrefectureNote monthlySalary={e.salary.monthly} annualBonus={0} />
         </Section>
-        <Section title="よくある質問">
+        <Section title="よくある質問" id="faq">
           <FaqList faqs={faqs} />
         </Section>
         <Section title="近い年収の手取り">
-          <LinkList
-            items={neighbors(NENSHU_LIST, man).map((m) => ({
-              href: nenshuPath(m),
-              label: `年収${m}万円の手取り`,
-            }))}
-          />
+          <NearbyTable unit="年収" rows={nearbyRows(NENSHU_LIST, man, calcNenshu, nenshuPath)} />
           <p>
             <a href={HUB_PATH}>月給・年収別の手取り早見表</a>
           </p>
@@ -4348,7 +4390,7 @@ const enSalaryPage = (million: number): PageSpec => {
     description: `${million}M JPY salary in Japan (${YEAR_NUM}, Tokyo): ${yen(e.takeHome.annual)} JPY/year net (${yen(e.takeHome.monthly)} JPY/month, ${rate}%). Full income tax, resident tax & social insurance breakdown.`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
-    app: defaultInputs(Math.round(man / 12)),
+    app: annualInputs(man),
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
@@ -5091,7 +5133,7 @@ const zhSalaryPage = (million: number): PageSpec => {
     description: `2026年日本年薪${man}万日元（东京都・单身・40岁以下）：年度税后到手${yen(e.takeHome.annual)}日元（每月${yen(e.takeHome.monthly)}日元・到手率${rate}%）。含所得税・住民税・社保明细。`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.7,
-    app: defaultInputs(Math.round(man / 12)),
+    app: annualInputs(man),
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
@@ -5137,7 +5179,7 @@ const koSalaryPage = (million: number): PageSpec => {
     description: `2026년 일본 연봉 ${man}만엔(도쿄・40세 미만 미혼): 연간 실수령액 ${yen(e.takeHome.annual)}엔(월 ${yen(e.takeHome.monthly)}엔・실수령률 ${rate}%). 소득세・주민세・사회보험 상세 내역.`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.7,
-    app: defaultInputs(Math.round(man / 12)),
+    app: annualInputs(man),
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
@@ -5217,7 +5259,7 @@ const familyNenshuPage = (man: number): PageSpec => {
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: {
-      ...defaultInputs(Math.round(man / 12)),
+      ...annualInputs(man),
       extra: { ...DEFAULT_EXTRA, spouse: true, depGeneral: '1' },
     },
     top: (

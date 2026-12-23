@@ -240,6 +240,8 @@ const INSURANCE_KEYS: (keyof ExtraInputs)[] = [
 const DEDUCTION_KEYS: (keyof ExtraInputs)[] = [
   'ideco', 'smallBusiness', 'lifeGeneral', 'lifeMedical', 'lifePension', 'earthquake', 'medical', 'furusato', 'housingLoan',
 ];
+const ENROLLMENT_KEYS: (keyof ExtraInputs)[] = ['residentTaxPayment', 'hasEmploymentInsurance'];
+const FREELANCE_ENROLLMENT_KEYS: (keyof ExtraInputs)[] = ['residentTaxPayment', 'hasNationalHealth', 'nhiMembers', 'hasNationalPension'];
 const countIn = (x: ExtraInputs, keys: (keyof ExtraInputs)[]) => keys.filter((k) => x[k] !== DEFAULT_EXTRA[k]).length;
 
 export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange }: ConditionsProps) => {
@@ -502,69 +504,75 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange }
         small={false}
       />
 
-      <Choice
-        label={texts.form.residentTaxPayment.label}
+      <More
+        title={texts.form.more.enrollment}
         icon={<Landmark size={15} strokeWidth={1.75} aria-hidden="true" />}
-        value={x.residentTaxPayment}
-        options={
-          isFreelance
-            ? [
-                ['special', 'あり（前年も同水準の所得）'],
-                ['none', texts.form.residentTaxPayment.options.none],
-              ]
-            : RESIDENT_PAYMENTS.map((p) => [p, texts.form.residentTaxPayment.options[p]] as const)
-        }
-        onValue={(v) => setExtra('residentTaxPayment', v as ResidentTaxPayment)}
-        hint={isFreelance ? undefined : texts.form.residentTaxPayment.hint}
-        small={false}
-      />
+        count={countIn(x, isFreelance ? FREELANCE_ENROLLMENT_KEYS : ENROLLMENT_KEYS) + (!isFreelance && !inputs.hasSocialInsurance ? 1 : 0)}
+      >
+        <Choice
+          label={texts.form.residentTaxPayment.label}
+          icon={<Landmark size={15} strokeWidth={1.75} aria-hidden="true" />}
+          value={x.residentTaxPayment}
+          options={
+            isFreelance
+              ? [
+                  ['special', 'あり（前年も同水準の所得）'],
+                  ['none', texts.form.residentTaxPayment.options.none],
+                ]
+              : RESIDENT_PAYMENTS.map((p) => [p, texts.form.residentTaxPayment.options[p]] as const)
+          }
+          onValue={(v) => setExtra('residentTaxPayment', v as ResidentTaxPayment)}
+          hint={isFreelance ? undefined : texts.form.residentTaxPayment.hint}
+          small={false}
+        />
 
-      <fieldset className="options">
-        <legend className="field__label field__label--icon">
-          <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span>{texts.form.options.legend}</span>
-        </legend>
-        {isFreelance ? (
-          <>
-            <Toggle
-              title={texts.form.options.nationalHealth.title}
-              note={texts.form.options.nationalHealth.note}
-              checked={x.hasNationalHealth}
-              onValue={(v) => setExtra('hasNationalHealth', v)}
-            />
-            {x.hasNationalHealth && (
-              <Choice
-                label={texts.form.options.nhiMembers.label}
-                value={x.nhiMembers}
-                options={MEMBERS.map((m) => [m, `${m}人`] as const)}
-                onValue={(v) => setExtra('nhiMembers', v)}
-                hint={texts.form.options.nhiMembers.hint}
+        <fieldset className="options">
+          <legend className="field__label field__label--icon">
+            <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>{texts.form.options.legend}</span>
+          </legend>
+          {isFreelance ? (
+            <>
+              <Toggle
+                title={texts.form.options.nationalHealth.title}
+                note={texts.form.options.nationalHealth.note}
+                checked={x.hasNationalHealth}
+                onValue={(v) => setExtra('hasNationalHealth', v)}
               />
-            )}
-            <Toggle
-              title={texts.form.options.nationalPension.title}
-              note={texts.form.options.nationalPension.note}
-              checked={x.hasNationalPension}
-              onValue={(v) => setExtra('hasNationalPension', v)}
-            />
-          </>
-        ) : (
-          <>
-            <Toggle
-              title={texts.form.options.socialInsurance.title}
-              note={texts.form.options.socialInsurance.note}
-              checked={inputs.hasSocialInsurance}
-              onValue={(v) => onChange('hasSocialInsurance', v)}
-            />
-            <Toggle
-              title={texts.form.options.employmentInsurance.title}
-              note={texts.form.options.employmentInsurance.note}
-              checked={x.hasEmploymentInsurance}
-              onValue={(v) => setExtra('hasEmploymentInsurance', v)}
-            />
-          </>
-        )}
-      </fieldset>
+              {x.hasNationalHealth && (
+                <Choice
+                  label={texts.form.options.nhiMembers.label}
+                  value={x.nhiMembers}
+                  options={MEMBERS.map((m) => [m, `${m}人`] as const)}
+                  onValue={(v) => setExtra('nhiMembers', v)}
+                  hint={texts.form.options.nhiMembers.hint}
+                />
+              )}
+              <Toggle
+                title={texts.form.options.nationalPension.title}
+                note={texts.form.options.nationalPension.note}
+                checked={x.hasNationalPension}
+                onValue={(v) => setExtra('hasNationalPension', v)}
+              />
+            </>
+          ) : (
+            <>
+              <Toggle
+                title={texts.form.options.socialInsurance.title}
+                note={texts.form.options.socialInsurance.note}
+                checked={inputs.hasSocialInsurance}
+                onValue={(v) => onChange('hasSocialInsurance', v)}
+              />
+              <Toggle
+                title={texts.form.options.employmentInsurance.title}
+                note={texts.form.options.employmentInsurance.note}
+                checked={x.hasEmploymentInsurance}
+                onValue={(v) => setExtra('hasEmploymentInsurance', v)}
+              />
+            </>
+          )}
+        </fieldset>
+      </More>
 
       <More
         title={texts.form.more.family}
