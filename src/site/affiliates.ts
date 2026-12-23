@@ -190,7 +190,7 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
 };
 
 /** PR 枠の置き場所（GA4 の placement） */
-export type PrPlacement = 'section' | 'next-action' | 'tool' | 'comparison' | 'diagnosis' | 'furusato-table';
+export type PrPlacement = 'section' | 'next-action' | 'tool' | 'comparison' | 'diagnosis' | 'furusato-table' | 'furusato-result';
 
 /**
  * PR リンクの属性。画面では PrAnchor を通して使う。

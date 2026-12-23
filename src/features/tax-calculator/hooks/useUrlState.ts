@@ -150,7 +150,7 @@ export const inputsToQuery = (inputs: ConditionInputs): URLSearchParams => {
   return q;
 };
 
-const sameInputs = (a: ConditionInputs, b: ConditionInputs) => JSON.stringify(a) === JSON.stringify(b);
+export const sameInputs = (a: ConditionInputs, b: ConditionInputs) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * 条件が変わるたびに URL を書き換える。履歴は増やさない（戻るボタンで入力を1文字ずつ戻らないように）。

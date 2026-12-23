@@ -52,6 +52,7 @@ describe('検索から来る人のためのページ', () => {
     expect(pages.find((p) => p.path === HIKAKU_TENSHOKU_PATH)).toBeDefined();
     expect(pages.find((p) => p.path === HIKAKU_HOUSING_PATH)).toBeDefined();
     expect(pages.find((p) => p.path === HIKAKU_CRYPTO_PATH)).toBeDefined();
+    expect(pages.filter((p) => p.focus === 'furusato').length).toBe(NENSHU_LIST.length + 1);
     const taxesPage = pages.find((p) => p.path === TAXES_PATH);
     expect(taxesPage?.catalog).toBe(true);
     const incomeTaxPage = pages.find((p) => p.path === taxDetailPath('shotokuzei'));

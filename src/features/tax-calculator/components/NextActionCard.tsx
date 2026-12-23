@@ -10,6 +10,8 @@ interface NextActionCardProps {
   input: TaxCalculationInput;
   result: TaxCalculationResult;
   furusatoLimit: number;
+  /** ふるさと納税のページでは、上限額の欄に案内があるので繰り返さない */
+  hideFurusato?: boolean;
 }
 
 /** 課税所得から所得税の限界税率（%）を概算 */
@@ -35,7 +37,7 @@ interface ActionItem {
   compareLabel?: string;
 }
 
-export const NextActionCard = memo(({ input, result, furusatoLimit }: NextActionCardProps) => {
+export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato = false }: NextActionCardProps) => {
   const isFreelance = input.workStyle === 'freelance';
   const annualGross = result.employee.grossIncome.annual;
   const taxable = result.basis.taxableIncome;
@@ -45,7 +47,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
   const idecoBase = isFreelance ? 600_000 : 276_000;
   const idecoSaving = Math.floor((idecoBase * combinedRate) / 1000) * 1000;
   // ふるさと納税の実質お得目安（上限×返礼品価値30% − 自己負担2,000円）
-  const furusatoBenefit = !isFreelance && furusatoLimit >= 10_000 ? Math.max(0, Math.floor((furusatoLimit * 0.3 - 2000) / 1000) * 1000) : 0;
+  const furusatoBenefit = !isFreelance && !hideFurusato && furusatoLimit >= 10_000 ? Math.max(0, Math.floor((furusatoLimit * 0.3 - 2000) / 1000) * 1000) : 0;
   // フリーランス青色65万円控除の節税目安
   const blue65Saving = isFreelance ? Math.floor((650_000 * combinedRate) / 1000) * 1000 : 0;
   const totalPotential = idecoSaving + (isFreelance ? blue65Saving : furusatoBenefit);
@@ -101,7 +103,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
           : []),
       ]
     : [
-        ...(furusatoLimit >= 10_000
+        ...(furusatoLimit >= 10_000 && !hideFurusato
           ? [
               {
                 id: 'furusato',
@@ -162,7 +164,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
       </div>
       {totalPotential >= 10_000 && (
         <p className="next-action__summary">
-          <span>{isFreelance ? 'iDeCoなどと青色申告で減る税金の目安：' : 'iDeCoで減る税金と返礼品の価値の目安：'}</span>
+          <span>{isFreelance ? 'iDeCoなどと青色申告で減る税金の目安：' : hideFurusato ? 'iDeCoで減る税金の目安：' : 'iDeCoで減る税金と返礼品の価値の目安：'}</span>
           <strong className="num">約{yen(totalPotential)}円 / 年</strong>
           <a href="/hikaku/fp/" className="next-action__fp-link">
             <span>FPに無料相談</span>

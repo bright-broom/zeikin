@@ -161,10 +161,10 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
 
     let app = '';
     if (page.app) {
-      const data: PageData = { kind: 'calculator', initial: page.app, embedded: true };
+      const data: PageData = { kind: 'calculator', initial: page.app, embedded: true, ...(page.focus ? { focus: page.focus } : {}) };
       const html = renderToString(
         <StrictMode>
-          <App initial={data.initial} embedded />
+          <App initial={data.initial} embedded focus={data.focus} />
         </StrictMode>,
       );
       app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
