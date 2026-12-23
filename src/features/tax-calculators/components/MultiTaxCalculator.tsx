@@ -2088,7 +2088,7 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
   medical: { tag: '確定申告を簡単に', text: 'スマホから医療費控除・e-Taxを簡単に作成できるクラウド会計', cta: 'freee会計を見る', offer: 'freee' },
   'filing-check': { tag: '確定申告・青色65万', text: '質問に答えるだけで確定申告書を自動作成・e-Tax提出', cta: 'freee会計を無料で試す', offer: 'freee' },
   ideco: { tag: 'iDeCo口座', text: '商品の数と手数料で比べて選ぶ（60歳まで原則引き出せません）', cta: 'SBI証券を見る', offer: 'sbiSec' },
-  tenshoku: { tag: 'ハイクラス年収査定', text: '登録するだけで企業・ヘッドハンターから年収スカウトが届く', cta: 'ビズリーチを見る', offer: 'bizreach' },
+  tenshoku: { tag: '年収の相場', text: 'いまの経験でどのくらいの年収が提示されるかを、無料の登録で確かめる', cta: 'ビズリーチを見る', offer: 'bizreach' },
   'card-pay': { tag: '高還元ビジネスカード', text: '税金納付・経費決済で還元率を高め、会計連携も自動化', cta: 'カード詳細を見る', offer: 'bizCard' },
   gensen: { tag: 'ふるさと納税', text: '上限の目安までなら、自己負担2,000円で返礼品を受け取れる', cta: '楽天ふるさと納税を見る', offer: 'rakutenFurusato' },
 };

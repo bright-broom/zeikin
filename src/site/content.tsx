@@ -5763,7 +5763,7 @@ const hikakuHubPage = (): PageSpec => {
               { href: HIKAKU_FURUSATO_PATH, title: 'ふるさと納税サイト', text: '4サイトの違いと年内の締め切り' },
               { href: HIKAKU_KAIKEI_PATH, title: 'クラウド会計ソフト', text: '青色申告65万円控除に対応する3社' },
               { href: HIKAKU_SHOKEN_PATH, title: 'iDeCo・新NISAの証券会社', text: '手数料と商品で比べる3社' },
-              { href: HIKAKU_TENSHOKU_PATH, title: '転職・年収査定', text: 'スカウト型とエージェント型の3社' },
+              { href: HIKAKU_TENSHOKU_PATH, title: '転職・年収査定', text: 'スカウト型とエージェント型の4社' },
               { href: HIKAKU_HOUSING_PATH, title: '住宅ローン', text: '診断サービスとネット銀行の3社' },
               { href: HIKAKU_FP_PATH, title: '家計・保険の相談', text: '無料の理由と、相談前の確認' },
               { href: HIKAKU_CARD_PATH, title: '税金・経費の支払いカード', text: '納付の手数料と還元を比べる' },
@@ -5878,7 +5878,7 @@ const tenshokuPage = (): PageSpec => {
           </ul>
           <LinkList
             items={[
-              { href: HIKAKU_TENSHOKU_PATH, label: '転職サービス3社の比較（PR）' },
+              { href: HIKAKU_TENSHOKU_PATH, label: '転職サービス4社の比較（PR）' },
               { href: TAISHOKUKIN_PATH, label: '退職金の手取りの計算' },
               { href: FUTSUCHOSHU_PATH, label: '住民税を自分で納める場合の手取り' },
             ]}
@@ -6669,6 +6669,13 @@ const hikakuTenshokuPage = (): PageSpec => {
       strength: '求人数が豊富で、エージェント相談とスカウトの両方を無料で併用できる。',
       offer: 'doda' as AffKey,
     },
+    {
+      name: 'アデコ転職エージェント',
+      type: '総合転職エージェント',
+      target: '第二新卒から管理職まで。はじめての転職や、未経験の職種を考える人',
+      strength: '1人の担当者が、企業と転職する人の両方を受け持つ。平日の夜も相談でき、応募書類と面接の準備も手伝う。登録に履歴書はいらない。',
+      offer: 'adecco' as AffKey,
+    },
   ];
   const crumbs = [
     { name: SITE_NAME, path: '/' },
@@ -6677,27 +6684,37 @@ const hikakuTenshokuPage = (): PageSpec => {
   ];
   return {
     path: HIKAKU_TENSHOKU_PATH,
-    title: `年収アップ・手取り増におすすめの転職サービス3社比較（${YEAR}）｜${SITE_NAME}`,
-    description: `ビズリーチ・リクルートダイレクトスカウト・dodaの3社を比較（${YEAR}・PR）。税金が増える累進課税下でも手取りを伸ばす年収査定・転職サービスの選び方を整理。`,
+    title: `年収アップ・手取り増におすすめの転職サービス4社比較（${YEAR}）｜${SITE_NAME}`,
+    description: `ビズリーチ・リクルートダイレクトスカウト・doda・アデコの4社を比較（${YEAR}・PR）。税金が増える累進課税下でも手取りを伸ばす年収査定・転職サービスの選び方を整理。`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.8,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`転職・年収査定サービス3社比較（${YEAR}・PR）`}>
+        <Intro title={`転職・年収査定サービス4社比較（${YEAR}・PR）`}>
           <p className="intro__lead">
-            手取りを増やすうえで最もインパクトが大きいのは額面年収の引き上げです。スカウト型・エージェント型の主要3社を比較します。
+            手取りを増やすうえで最もインパクトが大きいのは額面年収の引き上げです。スカウト型・エージェント型の4社を比較します。
           </p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要転職サービス3社の比較（PR）">
+        <Section title="転職サービス4社の比較（PR）">
           <CompareCards rows={rows} specs={[{ label: '形式', key: 'type' }, { label: '主な対象', key: 'target' }]} />
           <PrOrderNote />
           <p className="doc__note">
             年収が50万・100万円上がったときの手取り増額と10年累計差額は<a href={TENSHOKU_PATH}>転職手取りアップシミュレーター</a>で確認できます。
+          </p>
+        </Section>
+        <Section title="スカウト型とエージェント型の選び方">
+          <ul>
+            <li>すぐに転職する気はなく、自分に付く年収を知りたい：経歴を登録して連絡を待つスカウト型</li>
+            <li>書類の書き方や面接から相談したい：担当者が付くエージェント型</li>
+            <li>決めきれない：両方に1つずつ登録し、提示される年収の幅を見る</li>
+          </ul>
+          <p className="doc__note">
+            どの会社も登録は無料です。スカウト型には、使える機能が増える有料プランを用意している会社もあります。経歴や希望の条件によっては、紹介できる求人がないと言われることもあります。
           </p>
         </Section>
       </article>

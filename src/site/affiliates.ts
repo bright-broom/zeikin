@@ -32,6 +32,7 @@ const AFF_SERVICES = {
   bizreach: { env: ['VITE_AFF_CAREER_URL'], official: 'https://www.bizreach.jp/' },
   recruitDirect: { env: ['VITE_AFF_RECRUIT_DIRECT_URL'], official: 'https://directscout.recruit.co.jp/' },
   doda: { env: ['VITE_AFF_DODA_URL'], official: 'https://doda.jp/' },
+  adecco: { env: ['VITE_AFF_ADECCO_URL'], official: 'https://www.adecco.com/ja-jp/perm' },
   fpConsult: { env: ['VITE_AFF_FP_CONSULT_URL', 'VITE_AFF_FP_URL'], official: 'https://www.hokennomadoguchi.com/' },
   sbiShinsei: { env: ['VITE_AFF_SBI_SHINSEI_URL'], official: 'https://www.sbishinseibank.co.jp/retail/housing/' },
   auJibun: { env: ['VITE_AFF_AU_JIBUN_URL'], official: 'https://www.jibunbank.co.jp/products/homeloan/' },
@@ -130,6 +131,12 @@ const SUBSTITUTES: readonly (readonly { key: AffKey; name: string }[])[] = [
     { key: 'cryptoTax', name: 'クリプタクト' },
     { key: 'gtax', name: 'Gtax' },
   ],
+  [
+    { key: 'bizreach', name: 'ビズリーチ' },
+    { key: 'adecco', name: 'アデコ転職エージェント' },
+    { key: 'recruitDirect', name: 'リクルートダイレクトスカウト' },
+    { key: 'doda', name: 'doda' },
+  ],
 ];
 
 /**
@@ -169,6 +176,7 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
   bizreach: 'career',
   recruitDirect: 'career',
   doda: 'career',
+  adecco: 'career',
   fpConsult: 'fp',
   sbiShinsei: 'housing-loan',
   auJibun: 'housing-loan',
@@ -231,7 +239,7 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
       title: '適正年収の相場を調べる',
       summary: '現在のスキル・職種での市場価値と年収レンジを無料で確認。',
       cta: '年収相場を確認',
-      offer: 'bizreach',
+      offer: pickOffer('bizreach', '').offer,
     },
   ],
   freelance: [
