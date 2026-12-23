@@ -20,7 +20,12 @@ const { renderPages, SITE_URL } = await import(pathToFileURL(join(ssrDir, 'entry
 const md = (name) => marked.parse(readFileSync(join(root, 'content', `${name}.md`), 'utf8'), { async: false });
 const pages = renderPages({ method: md('keisan-houhou'), privacy: md('privacy'), support: md('support') });
 
-const template = readFileSync(join(dist, 'index.html'), 'utf8');
+// 見た目の指定（CSS）は HTML に直接入れる。検索から来た人の1ページ目で、取りに行く往復の分だけ早く文字が出る
+const template = readFileSync(join(dist, 'index.html'), 'utf8').replace(
+  /<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/,
+  (_, file) => `<style>${readFileSync(join(dist, file), 'utf8').trim()}</style>`,
+);
+if (!template.includes('<style>')) throw new Error('dist/index.html に CSS のリンクがありません');
 if (!template.includes('<!--head:start-->') || !template.includes('<div id="root"></div>')) {
   throw new Error('dist/index.html にページを差し込む目印がありません');
 }
