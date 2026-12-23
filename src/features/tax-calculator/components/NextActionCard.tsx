@@ -4,6 +4,8 @@ import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import { useFurusato2026Closed } from '../../../utils/season';
 import { pickOffer } from '../../../site/affiliates';
+import { offerImages } from '../../../site/images';
+import { TopicPhoto } from '../../../site/TopicPhoto';
 import { PrAnchor } from '../../../site/PrAnchor';
 import type { AffKey } from '../../../site/affiliates';
 
@@ -151,6 +153,8 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
     ...(item.id === 'mf' ? {} : pickOffer(item.offer, item.cta, items.filter((o) => o !== item).map((o) => o.offer))),
   }));
 
+  const photos = offerImages(shown.map((item) => item.offer));
+
   return (
     <section className="next-action" aria-labelledby="next-action-title">
       <div className="next-action__head">
@@ -175,8 +179,9 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
         </p>
       )}
       <ul className="next-action__list">
-        {shown.map((item) => (
+        {shown.map((item, i) => (
           <li key={item.id} className="next-action__item">
+            <TopicPhoto name={photos[i]} className="next-action__photo" />
             <div className="next-action__meta">
               <span className="affiliate__tag">{item.tag}</span>
               <strong className="next-action__metric num">{item.metric}</strong>

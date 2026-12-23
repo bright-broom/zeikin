@@ -14,7 +14,7 @@
   - `letter-spacing: 0.1em` 以上、`±45deg` 以外の `rotate()`（反転矢印は `scaleY(-1)`）
   - `border-top: 3px` 以上の色線（墨以外）、`useTween`
   - 絵文字、`Sparkles` アイコン、全角の `！`、「しましょう」の文言
-- UI 部品は `react-aria-components` + `lucide-react` を優先使用し、過剰なカード囲み・二重枠・煽り表現を避ける。
+- UI 部品は `react-aria-components` + `lucide-react` を優先使用し、二重枠・煽り表現を避ける。写真・アイコン・余白の使い方は `docs/design.md` の「見やすさの作り直し」に従う。
 
 ## SEO・テスト・iOS・法務の制約
 - **SEO テスト（`src/site/site.test.tsx`）**: 全ページで `path`・`title`・`description` が一意、URL 末尾 `/`、`description <= 170文字`。ページ数を増減したら `src/site/site.test.tsx` の件数アサーションも更新する。

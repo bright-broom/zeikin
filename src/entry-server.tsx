@@ -7,6 +7,8 @@ import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
+import { TopicContext } from './site/blocks';
+import { topicFor } from './site/images';
 import type { PageData } from './pageData';
 
 /*
@@ -18,6 +20,29 @@ const escapeAttr = (value: string) =>
 
 /** JSON-LD を script に入れるとき、</script> で途切れないようにする */
 const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+/** タグを除いた文字だけを、属性に入れられる形で返す。`<` で区切るので、結果に `<` は残らない */
+const attrText = (html: string) =>
+  html
+    .split('<')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join('')
+    .replace(/"/g, '&quot;');
+
+/** 文章の表は、スマホで1行ずつのカードにする（app.css）。列の名前をマスごとに持たせておく */
+const labelCells = (html: string) =>
+  html.replace(/<table class="doc__table tax-nonstat">[\s\S]*?<\/table>/g, (table) => {
+    const heads = [...table.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => attrText(m[1]));
+    return table.replace(/<tbody>[\s\S]*<\/tbody>/, (body) =>
+      body.replace(/<tr[^>]*>[\s\S]*?<\/tr>/g, (row) => {
+        let i = 0;
+        return row.replace(/<(th|td)(?=[ >])/g, (tag, name: string) => {
+          const label = heads[i++];
+          return name === 'td' && label ? `${tag} data-label="${label}"` : tag;
+        });
+      }),
+    );
+  });
 
 export type SiteLang = 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
 
@@ -149,7 +174,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
           lang={lang}
           alternateHref={page.alternates ? (lang === 'ja' ? page.alternates.en : page.alternates.ja) : undefined}
         />
-        {page.top}
+        <TopicContext.Provider value={topicFor(page.path)}>{page.top}</TopicContext.Provider>
       </>,
     );
     const bottom = renderToStaticMarkup(
@@ -200,7 +225,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       alternates: page.alternates,
       priority: page.priority,
       head,
-      body: `<div class="site">${top}${app}${bottom}</div>`,
+      body: `<div class="site">${top}${app}${labelCells(bottom)}</div>`,
       hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis),
       og,
       ogImage,

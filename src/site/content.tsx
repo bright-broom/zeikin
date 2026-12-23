@@ -7,20 +7,22 @@ import {
   Building2,
   Calculator,
   Car,
+  ChevronDown,
   Coins,
   FileCheck2,
   FileSignature,
   Gift,
   Globe,
   Home,
-  KeyRound,
   Landmark,
+  Laptop,
   MapPin,
   Scale,
   ShoppingBag,
   SlidersHorizontal,
   Table2,
   TrendingUp,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { BLUE_RETURN_MAX, bonusPayment, calculatePay, furusatoLimitFor, MAN, sideJobTax, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
@@ -54,6 +56,9 @@ import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL
 import { AFFILIATE_OFFERS, hasPartners, partneredFirst } from './affiliates';
 import { AVERAGE_SALARY, salaryRank } from '@features/tax-calculator/life';
 import { PrAnchor } from './PrAnchor';
+import { CompareCards, Fold, HeadingIcon, LinkList, TopicCards, useTopic } from './blocks';
+import { offerImages } from './images';
+import { TopicPhoto } from './TopicPhoto';
 import type { AffiliateContext, AffKey } from './affiliates';
 import {
   BASE_PREFECTURE,
@@ -370,30 +375,36 @@ const Breadcrumb = ({ items }: { items: { name: string; path?: string }[] }) => 
 
 const Intro = ({ title, children }: { title: string; children?: ReactNode }) => (
   <div className="intro">
+    <TopicPhoto name={useTopic()} className="intro__photo" eager />
     <div className="intro__body">
       <h1 className="intro__title">{title}</h1>
       {children}
     </div>
-    <ZeikinMascot variant="full" size={96} className="intro__mascot" />
   </div>
 );
 
 const Section = ({ title, children, id }: { title: string; children: ReactNode; id?: string }) => (
   <section className="doc__section" id={id}>
-    <h2 className="doc__title">{title}</h2>
+    <h2 className="doc__title">
+      <HeadingIcon title={title} />
+      <span>{title}</span>
+    </h2>
     {children}
   </section>
 );
 
 const FaqList = ({ faqs }: { faqs: Faq[] }) => (
-  <dl className="faq">
-    {faqs.map((f) => (
-      <div key={f.q} className="faq__item">
-        <dt>{f.q}</dt>
-        <dd>{f.a}</dd>
-      </div>
+  <div className="faq">
+    {faqs.map((f, i) => (
+      <details key={f.q} className="faq__item" open={i === 0}>
+        <summary>
+          <span>{f.q}</span>
+          <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
+        </summary>
+        <p>{f.a}</p>
+      </details>
     ))}
-  </dl>
+  </div>
 );
 
 const Premise = () => (
@@ -471,16 +482,6 @@ const PrefectureNote = ({ monthlySalary, annualBonus }: { monthlySalary: number;
   );
 };
 
-const LinkList = ({ items }: { items: { href: string; label: string }[] }) => (
-  <ul className="links">
-    {items.map((item) => (
-      <li key={item.href}>
-        <a href={item.href}>{item.label}</a>
-      </li>
-    ))}
-  </ul>
-);
-
 const AdSlot = () => {
   if (!ADSENSE_CLIENT || !ADSENSE_SLOT) return null;
   return (
@@ -505,15 +506,20 @@ const PrOrderNote = () => (hasPartners ? <p className="doc__note">{PR_ORDER_NOTE
 const AffiliateSection = ({ context, heading }: { context: AffiliateContext; heading?: string }) => {
   const offers = partneredFirst(AFFILIATE_OFFERS[context]);
   const isEn = context === 'global-en';
+  const photos = offerImages(offers.map((o) => o.offer));
   return (
     <section className="doc__section affiliate" aria-label={heading ?? (isEn ? 'Recommended Services (Sponsored)' : '関連サービス（PR）')}>
       <div className="affiliate__head">
-        <h2 className="doc__title">{heading ?? (isEn ? 'Useful Services for Residents & Expats' : 'この条件で役立つ関連サービス')}</h2>
+        <h2 className="doc__title">
+          <HeadingIcon title="関連サービス" />
+          <span>{heading ?? (isEn ? 'Useful Services for Residents & Expats' : 'この条件で役立つ関連サービス')}</span>
+        </h2>
         <span className="affiliate__pr">PR</span>
       </div>
       <ul className="affiliate__grid">
-        {offers.map((offer) => (
+        {offers.map((offer, i) => (
           <li key={offer.id} className="affiliate__card">
+            <TopicPhoto name={photos[i]} className="affiliate__photo" />
             <span className="affiliate__tag">{offer.tag}</span>
             <h3 className="affiliate__title">{offer.title}</h3>
             <p className="affiliate__summary">{offer.summary}</p>
@@ -3534,31 +3540,7 @@ const furusatoNenshuPage = (man: number): PageSpec => {
           <Premise />
         </Section>
         <Section title="寄附するサイトの比較（PR）">
-          <div className="doc__scroll">
-            <table className="doc__table tax-nonstat">
-              <caption>どのサイトから寄附しても控除額は同じ</caption>
-              <thead>
-                <tr>
-                  <th scope="col">サイト名</th>
-                  <th scope="col">公式サイト</th>
-                  <th scope="col">ワンストップ特例</th>
-                  <th scope="col">特徴</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partneredFirst(FURUSATO_PORTALS).map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">{r.name}</th>
-                    <td>
-                      <PrAnchor offer={r.offer} placement="furusato-table" cta="公式を見る" iconSize={12} />
-                    </td>
-                    <td>{r.onestop}</td>
-                    <td>{r.strength}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CompareCards rows={FURUSATO_PORTALS} specs={[{ label: 'ワンストップ特例', key: 'onestop' }]} placement="furusato-table" />
           <PrOrderNote />
           <p className="doc__note">
             <a href={HIKAKU_FURUSATO_PATH}>ふるさと納税サイト4社の詳しい比較</a>
@@ -3599,13 +3581,43 @@ const homeFaqs: Faq[] = [
   },
   {
     q: '入れた金額はどこかに送られますか',
-    a: '計算はすべてブラウザの中で行い、入れた金額をサーバーに送ることはありません。広告やアクセス解析のための読み込みもしていません。条件はリンクで共有できるようにURLに入れています。',
+    a: '計算はすべてブラウザの中で行い、入れた金額をサーバーに送ることはありません。広告の表示とアクセス解析のための読み込みはありますが、入れた金額や条件は渡しません。条件をリンクで共有するときは、URLの「#」より後ろに入ります。',
   },
   {
     q: '計算の結果は実際の給与明細と一致しますか',
     a: '標準報酬月額の等級や保険料の端数処理は、協会けんぽの保険料額表と同じ扱いにしています。明細の所得税は年末調整の後の年税額を月に割った金額で、毎月の源泉徴収額（月額表）は「計算の前提と途中の数字」に別に出しています。配偶者・扶養・iDeCo・生命保険料・通勤手当・健康保険組合の料率も入れられます。',
   },
 ];
+
+const HOME_TILES = [
+  { href: FURUSATO_PATH, label: 'ふるさと納税', image: 'furusato' },
+  { href: KAKUTEI_HUB_PATH, label: '確定申告', image: 'filing' },
+  { href: HOUSING_LOAN_PATH, label: '住宅ローン', image: 'house' },
+  { href: IDECO_PATH, label: 'iDeCo', image: 'invest' },
+  { href: HIKAKU_HUB_PATH, label: '比較', image: 'scale' },
+] as const;
+
+/** トップの最初の画面。写真の上に見出し、その下によく使う入り口を写真で並べる */
+const HomeHero = ({ children }: { children: ReactNode }) => (
+  <div className="hero">
+    <picture>
+      <source media="(max-width: 640px)" srcSet="/img/desk-s.webp" width={780} height={234} />
+      <img src="/img/desk.webp" width={1392} height={560} alt="" className="hero__photo" fetchPriority="high" />
+    </picture>
+    <div className="hero__body">
+      <h1 className="intro__title">給与計算・手取り計算</h1>
+      {children}
+    </div>
+    <nav className="hero__tiles" aria-label="よく使われる計算">
+      {HOME_TILES.map((t) => (
+        <a key={t.href} href={t.href}>
+          <TopicPhoto name={t.image} eager />
+          <span>{t.label}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+);
 
 const homePage = (): PageSpec => {
   const taxStats = getTaxCatalogStats();
@@ -3627,7 +3639,7 @@ const homePage = (): PageSpec => {
     priority: 1,
     app: defaultInputs(30),
     top: (
-      <Intro title="給与計算・手取り計算">
+      <HomeHero>
         <p className="intro__note">
           {TAX_YEAR_LABEL}・47都道府県・フリーランス・普通徴収・各種控除対応。
           <a href={TAXES_PATH} className="inline-link">
@@ -3635,161 +3647,93 @@ const homePage = (): PageSpec => {
             <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
           </a>
         </p>
-        <nav className="jump" aria-label="よく使われる計算">
-          <a href={FURUSATO_PATH}>ふるさと納税の上限</a>
-          <a href={KAKUTEI_HUB_PATH}>確定申告</a>
-          <a href={BONUS_PATH}>ボーナス</a>
-          <a href={KABE_PATH}>年収の壁</a>
-          <a href={TENSHOKU_PATH}>転職後の手取り</a>
-        </nav>
-      </Intro>
+      </HomeHero>
     ),
     bottom: (
       <article className="doc">
-        <Section title="いろいろな税金計算機" id="tax-tools">
-          <ul className="links">
-            <li>
-              <a href={taxDetailPath('shohizei')}>
-                <ShoppingBag size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>消費税計算</span>
-              </a>
-            </li>
-            <li>
-              <a href={taxDetailPath('zoyozei')}>
-                <Gift size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>贈与税計算</span>
-              </a>
-            </li>
-            <li>
-              <a href={taxDetailPath('sozokuzei')}>
-                <Scale size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>相続税計算</span>
-              </a>
-            </li>
-            <li>
-              <a href={taxDetailPath('inshizei')}>
-                <FileSignature size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>印紙税計算</span>
-              </a>
-            </li>
-            <li>
-              <a href={taxDetailPath('jidoshazei-shubetsuwari')}>
-                <Car size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>自動車税計算</span>
-              </a>
-            </li>
-            <li>
-              <a href={taxDetailPath('koteishisanzei')}>
-                <Home size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>固定資産税計算</span>
-              </a>
-            </li>
-            <li>
-              <a href={TAISHOKUKIN_PATH}>
-                <Briefcase size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>退職金計算</span>
-              </a>
-            </li>
-            <li>
-              <a href={TOUSHI_PATH}>
-                <TrendingUp size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>株・新NISA節税</span>
-              </a>
-            </li>
-            <li>
-              <a href={HOUSING_LOAN_PATH}>
-                <KeyRound size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>住宅ローン控除</span>
-              </a>
-            </li>
-            <li>
-              <a href={CRYPTO_TAX_PATH}>
-                <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>仮想通貨の税金</span>
-              </a>
-            </li>
-            <li>
-              <a href={IRYOUHI_PATH}>
-                <FileSignature size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>医療費控除</span>
-              </a>
-            </li>
-            <li>
-              <a href={KAKUTEI_PATH}>
-                <FileCheck2 size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>確定申告30秒判定</span>
-              </a>
-            </li>
-            <li>
-              <a href={IDECO_PATH}>
-                <TrendingUp size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>iDeCo累計節税</span>
-              </a>
-            </li>
-            <li>
-              <a href={TENSHOKU_PATH}>
-                <Briefcase size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>転職手取りアップ</span>
-              </a>
-            </li>
-            <li>
-              <a href={TAX_CARD_PAY_PATH}>
-                <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>税金クレカ納付損益</span>
-              </a>
-            </li>
-          </ul>
+        <Section title="目的から選ぶ" id="purpose">
+          <TopicCards
+            items={[
+              { href: GENSEN_PATH, title: '源泉徴収票の見方', text: '4つの数字で税額と戻る額を確かめる' },
+              { href: KAKUTEI_HUB_PATH, title: '確定申告', text: '必要な人と期限、やり方', image: 'filing' },
+              { href: IRYOUHI_PATH, title: '医療費控除', text: '戻ってくる税金を計算する' },
+              { href: HOUSING_LOAN_PATH, title: '住宅ローン控除', text: '13年間で減る税金を計算する' },
+              { href: IDECO_PATH, title: 'iDeCo', text: '60歳までに減る税金を計算する' },
+              { href: TENSHOKU_PATH, title: '転職後の手取り', text: '年収が上がると増える額' },
+              { href: KABE_PATH, title: '年収の壁', text: '106万・130万・178万円の違い' },
+              { href: TAX_CARD_PAY_PATH, title: '税金のカード払い', text: '手数料と還元の損得' },
+            ]}
+          />
+        </Section>
+        <Section title="税金の種類から計算する" id="tax-tools">
+          <LinkList
+            items={[
+              { href: taxDetailPath('shohizei'), label: '消費税の計算', Icon: ShoppingBag },
+              { href: taxDetailPath('zoyozei'), label: '贈与税の計算', Icon: Gift },
+              { href: taxDetailPath('sozokuzei'), label: '相続税の計算', Icon: Scale },
+              { href: taxDetailPath('inshizei'), label: '印紙税の計算', Icon: FileSignature },
+              { href: taxDetailPath('jidoshazei-shubetsuwari'), label: '自動車税の計算', Icon: Car },
+              { href: taxDetailPath('koteishisanzei'), label: '固定資産税の計算', Icon: Home },
+              { href: TAISHOKUKIN_PATH, label: '退職金の税金と手取り', Icon: Briefcase },
+              { href: TOUSHI_PATH, label: '株・新NISAの税金', Icon: TrendingUp },
+              { href: CRYPTO_TAX_PATH, label: '仮想通貨の税金', Icon: Coins },
+              { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定', Icon: FileCheck2 },
+              { href: BONUS_PATH, label: 'ボーナスの手取り', Icon: Wallet },
+              { href: FUKUGYO_PATH, label: '副業の税金（20万円ルール）', Icon: Laptop },
+              { href: FREELANCE_PATH, label: 'フリーランスの手取り', Icon: Laptop },
+              { href: HOUJINKA_PATH, label: '個人事業主の法人化', Icon: Building2 },
+              { href: FUTSUCHOSHU_PATH, label: '住民税を別払いにする場合', Icon: Landmark },
+              { href: SHINSOTSU_PATH, label: '新卒1年目の手取り', Icon: Briefcase },
+            ]}
+          />
+        </Section>
+        <Section title="金額から手取りを探す" id="amounts">
+          <Fold title="年収から探す" icon={Wallet}>
+            <LinkList items={[300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000].map((m) => ({ href: nenshuPath(m), label: `年収${m.toLocaleString('ja-JP')}万円` }))} />
+          </Fold>
+          <Fold title="月給から探す" icon={Calculator}>
+            <LinkList items={[18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 100].map((m) => ({ href: gekkyuPath(m), label: `月給${m}万円` }))} />
+          </Fold>
+          <Fold title="ほしい手取りから、必要な額面を探す" icon={Coins}>
+            <LinkList items={[15, 18, 20, 22, 25, 28, 30, 35, 40].map((m) => ({ href: tedoriPath(m), label: `手取り${m}万円` }))} />
+          </Fold>
+          <Fold title="独身・夫婦・子ありで比べる" icon={Users}>
+            <LinkList items={FAMILY_NENSHU_LIST.map((m) => ({ href: familyNenshuPath(m), label: `年収${m}万円` }))} />
+          </Fold>
+          <Fold title="都道府県の違いを見る" icon={MapPin}>
+            <LinkList
+              items={(['東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県', '北海道', '福岡県', '新潟県', '佐賀県'] as const).map((pref) => ({
+                href: prefecturePath(pref),
+                label: pref,
+              }))}
+            />
+          </Fold>
+          <LinkList items={[{ href: HUB_PATH, label: 'すべての月給・年収の手取り早見表' }]} />
         </Section>
         <Section title="日本にあるすべての税金" id="all-taxes">
           <p className="doc__lead">
             国税 <strong className="num">{taxStats.byAuthority.national}</strong>種・地方税{' '}
             <strong className="num">{localTotal}</strong>種（計 <strong className="num">{taxStats.total}</strong>種）を区分別に整理。
           </p>
-          <div className="doc__scroll">
-            <table className="doc__table tax-digest">
-              <caption>法定税目の内訳（課税停止中{taxStats.suspended}種を含む）</caption>
-              <thead>
-                <tr>
-                  <th scope="col">区分</th>
-                  <th scope="col">税目数</th>
-                  <th scope="col">主な税金</th>
-                </tr>
-              </thead>
-              <tbody>
-                {taxCategories.map((row) => {
-                  const Icon = catIcon[row.category];
-                  return (
-                    <tr key={row.category}>
-                      <th scope="row">
-                        <a href={`${TAXES_PATH}?category=${row.category}`} className="tax-digest__cat">
-                          <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-                          <span>{row.label}</span>
-                        </a>
-                      </th>
-                      <td className="num">{row.count}種</td>
-                      <td className="tax-digest__names">
-                        {row.featured.map((tax, idx) => (
-                          <span key={tax.slug}>
-                            {idx > 0 && ' / '}
-                            <a href={taxDetailPath(tax.slug)}>{tax.name}</a>
-                            {tax.calculatorPath && (
-                              <a className="tax-digest__calc" href={tax.calculatorPath} title={`${tax.name}を計算`}>
-                                <Calculator size={11} strokeWidth={2} aria-hidden="true" />
-                                <span>試算</span>
-                              </a>
-                            )}
-                          </span>
-                        ))}
-                        {row.count > row.featured.length && ' ほか'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ul className="taxkinds">
+            {taxCategories.map((row) => {
+              const Icon = catIcon[row.category];
+              return (
+                <li key={row.category}>
+                  <a href={`${TAXES_PATH}?category=${row.category}`}>
+                    <Icon size={28} strokeWidth={1.5} aria-hidden="true" />
+                    <strong>
+                      {row.label}
+                      <span className="num">{row.count}種</span>
+                    </strong>
+                    <span>{row.featured.slice(0, 3).map((tax) => tax.name).join('、')}など</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
           <p className="doc__note">宿泊税・産業廃棄物税などの法定外税も一覧ページに掲載しています。</p>
-          <ul className="links">
+          <ul className="links links--authority">
             <li>
               <a href={TAXES_PATH} className="links__primary">
                 <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -3816,64 +3760,6 @@ const homePage = (): PageSpec => {
               </a>
             </li>
           </ul>
-        </Section>
-        <Section title="働き方・状況別の計算ページ">
-          <LinkList
-            items={[
-              { href: SHINDAN_PATH, label: '節税・手取りの条件診断' },
-              { href: BONUS_PATH, label: 'ボーナス（賞与）の手取り計算と早見表' },
-              { href: KABE_PATH, label: '年収の壁（106万・130万・178万）の比較' },
-              { href: FUKUGYO_PATH, label: '副業の税金（20万円ルール・住民税普通徴収）' },
-              { href: HOUJINKA_PATH, label: '個人事業主の法人化（法人成り）シミュレーション' },
-              { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
-              { href: FUTSUCHOSHU_PATH, label: '住民税を別払い（普通徴収）にする場合' },
-              { href: SHINSOTSU_PATH, label: '新卒1年目の手取り（住民税なし）' },
-              { href: FURUSATO_PATH, label: 'ふるさと納税の控除上限額と手取り計算' },
-            ]}
-          />
-        </Section>
-        <Section title="家族構成別（独身・夫婦・子あり）の年収手取り比較">
-          <LinkList
-            items={FAMILY_NENSHU_LIST.map((m) => ({
-              href: familyNenshuPath(m),
-              label: `年収${m}万円`,
-            }))}
-          />
-        </Section>
-        <Section title="都道府県別の手取り・健康保険料率（47都道府県）">
-          <LinkList
-            items={(['東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県', '北海道', '福岡県', '新潟県', '佐賀県'] as const).map((pref) => ({
-              href: prefecturePath(pref),
-              label: pref,
-            }))}
-          />
-        </Section>
-        <Section title="月給から手取りを探す">
-          <LinkList
-            items={[18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 100].map((m) => ({
-              href: gekkyuPath(m),
-              label: `月給${m}万円`,
-            }))}
-          />
-        </Section>
-        <Section title="手取りから額面を探す">
-          <LinkList
-            items={[15, 18, 20, 22, 25, 28, 30, 35, 40].map((m) => ({
-              href: tedoriPath(m),
-              label: `手取り${m}万円`,
-            }))}
-          />
-        </Section>
-        <Section title="年収から手取りを探す">
-          <LinkList
-            items={[300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000].map((m) => ({
-              href: nenshuPath(m),
-              label: `年収${m.toLocaleString('ja-JP')}万円`,
-            }))}
-          />
-          <p>
-            <a href={HUB_PATH}>すべての月給・年収の手取り早見表</a>
-          </p>
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={homeFaqs} />
@@ -5871,20 +5757,20 @@ const hikakuHubPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="比較ガイド一覧">
-          <LinkList
+        <Section title="分野から選ぶ">
+          <TopicCards
             items={[
-              { href: SHINDAN_PATH, label: '節税・手取りの条件診断' },
-              { href: HIKAKU_KAIKEI_PATH, label: 'クラウド会計ソフト3社比較（青色65万円控除）' },
-              { href: HIKAKU_FURUSATO_PATH, label: 'ふるさと納税サイト4社比較' },
-              { href: HIKAKU_SHOKEN_PATH, label: 'iDeCo・新NISAおすすめネット証券3社比較' },
-              { href: HIKAKU_TENSHOKU_PATH, label: 'ハイクラス転職・スカウト3社比較（年収査定）' },
-              { href: HIKAKU_HOUSING_PATH, label: '住宅ローン3社比較（金利・一括診断）' },
-              { href: HIKAKU_CRYPTO_PATH, label: '仮想通貨（暗号資産）損益計算ツール・取引所比較' },
-              { href: HIKAKU_CARD_PATH, label: '税金納付・ビジネスカード比較（高還元）' },
-              { href: HIKAKU_FP_PATH, label: '無料FP相談比較（節税・保険・老後資金）' },
+              { href: HIKAKU_FURUSATO_PATH, title: 'ふるさと納税サイト', text: '4サイトの違いと年内の締め切り' },
+              { href: HIKAKU_KAIKEI_PATH, title: 'クラウド会計ソフト', text: '青色申告65万円控除に対応する3社' },
+              { href: HIKAKU_SHOKEN_PATH, title: 'iDeCo・新NISAの証券会社', text: '手数料と商品で比べる3社' },
+              { href: HIKAKU_TENSHOKU_PATH, title: '転職・年収査定', text: 'スカウト型とエージェント型の3社' },
+              { href: HIKAKU_HOUSING_PATH, title: '住宅ローン', text: '診断サービスとネット銀行の3社' },
+              { href: HIKAKU_FP_PATH, title: '家計・保険の相談', text: '無料の理由と、相談前の確認' },
+              { href: HIKAKU_CARD_PATH, title: '税金・経費の支払いカード', text: '納付の手数料と還元を比べる' },
+              { href: HIKAKU_CRYPTO_PATH, title: '暗号資産の損益計算', text: '確定申告向けのツールと取引所' },
             ]}
           />
+          <LinkList items={[{ href: SHINDAN_PATH, label: 'どれが自分に合うか、3つの質問で調べる' }]} />
         </Section>
         <AffiliateSection context="salary" />
         <AffiliateSection context="freelance" heading="フリーランス・法人化向け（PR）" />
@@ -6453,34 +6339,8 @@ const hikakuKaikeiPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要3社の比較表（PR）">
-          <div className="doc__scroll">
-            <table className="doc__table tax-nonstat">
-              <caption>個人事業主・フリーランス向けクラウド会計ソフト比較</caption>
-              <thead>
-                <tr>
-                  <th scope="col">サービス</th>
-                  <th scope="col">公式サイト</th>
-                  <th scope="col">青色65万円控除</th>
-                  <th scope="col">インボイス</th>
-                  <th scope="col">特徴</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partneredFirst(rows).map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">{r.name}</th>
-                    <td>
-                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
-                    </td>
-                    <td>{r.blue65}</td>
-                    <td>{r.invoice}</td>
-                    <td>{r.strength}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Section title="主要3社の比較（PR）">
+          <CompareCards rows={rows} specs={[{ label: '青色65万円控除', key: 'blue65' }, { label: 'インボイス', key: 'invoice' }]} />
           <PrOrderNote />
           <p className="doc__note">
             先に節税額を確かめたい場合は<a href={FREELANCE_PATH}>フリーランス手取り計算機</a>で青色65万円控除と白色申告の差を試算できます。
@@ -6504,7 +6364,16 @@ const hikakuKaikeiPage = (): PageSpec => {
           </p>
           <Sources keys={['aoiroKoujo']} />
         </Section>
-        <AffiliateSection context="freelance" />
+        <Section title="あわせて読む">
+          <TopicCards
+            items={[
+              { href: KAKUTEI_KOJIN_PATH, title: 'はじめての確定申告', text: '書類と流れを順番に確かめる', image: 'papers' },
+              { href: FREELANCE_PATH, title: 'フリーランスの手取り', text: '青色と白色の差を計算する', image: 'salary' },
+              { href: IDECO_PATH, title: 'iDeCo', text: '掛金で減る税金を計算する' },
+              { href: FURUSATO_PATH, title: 'ふるさと納税', text: '上限額を計算する' },
+            ]}
+          />
+        </Section>
       </article>
     ),
   };
@@ -6551,32 +6420,8 @@ const hikakuFurusatoPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要4サイトの比較表（PR）">
-          <div className="doc__scroll">
-            <table className="doc__table tax-nonstat">
-              <caption>ふるさと納税ポータル4社比較</caption>
-              <thead>
-                <tr>
-                  <th scope="col">サイト名</th>
-                  <th scope="col">公式サイト</th>
-                  <th scope="col">ワンストップ特例</th>
-                  <th scope="col">特徴</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partneredFirst(rows).map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">{r.name}</th>
-                    <td>
-                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
-                    </td>
-                    <td>{r.onestop}</td>
-                    <td>{r.strength}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Section title="主要4サイトの比較（PR）">
+          <CompareCards rows={rows} specs={[{ label: 'ワンストップ特例', key: 'onestop' }]} />
           <PrOrderNote />
           <p className="doc__note">
             2025年10月から、寄附に対するポータルサイト独自のポイント付与は原則禁止されています。サイトはポイントではなく、返礼品と支払い方法で選びます。
@@ -6678,7 +6523,7 @@ const hikakuShokenPage = (): PageSpec => {
       name: 'SBI証券',
       ideco: '運営管理手数料 0円',
       nisa: '売買手数料 0円（対象条件）',
-      strength: '口座数国内トップクラス。投資信託・米国株・iDeCoの商品ラインナップが豊富。',
+      strength: '投資信託・米国株・iDeCoの商品をまとめて扱い、選べる数が多い。',
       offer: 'sbiSec' as AffKey,
     },
     {
@@ -6719,34 +6564,8 @@ const hikakuShokenPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要ネット証券3社の比較表（PR）">
-          <div className="doc__scroll">
-            <table className="doc__table tax-nonstat">
-              <caption>iDeCo・新NISA対応ネット証券比較</caption>
-              <thead>
-                <tr>
-                  <th scope="col">証券会社</th>
-                  <th scope="col">公式サイト</th>
-                  <th scope="col">iDeCo手数料</th>
-                  <th scope="col">新NISA</th>
-                  <th scope="col">特徴</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partneredFirst(rows).map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">{r.name}</th>
-                    <td>
-                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
-                    </td>
-                    <td>{r.ideco}</td>
-                    <td>{r.nisa}</td>
-                    <td>{r.strength}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Section title="主要ネット証券3社の比較（PR）">
+          <CompareCards rows={rows} specs={[{ label: 'iDeCo手数料', key: 'ideco' }, { label: '新NISA', key: 'nisa' }]} />
           <PrOrderNote />
           <p className="doc__note">
             <a href="/">手取り計算機</a>の「控除」欄に iDeCo 掛金を入れると、減る税金の目安を確認できます。
@@ -6874,34 +6693,8 @@ const hikakuTenshokuPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要転職サービス3社の比較表（PR）">
-          <div className="doc__scroll">
-            <table className="doc__table tax-nonstat">
-              <caption>ハイクラス・総合転職サービス比較</caption>
-              <thead>
-                <tr>
-                  <th scope="col">サービス</th>
-                  <th scope="col">公式サイト</th>
-                  <th scope="col">形式</th>
-                  <th scope="col">主な対象</th>
-                  <th scope="col">特徴</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partneredFirst(rows).map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">{r.name}</th>
-                    <td>
-                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
-                    </td>
-                    <td>{r.type}</td>
-                    <td>{r.target}</td>
-                    <td>{r.strength}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Section title="主要転職サービス3社の比較（PR）">
+          <CompareCards rows={rows} specs={[{ label: '形式', key: 'type' }, { label: '主な対象', key: 'target' }]} />
           <PrOrderNote />
           <p className="doc__note">
             年収が50万・100万円上がったときの手取り増額と10年累計差額は<a href={TENSHOKU_PATH}>転職手取りアップシミュレーター</a>で確認できます。
@@ -6931,7 +6724,7 @@ const hikakuHousingPage = (): PageSpec => {
     {
       name: 'auじぶん銀行 住宅ローン',
       type: 'ネット銀行',
-      merit: '業界屈指の低水準変動金利・団信充実',
+      merit: '変動金利のプランと団信の保障',
       strength: 'がん50%保障団信などが標準付帯し、通信セット割による金利引き下げにも対応。',
       offer: 'auJibun' as AffKey,
     },
@@ -6959,34 +6752,8 @@ const hikakuHousingPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="住宅ローン診断・ネット銀行3社の比較表（PR）">
-          <div className="doc__scroll">
-            <table className="doc__table tax-nonstat">
-              <caption>住宅ローン比較</caption>
-              <thead>
-                <tr>
-                  <th scope="col">サービス</th>
-                  <th scope="col">公式サイト</th>
-                  <th scope="col">区分</th>
-                  <th scope="col">強み</th>
-                  <th scope="col">特徴</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partneredFirst(rows).map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">{r.name}</th>
-                    <td>
-                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
-                    </td>
-                    <td>{r.type}</td>
-                    <td>{r.merit}</td>
-                    <td>{r.strength}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Section title="住宅ローン診断・ネット銀行3社の比較（PR）">
+          <CompareCards rows={rows} specs={[{ label: '区分', key: 'type' }, { label: '強み', key: 'merit' }]} />
           <PrOrderNote />
           <p className="doc__note">
             控除額のシミュレーションは<a href={HOUSING_LOAN_PATH}>住宅ローン控除シミュレーター</a>、1年目の手続きは<a href={KAKUTEI_HOUSING_PATH}>住宅ローン控除1年目の確定申告</a>で確かめられます。
@@ -7044,34 +6811,8 @@ const hikakuCryptoPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要ツール・取引所3社の比較表（PR）">
-          <div className="doc__scroll">
-            <table className="doc__table tax-nonstat">
-              <caption>暗号資産の確定申告ツール・取引所比較</caption>
-              <thead>
-                <tr>
-                  <th scope="col">サービス</th>
-                  <th scope="col">公式サイト</th>
-                  <th scope="col">区分</th>
-                  <th scope="col">対応範囲</th>
-                  <th scope="col">特徴</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partneredFirst(rows).map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">{r.name}</th>
-                    <td>
-                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
-                    </td>
-                    <td>{r.type}</td>
-                    <td>{r.support}</td>
-                    <td>{r.strength}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Section title="主要ツール・取引所3社の比較（PR）">
+          <CompareCards rows={rows} specs={[{ label: '区分', key: 'type' }, { label: '対応範囲', key: 'support' }]} />
           <PrOrderNote />
           <p className="doc__note">
             税額と実効税率の目安は<a href={CRYPTO_TAX_PATH}>仮想通貨（暗号資産）の税金計算機</a>で確認できます。
@@ -7211,10 +6952,10 @@ export const SiteHeader = ({
       ]
     : [
         { href: '/', label: '手取り計算', active: currentPath === '/', Icon: Calculator },
-        { href: SHINDAN_PATH, label: '条件別節税診断', active: currentPath === SHINDAN_PATH, Icon: SlidersHorizontal },
-        { href: TAXES_PATH, label: '日本の税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
-        { href: HUB_PATH, label: '手取り早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
-        { href: HIKAKU_HUB_PATH, label: 'サービス比較', active: currentPath.startsWith(HIKAKU_HUB_PATH), Icon: Scale },
+        { href: SHINDAN_PATH, label: '節税診断', active: currentPath === SHINDAN_PATH, Icon: SlidersHorizontal },
+        { href: TAXES_PATH, label: '税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
+        { href: HUB_PATH, label: '早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
+        { href: HIKAKU_HUB_PATH, label: '比較', active: currentPath.startsWith(HIKAKU_HUB_PATH), Icon: Scale },
       ];
 
   const switchHref = alternateHref ?? (isEn ? '/' : EN_HOME_PATH);
