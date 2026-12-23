@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { ArrowRight, Briefcase, Coins, FileText, Home, Laptop, ShieldCheck, SlidersHorizontal, TrendingUp } from 'lucide-react';
 import { pickOffer } from '../../../site/affiliates';
+import { offerImage } from '../../../site/images';
+import { TopicPhoto } from '../../../site/TopicPhoto';
 import { PrAnchor } from '../../../site/PrAnchor';
 import type { AffKey } from '../../../site/affiliates';
 
@@ -29,7 +31,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       priority: 1,
       tag: '青色申告・インボイス',
       title: 'クラウド会計で青色申告65万円控除とe-Taxを自動化',
-      impact: income === 'over1000' ? '年 約20〜30万円の節税目安' : '年 約10〜20万円の節税目安',
+      impact: '青色申告で最大65万円の所得控除',
       reason: '複式簿記とe-Taxで最大65万円の所得控除。銀行・カード連携で記帳時間を大幅削減。',
       cta: 'freee会計を無料で試す',
       offer: 'freee',
@@ -41,8 +43,8 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
         priority: 2,
         tag: '法人化・税理士相談',
         title: '法人成り・役員報酬設計に強い税理士を無料比較',
-        impact: '年 50〜150万円規模の節税余地',
-        reason: '課税所得800万円超は個人の累進課税が重くなるため、法人化・税理士活用の投資対効果が非常に高い帯域です。',
+        impact: '所得が増えるほど所得税の税率が上がる',
+        reason: '法人にすると税率や社会保険料、事務の負担が変わります。得になるかは売上と経費しだいなので、先に計算してから相談します。',
         cta: '税理士に無料相談',
         offer: 'zeirishi',
         toolHref: '/freelance/houjinka/',
@@ -53,8 +55,8 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
         priority: 2,
         tag: 'ビジネスカード',
         title: '経費決済・税金納付を専用カードに集約',
-        impact: '還元率1.0〜1.5%でポイント還元',
-        reason: '事業用と私用を分けるだけで確定申告の仕訳が自動化し、税金納付でもポイントを獲得できます。',
+        impact: '事業と私用の支払いを分ける',
+        reason: '明細が事業の分だけになり、帳簿に入れやすくなります。税金の納付では、決済手数料と還元の差に気を付けます。',
         cta: 'ビジネスカードを見る',
         offer: 'bizCard',
         toolHref: '/tedori/tax-card-pay/',
@@ -67,8 +69,8 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
         priority: 1,
         tag: '年収アップ・転職査定',
         title: '適正年収の相場を調べて手取りの土台を引き上げる',
-        impact: '年収+100万円で10年手取り 約+700万円',
-        reason: '節税と並行して額面を上げるのが最も手取りインパクトが大きい施策です。',
+        impact: '額面が上がると、手取りも毎年増える',
+        reason: 'いまの職種と経験でどのくらいの年収が提示されるかを調べます。転職するかどうかは、相場を見てから決められます。',
         cta: 'ビズリーチで相場確認',
         offer: 'bizreach',
         toolHref: '/hikaku/tenshoku/',
@@ -133,9 +135,9 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
     list.push({
       priority: list.length + 1,
       tag: '副業の確定申告',
-      title: '副業所得20万円超の確定申告・住民税普通徴収を自動化',
-      impact: '経費計上＋青色控除で手残りを最大化',
-      reason: '経費と控除を漏れなく計上し、普通徴収で本業と分けて納付できます。',
+      title: '会計ソフトで副業の帳簿と申告書を作る',
+      impact: '副業の所得が年20万円を超えたら申告',
+      reason: '売上から経費を引いた所得で判定します。20万円以下でも、住民税の申告は必要です。',
       cta: 'freee会計を無料で試す',
       offer: 'freee',
       toolHref: '/tedori/fukugyo/',
@@ -229,6 +231,7 @@ export const TaxDiagnosis = () => {
         <ol className="diagnosis__list">
           {recs.map((rec) => (
             <li key={rec.title} className="diagnosis__card">
+              <TopicPhoto name={offerImage(rec.offer)} className="next-action__photo" />
               <div className="next-action__meta">
                 <span className="diagnosis__rank num">0{rec.priority}</span>
                 <span className="affiliate__tag">{rec.tag}</span>
