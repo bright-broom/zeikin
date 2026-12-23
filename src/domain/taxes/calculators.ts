@@ -20,7 +20,8 @@ export type TaxToolId =
   | 'filing-check'
   | 'ideco'
   | 'tenshoku'
-  | 'card-pay';
+  | 'card-pay'
+  | 'gensen';
 
 /* ───────── 1. 消費税 ───────── */
 

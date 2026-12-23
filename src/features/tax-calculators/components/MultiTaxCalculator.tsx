@@ -48,6 +48,7 @@ import {
   FILING_QUESTIONS,
   IDECO_MAX_MONTHLY,
   judgeFiling,
+  readWithholdingSlip,
 } from '@domain/taxes';
 import { pickOffer } from '../../../site/affiliates';
 import { PrAnchor } from '../../../site/PrAnchor';
@@ -88,6 +89,7 @@ const TOOL_LINKS: { id: TaxToolId; label: string; href: string; Icon: typeof Sho
   { id: 'filing-check', label: '確定申告判定', href: '/tedori/kakutei-shinkoku/', Icon: Check },
   { id: 'ideco', label: 'iDeCo節税', href: '/tedori/ideco/', Icon: TrendingUp },
   { id: 'tenshoku', label: '転職手取りアップ', href: '/tedori/tenshoku/', Icon: Briefcase },
+  { id: 'gensen', label: '源泉徴収票', href: '/gensen-choshuhyo/', Icon: FileSignature },
   { id: 'card-pay', label: 'クレカ納付', href: '/tedori/tax-card-pay/', Icon: Coins },
 ];
 
@@ -1972,6 +1974,104 @@ const CardPayTool = () => {
   );
 };
 
+/* ───────── 18. 源泉徴収票の読み取り ───────── */
+
+const SLIP_FIELDS = [
+  { key: 'payment', label: '支払金額', hint: '1年間の額面。上の段の「種別」の右の欄' },
+  { key: 'deductions', label: '所得控除の額の合計額', hint: '空欄なら 0 のままにする（年末調整をしていない票）' },
+  { key: 'tax', label: '源泉徴収税額', hint: '上の段のいちばん右の欄' },
+  { key: 'premiums', label: '社会保険料等の金額', hint: '中ほどの段の左の欄' },
+] as const;
+
+const SlipTool = () => {
+  const id = useId();
+  const [values, setValues] = useState({ payment: '5000000', deductions: '1780000', tax: '90800', premiums: '740000' });
+  const res = useMemo(
+    () =>
+      readWithholdingSlip({
+        payment: Number(values.payment) || 0,
+        deductions: Number(values.deductions) || 0,
+        tax: Number(values.tax) || 0,
+        premiums: Number(values.premiums) || 0,
+      }),
+    [values],
+  );
+  const gap = yen(Math.abs(res.difference));
+  const verdict = {
+    match: { title: '税額は合っています', detail: '票の金額から計算した所得税と、源泉徴収税額が一致しています。' },
+    less: {
+      title: `計算より${gap}円少ない税額です`,
+      detail: '住宅ローン控除や、年収850万円を超える人の所得金額調整控除があると少なくなります。「住宅借入金等特別控除の額」の欄を見てください。',
+    },
+    more: {
+      title: `計算より${gap}円多い税額です`,
+      detail: '入れた数字が票と同じか確かめてください。同じなら、勤務先に年末調整の内容を確認します。',
+    },
+    unadjusted:
+      res.difference > 0
+        ? {
+            title: `確定申告で約${gap}円戻る見込みです`,
+            detail: '年末調整をしていない票として、社会保険料控除と基礎控除だけで計算しました。ほかの給与や収入があると変わります。',
+          }
+        : { title: '年末調整をしていない票です', detail: 'ほかの給与や収入と合わせて、確定申告が必要か確かめてください。' },
+  }[res.verdict];
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="源泉徴収票の金額">
+        {SLIP_FIELDS.map((f) => (
+          <div className="field" key={f.key}>
+            <label className="field__label" htmlFor={`${id}-${f.key}`}>{f.label}</label>
+            <div className="amount">
+              <input
+                id={`${id}-${f.key}`}
+                className="amount__input"
+                inputMode="numeric"
+                autoComplete="off"
+                aria-describedby={`${id}-${f.key}-hint`}
+                value={values[f.key]}
+                onChange={(e) => {
+                  const v = toDigits(e.target.value.replace(/[,，]/g, ''));
+                  if (v !== null && v.length <= 10) setValues((prev) => ({ ...prev, [f.key]: v }));
+                }}
+              />
+              <span className="amount__unit">円</span>
+            </div>
+            <p className="field__hint" id={`${id}-${f.key}-hint`}>{f.hint}</p>
+          </div>
+        ))}
+      </section>
+
+      <article className="slip" aria-label="源泉徴収票の読み取り結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>源泉徴収票から分かること</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">1年間の手取りの目安</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.takeHome)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate"><strong>{verdict.title}</strong></p>
+            <p className="net__sub">{verdict.detail}</p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row"><dt>給与所得控除後の金額</dt><dd className="num">{yen(res.income)}円</dd></div>
+          <div className="row"><dt>課税される所得</dt><dd className="num">{yen(res.taxable)}円</dd></div>
+          <div className="row"><dt>計算した所得税（税率{Math.round(res.marginalRate * 100)}%）</dt><dd className="num">{yen(res.expectedTax)}円</dd></div>
+          <div className="row"><dt>翌年6月からの住民税の目安</dt><dd className="num">{yen(res.residentTax)}円</dd></div>
+          <div className="row row--total"><dt>ふるさと納税の上限の目安</dt><dd className="num">{yen(res.furusatoLimit)}円</dd></div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
 const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer: AffKey }> = {
   shohizei: { tag: 'インボイス・確定申告', text: '消費税申告・2割特例を自動計算するクラウド会計', cta: 'freee会計を見る', offer: 'freee' },
   zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', offer: 'inheritance' },
@@ -1990,6 +2090,7 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
   ideco: { tag: 'iDeCo口座', text: '商品の数と手数料で比べて選ぶ（60歳まで原則引き出せません）', cta: 'SBI証券を見る', offer: 'sbiSec' },
   tenshoku: { tag: 'ハイクラス年収査定', text: '登録するだけで企業・ヘッドハンターから年収スカウトが届く', cta: 'ビズリーチを見る', offer: 'bizreach' },
   'card-pay': { tag: '高還元ビジネスカード', text: '税金納付・経費決済で還元率を高め、会計連携も自動化', cta: 'カード詳細を見る', offer: 'bizCard' },
+  gensen: { tag: 'ふるさと納税', text: '上限の目安までなら、自己負担2,000円で返礼品を受け取れる', cta: '楽天ふるさと納税を見る', offer: 'rakutenFurusato' },
 };
 
 export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
@@ -2014,6 +2115,7 @@ export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
       {tool === 'ideco' && <IdecoTool />}
       {tool === 'tenshoku' && <TenshokuTool />}
       {tool === 'card-pay' && <CardPayTool />}
+      {tool === 'gensen' && <SlipTool />}
       <aside className="tool-pr" aria-label="関連サービス（PR）">
         <div className="tool-pr__body">
           <span className="affiliate__pr">PR</span>

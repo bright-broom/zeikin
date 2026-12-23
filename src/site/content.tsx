@@ -89,6 +89,8 @@ import {
   aoiroPath,
   furusatoNenshuPath,
   FUTSUCHOSHU_PATH,
+  GENSEN_PATH,
+  ONESTOP_PATH,
   GEKKYU_LIST,
   gekkyuPath,
   HIKAKU_CARD_PATH,
@@ -1562,6 +1564,8 @@ const furusatoPage = (): PageSpec => {
           <Sources keys={['onestop']} />
           <LinkList
             items={[
+              { href: ONESTOP_PATH, label: 'ワンストップ特例の必要書類と、間に合わないとき' },
+              { href: GENSEN_PATH, label: '源泉徴収票から上限額を調べる' },
               { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
               { href: IRYOUHI_PATH, label: '医療費控除で戻る税金の計算' },
             ]}
@@ -1569,6 +1573,304 @@ const furusatoPage = (): PageSpec => {
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── 源泉徴収票の見方 ───────── */
+
+const SLIP_COLUMNS = [
+  { name: '支払金額', mean: '1年間の額面の給与と賞与。「年収」を聞かれたらこの額', use: '転職・ローン・ふるさと納税の年収' },
+  { name: '給与所得控除後の金額', mean: '年収から会社員の経費にあたる控除を引いた額。「所得」を聞かれたらこの額', use: '所得の額を書く申請書や手続き' },
+  { name: '所得控除の額の合計額', mean: '社会保険料・基礎控除・扶養・生命保険料などの合計', use: '控除の入れ忘れの確認' },
+  { name: '源泉徴収税額', mean: '1年分の所得税（復興特別所得税を含む）。年末調整の後の額', use: '確定申告で戻る額の上限' },
+  { name: '社会保険料等の金額', mean: '健康保険・厚生年金・雇用保険などの本人の負担', use: '手取りの計算' },
+  { name: '住宅借入金等特別控除の額', mean: '年末調整で受けた住宅ローン控除の額。2年目から載る', use: '控除しきれたかの確認' },
+];
+
+const SLIP_NENSHU = [300, 400, 500, 600, 700, 800, 1000] as const;
+
+const gensenPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '源泉徴収票の見方', path: GENSEN_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '源泉徴収票の年収はどの欄ですか',
+      a: '「支払金額」です。税金や社会保険料を引く前の、1年間の給与と賞与の合計です。手取りの額は源泉徴収票には載っていません。',
+    },
+    {
+      q: `${YEAR}分の源泉徴収票はいつもらえますか`,
+      a: '勤務先は2027年2月1日（月）までに渡します。12月の給与明細と一緒に渡す会社もあります。年の途中で退職した人には、退職の日から1か月以内に渡されます。',
+    },
+    {
+      q: '源泉徴収票から手取りを計算できますか',
+      a: '支払金額から、源泉徴収税額、社会保険料等の金額、住民税を引くと、おおよその手取りになります。住民税は源泉徴収票に載らないため、上の計算では翌年6月からの額の目安を使っています。',
+    },
+    {
+      q: '源泉徴収税額が0円なのはなぜですか',
+      a: '所得控除の合計が給与所得を上回ったか、住宅ローン控除で所得税がすべて引かれたためです。所得税が0円でも、住民税はかかることがあります。すでに0円なら、医療費控除などを申告しても所得税は戻りませんが、住民税が下がることはあります。',
+    },
+    {
+      q: '確定申告に源泉徴収票の提出は必要ですか',
+      a: '提出は不要です。申告書に金額を書き写すために使います。勤務先の審査や転職先への提出にも使うので、保管しておきます。',
+    },
+  ];
+  return {
+    path: GENSEN_PATH,
+    title: `源泉徴収票の見方と検算（${YEAR}分）｜年収・手取り・戻る税金が分かる｜${SITE_NAME}`,
+    description: `源泉徴収票の4つの金額を入れると、所得税が合っているか、手取り、翌年の住民税、ふるさと納税の上限が分かります。年収・所得はどの欄か、いつもらえるかも解説（${YEAR}分）。`,
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 源泉徴収票の検算', GENSEN_PATH, '源泉徴収票の金額から所得税の検算、手取り、住民税、ふるさと納税の上限を計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'gensen',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title={`源泉徴収票の見方と検算（${YEAR}分）`}>
+          <p className="intro__lead">
+            源泉徴収票の4つの金額を書き写すと、所得税が合っているか、1年の手取り、翌年の住民税、ふるさと納税の上限が分かります。入れた金額は端末の外に送りません。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="どの欄が年収で、どの欄が所得か">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">欄の名前</th>
+                  <th scope="col">意味</th>
+                  <th scope="col">使いみち</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SLIP_COLUMNS.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.mean}</td>
+                    <td>{r.use}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['gensenTebiki']} />
+        </Section>
+        <Section title="年収別の源泉徴収税額の目安">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>東京都・40歳未満・扶養なし・賞与なし。控除は社会保険料と基礎控除だけ</caption>
+              <thead>
+                <tr>
+                  <th scope="col">支払金額</th>
+                  <th scope="col">源泉徴収税額</th>
+                  <th scope="col">社会保険料等の金額</th>
+                  <th scope="col">給与所得控除後の金額</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SLIP_NENSHU.map((m) => {
+                  const r = calcNenshu(m);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={nenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
+                      </th>
+                      <td className="num">{yen(r.employee.incomeTax.annual)}円</td>
+                      <td className="num">{yen(r.basis.socialInsuranceDeduction)}円</td>
+                      <td className="num">{yen(r.basis.salaryIncome)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="年末調整が終わっても、税金が戻ることがある人">
+          <ul>
+            <li>
+              医療費が年10万円（所得が200万円未満なら所得の5%）を超えた：<a href={IRYOUHI_PATH}>医療費控除で戻る額を計算する</a>
+            </li>
+            <li>
+              {YEAR}に家を買ってローンを組んだ：<a href={KAKUTEI_HOUSING_PATH}>住宅ローン控除1年目の確定申告</a>
+            </li>
+            <li>
+              ふるさと納税でワンストップ特例を使わない、または間に合わない：<a href={ONESTOP_PATH}>ワンストップ特例の期限と、間に合わないとき</a>
+            </li>
+            <li>生命保険料や iDeCo の証明書を出し忘れた、扶養の書き忘れがあった</li>
+            <li>年の途中で退職し、年末までに再就職していない</li>
+          </ul>
+          <p>
+            還付のための申告は、2027年1月1日から5年間できます。戻る所得税は、源泉徴収税額が上限です。
+          </p>
+          <LinkList
+            items={[
+              { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限額シミュレーター' },
+              { href: '/', label: '手取りを給与明細の形で計算する' },
+            ]}
+          />
+        </Section>
+        <Section title="もらえないとき・なくしたとき">
+          <ol className="doc__steps">
+            <li>勤務先（退職した会社を含む）の人事・経理に、発行を頼む。なくした場合も再発行を頼める</li>
+            <li>頼んでも渡されないときは、税務署に「源泉徴収票不交付の届出書」を出す</li>
+            <li>待つ間は、給与明細を1年分そろえて金額を確かめる</li>
+          </ol>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── ワンストップ特例の期限と、間に合わないとき ───────── */
+
+const ONESTOP_CASES = [
+  { who: '寄附先が6自治体以上', do: '確定申告。5自治体分だけ特例を使うことはできない' },
+  { who: '医療費控除・住宅ローン控除1年目・副業などで確定申告をする', do: '確定申告。申請済みの寄附もすべて申告書に書く' },
+  { who: '申請書が期限に間に合わなかった', do: '確定申告。寄附先から届く受領証明書などを使う' },
+  { who: '同じ自治体に2回以上寄附した', do: '1自治体と数える。申請は寄附のたびに必要' },
+  { who: '申請した後、翌年1月1日までに住所や名字が変わった', do: '寄附先に変更届を1月10日までに出す' },
+];
+
+const onestopPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'ふるさと納税の上限額', path: FURUSATO_PATH },
+    { name: 'ワンストップ特例', path: ONESTOP_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: `${YEAR}分のワンストップ特例の期限はいつですか`,
+      a: '2027年1月10日（日）です。紙の申請書は、この日までに寄附先に届いている必要があります。日曜日のため1月12日（火）まで受け付ける自治体もありますが、寄附先ごとに違うので、10日までに届くように出すのが確実です。',
+    },
+    {
+      q: 'ワンストップ特例に間に合わなかったらどうなりますか',
+      a: '確定申告をすれば、同じように控除を受けられます。還付のための申告は2027年1月1日から5年間できます。',
+    },
+    ONESTOP_FAQ,
+    {
+      q: 'ワンストップ特例を使うと、税金はいつ戻りますか',
+      a: '所得税の還付はなく、全額が2027年6月から2028年5月までの住民税から引かれます。確定申告をした場合は、所得税の還付と住民税の減額に分かれます。',
+    },
+    {
+      q: '申請できたかはどこで確かめますか',
+      a: '2027年5〜6月ごろに届く住民税の決定通知書で確かめます。寄附した額から2,000円を引いた額が、税額控除に入っているかを見ます。',
+    },
+  ];
+  return {
+    path: ONESTOP_PATH,
+    title: `ワンストップ特例の期限はいつまで（${YEAR}分）｜必要書類と間に合わないとき｜${SITE_NAME}`,
+    description: `ふるさと納税ワンストップ特例（${YEAR}分）の期限は2027年1月10日（日）。紙とオンラインの違い、必要書類、使えない人、間に合わなかったときに確定申告で控除を受ける手順。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`ワンストップ特例の期限と、間に合わないとき（${YEAR}分）`}>
+          <p className="intro__lead">
+            {YEAR}に寄附した分の期限は<strong className="num">2027年1月10日（日）</strong>
+            です。紙の申請書は、この日までに寄附先に届いている必要があります。間に合わなくても、確定申告で控除を受けられます。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="紙とオンラインの期限の違い">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>期限の扱いは寄附先ごとに違う。寄附した自治体の数だけ確かめる</caption>
+              <thead>
+                <tr>
+                  <th scope="col">出し方</th>
+                  <th scope="col">期限</th>
+                  <th scope="col">注意</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">紙（郵送）</th>
+                  <td>2027年1月10日（日）必着</td>
+                  <td>1月12日（火）まで受け付ける自治体もある（茨城県など）。年末年始は郵便に日数がかかる</td>
+                </tr>
+                <tr>
+                  <th scope="row">オンライン</th>
+                  <td>2027年1月10日（日）中に送信</td>
+                  <td>マイナンバーカードと暗証番号が必要。対応していない自治体もある</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['onestopIbaraki', 'choiceDue']} />
+        </Section>
+        <Section title="紙で出すときに必要なもの">
+          <ol className="doc__steps">
+            <li>申請書（寄附金税額控除に係る申告特例申請書）。寄附した回数と同じ枚数を書く</li>
+            <li>マイナンバーが分かる書類のコピー。マイナンバーカードなら裏面</li>
+            <li>本人確認書類のコピー。マイナンバーカードなら表面、ない人は運転免許証など</li>
+            <li>寄附先ごとに分けて封筒に入れ、それぞれの自治体に送る</li>
+          </ol>
+          <p>申請書が手元になければ、寄附先の自治体のサイトから印刷できることがあります。</p>
+        </Section>
+        <Section title="特例が使えない人・手続きが変わる人">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">状況</th>
+                  <th scope="col">やること</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ONESTOP_CASES.map((r) => (
+                  <tr key={r.who}>
+                    <th scope="row">{r.who}</th>
+                    <td>{r.do}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['onestop', 'onestopIbaraki']} />
+        </Section>
+        <Section title="間に合わなかったときの確定申告">
+          <ol className="doc__steps">
+            <li>寄附先から届いた受領証明書か、寄附サイトの「寄附金控除に関する証明書」をそろえる</li>
+            <li>
+              <a href={GENSEN_PATH}>源泉徴収票</a>を用意し、国税庁の確定申告書等作成コーナーで寄附金控除を入力する
+            </li>
+            <li>マイナンバーカードで e-Tax から送る。還付だけなら2027年1月1日から出せる</li>
+          </ol>
+          <p>
+            申告すると特例の申請はすべて無効になります。特例に間に合った自治体の分も、忘れずに申告書に書きます。
+          </p>
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="あわせて読む">
+          <LinkList
+            items={[
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限額シミュレーター' },
+              { href: GENSEN_PATH, label: '源泉徴収票から上限額と戻る税金を調べる' },
+              { href: HIKAKU_FURUSATO_PATH, label: 'ふるさと納税サイト4社の比較（PR）' },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+            ]}
+          />
         </Section>
       </article>
     ),
@@ -2178,6 +2480,8 @@ const NTA_SOURCES = {
   shogaku: { href: 'https://www.chusho.meti.go.jp/zaimu/zeisei/tokurei/syougaku_shisan.html', label: '中小企業庁「少額減価償却資産の特例」' },
   rakutenYearend: { href: 'https://event.rakuten.co.jp/furusato/special/yearend/', label: '楽天ふるさと納税「年末のふるさと納税の注意点」' },
   choiceDue: { href: 'https://www.furusato-tax.jp/about/due_date', label: 'ふるさとチョイス「ふるさと納税の期限」' },
+  gensenTebiki: { href: 'https://www.nta.go.jp/publication/pamph/hotei/tebiki2026/PDF/02.pdf', label: '国税庁「給与所得の源泉徴収票等の法定調書の作成と提出の手引」（令和8年分）' },
+  onestopIbaraki: { href: 'https://www.pref.ibaraki.jp/somu/zeimu/kikaku/kifukin/onestop.html', label: '茨城県「ふるさと納税ワンストップ特例制度」' },
   onestop: { href: 'https://www.nta.go.jp/about/organization/tokyo/topics/furusato_nozei_onestop/index.htm', label: '東京国税局「ふるさと納税ワンストップ特例の申請書を提出された方」' },
   kigen: { href: 'https://www.nta.go.jp/publication/pamph/koho/campaign/r9/Feb/01.htm', label: '国税庁「確定申告の納期限・振替日」' },
   aoiro: { href: 'https://www.nta.go.jp/taxes/shiraberu/shinkoku/kojin_jigyo/0026011-122.pdf', label: '国税庁「青色申告特別控除の適用判定に関する留意事項」（2026年11月）' },
@@ -2394,6 +2698,7 @@ const kakuteiHubPage = (): PageSpec => {
           <LinkList
             items={[
               { href: KAKUTEI_KOJIN_PATH, label: '個人事業主・フリーランスのはじめての確定申告' },
+              { href: GENSEN_PATH, label: '源泉徴収票の見方と検算' },
               { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフト（freee・マネーフォワード・弥生）の比較' },
               { href: KAKUTEI_HOUSING_PATH, label: '住宅ローン控除1年目の確定申告（必要書類と流れ）' },
               { href: IRYOUHI_PATH, label: '医療費控除で戻る税金の計算' },
@@ -6343,7 +6648,9 @@ const hikakuFurusatoPage = (): PageSpec => {
             <li>源泉徴収票か給与明細で今年の年収を見積もり、上限額を計算する</li>
             <li>返礼品を選び、自分の名義で寄附する。支払いのカードも本人の名義にする</li>
             <li>確定申告をしない会社員は、申し込みのときにワンストップ特例の申請を希望する</li>
-            <li>ワンストップ特例の申請を2027年1月10日（日）までに届くように出す</li>
+            <li>
+              <a href={ONESTOP_PATH}>ワンストップ特例の申請</a>を2027年1月10日（日）までに届くように出す
+            </li>
             <li>翌年の6月ごろに届く住民税の通知書で、引かれているか確かめる</li>
           </ol>
         </Section>
@@ -6849,6 +7156,8 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   futsuchoshuPage(),
   furusatoPage(),
+  onestopPage(),
+  gensenPage(),
   ...NENSHU_LIST.map(furusatoNenshuPage),
   hikakuHubPage(),
   hikakuKaikeiPage(),
@@ -6982,6 +7291,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
             <li><a href={HUB_PATH}>月給・年収 手取り早見表</a></li>
             <li><a href={BONUS_PATH}>ボーナス（賞与）計算</a></li>
             <li><a href={KABE_PATH}>年収の壁（106万・130万・178万）</a></li>
+            <li><a href={GENSEN_PATH}>源泉徴収票の見方と検算</a></li>
             <li><a href={FUKUGYO_PATH}>副業の税金・20万円ルール</a></li>
             <li><a href={FREELANCE_PATH}>フリーランス・個人事業主</a></li>
             <li><a href={HOUJINKA_PATH}>法人化シミュレーション</a></li>
@@ -6992,6 +7302,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
           <ul>
             <li><a href={TAXES_PATH}>日本のすべての税金一覧（52種）</a></li>
             <li><a href={FURUSATO_PATH}>ふるさと納税 控除上限額</a></li>
+            <li><a href={ONESTOP_PATH}>ワンストップ特例の期限と書類</a></li>
             <li><a href={IDECO_PATH}>iDeCo 累計節税シミュレーター</a></li>
             <li><a href={HOUSING_LOAN_PATH}>住宅ローン控除 13年間計算</a></li>
             <li><a href={CRYPTO_TAX_PATH}>仮想通貨（暗号資産）税金</a></li>

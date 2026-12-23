@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildPages } from './content';
-import { IDECO_JOB_SLUGS, idecoJobPath, BONUS_AMOUNT_LIST, bonusAmountPath, BONUS_PATH, JIKYU_LIST, jikyuPath, calcGekkyu, calcSalary, CRYPTO_TAX_PATH, EN_HOME_PATH, EN_SALARY_LIST, EN_TAXES_PATH, FAMILY_NENSHU_LIST, familyNenshuPath, FREELANCE_NENSHO_LIST, FUKUGYO_PATH, FUKUGYO_SHOTOKU_LIST, furusatoNenshuPath, KAKUTEI_KOJIN_PATH, KAKUTEI_HOUSING_PATH, KAKUTEI_HUB_PATH, kakuteiFukugyoPath, aoiroPath, GEKKYU_LIST, gekkyuPath, HIKAKU_CARD_PATH, HIKAKU_CRYPTO_PATH, HIKAKU_FP_PATH, HIKAKU_FURUSATO_PATH, HIKAKU_HOUSING_PATH, HIKAKU_HUB_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOUSING_LOAN_PATH, IDECO_PATH, IRYOUHI_PATH, KABE_PATH, KAKUTEI_PATH, KO_HOME_PATH, koSalaryPath, neighbors, NENSHU_LIST, prefecturePath, PT_HOME_PATH, requiredSalaryFor, SHINDAN_PATH, TAISHOKUKIN_PATH, TAX_CARD_PAY_PATH, taxDetailPath, TAXES_PATH, TEDORI_LIST, TENSHOKU_PATH, TOUSHI_PATH, VI_HOME_PATH, ZH_HOME_PATH, zhSalaryPath } from './pages';
+import { IDECO_JOB_SLUGS, idecoJobPath, BONUS_AMOUNT_LIST, bonusAmountPath, BONUS_PATH, JIKYU_LIST, jikyuPath, calcGekkyu, calcSalary, CRYPTO_TAX_PATH, EN_HOME_PATH, EN_SALARY_LIST, EN_TAXES_PATH, FAMILY_NENSHU_LIST, familyNenshuPath, FREELANCE_NENSHO_LIST, FUKUGYO_PATH, FUKUGYO_SHOTOKU_LIST, furusatoNenshuPath, GENSEN_PATH, ONESTOP_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HOUSING_PATH, KAKUTEI_HUB_PATH, kakuteiFukugyoPath, aoiroPath, GEKKYU_LIST, gekkyuPath, HIKAKU_CARD_PATH, HIKAKU_CRYPTO_PATH, HIKAKU_FP_PATH, HIKAKU_FURUSATO_PATH, HIKAKU_HOUSING_PATH, HIKAKU_HUB_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOUSING_LOAN_PATH, IDECO_PATH, IRYOUHI_PATH, KABE_PATH, KAKUTEI_PATH, KO_HOME_PATH, koSalaryPath, neighbors, NENSHU_LIST, prefecturePath, PT_HOME_PATH, requiredSalaryFor, SHINDAN_PATH, TAISHOKUKIN_PATH, TAX_CARD_PAY_PATH, taxDetailPath, TAXES_PATH, TEDORI_LIST, TENSHOKU_PATH, TOUSHI_PATH, VI_HOME_PATH, ZH_HOME_PATH, zhSalaryPath } from './pages';
 import { JAPAN_TAXES } from '@domain/taxes';
 import { PREFECTURES } from '@domain/tax';
 import { formatYen } from '@utils';
@@ -29,7 +29,7 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        42,
+        44,
     );
     const housing = pages.find((p) => p.path === KAKUTEI_HOUSING_PATH);
     expect(housing?.title).toContain('住宅ローン控除1年目の確定申告');
@@ -37,6 +37,8 @@ describe('検索から来る人のためのページ', () => {
     const kojin = pages.find((p) => p.path === KAKUTEI_KOJIN_PATH);
     expect(kojin?.title).toContain('はじめての確定申告');
     expect(renderToStaticMarkup(<>{kojin?.bottom}</>)).toContain('開業から2か月以内');
+    expect(pages.find((p) => p.path === GENSEN_PATH)?.tool).toBe('gensen');
+    expect(renderToStaticMarkup(<>{pages.find((p) => p.path === ONESTOP_PATH)?.top}</>)).toContain('2027年1月10日');
     expect(pages.find((p) => p.path === SHINDAN_PATH)?.diagnosis).toBe(true);
     expect(pages.find((p) => p.path === KAKUTEI_HUB_PATH)?.title).toContain('確定申告');
     expect(pages.find((p) => p.path === kakuteiFukugyoPath(20))?.description).toContain('不要');

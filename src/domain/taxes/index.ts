@@ -17,6 +17,8 @@ export {
   ENGINE_BAND_LABELS,
   IDECO_MAX_MONTHLY,
 } from './calculators';
+export { readWithholdingSlip } from './gensen';
+export type { SlipReading, SlipVerdict, WithholdingSlip } from './gensen';
 export { FILING_QUESTIONS, judgeFiling } from './filing';
 export type { FilingQuestionId, FilingResult } from './filing';
 export type {
