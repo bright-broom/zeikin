@@ -30,8 +30,8 @@ export const texts = {
       freelanceLabel: '売上（月額）',
       freelanceAnnualLabel: '年間売上（年商）',
       unit: '万円',
-      hint: '残業代や手当を含む毎月の支給額。通勤手当は下の「手当・健康保険・業種」に分けて入れると、非課税の分を正しく扱えます',
-      annualHint: '賞与を含む年間の総支給額。賞与を入れた場合、残りを12で割った額を月給として計算します',
+      hint: '残業代や手当を含む毎月の支給額。非課税の通勤手当は「手当・健康保険・業種」に入れます',
+      annualHint: '賞与を含む年間の総支給額。賞与の額は下の欄で分けられます',
       freelanceHint: '経費を引く前の毎月の売上。年間売上（×12）をもとに税金と保険料を計算します',
       freelanceAnnualHint: '経費を引く前の1年間の売上合計（年商）',
       sliderLabel: '月給',
@@ -92,6 +92,7 @@ export const texts = {
       },
     },
     more: {
+      enrollment: '住民税と保険の加入',
       family: '家族と本人の区分',
       insurance: '手当・健康保険・業種',
       deductions: 'そのほかの控除',

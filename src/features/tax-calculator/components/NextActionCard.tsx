@@ -107,7 +107,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
                 id: 'furusato',
                 tag: 'ふるさと納税',
                 metric: `上限目安 ${yen(furusatoLimit)}円`,
-                title: '自己負担2,000円で返礼品を受け取る',
+                title: '自己負担2,000円で返礼品を受け取れる。今年分の対象は、12月31日までに支払いを終えた寄附',
                 cta: '返礼品を探す',
                 offer: 'rakutenFurusato' as AffKey,
                 compareHref: '/hikaku/furusato/',
@@ -156,13 +156,13 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
           ) : (
             <TrendingUp size={16} strokeWidth={1.75} aria-hidden="true" />
           )}
-          <span>この条件で確認しておきたい手続き・サービス</span>
+          <span>{isFreelance ? 'この売上で使える制度とサービス' : 'この年収で使える制度とサービス'}</span>
         </h2>
         <span className="affiliate__pr">PR</span>
       </div>
       {totalPotential >= 10_000 && (
         <p className="next-action__summary">
-          <span>試算条件での年間節税目安：</span>
+          <span>{isFreelance ? 'iDeCoなどと青色申告で減る税金の目安：' : 'iDeCoで減る税金と返礼品の価値の目安：'}</span>
           <strong className="num">約{yen(totalPotential)}円 / 年</strong>
           <a href="/hikaku/fp/" className="next-action__fp-link">
             <span>FPに無料相談</span>

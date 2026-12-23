@@ -22,7 +22,7 @@ ZEIKIN（Web 版と iPhone アプリ）は、税金・手取りの計算のた�
 
 Web 版では、使われ方を知ってサイトを改善するため、次の2つを利用しています。どちらにも、入力した金額や条件は送りません。
 
-- **Google アナリティクス 4（Google）**：Cookie を使って、見たページ、参照元、おおよその地域、端末やブラウザの種類、紹介リンクのクリックを集計します。氏名や連絡先は送りません。Google でのデータの扱いは[ユーザーが Google パートナーのサイトやアプリを使用する際の Google によるデータ使用](https://policies.google.com/technologies/partner-sites?hl=ja)で確認できます
+- **Google アナリティクス 4（Google）**：Cookie を使って、見たページ、参照元、おおよその地域、端末やブラウザの種類、紹介リンクの表示とクリック、計算機を使ったかどうかを集計します。氏名や連絡先、計算機に入れた金額や条件は送りません。Google でのデータの扱いは[ユーザーが Google パートナーのサイトやアプリを使用する際の Google によるデータ使用](https://policies.google.com/technologies/partner-sites?hl=ja)で確認できます
 - **Cloudflare Web Analytics（Cloudflare）**：Cookie を使わずに、見たページと表示速度を集計します
 
 Google アナリティクスの計測は、ブラウザの設定で Cookie を無効にするか、[Google アナリティクス オプトアウト アドオン](https://tools.google.com/dlpage/gaoptout?hl=ja)を入れると止められます。

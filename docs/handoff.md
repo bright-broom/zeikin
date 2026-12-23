@@ -10,7 +10,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 387 ページ**（OGP 画像 364 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 18 テストファイル / 157 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
+- **テスト**: 19 テストファイル / 162 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
 
 ---
 
@@ -77,6 +77,7 @@
 | 2026-12-23 | PR 表現の見直し | 診断・住宅ローン・FP相談の、根拠のない節約額（「年10〜30万円」「数百万円差」など）を削除。`/hikaku/fp/` に、相談が無料の理由・相談できること・相談前の確認を追加 |
 | 2026-12-23 | 住宅ローン控除1年目 | `/kakutei-shinkoku/jutaku-loan/` を追加。住宅ローン控除シミュレーターの借入限度額を2026年入居の額に修正（新築の省エネ基準適合 2,000万円・子育て世帯等 3,000万円、中古の認定・ZEH 3,500万円・13年など） |
 | 2026-12-23 | 個人事業主の確定申告 | `/kakutei-shinkoku/kojin-jigyo/`（はじめての確定申告・青色/白色の判定・必要書類）を追加。`/hikaku/kaikei/` に「申し込む前に確かめること」「会計ソフトがなくてもよい人」を追加し、フリーランス・確定申告・青色申告の各ページから相互リンク。比較表7つの公式リンクの列をサービス名の隣へ移動（スマホで横スクロールしないと見えなかった）。フリーランス向け PR 枠の freee（未提携）を弥生（提携済み）に変更 |
+| 2026-12-23 | 競合分析と回遊・クリック率の改善 | 計算機の下に「家賃と貯金の目安」「年収が変わると」「年収の位置」（`life.ts`・`LifePanels.tsx`）を追加。年収のページは年収の入力で始め、本文と計算機の金額を一致させた。入力欄の折りたたみ、近い年収の表、ページ内の移動、GA4 の `affiliate_view`・`calculator_use` を追加 |
 
 ---
 

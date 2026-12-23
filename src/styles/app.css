@@ -418,6 +418,223 @@ a {
   outline-offset: 2px;
 }
 
+/* ページの中の移動。横に並べ、はみ出す分は折り返す */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--ai);
+  font-size: var(--fs-s);
+}
+
+#slip,
+.panel__title,
+.doc__section[id] {
+  scroll-margin-top: 1rem;
+}
+
+/* 手取りの使いみち・年収が変わると・年収の位置 */
+.panel {
+  padding: var(--panel-pad);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.panel__title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: var(--fs-l);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.panel__title svg {
+  color: var(--ai);
+  flex: none;
+}
+
+.panel__lead {
+  margin: 0.25rem 0 1rem;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.panel__lead strong {
+  color: var(--ai);
+}
+
+.panel__note {
+  margin: 0.75rem 0 0;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.panel__note a {
+  color: var(--ai);
+}
+
+.panel__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.panel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--control-h);
+  margin-top: 0.35rem;
+  color: var(--ai);
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.budget__bar {
+  display: flex;
+  height: 1rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.budget__rent {
+  background: var(--ink-soft);
+}
+
+.budget__saving {
+  background: var(--ai);
+}
+
+.budget__list,
+.raise__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.raise__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1rem;
+}
+
+.budget__list dt,
+.raise__list dt {
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.budget__item dt::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.budget__item--rent dt::before {
+  border-color: var(--ink-soft);
+  background: var(--ink-soft);
+}
+
+.budget__item--saving dt::before {
+  border-color: var(--ai);
+  background: var(--ai);
+}
+
+.budget__list dd,
+.raise__list dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.raise__list dd {
+  color: var(--ai);
+  font-size: var(--fs-l);
+}
+
+.budget__controls {
+  display: grid;
+  gap: 0.75rem 2rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 720px) {
+  .budget__controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.budget__control {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.budget__result {
+  margin: 1rem 0 0;
+  font-size: var(--fs-s);
+}
+
+.budget__result strong {
+  color: var(--ai);
+}
+
+.rank {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank__row {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.rank__track {
+  height: 0.75rem;
+}
+
+.rank__bar {
+  display: block;
+  height: 100%;
+  background: var(--rule);
+}
+
+.rank__value {
+  text-align: right;
+}
+
+.rank__row--now {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.rank__row--now .rank__bar {
+  background: var(--ai);
+}
+
 /* 紙（明細のあとに続く区画）の共通の形。見出し・説明・注記の大きさと間隔をそろえる */
 .export,
 .curve,
@@ -858,6 +1075,15 @@ a {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
+}
+
+.panel .period--full {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* 折りたたみが続くところは間を空けず、罫線だけで区切る */
+.conditions .more + .more {
+  margin-top: -1.75rem;
 }
 
 .period--compact button {
@@ -2868,6 +3094,12 @@ a.masthead__name {
   margin-top: 0;
 }
 
+/* 最初の1件だけ地を塗り、どれから見ればよいかを示す */
+.next-action__item:first-child .affiliate__cta {
+  background: var(--shu);
+  color: #fff;
+}
+
 .next-action__compare {
   display: inline-flex;
   align-items: center;
@@ -3258,6 +3490,7 @@ a.masthead__name {
   .more,
   .actions,
   .next-action,
+  .panel,
   .export,
   .curve,
   .basis,

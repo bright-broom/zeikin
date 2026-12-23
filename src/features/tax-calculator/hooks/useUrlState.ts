@@ -84,8 +84,11 @@ export const readInputsFromUrl = (fallback: ConditionInputs): ConditionInputs =>
     const v = q.get(name);
     if (v && pattern.test(v)) (extra[key] as string) = v;
   }
-  if (q.get('w') === 'f') extra.workStyle = 'freelance';
-  if (q.get('im') === 'a') extra.inputMode = 'annual';
+  // 働き方と入力の単位は、会社員・月給のときは URL に書かない。条件の付いた URL で省かれていれば会社員・月給とみなす
+  if (hasConditionsInUrl()) {
+    extra.workStyle = q.get('w') === 'f' ? 'freelance' : 'employee';
+    extra.inputMode = q.get('im') === 'a' ? 'annual' : 'monthly';
+  }
   if (q.has('ei')) extra.hasEmploymentInsurance = q.get('ei') !== '0';
   extra.residentTaxPayment = decode(RESIDENT_PAY_CODES, q.get('rt'), fx.residentTaxPayment);
   const br = q.get('br');
