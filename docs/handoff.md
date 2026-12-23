@@ -9,8 +9,8 @@
 
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
-- **ページ数**: **全 385 ページ**（OGP 画像 362 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 18 テストファイル / 156 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
+- **ページ数**: **全 386 ページ**（OGP 画像 363 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
+- **テスト**: 18 テストファイル / 157 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
 
 ---
 
@@ -38,7 +38,7 @@
 
 ---
 
-## 3. 主要機能・コンテンツ構成（385 ページ）
+## 3. 主要機能・コンテンツ構成（386 ページ）
 
 - **給与・フリーランス手取り計算機**: 月給54・年収27・手取り逆算33・47都道府県別・家族構成別10・時給別15・ボーナス別18・副業/確定申告/青色申告21・ふるさと納税年収別28・法人化・新卒・年収の壁
 - **日本のすべての税金一覧**: `/zeikin/`（全52法定税目の絞り込み検索）＋ 個別 52 税目詳細ページ `/zeikin/{slug}/`
@@ -75,6 +75,7 @@
 | 2026-12-23 | PR #63 ほか | 楽天アフィリエイトに登録し、`zeikin.brightbroom.dpdns.org`（1位）と `brightbroom.dpdns.org`（2位）を運営サイトとして登録。Cloudflare 本番に `VITE_AFF_FURUSATO_URL` を設定。CSP に AdSense の不正対策用ドメイン（`ep1`/`ep2.adtrafficquality.google`）を追加 |
 | 2026-12-23 | A8.net 対応 | A8.net の広告コードを改変せずに表示する `PrAnchor` を追加し、全 PR リンクを統一。CSP に A8.net の計測用画像を追加し、プライバシーポリシーに明記。`/freelance/` のスマホ横はみ出しを修正 |
 | 2026-12-23 | PR 表現の見直し | 診断・住宅ローン・FP相談の、根拠のない節約額（「年10〜30万円」「数百万円差」など）を削除。`/hikaku/fp/` に、相談が無料の理由・相談できること・相談前の確認を追加 |
+| 2026-12-23 | 住宅ローン控除1年目 | `/kakutei-shinkoku/jutaku-loan/` を追加。住宅ローン控除シミュレーターの借入限度額を2026年入居の額に修正（新築の省エネ基準適合 2,000万円・子育て世帯等 3,000万円、中古の認定・ZEH 3,500万円・13年など） |
 
 ---
 
