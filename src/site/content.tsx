@@ -82,6 +82,7 @@ import {
   jikyuPath,
   FUKUGYO_SHOTOKU_LIST,
   KAKUTEI_HOUSING_PATH,
+  KAKUTEI_KOJIN_PATH,
   KAKUTEI_HUB_PATH,
   kakuteiFukugyoPath,
   aoiroPath,
@@ -1183,6 +1184,15 @@ const freelanceHubPage = (): PageSpec => {
             }))}
           />
         </Section>
+        <Section title="確定申告の準備">
+          <LinkList
+            items={[
+              { href: KAKUTEI_KOJIN_PATH, label: `はじめての確定申告（${YEAR}分）の流れと必要書類` },
+              { href: aoiroPath(500), label: '青色申告と白色申告の手取りの差（年商500万円）' },
+              { href: HIKAKU_KAIKEI_PATH, label: 'クラウド会計ソフトの比較（PR）' },
+            ]}
+          />
+        </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
@@ -2117,6 +2127,10 @@ const ONESTOP_FAQ: Faq = {
 };
 
 const NTA_SOURCES = {
+  aoiroSystem: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2070.htm', label: '国税庁 No.2070 青色申告制度' },
+  aoiroKoujo: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm', label: '国税庁 No.2072 青色申告特別控除' },
+  kaigyo: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2090.htm', label: '国税庁 No.2090 新たに事業を始めたときの届出' },
+  shogaku: { href: 'https://www.chusho.meti.go.jp/zaimu/zeisei/tokurei/syougaku_shisan.html', label: '中小企業庁「少額減価償却資産の特例」' },
   onestop: { href: 'https://www.nta.go.jp/about/organization/tokyo/topics/furusato_nozei_onestop/index.htm', label: '東京国税局「ふるさと納税ワンストップ特例の申請書を提出された方」' },
   kigen: { href: 'https://www.nta.go.jp/publication/pamph/koho/campaign/r9/Feb/01.htm', label: '国税庁「確定申告の納期限・振替日」' },
   aoiro: { href: 'https://www.nta.go.jp/taxes/shiraberu/shinkoku/kojin_jigyo/0026011-122.pdf', label: '国税庁「青色申告特別控除の適用判定に関する留意事項」（2026年11月）' },
@@ -2332,6 +2346,7 @@ const kakuteiHubPage = (): PageSpec => {
           </ol>
           <LinkList
             items={[
+              { href: KAKUTEI_KOJIN_PATH, label: '個人事業主・フリーランスのはじめての確定申告' },
               { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフト（freee・マネーフォワード・弥生）の比較' },
               { href: KAKUTEI_HOUSING_PATH, label: '住宅ローン控除1年目の確定申告（必要書類と流れ）' },
               { href: IRYOUHI_PATH, label: '医療費控除で戻る税金の計算' },
@@ -2835,6 +2850,7 @@ const aoiroPage = (man: number): PageSpec => {
             items={[
               ...nearby.map((m) => ({ href: aoiroPath(m), label: `年商${m.toLocaleString('ja-JP')}万円の青色申告の差` })),
               { href: freelanceNenshoPath(man), label: `フリーランス年商${label}万円の手取り` },
+              { href: KAKUTEI_KOJIN_PATH, label: '個人事業主のはじめての確定申告（青色申告のやり方）' },
               { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
               { href: HOUJINKA_PATH, label: '法人化（法人成り）したときの手取りの比較' },
               { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフトの比較' },
@@ -2842,6 +2858,227 @@ const aoiroPage = (man: number): PageSpec => {
           />
         </Section>
         <AffiliateSection context="freelance" heading="複式簿記と e-Tax 提出を済ませられる会計ソフト" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 個人事業主・フリーランスのはじめての確定申告 ───────── */
+
+/** 開業の時期と届け出で、2026年分を青色・白色のどちらで申告するかが決まる */
+const FIRST_FILING_CASES = [
+  { who: '青色申告承認申請書を期限までに出した', now: '青色申告', todo: '複式簿記の帳簿を仕上げ、3月15日までに e-Tax で提出すると65万円控除' },
+  { who: '申請書を出していない（開業から2か月を過ぎた）', now: '白色申告', todo: '2027年3月15日（月）までに申請書を出すと、2027年分から青色申告' },
+  { who: '申請書を出していない（開業から2か月以内）', now: '青色申告に間に合う', todo: '2026年1月16日以後の開業なら、開業日から2か月以内に申請書を出す' },
+];
+
+const FIRST_FILING_DOCS = [
+  { doc: '確定申告書（第一表・第二表）', use: '全員', where: '会計ソフトか確定申告書等作成コーナーで作る' },
+  { doc: '青色申告決算書（白色は収支内訳書）', use: '全員', where: '帳簿から作る。65万円控除は貸借対照表まで書く' },
+  { doc: '売上の記録（請求書の控え・入金の明細）', use: '全員', where: '提出はせず保存する' },
+  { doc: '経費の領収書・カードや口座の明細', use: '全員', where: '提出はせず保存する' },
+  { doc: '源泉徴収された額がわかる書類（支払調書など）', use: '報酬から源泉徴収されている人', where: '取引先。届かないときは請求書と入金額で確かめる' },
+  { doc: '国民年金・小規模企業共済・iDeCo の控除証明書', use: '払っている人', where: '日本年金機構など。10〜11月ごろから届く' },
+  { doc: '国民健康保険料の納付額', use: '払っている人', where: '納付書や口座の記録。証明書の添付は不要' },
+  { doc: '給与の源泉徴収票', use: '年の途中まで会社員だった人・兼業の人', where: '勤務先' },
+];
+
+const FIRST_FILING_MISTAKES = [
+  { item: '12月の仕事の売上', note: '入金が1月でも、12月に納品・完了した仕事は2026年の売上に入れる' },
+  { item: '源泉徴収された報酬', note: '手取りの入金額ではなく、引かれる前の額を売上にする。引かれた所得税は申告書で差し引く' },
+  { item: '自宅の家賃・通信費', note: '仕事で使う割合だけを経費にする。面積や時間など、割合の根拠を残す' },
+  { item: '国民健康保険料・国民年金', note: '経費ではなく社会保険料控除に入れる' },
+  { item: 'パソコンなどの高い買い物', note: '10万円以上は原則として数年に分けて経費にする。青色申告なら、40万円未満（2026年3月31日までの取得は30万円未満）は合計で年300万円まで一度に経費にできる' },
+  { item: 'ふるさと納税', note: '確定申告をするとワンストップ特例は無効になる。すべての寄附を申告書に書く' },
+];
+
+const FIRST_FILING_NENSHO = [300, 500, 800, 1000] as const;
+
+const kakuteiKojinPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '確定申告', path: KAKUTEI_HUB_PATH },
+    { name: '個人事業主のはじめての確定申告', path: KAKUTEI_KOJIN_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '開業届を出していなくても確定申告は必要ですか',
+      a: '必要です。申告の要否は届け出ではなく所得で決まります。開業届の提出期限は、事業を始めた年分の確定申告期限までです。2026年に始めた人は2027年3月15日（月）までに出します。',
+    },
+    {
+      q: '今から青色申告にできますか',
+      a: '2026年1月16日以後に開業し、開業日から2か月以内に青色申告承認申請書を出せば、2026年分から青色申告にできます。過ぎている場合、2026年分は白色申告です。2027年分から青色申告にするには2027年3月15日（月）までに出します。',
+    },
+    {
+      q: '赤字でも確定申告をしたほうがよいですか',
+      a: '青色申告なら、赤字を翌年以後3年間の黒字から差し引けます。源泉徴収された報酬がある人は、申告すると税金が戻ることがあります。国民健康保険料は所得をもとに決まるため、所得の申告をしておくことも大切です。',
+    },
+    {
+      q: '期限に遅れると青色申告の65万円控除はどうなりますか',
+      a: '65万円・55万円控除は、3月15日までに提出することが条件です。遅れると最大10万円の控除になります。還付になる人も同じです。',
+    },
+    {
+      q: '帳簿と領収書は何年保存しますか',
+      a: '青色申告の帳簿、決算の書類、領収書などは原則7年です。請求書、見積書、納品書などは5年でよいとされています。メールやサイトで受け取った請求書・領収書は、データのまま保存します。',
+    },
+  ];
+  return {
+    path: KAKUTEI_KOJIN_PATH,
+    title: `個人事業主・フリーランスのはじめての確定申告（${YEAR}分）｜青色申告のやり方と必要書類｜${SITE_NAME}`,
+    description: `個人事業主・フリーランスのはじめての確定申告（${YEAR}分）を順番に解説。青色か白色かの判定、必要書類、12月までと3月15日までにやること、間違えやすい経費と売上。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.9,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`個人事業主・フリーランスのはじめての確定申告（${YEAR}分）`}>
+          <p className="intro__lead">
+            {YEAR}分の申告と納付は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>
+            です。青色申告で申告できるかは、「青色申告承認申請書」を期限までに出したかどうかで決まります。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title={`${YEAR}分は青色申告か白色申告か`}>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>青色申告承認申請書の期限は、その年の3月15日。1月16日以後に開業した人は開業から2か月以内</caption>
+              <thead>
+                <tr>
+                  <th scope="col">届け出の状況</th>
+                  <th scope="col">{YEAR}分の申告</th>
+                  <th scope="col">やること</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FIRST_FILING_CASES.map((r) => (
+                  <tr key={r.who}>
+                    <th scope="row">{r.who}</th>
+                    <td>{r.now}</td>
+                    <td>{r.todo}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['kaigyo', 'aoiroSystem']} />
+        </Section>
+        <Section title="青色申告と白色申告で変わる手取り">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>経費20%・東京都・40歳未満・独身・国民健康保険（東京23区）・国民年金・個人事業税5%</caption>
+              <thead>
+                <tr>
+                  <th scope="col">年商</th>
+                  <th scope="col">白色申告の手取り</th>
+                  <th scope="col">青色65万円控除の手取り</th>
+                  <th scope="col">差</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FIRST_FILING_NENSHO.map((m) => {
+                  const white = freelanceBlueCalc(m, 0).takeHome.annual;
+                  const blue = freelanceBlueCalc(m, 650_000).takeHome.annual;
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={aoiroPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
+                      </th>
+                      <td className="num">{yen(white)}円</td>
+                      <td className="num">{yen(blue)}円</td>
+                      <td className="num">+{yen(blue - white)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            65万円控除には、複式簿記の帳簿、貸借対照表と損益計算書、3月15日までの提出、e-Tax での送信（または優良な電子帳簿の保存）がそろっている必要があります。
+          </p>
+          <Sources keys={['aoiroKoujo']} />
+        </Section>
+        <Section title="申告までの流れ">
+          <ol className="doc__steps">
+            <li>12月31日まで：仕事用の口座・カードの明細と領収書を集める。商品や材料が残る仕事は、年末の在庫を数える</li>
+            <li>1月：{YEAR}の売上と経費を帳簿に入れる。マイナンバーカードと暗証番号を確かめる</li>
+            <li>2月上旬まで：家賃や通信費を仕事の割合で分け、減価償却を計算し、決算書（白色は収支内訳書）を作る</li>
+            <li>2月16日〜3月15日：控除を入力して申告書を作り、e-Tax で送信する</li>
+            <li>3月15日まで：所得税を納める。振替納税なら4月23日（金）に引き落とし</li>
+            <li>3月31日まで：インボイス登録をしている人などは、消費税も申告して納める</li>
+          </ol>
+          <p>
+            複式簿記を手で付けるのは手間がかかります。会計ソフトは口座やカードの明細を取り込み、決算書と申告書まで作れます。違いは
+            <a href={HIKAKU_KAIKEI_PATH}>クラウド会計ソフトの比較（PR）</a>にまとめています。
+          </p>
+          <Sources keys={['kigen']} />
+        </Section>
+        <Section title="必要な書類">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">書類</th>
+                  <th scope="col">必要な人</th>
+                  <th scope="col">入手先・扱い</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FIRST_FILING_DOCS.map((r) => (
+                  <tr key={r.doc}>
+                    <th scope="row">{r.doc}</th>
+                    <td>{r.use}</td>
+                    <td>{r.where}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="1年目に間違えやすいところ">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">扱い</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FIRST_FILING_MISTAKES.map((r) => (
+                  <tr key={r.item}>
+                    <th scope="row">{r.item}</th>
+                    <td>{r.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['shogaku', 'onestop']} />
+        </Section>
+        <Section title="2027年分に向けて、1月から変えること">
+          <p>
+            2027年分からは、複式簿記でも書面で提出すると控除が55万円から10万円に下がります。e-Tax なら65万円、さらに優良な電子帳簿の保存か請求書データなどの自動連携をすると75万円です。帳簿は1月1日の分から付けるため、年明けに方法を決めておくと後で直さずに済みます。
+          </p>
+          <Sources keys={['aoiro']} />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <Section title="関連ページ">
+          <LinkList
+            items={[
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限と必要な人` },
+              { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
+              { href: taxDetailPath('shohizei'), label: '消費税とインボイスの納税額の計算' },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
+              { href: HOUJINKA_PATH, label: '法人化したときの手取りの比較' },
+            ]}
+          />
+        </Section>
+        <AffiliateSection context="freelance" heading="帳簿から e-Tax 提出まで済ませられるサービス" />
       </article>
     ),
   };
@@ -2950,20 +3187,20 @@ const furusatoNenshuPage = (man: number): PageSpec => {
               <thead>
                 <tr>
                   <th scope="col">サイト名</th>
+                  <th scope="col">公式サイト</th>
                   <th scope="col">ワンストップ特例</th>
                   <th scope="col">特徴</th>
-                  <th scope="col">公式サイト</th>
                 </tr>
               </thead>
               <tbody>
                 {partneredFirst(FURUSATO_PORTALS).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
-                    <td>{r.onestop}</td>
-                    <td>{r.strength}</td>
                     <td>
                       <PrAnchor offer={r.offer} placement="furusato-table" cta="公式を見る" iconSize={12} />
                     </td>
+                    <td>{r.onestop}</td>
+                    <td>{r.strength}</td>
                   </tr>
                 ))}
               </tbody>
@@ -5783,7 +6020,7 @@ const hikakuKaikeiPage = (): PageSpec => {
       name: 'やよいの青色申告 オンライン',
       blue65: '対応（e-Tax連携）',
       invoice: '対応',
-      strength: '初年度無料プランがあり、コストを抑えて青色申告を始められる。',
+      strength: '初年度無料のキャンペーンがある（2027年3月15日の申し込みまで。決済情報の登録が必要で、2年目からは有料）。',
       offer: 'yayoi' as AffKey,
     },
   ];
@@ -5817,22 +6054,22 @@ const hikakuKaikeiPage = (): PageSpec => {
               <thead>
                 <tr>
                   <th scope="col">サービス</th>
+                  <th scope="col">公式サイト</th>
                   <th scope="col">青色65万円控除</th>
                   <th scope="col">インボイス</th>
                   <th scope="col">特徴</th>
-                  <th scope="col">公式サイト</th>
                 </tr>
               </thead>
               <tbody>
                 {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
-                    <td>{r.blue65}</td>
-                    <td>{r.invoice}</td>
-                    <td>{r.strength}</td>
                     <td>
                       <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
+                    <td>{r.blue65}</td>
+                    <td>{r.invoice}</td>
+                    <td>{r.strength}</td>
                   </tr>
                 ))}
               </tbody>
@@ -5842,6 +6079,24 @@ const hikakuKaikeiPage = (): PageSpec => {
           <p className="doc__note">
             先に節税額を確かめたい場合は<a href={FREELANCE_PATH}>フリーランス手取り計算機</a>で青色65万円控除と白色申告の差を試算できます。
           </p>
+        </Section>
+        <Section title="申し込む前に確かめること">
+          <ul>
+            <li>使っている銀行・カード・決済サービスの明細を取り込めるか。手入力の量がいちばん変わるところです。</li>
+            <li>無料で使える範囲と期間、期間が終わったあとの料金。申告書の作成や e-Tax の送信に有料プランが必要な場合があります。</li>
+            <li>電話やチャットで質問できるプランか。はじめての申告では、2〜3月に問い合わせが混み合うことも考えておきます。</li>
+            <li>スマホだけで進めるか、パソコンも使うか。提出にはマイナンバーカードも必要です。</li>
+          </ul>
+          <p>
+            取り込みを試すなら、申告が始まる前の1月が向いています。申告の順番と必要書類は
+            <a href={KAKUTEI_KOJIN_PATH}>個人事業主のはじめての確定申告</a>にまとめています。
+          </p>
+        </Section>
+        <Section title="会計ソフトがなくてもよい人">
+          <p>
+            取引が少ない白色申告の人や、副業の所得を雑所得として申告する会社員は、表計算ソフトの記録と国税庁の確定申告書等作成コーナー（無料）で足りることがあります。青色申告の65万円控除を受ける人は複式簿記の帳簿が必要なので、会計ソフトを使う利点が大きくなります。
+          </p>
+          <Sources keys={['aoiroKoujo']} />
         </Section>
         <AffiliateSection context="freelance" />
       </article>
@@ -5881,20 +6136,20 @@ const hikakuFurusatoPage = (): PageSpec => {
               <thead>
                 <tr>
                   <th scope="col">サイト名</th>
+                  <th scope="col">公式サイト</th>
                   <th scope="col">ワンストップ特例</th>
                   <th scope="col">特徴</th>
-                  <th scope="col">公式サイト</th>
                 </tr>
               </thead>
               <tbody>
                 {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
-                    <td>{r.onestop}</td>
-                    <td>{r.strength}</td>
                     <td>
                       <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
+                    <td>{r.onestop}</td>
+                    <td>{r.strength}</td>
                   </tr>
                 ))}
               </tbody>
@@ -5964,22 +6219,22 @@ const hikakuShokenPage = (): PageSpec => {
               <thead>
                 <tr>
                   <th scope="col">証券会社</th>
+                  <th scope="col">公式サイト</th>
                   <th scope="col">iDeCo手数料</th>
                   <th scope="col">新NISA</th>
                   <th scope="col">特徴</th>
-                  <th scope="col">公式サイト</th>
                 </tr>
               </thead>
               <tbody>
                 {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
-                    <td>{r.ideco}</td>
-                    <td>{r.nisa}</td>
-                    <td>{r.strength}</td>
                     <td>
                       <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
+                    <td>{r.ideco}</td>
+                    <td>{r.nisa}</td>
+                    <td>{r.strength}</td>
                   </tr>
                 ))}
               </tbody>
@@ -6119,22 +6374,22 @@ const hikakuTenshokuPage = (): PageSpec => {
               <thead>
                 <tr>
                   <th scope="col">サービス</th>
+                  <th scope="col">公式サイト</th>
                   <th scope="col">形式</th>
                   <th scope="col">主な対象</th>
                   <th scope="col">特徴</th>
-                  <th scope="col">公式サイト</th>
                 </tr>
               </thead>
               <tbody>
                 {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
-                    <td>{r.type}</td>
-                    <td>{r.target}</td>
-                    <td>{r.strength}</td>
                     <td>
                       <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
+                    <td>{r.type}</td>
+                    <td>{r.target}</td>
+                    <td>{r.strength}</td>
                   </tr>
                 ))}
               </tbody>
@@ -6204,22 +6459,22 @@ const hikakuHousingPage = (): PageSpec => {
               <thead>
                 <tr>
                   <th scope="col">サービス</th>
+                  <th scope="col">公式サイト</th>
                   <th scope="col">区分</th>
                   <th scope="col">強み</th>
                   <th scope="col">特徴</th>
-                  <th scope="col">公式サイト</th>
                 </tr>
               </thead>
               <tbody>
                 {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
-                    <td>{r.type}</td>
-                    <td>{r.merit}</td>
-                    <td>{r.strength}</td>
                     <td>
                       <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
+                    <td>{r.type}</td>
+                    <td>{r.merit}</td>
+                    <td>{r.strength}</td>
                   </tr>
                 ))}
               </tbody>
@@ -6289,22 +6544,22 @@ const hikakuCryptoPage = (): PageSpec => {
               <thead>
                 <tr>
                   <th scope="col">サービス</th>
+                  <th scope="col">公式サイト</th>
                   <th scope="col">区分</th>
                   <th scope="col">対応範囲</th>
                   <th scope="col">特徴</th>
-                  <th scope="col">公式サイト</th>
                 </tr>
               </thead>
               <tbody>
                 {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
-                    <td>{r.type}</td>
-                    <td>{r.support}</td>
-                    <td>{r.strength}</td>
                     <td>
                       <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
+                    <td>{r.type}</td>
+                    <td>{r.support}</td>
+                    <td>{r.strength}</td>
                   </tr>
                 ))}
               </tbody>
@@ -6382,6 +6637,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   kakuteiPage(),
   kakuteiHubPage(),
   kakuteiHousingPage(),
+  kakuteiKojinPage(),
   ...FUKUGYO_SHOTOKU_LIST.map(kakuteiFukugyoPage),
   ...FREELANCE_NENSHO_LIST.map(aoiroPage),
   idecoPage(),

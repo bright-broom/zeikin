@@ -28,7 +28,7 @@ describe('提携済みの案件を優先する PR 枠', () => {
 
   it('提携済みを先に並べ、残りは元の順のまま', async () => {
     const m = await load({ VITE_AFF_MF_URL: TRACKED });
-    expect(m.partneredFirst(m.AFFILIATE_OFFERS.freelance).map((o) => o.offer)).toEqual(['moneyForward', 'freee', 'zeirishi']);
+    expect(m.partneredFirst(m.AFFILIATE_OFFERS.freelance).map((o) => o.offer)).toEqual(['moneyForward', 'yayoi', 'zeirishi']);
     expect(m.prLink('moneyForward', 'section').href).toBe(TRACKED);
   });
 

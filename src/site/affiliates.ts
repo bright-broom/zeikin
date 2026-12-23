@@ -236,12 +236,12 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
   ],
   freelance: [
     {
-      id: 'cloud-accounting-freee',
+      id: 'cloud-accounting-yayoi',
       tag: 'クラウド会計',
-      title: '青色申告65万円控除・e-Taxを自動化',
-      summary: '銀行・カード連携で日々の記帳から確定申告書作成まで完結するクラウド会計ソフト。',
-      cta: '無料で試す',
-      offer: 'freee',
+      title: 'やよいの青色申告 オンライン',
+      summary: '銀行・カードの明細の取り込みから、青色申告の決算書・申告書の作成、e-Tax まで対応した会計ソフト。',
+      cta: '詳細を見る',
+      offer: 'yayoi',
     },
     {
       id: 'cloud-accounting-mf',

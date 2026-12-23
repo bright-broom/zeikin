@@ -123,6 +123,7 @@ const llmsTxt = [
   `- [フリーランス・個人事業主の手取り計算](${origin}/freelance/)`,
   `- [ふるさと納税の控除上限額と手取り計算](${origin}/tedori/furusato/)`,
   `- [確定申告（2026年分）の期限・必要な人・やり方まとめ](${origin}/kakutei-shinkoku/): 副業の所得別の税金、青色申告と白色申告の差`,
+  `- [個人事業主・フリーランスのはじめての確定申告（2026年分・青色申告のやり方・必要書類）](${origin}/kakutei-shinkoku/kojin-jigyo/)`,
   `- [住宅ローン控除1年目の確定申告（2026年入居・必要書類・上限額）](${origin}/kakutei-shinkoku/jutaku-loan/)`,
   `- [副業の所得別の税金と確定申告の要否（年5万〜300万円）](${origin}/kakutei-shinkoku/fukugyo-50man/)`,
   `- [フリーランス年商別 青色申告65万円控除と白色申告の差](${origin}/kakutei-shinkoku/aoiro-500man/)`,
