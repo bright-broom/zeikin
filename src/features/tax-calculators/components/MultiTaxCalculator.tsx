@@ -1667,11 +1667,14 @@ const TaxFilingCheckerTool = () => {
 const IdecoTool = () => {
   const ageId = useId();
   const incId = useId();
+  const monthlyId = useId();
   const [age, setAge] = useState('35');
   const [taxableMan, setTaxableMan] = useState('300');
   const [occ, setOcc] = useState<IdecoOccupation>('employee');
 
-  const monthly = IDECO_MAX_MONTHLY[occ];
+  const [monthlyYen, setMonthlyYen] = useState('23000');
+  const max = IDECO_MAX_MONTHLY[occ];
+  const monthly = Math.min(max, Number(monthlyYen) || 0);
   const res = useMemo(
     () => calculateIdecoTaxSaving(Number(age) || 35, (Number(taxableMan) || 0) * 10_000, monthly),
     [age, taxableMan, monthly],
@@ -1681,9 +1684,9 @@ const IdecoTool = () => {
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="iDeCoの条件">
         <div className="field">
-          <span className="field__label">職業区分（月額上限）</span>
+          <span className="field__label">職業区分</span>
           <ToggleButtonGroup
-            className="period period--full"
+            className="presets"
             selectionMode="single"
             disallowEmptySelection
             selectedKeys={new Set([occ])}
@@ -1692,8 +1695,28 @@ const IdecoTool = () => {
               if (next === 'employee' || next === 'civil' || next === 'freelance') setOcc(next);
             }}
           >
-            <ToggleButton id="employee">会社員（2.3万）</ToggleButton>
-            <ToggleButton id="freelance">自営業（6.8万）</ToggleButton>
+            <ToggleButton id="employee" className="preset">会社員</ToggleButton>
+            <ToggleButton id="civil" className="preset">公務員</ToggleButton>
+            <ToggleButton id="freelance" className="preset">自営業</ToggleButton>
+          </ToggleButtonGroup>
+          <p className="field__hint">上限は月{yen(max)}円（2027年1月の引き落とし分から）。企業年金がある会社員は、その掛金を引いた額まで</p>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={monthlyId}>毎月の掛金（5,000円から）</label>
+          <div className="amount">
+            <input id={monthlyId} className="amount__input" inputMode="numeric" value={monthlyYen} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setMonthlyYen(v); }} />
+            <span className="amount__unit">円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([monthlyYen])}
+            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setMonthlyYen(String(next)); }}
+            aria-label="掛金の候補"
+          >
+            {[10_000, 23_000, max].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">{v === max ? '上限' : `${v / 10_000}万`}</ToggleButton>
+            ))}
           </ToggleButtonGroup>
         </div>
         <div className="field">

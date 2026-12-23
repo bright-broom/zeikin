@@ -59,16 +59,21 @@ export const spouseDeduction = (ownerIncome: number, spouse: Spouse | null | und
   return { incomeTax: special[1][col], residentTax: special[2][col], diff: 0, dependentSpouse, withholding };
 };
 
-/** 生命保険料控除（新制度）。1区分ごとの額。所得税は 1区分 4万円・合計 12万円、住民税は 1区分 2.8万円・合計 7万円が上限 */
+/**
+ * 生命保険料控除（新制度）。1区分ごとの額。所得税は 1区分 4万円・合計 12万円、住民税は 1区分 2.8万円・合計 7万円が上限。
+ * 23歳未満の扶養親族がいる人は、令和8・9年分の所得税に限り一般の区分が最高 6万円（国税庁 No.1140）。合計の上限と住民税は変わらない
+ */
 const lifeIncomeTax = (paid: number) =>
   paid <= 20_000 ? paid : paid <= 40_000 ? paid / 2 + 10_000 : paid <= 80_000 ? paid / 4 + 20_000 : 40_000;
+const lifeIncomeTaxWithChild = (paid: number) =>
+  paid <= 30_000 ? paid : paid <= 60_000 ? paid / 2 + 15_000 : paid <= 120_000 ? paid / 4 + 30_000 : 60_000;
 const lifeResidentTax = (paid: number) =>
   paid <= 12_000 ? paid : paid <= 32_000 ? paid / 2 + 6_000 : paid <= 56_000 ? paid / 4 + 14_000 : 28_000;
 
-export const lifeInsuranceDeduction = (d: Partial<OtherDeductions>) => {
+export const lifeInsuranceDeduction = (d: Partial<OtherDeductions>, hasChildUnder23 = false) => {
   const paid = [d.lifeGeneral ?? 0, d.lifeMedical ?? 0, d.lifePension ?? 0].map((v) => Math.max(0, v));
   return {
-    incomeTax: Math.min(120_000, paid.reduce((s, v) => s + Math.ceil(lifeIncomeTax(v)), 0)),
+    incomeTax: Math.min(120_000, paid.reduce((s, v, i) => s + Math.ceil(i === 0 && hasChildUnder23 ? lifeIncomeTaxWithChild(v) : lifeIncomeTax(v)), 0)),
     residentTax: Math.min(70_000, paid.reduce((s, v) => s + Math.ceil(lifeResidentTax(v)), 0)),
   };
 };
@@ -94,9 +99,12 @@ export const furusatoIncomeDeduction = (ownerIncome: number, paid: number) => {
   return Math.max(0, Math.min(p, Math.floor(Math.max(0, ownerIncome) * 0.4)) - 2_000);
 };
 
+/** 23歳未満の扶養親族がいるか。general は16〜18歳と23〜69歳をまとめて受け取るため、子どもがいるものとして扱う */
+const hasDependentUnder23 = (d: Dependents) => d.under16 + d.general + d.specific > 0;
+
 /** 所得金額調整控除（子ども・特別障害者等）。23歳未満の扶養親族か、本人・家族が特別障害者で、給与収入が 850万円を超えるとき */
 export const incomeAdjustment = (revenue: number, dependents: Dependents, self: SelfStatus) => {
-  const eligible = dependents.under16 + dependents.general + dependents.specific > 0 || self.disability === 'special';
+  const eligible = hasDependentUnder23(dependents) || self.disability === 'special';
   if (!eligible || revenue <= INCOME_ADJUSTMENT.threshold) return 0;
   return Math.ceil((Math.min(revenue, INCOME_ADJUSTMENT.cap) - INCOME_ADJUSTMENT.threshold) * INCOME_ADJUSTMENT.rate);
 };
@@ -160,7 +168,7 @@ export const calculateDeductions = (
 
   const ideco = Math.max(0, Math.floor(other?.idecoMonthly ?? 0)) * 12;
   const smallBusiness = Math.max(0, Math.floor(other?.smallBusinessMutualAidMonthly ?? 0)) * 12;
-  const life = lifeInsuranceDeduction(other ?? {});
+  const life = lifeInsuranceDeduction(other ?? {}, hasDependentUnder23(dependents));
   const quake = earthquakeDeduction(other?.earthquake ?? 0);
   const medical = medicalDeduction(ownerIncome, other?.medicalExpenses ?? 0);
   const furusato = furusatoIncomeDeduction(ownerIncome, other?.furusato ?? 0);

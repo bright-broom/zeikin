@@ -38,8 +38,8 @@ describe('検索から来る人のためのページ', () => {
     expect(pages.find((p) => p.path === aoiroPath(500))?.app).toBeDefined();
     expect(pages.find((p) => p.path === bonusAmountPath(50))?.title).toContain('ボーナス50万円の手取り');
     expect(pages.find((p) => p.path === jikyuPath(1200))?.title).toContain('時給1,200円');
-    expect(pages.find((p) => p.path === idecoJobPath('jieigyo'))?.title).toContain('月6.8万円');
-    expect(pages.find((p) => p.path === idecoJobPath('kaishain'))?.title).toContain('月2.3万円');
+    expect(pages.find((p) => p.path === idecoJobPath('jieigyo'))?.title).toContain('月7.5万円');
+    expect(pages.find((p) => p.path === idecoJobPath('kaishain'))?.title).toContain('月6.2万円');
     const furusato500 = pages.find((p) => p.path === furusatoNenshuPath(500));
     expect(furusato500?.title).toContain('年収500万円のふるさと納税上限額');
     expect(renderToStaticMarkup(<>{furusato500?.bottom}</>)).toContain('rel="sponsored noopener noreferrer"');

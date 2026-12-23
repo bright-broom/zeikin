@@ -92,6 +92,17 @@ describe('ほかの控除', () => {
       residentTax: 70_000,
     });
   });
+  it('生命保険料控除：23歳未満の扶養親族がいると一般の区分だけ最高6万円（所得税のみ・合計12万円は同じ）', () => {
+    const it8 = (lifeGeneral: number) => lifeInsuranceDeduction({ lifeGeneral }, true).incomeTax;
+    expect([30_000, 60_000, 90_000, 120_000, 200_000].map(it8)).toEqual([30_000, 45_000, 52_500, 60_000, 60_000]);
+    expect(lifeInsuranceDeduction({ lifeGeneral: 200_000 }, true).residentTax).toBe(28_000);
+    expect(lifeInsuranceDeduction({ lifeMedical: 200_000 }, true).incomeTax).toBe(40_000);
+    expect(lifeInsuranceDeduction({ lifeGeneral: 200_000, lifeMedical: 200_000, lifePension: 200_000 }, true).incomeTax).toBe(120_000);
+    const life = (dependents: { under16?: number; elderly?: number }) =>
+      pay({ dependents, deductions: { lifeGeneral: 120_000 } }).basis.incomeTaxDeductions.lifeInsurance;
+    expect(life({ under16: 1 })).toBe(60_000);
+    expect(life({ elderly: 1 })).toBe(40_000);
+  });
   it('地震保険料控除', () => {
     expect(earthquakeDeduction(60_000)).toEqual({ incomeTax: 50_000, residentTax: 25_000 });
     expect(earthquakeDeduction(30_000)).toEqual({ incomeTax: 30_000, residentTax: 15_000 });

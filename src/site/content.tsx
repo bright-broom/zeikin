@@ -1534,12 +1534,13 @@ interface IdecoJob {
   calc: 'employee' | 'freelance' | 'dependent';
 }
 
+/** 上限は 2026年12月分（2027年1月引き落とし分）から。厚生労働省「2025年の制度改正」 */
 const IDECO_JOBS: IdecoJob[] = [
   {
     slug: 'kaishain',
     name: '会社員（企業年金なし）',
     kind: '国民年金の第2号被保険者',
-    limit: 23_000,
+    limit: 62_000,
     limitNote: '勤務先に企業型DC・確定給付企業年金（DB）がない会社員',
     calc: 'employee',
   },
@@ -1547,24 +1548,24 @@ const IDECO_JOBS: IdecoJob[] = [
     slug: 'kigyo-nenkin',
     name: '会社員（企業型DC・DBあり）',
     kind: '国民年金の第2号被保険者',
-    limit: 20_000,
-    limitNote: '企業型DCの事業主掛金・DBの掛金相当額と合わせて月5.5万円まで、iDeCoは月2万円が上限',
+    limit: 62_000,
+    limitNote: '企業型DCの事業主掛金とDBなどの掛金相当額を、月6.2万円から引いた額まで',
     calc: 'employee',
   },
   {
     slug: 'koumuin',
     name: '公務員',
     kind: '国民年金の第2号被保険者',
-    limit: 20_000,
-    limitNote: '共済組合の年金払い退職給付の掛金相当額と合わせて月5.5万円まで、iDeCoは月2万円が上限',
+    limit: 54_000,
+    limitNote: '月6.2万円から、共済組合の掛金相当額8,000円を引いた額',
     calc: 'employee',
   },
   {
     slug: 'jieigyo',
     name: '自営業・フリーランス',
     kind: '国民年金の第1号被保険者',
-    limit: 68_000,
-    limitNote: '国民年金基金の掛金・国民年金の付加保険料と合わせて月6.8万円まで',
+    limit: 75_000,
+    limitNote: '国民年金基金の掛金・国民年金の付加保険料と合わせて月7.5万円まで',
     calc: 'freelance',
   },
   {
@@ -1632,7 +1633,7 @@ const idecoJobPage = (job: IdecoJob): PageSpec => {
   const faqs: Faq[] = [
     {
       q: `${job.name}のiDeCoの掛金の上限はいくらですか`,
-      a: `月${yen(job.limit)}円（年${yen(job.limit * 12)}円）です。${job.limitNote}。下限は月5,000円で、1,000円単位で決められます。`,
+      a: `月${yen(job.limit)}円（年${yen(job.limit * 12)}円）です（${job.limitNote}）。${job.slug === 'shufu' ? '2026年12月の改正でも変わりません。' : '2026年12月分（2027年1月の引き落とし分）からの額です。'}下限は月5,000円で、1,000円単位で決められます。`,
     },
     job.calc === 'dependent'
       ? {
@@ -1645,7 +1646,7 @@ const idecoJobPage = (job: IdecoJob): PageSpec => {
         },
     {
       q: 'iDeCoの掛金はいつまで払えますか',
-      a: '国民年金の被保険者であれば65歳になるまで掛金を払えます。受け取りは原則60歳から75歳までの間で選び、加入期間が10年に満たないと受け取りを始められる年齢が遅くなります。',
+      a: '国民年金の被保険者は掛金を払えます。2026年12月からは、60歳以上70歳未満で国民年金の被保険者でない人も、老齢基礎年金やiDeCoの老齢給付金を受け取っていないなどの条件を満たせば払えます。受け取りは原則60歳から75歳までの間で選び、加入期間が10年に満たないと受け取りを始められる年齢が遅くなります。',
     },
   ];
   return {
@@ -1665,7 +1666,7 @@ const idecoJobPage = (job: IdecoJob): PageSpec => {
           <p className="intro__lead">
             {job.name}（{job.kind}）のiDeCoの掛金の上限は
             <strong className="num">月{yen(job.limit)}円</strong>
-            です。
+            です{job.slug === 'kigyo-nenkin' && '（ここから企業年金の掛金を引いた額まで）'}。
             {job.calc === 'dependent'
               ? '所得税・住民税がかからない場合は掛金の所得控除による節税はなく、運用益の非課税と受け取るときの控除が利点です。'
               : `${incomeWord}${mid}万円なら、上限まで積み立てると所得税と住民税が年${yen(midRow.max)}円減ります。`}
@@ -1735,8 +1736,9 @@ const idecoJobPage = (job: IdecoJob): PageSpec => {
             </table>
           </div>
           <p className="doc__note">
-            2025年の制度改正で、上限の引き上げ（自営業 月7.5万円、会社員・公務員は企業年金と合わせて月6.2万円）と、加入できる年齢の引き上げが予定されています。始まる時期はiDeCo公式サイト・厚生労働省の発表で確かめられます。
+            2026年12月分（2027年1月の引き落とし分）からの上限です。それまでの上限は、自営業が月6.8万円、企業年金のない会社員が月2.3万円、企業年金のある会社員と公務員が月2万円でした。すでに加入している人の掛金は自動では増えず、変更の手続きが要ります。
           </p>
+          <Sources keys={['ideco']} />
         </Section>
         <Section title="iDeCoと新NISAの違い">
           <div className="doc__scroll">
@@ -2118,6 +2120,7 @@ const NTA_SOURCES = {
   kigen: { href: 'https://www.nta.go.jp/publication/pamph/koho/campaign/r9/Feb/01.htm', label: '国税庁「確定申告の納期限・振替日」' },
   aoiro: { href: 'https://www.nta.go.jp/taxes/shiraberu/shinkoku/kojin_jigyo/0026011-122.pdf', label: '国税庁「青色申告特別控除の適用判定に関する留意事項」（2026年11月）' },
   invoice: { href: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/index.htm', label: '国税庁「インボイス制度 令和8年度税制改正特集」' },
+  ideco: { href: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html', label: '厚生労働省「2025年の制度改正」' },
   selfMedication: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm', label: '国税庁 No.1129 セルフメディケーション税制' },
 } as const;
 

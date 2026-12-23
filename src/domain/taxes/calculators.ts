@@ -756,10 +756,11 @@ export interface IdecoSavingResult {
   totalContribution: number;
 }
 
+/** 掛金の上限（2026年12月分＝2027年1月引き落とし分から）。公務員は 6.2万円から共済の掛金相当額 8,000円を引いた額。厚生労働省「2025年の制度改正」 */
 export const IDECO_MAX_MONTHLY: Record<IdecoOccupation, number> = {
-  employee: 23_000,
-  civil: 20_000,
-  freelance: 68_000,
+  employee: 62_000,
+  civil: 54_000,
+  freelance: 75_000,
 };
 
 export const calculateIdecoTaxSaving = (
@@ -769,7 +770,7 @@ export const calculateIdecoTaxSaving = (
 ): IdecoSavingResult => {
   const safeAge = Math.max(20, Math.min(59, Math.floor(currentAge)));
   const yearsUntil60 = Math.max(1, 60 - safeAge);
-  const safeMonthly = Math.max(5_000, Math.min(68_000, Math.floor(monthlyContribution)));
+  const safeMonthly = Math.max(5_000, Math.min(IDECO_MAX_MONTHLY.freelance, Math.floor(monthlyContribution)));
   const annualContribution = safeMonthly * 12;
   const safeTaxable = Math.max(0, Math.floor(taxableIncome));
 

@@ -145,7 +145,7 @@ export const texts = {
       smallBusiness: '小規模企業共済（月額）',
       smallBusinessHint: '月1,000円〜7万円。全額が所得控除になります',
       life: '生命保険料（年額）',
-      lifeHint: '2012年以降の契約（新制度）。区分ごとに入れます',
+      lifeHint: '2012年以降の契約（新制度）。区分ごとに入れます。23歳未満の扶養家族がいると、一般の所得税の控除は最大6万円（2026・2027年分）',
       lifeGeneral: '一般',
       lifeMedical: '介護医療',
       lifePension: '個人年金',
