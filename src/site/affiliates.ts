@@ -362,8 +362,8 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
     {
       id: 'fp-broker',
       tag: 'iDeCo・新NISA',
-      title: 'ネット証券で非課税枠を最大限に活用',
-      summary: '手数料無料の主要ネット証券で掛金全額控除と非課税運用を開始。',
+      title: 'ネット証券でiDeCo・新NISAの口座を選ぶ',
+      summary: 'iDeCo は掛金が所得控除、新NISAは運用益が非課税。どちらも元本割れの可能性があります。',
       cta: 'SBI証券を見る',
       offer: 'sbiSec',
     },

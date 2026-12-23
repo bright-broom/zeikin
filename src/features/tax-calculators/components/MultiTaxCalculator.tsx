@@ -1067,7 +1067,7 @@ const InvestmentTool = () => {
           </div>
         </dl>
         <div className="slip__foot">
-          <span>PR：新NISA口座（手数料無料）</span>
+          <span>PR：新NISA口座（元本割れの可能性があります）</span>
           <PrAnchor offer={nisaPr.offer} placement="tool" cta={nisaPr.cta} />
         </div>
       </article>
@@ -1980,12 +1980,12 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
   'housing-loan': { tag: '住宅ローン低金利比較', text: '銀行ごとの金利と審査通過確率を無料で一括診断', cta: '金利を比較する', offer: 'housingLoan' },
   'fudosan-shutokuzei': { tag: '住宅ローン・不動産', text: '購入諸費用と住宅ローン低金利をまとめて比較', cta: 'ローン金利を比較', offer: 'housingLoan' },
   'toroku-menkyozei': { tag: '住宅ローン・不動産', text: '登記費用を抑えつつ低金利の住宅ローンを比較', cta: 'ローン金利を比較', offer: 'housingLoan' },
-  taishokukin: { tag: '退職金の資産運用', text: '新NISA・債券・投資信託で退職金を非課税運用', cta: 'SBI証券を見る', offer: 'sbiSec' },
-  toushi: { tag: '新NISA口座', text: '売買手数料無料の主要ネット証券で非課税運用を始める', cta: 'SBI証券を見る', offer: 'sbiSec' },
+  taishokukin: { tag: '退職金の資産運用', text: '退職金の一部を新NISAで運用する（元本割れの可能性があります）', cta: 'SBI証券を見る', offer: 'sbiSec' },
+  toushi: { tag: '新NISA口座', text: '運用益が非課税になる新NISA口座（元本割れの可能性があります）', cta: 'SBI証券を見る', offer: 'sbiSec' },
   crypto: { tag: '損益計算を自動化', text: '取引所・DeFi履歴から確定申告用の損益を自動算出', cta: 'クリプタクトを見る', offer: 'cryptoTax' },
   medical: { tag: '確定申告を簡単に', text: 'スマホから医療費控除・e-Taxを簡単に作成できるクラウド会計', cta: 'freee会計を見る', offer: 'freee' },
   'filing-check': { tag: '確定申告・青色65万', text: '質問に答えるだけで確定申告書を自動作成・e-Tax提出', cta: 'freee会計を無料で試す', offer: 'freee' },
-  ideco: { tag: 'iDeCo運営管理手数料0円', text: '商品数・手数料で選ばれる主要ネット証券でiDeCoを始める', cta: 'SBI証券を見る', offer: 'sbiSec' },
+  ideco: { tag: 'iDeCo口座', text: '商品の数と手数料で比べて選ぶ（60歳まで原則引き出せません）', cta: 'SBI証券を見る', offer: 'sbiSec' },
   tenshoku: { tag: 'ハイクラス年収査定', text: '登録するだけで企業・ヘッドハンターから年収スカウトが届く', cta: 'ビズリーチを見る', offer: 'bizreach' },
   'card-pay': { tag: '高還元ビジネスカード', text: '税金納付・経費決済で還元率を高め、会計連携も自動化', cta: 'カード詳細を見る', offer: 'bizCard' },
 };
