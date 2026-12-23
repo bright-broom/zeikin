@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { calculatePay, furusatoLimitFor, MAN, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
@@ -14,8 +14,11 @@ import { Actions } from './Actions';
 import { NextActionCard } from './NextActionCard';
 import { ExportPanel } from './ExportPanel';
 import { BudgetPanel, RaisePanel, RankPanel } from './LifePanels';
+import { FurusatoPanel } from './FurusatoPanel';
+import { applyLast, lastLabel, readLast, saveLast, toLast } from '../lastInputs';
+import type { LastInputs } from '../lastInputs';
 import { AppFooter } from './AppFooter';
-import { readInputsFromUrl, useSyncInputsToUrl } from '../hooks/useUrlState';
+import { readInputsFromUrl, sameInputs, useSyncInputsToUrl } from '../hooks/useUrlState';
 import { DEFAULT_EXTRA, toBaseInput } from '../inputs';
 
 const MAX_SALARY_MAN = 10_000; // 月1億円。これより上は入力の打ち間違いとみなす
@@ -40,12 +43,22 @@ export interface TaxCalculatorProps {
   initial?: ConditionInputs;
   /** 静的なページに埋め込むときは、ページの側が見出しを持つので、計算機の見出しを出さない */
   embedded?: boolean;
+  /** 主役にする結果。省くと給与明細 */
+  focus?: 'furusato';
 }
 
-export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalculatorProps) => {
+export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: TaxCalculatorProps) => {
   // 共有されたリンクから開いたときは、その条件で始める
   const [inputs, setInputs] = useState<ConditionInputs>(() => readInputsFromUrl(initial));
   useSyncInputsToUrl(inputs, initial);
+  // 前に入れた条件は、読む人が選んだときだけ入れ直す（ページの本文と違う金額を勝手に出さない）
+  const [last, setLast] = useState<LastInputs | null>(null);
+  useEffect(() => setLast(readLast()), []);
+  const touched = !sameInputs(inputs, initial);
+  useEffect(() => {
+    if (touched) saveLast(inputs);
+  }, [inputs, touched]);
+  const canRestore = last !== null && !touched && JSON.stringify(toLast(inputs)) !== JSON.stringify(last);
   const [period, setPeriod] = useState<Period>(initial.extra.inputMode === 'annual' ? 'annual' : 'monthly');
   // 入力の途中（空欄など）のあいだは、直前の結果を出したままにして画面が跳ねないようにする。
   // 書き出しで条件と結果が食い違わないよう、計算に使った条件と結果は必ず 1 組で持つ
@@ -87,7 +100,10 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
     });
   }, []);
 
+  const handleExtra = useCallback((extra: ConditionInputs['extra']) => setInputs((prev) => ({ ...prev, extra })), []);
+
   const isFreelance = inputs.extra.workStyle === 'freelance';
+  const isFurusato = focus === 'furusato';
   const furusatoLimit = useMemo(() => (calc ? furusatoLimitFor(calc.input) : 0), [calc]);
 
   const dockAmount = result?.employee.takeHome[period] ?? 0;
@@ -120,21 +136,31 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
       )}
 
       <div className="layout">
-        <Conditions inputs={inputs} salaryError={salaryError} furusatoLimit={furusatoLimit} onChange={handleChange} />
+        <Conditions
+          inputs={inputs}
+          salaryError={salaryError}
+          furusatoLimit={furusatoLimit}
+          onChange={handleChange}
+          compact={isFurusato}
+          restoreLabel={canRestore ? lastLabel(last) : undefined}
+          onRestore={() => last && setInputs(applyLast(last))}
+        />
 
         <main className="results">
           {calc && result && (
             <>
+              {isFurusato && <FurusatoPanel limit={furusatoLimit} extra={inputs.extra} onExtra={handleExtra} />}
               <PaySlip result={result} input={calc.input} period={period} onPeriodChange={setPeriod} />
+              {/* 画面の下の区画は Suspense で分け、1つずつ動かす。まとめて動かすと、スマホで操作を受け付けるまでが長くなる */}
               <Actions />
-              {embedded && <NextActionCard input={calc.input} result={result} furusatoLimit={furusatoLimit} />}
-              <BudgetPanel monthly={result.employee.takeHome.monthly} embedded={embedded} />
-              {!isFreelance && <RaisePanel input={calc.input} embedded={embedded} />}
-              {!isFreelance && <RankPanel result={result} />}
-              <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} />
-              {!isFreelance && <EmployerCost result={result} period={period} />}
-              <Basis result={result} input={calc.input} furusatoLimit={furusatoLimit} />
-              <ExportPanel input={calc.input} result={result} />
+              <Suspense fallback={null}>{embedded && <NextActionCard input={calc.input} result={result} furusatoLimit={furusatoLimit} hideFurusato={isFurusato} />}</Suspense>
+              <Suspense fallback={null}>{!isFurusato && <BudgetPanel monthly={result.employee.takeHome.monthly} embedded={embedded} />}</Suspense>
+              <Suspense fallback={null}>{!isFreelance && !isFurusato && <RaisePanel input={calc.input} embedded={embedded} />}</Suspense>
+              <Suspense fallback={null}>{!isFreelance && !isFurusato && <RankPanel result={result} />}</Suspense>
+              <Suspense fallback={null}>{!isFurusato && <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} />}</Suspense>
+              <Suspense fallback={null}>{!isFreelance && !isFurusato && <EmployerCost result={result} period={period} />}</Suspense>
+              <Suspense fallback={null}><Basis result={result} input={calc.input} furusatoLimit={furusatoLimit} /></Suspense>
+              <Suspense fallback={null}><ExportPanel input={calc.input} result={result} /></Suspense>
             </>
           )}
         </main>
@@ -145,11 +171,11 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false }: TaxCalcul
       {result && (
         <div className="dock" aria-hidden="true">
           <span>
-            {texts.dock.label}（{texts.slip.period[period]}）{' '}
-            <span className="dock__amount">{yen(dockAmount)}</span>円
+            {isFurusato ? '寄附の上限' : `${texts.dock.label}（${texts.slip.period[period]}）`}{' '}
+            <span className="dock__amount">{yen(isFurusato ? furusatoLimit : dockAmount)}</span>円
           </span>
-          <a href="#slip" tabIndex={-1}>
-            {texts.dock.jump}
+          <a href={isFurusato ? '#furusato-limit' : '#slip'} tabIndex={-1}>
+            {isFurusato ? '内訳へ' : texts.dock.jump}
           </a>
         </div>
       )}

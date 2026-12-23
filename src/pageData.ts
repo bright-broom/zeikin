@@ -7,6 +7,8 @@ export type PageData =
       kind?: 'calculator';
       initial: ConditionInputs;
       embedded: boolean;
+      /** 手取りの代わりに主役にする結果。ふるさと納税のページでは上限額を先に見せる */
+      focus?: 'furusato';
     }
   | {
       kind: 'tax-catalog';

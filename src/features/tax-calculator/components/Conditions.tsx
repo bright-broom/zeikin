@@ -45,6 +45,11 @@ interface ConditionsProps {
   salaryError: string | null;
   furusatoLimit: number;
   onChange: <K extends keyof ConditionInputs>(key: K, value: ConditionInputs[K]) => void;
+  /** 賞与・都道府県・年齢を折りたたみ、結果までを短くする */
+  compact?: boolean;
+  /** 前に入れた条件の名前。あれば入れ直すボタンを出す */
+  restoreLabel?: string;
+  onRestore?: () => void;
 }
 
 const MONTHLY_PRESETS = [20, 25, 30, 35, 40, 50, 70] as const;
@@ -244,7 +249,7 @@ const ENROLLMENT_KEYS: (keyof ExtraInputs)[] = ['residentTaxPayment', 'hasEmploy
 const FREELANCE_ENROLLMENT_KEYS: (keyof ExtraInputs)[] = ['residentTaxPayment', 'hasNationalHealth', 'nhiMembers', 'hasNationalPension'];
 const countIn = (x: ExtraInputs, keys: (keyof ExtraInputs)[]) => keys.filter((k) => x[k] !== DEFAULT_EXTRA[k]).length;
 
-export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange }: ConditionsProps) => {
+export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, compact = false, restoreLabel, onRestore }: ConditionsProps) => {
   const salaryId = useId();
   const bonusId = useId();
   const expensesId = useId();
@@ -298,116 +303,12 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange }
       ? texts.form.salary.annualHint
       : texts.form.salary.hint;
 
-  return (
-    <section className="conditions" aria-label="条件">
-      <div className="field">
-        <span className="field__label">{texts.form.workStyle.label}</span>
-        <ToggleButtonGroup
-          className="period period--full"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={new Set([x.workStyle])}
-          onSelectionChange={(keys) => {
-            const next = [...keys][0];
-            if (next === 'employee' || next === 'freelance') handleWorkStyle(next);
-          }}
-          aria-label={texts.form.workStyle.label}
-        >
-          <ToggleButton id="employee">
-            <Briefcase size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>{texts.form.workStyle.employee}</span>
-          </ToggleButton>
-          <ToggleButton id="freelance">
-            <Laptop size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>{texts.form.workStyle.freelance}</span>
-          </ToggleButton>
-        </ToggleButtonGroup>
-      </div>
+  // ふるさと納税のページ（compact）では、上限額にほとんど関わらない項目は、変えてあるときだけ出す
+  const enrollmentCount =
+    countIn(x, isFreelance ? FREELANCE_ENROLLMENT_KEYS : ENROLLMENT_KEYS) + (!isFreelance && !inputs.hasSocialInsurance ? 1 : 0);
 
-      <div className="field">
-        <div className="field__head">
-          <label className="field__label field__label--icon" htmlFor={salaryId}>
-            <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>{salaryLabel}</span>
-          </label>
-          <ToggleButtonGroup
-            className="period period--compact"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([x.inputMode])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next === 'monthly' || next === 'annual') handleInputMode(next);
-            }}
-            aria-label={texts.form.inputMode.label}
-          >
-            <ToggleButton id="monthly">
-              {isFreelance ? texts.form.inputMode.freelanceMonthly : texts.form.inputMode.monthly}
-            </ToggleButton>
-            <ToggleButton id="annual">
-              {isFreelance ? texts.form.inputMode.freelanceAnnual : texts.form.inputMode.annual}
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </div>
-        <div className="amount amount--large">
-          <input
-            id={salaryId}
-            className="amount__input"
-            inputMode="numeric"
-            autoComplete="off"
-            value={inputs.salary}
-            onChange={handleDigits('salary')}
-            aria-describedby={`${salaryId}-hint${salaryError ? ` ${salaryId}-error` : ''}`}
-            aria-invalid={salaryError ? true : undefined}
-          />
-          <span className="amount__unit">{texts.form.salary.unit}</span>
-        </div>
-        <p className="field__hint" id={`${salaryId}-hint`}>
-          {salaryHint}
-        </p>
-        {salaryError && (
-          <p className="field__error" id={`${salaryId}-error`} role="alert">
-            {salaryError}
-          </p>
-        )}
-        <Slider
-          className="ra-slider"
-          minValue={slider.min}
-          maxValue={slider.max}
-          step={slider.step}
-          value={sliderValue}
-          onChange={(v) => onChange('salary', String(v))}
-          aria-label={salaryLabel}
-        >
-          <SliderTrack className="ra-slider__track">
-            {({ state }) => (
-              <>
-                <div className="ra-slider__fill" style={{ width: `${state.getThumbPercent(0) * 100}%` }} />
-                <SliderThumb className="ra-slider__thumb" />
-              </>
-            )}
-          </SliderTrack>
-        </Slider>
-        <ToggleButtonGroup
-          className="presets"
-          selectionMode="single"
-          selectedKeys={
-            presets.includes(Number(inputs.salary) as never) ? new Set([String(Number(inputs.salary))]) : new Set()
-          }
-          onSelectionChange={(keys) => {
-            const next = [...keys][0];
-            if (next !== undefined) onChange('salary', String(next));
-          }}
-          aria-label={texts.form.salary.presetsLabel}
-        >
-          {presets.map((value) => (
-            <ToggleButton key={value} id={String(value)} className="preset">
-              {value}万
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </div>
-
+  const basics = (
+    <>
       {isFreelance ? (
         <>
           <div className="field">
@@ -503,11 +404,142 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange }
         hint={texts.form.age.hint}
         small={false}
       />
+    </>
+  );
 
+  return (
+    <section className="conditions" aria-label="条件">
+      <div className="field">
+        <span className="field__label">{texts.form.workStyle.label}</span>
+        <ToggleButtonGroup
+          className="period period--full"
+          selectionMode="single"
+          disallowEmptySelection
+          selectedKeys={new Set([x.workStyle])}
+          onSelectionChange={(keys) => {
+            const next = [...keys][0];
+            if (next === 'employee' || next === 'freelance') handleWorkStyle(next);
+          }}
+          aria-label={texts.form.workStyle.label}
+        >
+          <ToggleButton id="employee">
+            <Briefcase size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>{texts.form.workStyle.employee}</span>
+          </ToggleButton>
+          <ToggleButton id="freelance">
+            <Laptop size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>{texts.form.workStyle.freelance}</span>
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </div>
+
+      <div className="field">
+        <div className="field__head">
+          <label className="field__label field__label--icon" htmlFor={salaryId}>
+            <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>{salaryLabel}</span>
+          </label>
+          <ToggleButtonGroup
+            className="period period--compact"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={new Set([x.inputMode])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next === 'monthly' || next === 'annual') handleInputMode(next);
+            }}
+            aria-label={texts.form.inputMode.label}
+          >
+            <ToggleButton id="monthly">
+              {isFreelance ? texts.form.inputMode.freelanceMonthly : texts.form.inputMode.monthly}
+            </ToggleButton>
+            <ToggleButton id="annual">
+              {isFreelance ? texts.form.inputMode.freelanceAnnual : texts.form.inputMode.annual}
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </div>
+        <div className="amount amount--large">
+          <input
+            id={salaryId}
+            className="amount__input"
+            inputMode="numeric"
+            autoComplete="off"
+            value={inputs.salary}
+            onChange={handleDigits('salary')}
+            aria-describedby={`${salaryId}-hint${salaryError ? ` ${salaryId}-error` : ''}`}
+            aria-invalid={salaryError ? true : undefined}
+          />
+          <span className="amount__unit">{texts.form.salary.unit}</span>
+        </div>
+        <p className="field__hint field__hint--salary" id={`${salaryId}-hint`}>
+          {restoreLabel ? (
+            <Button className="restore" onPress={onRestore}>
+              前回の条件（{restoreLabel}）で計算する
+            </Button>
+          ) : (
+            salaryHint
+          )}
+        </p>
+        {salaryError && (
+          <p className="field__error" id={`${salaryId}-error`} role="alert">
+            {salaryError}
+          </p>
+        )}
+        <Slider
+          className="ra-slider"
+          minValue={slider.min}
+          maxValue={slider.max}
+          step={slider.step}
+          value={sliderValue}
+          onChange={(v) => onChange('salary', String(v))}
+          aria-label={salaryLabel}
+        >
+          <SliderTrack className="ra-slider__track">
+            {({ state }) => (
+              <>
+                <div className="ra-slider__fill" style={{ width: `${state.getThumbPercent(0) * 100}%` }} />
+                <SliderThumb className="ra-slider__thumb" />
+              </>
+            )}
+          </SliderTrack>
+        </Slider>
+        <ToggleButtonGroup
+          className="presets"
+          selectionMode="single"
+          selectedKeys={
+            presets.includes(Number(inputs.salary) as never) ? new Set([String(Number(inputs.salary))]) : new Set()
+          }
+          onSelectionChange={(keys) => {
+            const next = [...keys][0];
+            if (next !== undefined) onChange('salary', String(next));
+          }}
+          aria-label={texts.form.salary.presetsLabel}
+        >
+          {presets.map((value) => (
+            <ToggleButton key={value} id={String(value)} className="preset">
+              {value}万
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+      </div>
+
+      {compact && !isFreelance ? (
+        <More
+          title="賞与・都道府県・年齢"
+          icon={<Coins size={15} strokeWidth={1.75} aria-hidden="true" />}
+          count={(inputs.bonus ? 1 : 0) + (inputs.prefecture !== '東京都' ? 1 : 0) + (x.age !== DEFAULT_EXTRA.age ? 1 : 0)}
+        >
+          {basics}
+        </More>
+      ) : (
+        basics
+      )}
+
+      {(!compact || enrollmentCount > 0) && (
       <More
         title={texts.form.more.enrollment}
         icon={<Landmark size={15} strokeWidth={1.75} aria-hidden="true" />}
-        count={countIn(x, isFreelance ? FREELANCE_ENROLLMENT_KEYS : ENROLLMENT_KEYS) + (!isFreelance && !inputs.hasSocialInsurance ? 1 : 0)}
+        count={enrollmentCount}
       >
         <Choice
           label={texts.form.residentTaxPayment.label}
@@ -573,6 +605,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange }
           )}
         </fieldset>
       </More>
+      )}
 
       <More
         title={texts.form.more.family}
@@ -616,7 +649,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange }
         <Toggle title={texts.form.self.student} note={texts.form.self.studentNote} checked={x.workingStudent} onValue={(v) => setExtra('workingStudent', v)} />
       </More>
 
-      {!isFreelance && (
+      {!isFreelance && (!compact || countIn(x, INSURANCE_KEYS) > 0) && (
         <More
           title={texts.form.more.insurance}
           icon={<ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />}

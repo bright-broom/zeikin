@@ -167,6 +167,8 @@ export interface PageSpec {
   bottom: ReactNode;
   /** 計算機を置くページは、その初期値 */
   app?: ConditionInputs;
+  /** 計算機で主役にする結果。省くと給与明細 */
+  focus?: 'furusato';
   /** 日本のすべての税金一覧（インタラクティブ絞り込み）を置くページ */
   catalog?: boolean;
   /** 個別の税金計算機を置くページ */
@@ -1424,26 +1426,26 @@ const futsuchoshuPage = (): PageSpec => {
 const FURUSATO_PORTALS = [
   {
     name: '楽天ふるさと納税',
-    onestop: 'オンライン対応自治体多数',
-    strength: '普段の楽天アカウントで寄附でき、返礼品の種類が非常に豊富。',
+    onestop: 'オンライン申請に対応する自治体がある',
+    strength: '楽天アカウントで寄附でき、楽天市場の買い物と同じ手順で返礼品を選べる。',
     offer: 'rakutenFurusato' as AffKey,
   },
   {
     name: 'さとふる',
-    onestop: 'アプリでオンライン完結',
-    strength: '配送状況の確認やワンストップ特例申請のわかりやすさに定評。',
+    onestop: 'アプリで申請できる',
+    strength: 'アプリで寄附からワンストップ特例の申請まで進められる。',
     offer: 'satofull' as AffKey,
   },
   {
     name: 'ふるなび',
     onestop: 'オンライン対応',
-    strength: '家電・旅行体験・飲食系など高単価の返礼品や独自ポイントが充実。',
+    strength: '家電や旅行・食事の体験など、食品以外の返礼品も探せる。',
     offer: 'furunavi' as AffKey,
   },
   {
     name: 'ふるさとチョイス',
     onestop: 'オンライン対応',
-    strength: '掲載自治体数・返礼品数が国内最大級。災害支援寄附にも対応。',
+    strength: '返礼品のある寄附のほか、災害支援の寄附も受け付けている。',
     offer: 'furusatoChoice' as AffKey,
   },
 ];
@@ -1470,8 +1472,9 @@ const furusatoPage = (): PageSpec => {
   ];
   return {
     path: FURUSATO_PATH,
-    title: `ふるさと納税の控除上限額と手取り計算（${YEAR}）｜年収別早見表｜${SITE_NAME}`,
-    description: `年収・家族構成・iDeCo・住宅ローン控除・医療費控除を入れたときのふるさと納税の控除上限額（目安）と手取りの変化を計算します。${TAX_YEAR_LABEL}の税制に対応。`,
+    title: `ふるさと納税の上限額シミュレーター（${YEAR}）｜年収と家族を選ぶだけ・寄附済みの残りも計算｜${SITE_NAME}`,
+    description: `年収と家族の状況を選ぶと、ふるさと納税の上限額の目安がすぐ出ます。寄附済みの額を入れると、今年あといくら寄附できるかも計算。iDeCo・住宅ローン控除・医療費控除にも対応（${YEAR}）。`,
+    focus: 'furusato',
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     app: {
@@ -1481,9 +1484,9 @@ const furusatoPage = (): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`ふるさと納税の控除上限額と手取り計算（${YEAR}）`}>
+        <Intro title={`ふるさと納税の上限額シミュレーター（${YEAR}）`}>
           <p className="intro__lead">
-            年収や家族構成、iDeCo・生命保険・医療費控除・住宅ローン控除を入れると、「そのほかの控除」欄と「計算の前提と途中の数字」にふるさと納税の控除上限目安がリアルタイムで表示されます。
+            年収と家族の状況を選ぶと、自己負担2,000円で寄附できる額の目安が出ます。iDeCo・住宅ローン控除・医療費控除がある人は「そのほかの控除」に入れてください。
           </p>
         </Intro>
       </>
@@ -2173,6 +2176,8 @@ const NTA_SOURCES = {
   aoiroKoujo: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm', label: '国税庁 No.2072 青色申告特別控除' },
   kaigyo: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2090.htm', label: '国税庁 No.2090 新たに事業を始めたときの届出' },
   shogaku: { href: 'https://www.chusho.meti.go.jp/zaimu/zeisei/tokurei/syougaku_shisan.html', label: '中小企業庁「少額減価償却資産の特例」' },
+  rakutenYearend: { href: 'https://event.rakuten.co.jp/furusato/special/yearend/', label: '楽天ふるさと納税「年末のふるさと納税の注意点」' },
+  choiceDue: { href: 'https://www.furusato-tax.jp/about/due_date', label: 'ふるさとチョイス「ふるさと納税の期限」' },
   onestop: { href: 'https://www.nta.go.jp/about/organization/tokyo/topics/furusato_nozei_onestop/index.htm', label: '東京国税局「ふるさと納税ワンストップ特例の申請書を提出された方」' },
   kigen: { href: 'https://www.nta.go.jp/publication/pamph/koho/campaign/r9/Feb/01.htm', label: '国税庁「確定申告の納期限・振替日」' },
   aoiro: { href: 'https://www.nta.go.jp/taxes/shiraberu/shinkoku/kojin_jigyo/0026011-122.pdf', label: '国税庁「青色申告特別控除の適用判定に関する留意事項」（2026年11月）' },
@@ -3173,6 +3178,7 @@ const furusatoNenshuPage = (man: number): PageSpec => {
     path,
     title: `年収${man}万円のふるさと納税上限額はいくら？家族構成別の早見表（${YEAR}）｜${SITE_NAME}`,
     description: `年収${man}万円のふるさと納税の控除上限額は、独身・共働きで${yen(single)}円、配偶者控除ありの夫婦で${yen(couple)}円が目安（${YEAR}）。子ども・iDeCoありの場合と、主要4サイトの比較つき。`,
+    focus: 'furusato',
     og: { kicker: `ふるさと納税（${YEAR}）`, title: `年収${man}万円のふるさと納税 上限額`, figureLabel: '独身・共働き', figure: `${yen(single)}円`, note: `配偶者控除のある夫婦は ${yen(couple)}円` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
@@ -3324,6 +3330,13 @@ const homePage = (): PageSpec => {
             <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
           </a>
         </p>
+        <nav className="jump" aria-label="よく使われる計算">
+          <a href={FURUSATO_PATH}>ふるさと納税の上限</a>
+          <a href={KAKUTEI_HUB_PATH}>確定申告</a>
+          <a href={BONUS_PATH}>ボーナス</a>
+          <a href={KABE_PATH}>年収の壁</a>
+          <a href={TENSHOKU_PATH}>転職後の手取り</a>
+        </nav>
       </Intro>
     ),
     bottom: (
@@ -3518,7 +3531,7 @@ const homePage = (): PageSpec => {
           <LinkList
             items={FAMILY_NENSHU_LIST.map((m) => ({
               href: familyNenshuPath(m),
-              label: `年収${m}万円・家族別手取り`,
+              label: `年収${m}万円`,
             }))}
           />
         </Section>
@@ -3526,15 +3539,15 @@ const homePage = (): PageSpec => {
           <LinkList
             items={(['東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県', '北海道', '福岡県', '新潟県', '佐賀県'] as const).map((pref) => ({
               href: prefecturePath(pref),
-              label: `${pref}の手取り計算`,
+              label: pref,
             }))}
           />
         </Section>
-        <Section title="月給から探す">
+        <Section title="月給から手取りを探す">
           <LinkList
             items={[18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 100].map((m) => ({
               href: gekkyuPath(m),
-              label: `月給${m}万円の手取り`,
+              label: `月給${m}万円`,
             }))}
           />
         </Section>
@@ -3542,15 +3555,15 @@ const homePage = (): PageSpec => {
           <LinkList
             items={[15, 18, 20, 22, 25, 28, 30, 35, 40].map((m) => ({
               href: tedoriPath(m),
-              label: `手取り${m}万円の額面`,
+              label: `手取り${m}万円`,
             }))}
           />
         </Section>
-        <Section title="年収から探す">
+        <Section title="年収から手取りを探す">
           <LinkList
             items={[300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000].map((m) => ({
               href: nenshuPath(m),
-              label: `年収${m.toLocaleString('ja-JP')}万円の手取り`,
+              label: `年収${m.toLocaleString('ja-JP')}万円`,
             }))}
           />
           <p>
@@ -5634,6 +5647,52 @@ const tenshokuPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
+        <Section title="いまの年収別に増える手取り">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>会社員・東京都・40歳未満・扶養なし・賞与なし。年間の手取りの増え方</caption>
+              <thead>
+                <tr>
+                  <th scope="col">いまの年収</th>
+                  <th scope="col">+50万円</th>
+                  <th scope="col">+100万円</th>
+                  <th scope="col">+200万円</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[300, 400, 500, 600, 700, 800, 1000].map((m) => {
+                  const now = calcNenshu(m).employee.takeHome.annual;
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={nenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
+                      </th>
+                      {[50, 100, 200].map((d) => (
+                        <td className="num" key={d}>+{yen(calcNenshu(m + d).employee.takeHome.annual - now)}円</td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">年収が上がるほど所得税の税率が上がるため、増えた額面のうち手元に残る割合は小さくなります。</p>
+        </Section>
+        <Section title="内定の年収を比べるときに見るところ">
+          <ul>
+            <li>賞与の割合：賞与が業績で変わる会社では、賞与を除いた月給でも生活できるかを確かめます。</li>
+            <li>固定残業代：年収に何時間分の残業代が入っているかで、同じ年収でも1時間あたりの額が変わります。</li>
+            <li>住民税：転職した年も、前の年の所得をもとにした住民税を納めます。退職の時期によっては、残りをまとめて払います。</li>
+            <li>退職金・企業年金・家賃補助：年収に出ないため、いまの会社の分も書き出して比べます。</li>
+          </ul>
+          <LinkList
+            items={[
+              { href: HIKAKU_TENSHOKU_PATH, label: '転職サービス3社の比較（PR）' },
+              { href: TAISHOKUKIN_PATH, label: '退職金の手取りの計算' },
+              { href: FUTSUCHOSHU_PATH, label: '住民税を自分で納める場合の手取り' },
+            ]}
+          />
+        </Section>
         <AffiliateSection context="salary" heading="年収アップ・市場価値診断に役立つサービス（PR）" />
       </article>
     ),
@@ -6146,6 +6205,22 @@ const hikakuKaikeiPage = (): PageSpec => {
   };
 };
 
+const FURUSATO_SITE_FAQS: Faq[] = [
+  {
+    q: 'どのサイトから寄附しても控除額は同じですか',
+    a: '同じです。控除額は年収や家族構成と寄附額で決まり、サイトによる差はありません。複数のサイトを使った場合は、寄附額を合計して上限額と比べます。',
+  },
+  {
+    q: '返礼品が届くのが来年でも、2026年分になりますか',
+    a: 'なります。返礼品が届く日ではなく、支払いが終わった日で決まります。2026年12月31日までに支払いが終わっていれば2026年分です。',
+  },
+  {
+    q: '家族のカードで支払ってもよいですか',
+    a: '控除を受ける本人の名義で申し込み、本人の名義のカードで支払います。名義が違うと、控除を受けられないことがあります。',
+  },
+  ONESTOP_FAQ,
+];
+
 const hikakuFurusatoPage = (): PageSpec => {
   const rows = FURUSATO_PORTALS;
   const crumbs = [
@@ -6155,9 +6230,9 @@ const hikakuFurusatoPage = (): PageSpec => {
   ];
   return {
     path: HIKAKU_FURUSATO_PATH,
-    title: `ふるさと納税サイト4社比較（${YEAR}）｜上限額シミュレーション付き｜${SITE_NAME}`,
-    description: `楽天ふるさと納税・さとふる・ふるなび・ふるさとチョイスの4社を比較（${YEAR}）。ワンストップ特例対応や返礼品の特徴を一覧で整理。`,
-    jsonLd: [breadcrumbLd(crumbs)],
+    title: `ふるさと納税サイト4社の比較と年末の締め切り（${YEAR}）｜支払い方法・手順｜${SITE_NAME}`,
+    description: `楽天ふるさと納税・さとふる・ふるなび・ふるさとチョイスを比較。${YEAR}分に間に合う支払い方法と締め切り、年収別の上限額、ワンストップ特例と確定申告の選び方。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(FURUSATO_SITE_FAQS)],
     priority: 0.8,
     top: (
       <>
@@ -6199,8 +6274,91 @@ const hikakuFurusatoPage = (): PageSpec => {
           </div>
           <PrOrderNote />
           <p className="doc__note">
-            上限額がわからない場合は<a href={FURUSATO_PATH}>ふるさと納税の上限目安シミュレーター</a>で年収・家族構成から計算できます。
+            2025年10月から、寄附に対するポータルサイト独自のポイント付与は原則禁止されています。サイトはポイントではなく、返礼品と支払い方法で選びます。
           </p>
+        </Section>
+        <Section title={`${YEAR}分に間に合わせる支払い方法`}>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>申し込んだ日ではなく、支払いが終わった日で決まる。早く締め切る自治体もある</caption>
+              <thead>
+                <tr>
+                  <th scope="col">支払い方法</th>
+                  <th scope="col">{YEAR}分になる条件</th>
+                  <th scope="col">年末の注意</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">クレジットカード・スマホ決済</th>
+                  <td>12月31日（木）中に決済が終わる</td>
+                  <td>31日の夜は混み合う。カードの承認が下りないと、申し込みが無効になることがある</td>
+                </tr>
+                <tr>
+                  <th scope="row">コンビニ・ATM</th>
+                  <td>12月31日中に入金が終わる</td>
+                  <td>申し込みだけでは間に合わない</td>
+                </tr>
+                <tr>
+                  <th scope="row">銀行振込・郵便振替</th>
+                  <td>12月31日までに自治体の口座へ入金される</td>
+                  <td>金融機関の年末の休みに注意。楽天ふるさと納税は12月15日〜2027年1月8日は銀行振込を使えない</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['rakutenYearend', 'choiceDue']} />
+        </Section>
+        <Section title="年収別の上限額の目安">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>会社員・東京都・40歳未満・賞与なし。ほかの控除なし</caption>
+              <thead>
+                <tr>
+                  <th scope="col">年収</th>
+                  <th scope="col">独身・共働き</th>
+                  <th scope="col">配偶者を扶養</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[300, 400, 500, 600, 700, 800, 1000].map((m) => {
+                  const base = baseInput(Math.floor((m * MAN) / 12));
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={furusatoNenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a>
+                      </th>
+                      <td className="num">{yen(furusatoLimitFor(base))}円</td>
+                      <td className="num">{yen(furusatoLimitFor({ ...base, spouse: { income: 0, elderly: false } }))}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <LinkList items={[{ href: FURUSATO_PATH, label: '自分の年収と家族で上限額を計算する' }]} />
+        </Section>
+        <Section title="はじめて寄附する人の手順">
+          <ol className="doc__steps">
+            <li>源泉徴収票か給与明細で今年の年収を見積もり、上限額を計算する</li>
+            <li>返礼品を選び、自分の名義で寄附する。支払いのカードも本人の名義にする</li>
+            <li>確定申告をしない会社員は、申し込みのときにワンストップ特例の申請を希望する</li>
+            <li>ワンストップ特例の申請を2027年1月10日（日）までに届くように出す</li>
+            <li>翌年の6月ごろに届く住民税の通知書で、引かれているか確かめる</li>
+          </ol>
+        </Section>
+        <Section title="ワンストップ特例と確定申告のどちらを使うか">
+          <ul>
+            <li>ワンストップ特例：寄附先が5自治体以内で、もともと確定申告をしない会社員。</li>
+            <li>
+              確定申告：6自治体以上に寄附した人、医療費控除や<a href={KAKUTEI_HOUSING_PATH}>住宅ローン控除1年目</a>で申告する人、
+              <a href={KAKUTEI_KOJIN_PATH}>個人事業主</a>。申告すると特例の申請は無効になるため、すべての寄附を申告書に書きます。
+            </li>
+          </ul>
+          <Sources keys={['onestop']} />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={FURUSATO_SITE_FAQS} />
         </Section>
       </article>
     ),

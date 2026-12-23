@@ -22,6 +22,8 @@ export default defineConfig(({ isSsrBuild }) => ({
     }
   },
   build: {
+    // どのページがどのファイルを使うかを scripts/prerender.mjs が調べる
+    manifest: !isSsrBuild,
     rollupOptions: {
       output: {
         // ビルドのときだけ使う SSR 用（scripts/prerender.mjs）では react を分けない

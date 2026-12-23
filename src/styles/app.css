@@ -23,7 +23,7 @@
   --aotake: #2b4c7e;
 
   --font-text: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
-  --font-num: 'BIZ UDPGothic', 'Hiragino Sans', system-ui, sans-serif;
+  --font-num: 'ZEIKIN Num', 'BIZ UDPGothic', 'Hiragino Sans', system-ui, sans-serif;
 
   /* 文字の段階（1.25 倍） */
   --fs-xs: 0.8rem;
@@ -438,6 +438,78 @@ a {
 .panel__title,
 .doc__section[id] {
   scroll-margin-top: 1rem;
+}
+
+/* 前に入れた条件を入れ直すボタン。説明文と同じ場所に出し、画面をずらさない */
+.field__hint--salary {
+  min-height: 2.4rem;
+}
+
+.restore {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ai);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ふるさと納税の上限額（ふるさと納税のページの主役） */
+#furusato-limit {
+  scroll-margin-top: 1rem;
+}
+
+.furusato__body {
+  padding: var(--panel-pad);
+}
+
+.furusato__family {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 1rem 0 0.4rem;
+}
+
+@media (min-width: 720px) {
+  .furusato__family {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.furusato__given {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.furusato__given .amount {
+  width: 10rem;
+  flex: none;
+}
+
+.furusato__go {
+  display: grid;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule-faint);
+}
+
+.furusato__go p {
+  margin: 0 0 0.25rem;
+  font-size: var(--fs-s);
+}
+
+.furusato__go .affiliate__cta {
+  background: var(--shu);
+  color: #fff;
+  font-size: var(--fs-s);
 }
 
 /* 手取りの使いみち・年収が変わると・年収の位置 */
@@ -1928,6 +2000,12 @@ a.masthead__name {
 
 .intro__lead:last-child {
   margin-bottom: 0;
+}
+
+/* 文章の中の数字は、まわりと同じ書体にする（fonts.css） */
+p .num,
+li .num:only-child {
+  font-family: inherit;
 }
 
 .intro__lead strong {
@@ -3490,6 +3568,7 @@ a.masthead__name {
   .more,
   .actions,
   .next-action,
+  .furusato,
   .panel,
   .export,
   .curve,

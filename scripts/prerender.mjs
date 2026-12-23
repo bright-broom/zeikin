@@ -25,10 +25,37 @@ if (!template.includes('<!--head:start-->') || !template.includes('<div id="root
   throw new Error('dist/index.html にページを差し込む目印がありません');
 }
 
+// ページの部品（src/main.tsx の loadView）を、main.tsx が動き出す前に読み始める。
+// 画面を描くのに要る CSS と回線を取り合わないよう、優先度は下げる
+const manifestFile = join(dist, '.vite', 'manifest.json');
+const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
+const entryOf = {
+  calculator: 'src/App.tsx',
+  'tax-catalog': 'src/features/tax-catalog/index.ts',
+  'tax-tool': 'src/features/tax-calculators/index.ts',
+  'tax-diagnosis': 'src/features/tax-diagnosis/index.ts',
+};
+const filesFor = (key, seen = new Set()) => {
+  const chunk = manifest[key];
+  if (!chunk) throw new Error(`manifest に ${key} がありません`);
+  if (seen.has(chunk.file)) return seen;
+  seen.add(chunk.file);
+  for (const next of chunk.imports ?? []) filesFor(next, seen);
+  return seen;
+};
+const preloadOf = Object.fromEntries(
+  Object.entries(entryOf).map(([kind, key]) => [
+    kind,
+    [...filesFor(key)].filter((f) => !template.includes(f)).map((f) => `<link rel="modulepreload" fetchpriority="low" crossorigin href="/${f}">`),
+  ]),
+);
+rmSync(join(dist, '.vite'), { recursive: true });
+
 for (const page of pages) {
+  const kind = page.body.match(/data-page="\{&quot;kind&quot;:&quot;([a-z-]+)&quot;/)?.[1];
   let html = template
     .replace('<html lang="ja">', `<html lang="${page.lang || 'ja'}">`)
-    .replace(/<!--head:start-->[\s\S]*?<!--head:end-->/, page.head)
+    .replace(/<!--head:start-->[\s\S]*?<!--head:end-->/, () => [page.head, ...(kind ? preloadOf[kind] : [])].join('\n    '))
     .replace('<div id="root"></div>', page.body);
   // 計算機のないページは JavaScript を読まない（文章だけなので要らない）
   if (!page.hasApp) {
