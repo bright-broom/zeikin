@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const load = async (env: Record<string, string> = {}) => {
   vi.resetModules();
+  // 実行する環境に本物の計測 URL が入っていても、結果が変わらないようにする
+  for (const k of Object.keys(import.meta.env)) if (k.startsWith('VITE_AFF_')) vi.stubEnv(k, '');
   for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
   return import('./affiliates');
 };
