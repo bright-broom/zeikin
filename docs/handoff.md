@@ -21,7 +21,7 @@
 | **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/`（Cloudflare Pages `zeikin-tedori` に CNAME 紐付け・HTTPS 有効） |
 | **ルートドメイン** | 稼働中 | `https://brightbroom.dpdns.org/`（AdSense 審査用に Cloudflare Pages へ CNAME 紐付け・HTTP 200 配信） |
 | **旧 URL 正規化** | 稼働中 | `https://zeikin-tedori.pages.dev/*` → `https://zeikin.brightbroom.dpdns.org/:splat`（`public/_redirects` で 301 リダイレクト） |
-| **Cloudflare Pages 本番環境変数** | 設定済み（4種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`（PR 用 `VITE_AFF_*` は未設定・デフォルト遷移） |
+| **Cloudflare Pages 本番環境変数** | 設定済み（5種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税の計測 URL。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
 | **Google Search Console** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出）** |
 | **Bing Webmaster Tools** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出・エラー 0）** |
 | **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
@@ -71,14 +71,14 @@
 | 2026-12-23 | PR #60 | 医療費控除の基準額（5%は総所得に掛ける）の計算を修正。30秒判定にワンストップ特例の無効化・20万円以下の副業の注意を追加（`src/domain/taxes/filing.ts`）。確定申告・医療費控除・ふるさと納税・副業・青色申告のページに、期限、2027年分からの改正、セルフメディケーション税制、国税庁の出典を追加 |
 | 2026-12-23 | PR #61 | iDeCo の拠出限度額を2026年12月分からの額に更新（会社員 6.2万・公務員 5.4万・自営業 7.5万円）し、シミュレーターに掛金の入力を追加。生命保険料控除は23歳未満の扶養親族がいる人の6万円上限（所得税・2026〜2027年分）に対応 |
 | 2026-12-23 | PR #62 | プライバシーポリシーを実態（GA4 の Cookie 利用など）に合わせて修正、運営者名を BrightBroom に変更。計算条件を URL の `?` から `#` に移し、GA4 に送る URL からも除外（障害者・ひとり親などの区分が解析に渡らないように）。`VITE_AFF_*` 設定済みのサービスを優先する PR 枠と、並び順の注記を追加 |
-| 2026-12-23 | 広告まわり | 楽天アフィリエイトに登録し、運営サイトとして ZEIKIN を登録。CSP に AdSense の不正対策用ドメイン（`ep1`/`ep2.adtrafficquality.google`）を追加 |
+| 2026-12-23 | PR #63 ほか | 楽天アフィリエイトに登録し、`zeikin.brightbroom.dpdns.org`（1位）と `brightbroom.dpdns.org`（2位）を運営サイトとして登録。Cloudflare 本番に `VITE_AFF_FURUSATO_URL` を設定。CSP に AdSense の不正対策用ドメイン（`ep1`/`ep2.adtrafficquality.google`）を追加 |
 
 ---
 
 ## 5. 次に進めるべき優先タスク（バックログ）
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
-   - 楽天アフィリエイト：登録済み。発行したリンクを `VITE_AFF_FURUSATO_URL` に設定して再デプロイする。
+   - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
    - A8.net：未登録。
    - 問い合わせ先（`VITE_CONTACT_EMAIL`）：未設定。公開するアドレスが決まったら入れる。
    - A8.net / アクセストレード / バリューコマース / 楽天アフィリエイト / Wise 等で発行した URL を Cloudflare Pages 本番環境変数（`VITE_AFF_*`）へ登録して再デプロイ。
