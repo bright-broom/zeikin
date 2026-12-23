@@ -44,6 +44,10 @@ export const FUTSUCHOSHU_PATH = '/tedori/juminzei-futsuchoshu/';
 export const FURUSATO_PATH = '/tedori/furusato/';
 /** 年収別のふるさと納税上限ページ（「年収500万 ふるさと納税 上限」で探す人向け） */
 export const furusatoNenshuPath = (man: number) => `/tedori/furusato/nenshu-${man}man/`;
+/** ワンストップ特例の期限・書類・間に合わないとき */
+export const ONESTOP_PATH = '/tedori/furusato/onestop/';
+/** 源泉徴収票の見方と検算 */
+export const GENSEN_PATH = '/gensen-choshuhyo/';
 export const HUB_PATH = '/tedori/';
 export const TAXES_PATH = '/zeikin/';
 export const taxDetailPath = (slug: string) => `/zeikin/${slug}/`;
