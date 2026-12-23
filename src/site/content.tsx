@@ -1405,6 +1405,11 @@ const furusatoPage = (): PageSpec => {
       q: 'ふるさと納税をすると手取りは増えますか',
       a: '寄附額から自己負担2,000円を除いた金額が所得税と住民税から控除されます。寄附した分の出費はありますが、税金が減り返礼品を受け取れる仕組みです。',
     },
+    {
+      q: `${YEAR}分のふるさと納税はいつまでですか`,
+      a: `${YEAR}12月31日までに支払いが済んだ寄附が${YEAR}分の控除の対象です。ワンストップ特例を使うなら、申請書を2027年1月10日必着で寄附先の自治体に出します。`,
+    },
+    ONESTOP_FAQ,
   ];
   const crumbs = [
     { name: SITE_NAME, path: '/' },
@@ -1468,6 +1473,43 @@ const furusatoPage = (): PageSpec => {
             </table>
           </div>
           <Premise />
+        </Section>
+        <Section title={`${YEAR}分の期限と控除の受け方`}>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">手続き</th>
+                  <th scope="col">使える人</th>
+                  <th scope="col">期限</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">寄附（支払い）</th>
+                  <td>全員</td>
+                  <td>{YEAR}12月31日</td>
+                </tr>
+                <tr>
+                  <th scope="row">ワンストップ特例</th>
+                  <td>寄附先が5自治体以内で、確定申告をしない会社員</td>
+                  <td>2027年1月10日（日）必着</td>
+                </tr>
+                <tr>
+                  <th scope="row">確定申告</th>
+                  <td>6自治体以上に寄附した人、医療費控除や副業などで申告する人</td>
+                  <td>2027年3月15日（月）。還付だけなら1月1日から5年間</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['onestop']} />
+          <LinkList
+            items={[
+              { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
+              { href: IRYOUHI_PATH, label: '医療費控除で戻る税金の計算' },
+            ]}
+          />
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
@@ -2065,13 +2107,50 @@ const jikyuPage = (wage: number): PageSpec => {
 
 /* ───────── 確定申告（まとめ・副業の所得別・青色申告の差） ───────── */
 
+/** 確定申告とワンストップ特例の関係。東京国税局が誤りの多い例として挙げている */
+const ONESTOP_FAQ: Faq = {
+  q: 'ワンストップ特例を申請した後に確定申告をするとどうなりますか',
+  a: '確定申告をするとワンストップ特例の申請は無効になります。申請済みの寄附も含めて、申告書の寄附金控除にすべての寄附額を書きます。書き忘れると、その分の控除を受けられません。',
+};
+
+const NTA_SOURCES = {
+  onestop: { href: 'https://www.nta.go.jp/about/organization/tokyo/topics/furusato_nozei_onestop/index.htm', label: '東京国税局「ふるさと納税ワンストップ特例の申請書を提出された方」' },
+  kigen: { href: 'https://www.nta.go.jp/publication/pamph/koho/campaign/r9/Feb/01.htm', label: '国税庁「確定申告の納期限・振替日」' },
+  aoiro: { href: 'https://www.nta.go.jp/taxes/shiraberu/shinkoku/kojin_jigyo/0026011-122.pdf', label: '国税庁「青色申告特別控除の適用判定に関する留意事項」（2026年11月）' },
+  invoice: { href: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/index.htm', label: '国税庁「インボイス制度 令和8年度税制改正特集」' },
+  selfMedication: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm', label: '国税庁 No.1129 セルフメディケーション税制' },
+} as const;
+
+const Sources = ({ keys }: { keys: (keyof typeof NTA_SOURCES)[] }) => (
+  <p className="doc__note">
+    出典：
+    {keys.map((k, i) => (
+      <span key={k}>
+        {i > 0 && '、'}
+        <a href={NTA_SOURCES[k].href} target="_blank" rel="noopener noreferrer">
+          {NTA_SOURCES[k].label}
+        </a>
+      </span>
+    ))}
+  </p>
+);
+
+/** 令和8年度税制改正で、2027年分（2028年に申告）から変わる事業者向けの制度 */
+const KAKUTEI_CHANGES = [
+  { item: '青色申告（複式簿記＋e-Tax）', now: '65万円控除', next: '65万円控除。優良な電子帳簿の保存か請求書データ等の自動連携もすると75万円' },
+  { item: '青色申告（複式簿記・書面で提出）', now: '55万円控除', next: '10万円控除' },
+  { item: '青色申告（簡易簿記）', now: '10万円控除', next: '10万円控除。前々年の収入が1,000万円を超えると対象外' },
+  { item: '免税からインボイス登録した個人の消費税', now: '2割特例（売上の消費税の2割を納付）', next: '3割特例（2027年分・2028年分）' },
+];
+
 /** 2026年分（令和8年分）の申告期限。曜日は2027年の暦 */
 const KAKUTEI_SCHEDULE = [
+  { item: 'ふるさと納税ワンストップ特例の申請書', period: '2027年1月10日（日）必着' },
   { item: '所得税の確定申告・納付', period: '2027年2月16日（火）〜3月15日（月）' },
   { item: '還付申告（医療費控除・住宅ローン控除1年目など）', period: '2027年1月1日から5年間' },
   { item: '個人事業者の消費税・地方消費税', period: '2027年3月31日（水）まで' },
   { item: '贈与税の申告・納付', period: '2027年2月1日（月）〜3月15日（月）' },
-  { item: '振替納税の引き落とし（所得税）', period: '2027年4月中旬〜下旬（国税庁が公表）' },
+  { item: '振替納税の引き落とし（所得税）', period: '2027年4月23日（金）' },
 ];
 
 const KAKUTEI_WHO = [
@@ -2099,6 +2178,7 @@ const kakuteiHubPage = (): PageSpec => {
       q: '会社員でも確定申告が必要なのはどんな人ですか',
       a: '副業の所得が年20万円を超える人、給与の年収が2,000万円を超える人、2か所以上から給与を受けている人などです。医療費控除やふるさと納税（寄附先6自治体以上）、住宅ローン控除1年目は、申告すると税金が戻ります。',
     },
+    ONESTOP_FAQ,
     {
       q: '確定申告はスマホやパソコンだけでできますか',
       a: 'マイナンバーカードがあれば、国税庁の確定申告書等作成コーナーや会計ソフトから e-Tax で提出でき、税務署に行く必要はありません。青色申告の65万円控除は e-Tax での提出（または優良な電子帳簿の保存）が条件です。',
@@ -2147,6 +2227,30 @@ const kakuteiHubPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+        </Section>
+        <Section title="2027年分から変わること（フリーランス・個人事業主）">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>今回（2026年分）の申告は「2026年分」の列のとおり。帳簿の準備は2027年1月から変わる</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">2026年分</th>
+                  <th scope="col">2027年分から</th>
+                </tr>
+              </thead>
+              <tbody>
+                {KAKUTEI_CHANGES.map((r) => (
+                  <tr key={r.item}>
+                    <th scope="row">{r.item}</th>
+                    <td>{r.now}</td>
+                    <td>{r.next}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['kigen', 'aoiro', 'invoice']} />
         </Section>
         <Section title="確定申告が必要な人・したほうがよい人">
           <div className="doc__scroll">
@@ -2263,6 +2367,7 @@ const kakuteiFukugyoPage = (man: number): PageSpec => {
       q: '副業が会社に知られないようにできますか',
       a: '事業所得・雑所得の副業なら、確定申告書で住民税を「自分で納付（普通徴収）」にすると、副業分の住民税が給与からの天引きに含まれません。給与所得の副業（アルバイト）は原則として天引きに含まれます。',
     },
+    ONESTOP_FAQ,
   ];
   const nearby = neighbors([...FUKUGYO_SHOTOKU_LIST], man);
   return {
@@ -2411,7 +2516,7 @@ const aoiroPage = (man: number): PageSpec => {
     },
     {
       q: '65万円控除を受ける条件は何ですか',
-      a: '複式簿記で記帳し、貸借対照表と損益計算書を確定申告書に添付して期限内に申告したうえで、e-Tax で提出するか優良な電子帳簿の保存をしていることが条件です。会計ソフトを使うと複式簿記の帳簿と e-Tax の提出までまとめて済みます。',
+      a: '複式簿記で記帳し、貸借対照表と損益計算書を確定申告書に添付して期限内に申告したうえで、e-Tax で提出するか優良な電子帳簿の保存をしていることが条件です。会計ソフトを使うと複式簿記の帳簿と e-Tax の提出までまとめて済みます。2027年分からは e-Tax での提出が必須になり、書面で提出すると10万円控除になります。',
     },
   ];
   const nearby = neighbors([...FREELANCE_NENSHO_LIST], man);
@@ -2462,7 +2567,7 @@ const aoiroPage = (man: number): PageSpec => {
             </table>
           </div>
           <p className="doc__note">
-            個人事業税は青色申告特別控除の前の所得にかかるため、控除による差はありません。経費や家族構成を変えた手取りは上の計算機で確かめられます。
+            個人事業税は青色申告特別控除の前の所得にかかるため、控除による差はありません。経費や家族構成を変えた手取りは上の計算機で確かめられます。2027年分からは控除額の区分が75万円・65万円・10万円に変わります（<a href={KAKUTEI_HUB_PATH}>2026年分との比較</a>）。
           </p>
           <Premise />
         </Section>
@@ -2520,8 +2625,9 @@ const furusatoNenshuPage = (man: number): PageSpec => {
     },
     {
       q: `${YEAR}分のふるさと納税はいつまでに寄附すればよいですか`,
-      a: `${YEAR}分の控除の対象は、${YEAR}1月1日から12月31日までに決済した寄附です。ワンストップ特例は寄附先が5自治体以内で確定申告をしない給与所得者が使え、申請書は寄附した翌年の1月10日必着です。`,
+      a: `${YEAR}分の控除の対象は、${YEAR}1月1日から12月31日までに決済した寄附です。ワンストップ特例は寄附先が5自治体以内で確定申告をしない給与所得者が使え、申請書は2027年1月10日必着です。`,
     },
+    ONESTOP_FAQ,
     {
       q: '上限額を超えて寄附するとどうなりますか',
       a: '上限を超えた分は控除されず、そのまま自己負担になります。年収が見込みより下がる、iDeCoや医療費控除・住宅ローン控除が増えると上限も下がるため、上限の8〜9割程度にとどめると安全です。',
@@ -4694,8 +4800,13 @@ const iryouhiPage = (): PageSpec => {
     },
     {
       q: '医療費控除は年末調整で手続きできますか',
-      a: '年末調整では手続きできないため、翌年に確定申告（還付申告は5年間さかのぼって申請可能）を行います。',
+      a: `年末調整では手続きできないため、確定申告をします。還付だけの申告なら、${YEAR}分は2027年1月1日から5年間提出できます。`,
     },
+    {
+      q: '医療費の領収書は提出しますか',
+      a: '提出は不要です。「医療費控除の明細書」を申告書に付け、領収書は5年間自宅で保管します。健康保険組合などの医療費通知を使うと、明細書の記入を省けます。',
+    },
+    ONESTOP_FAQ,
   ];
   return {
     path: IRYOUHI_PATH,
@@ -4750,8 +4861,80 @@ const iryouhiPage = (): PageSpec => {
             </table>
           </div>
         </Section>
+        <Section title="対象になる費用・ならない費用">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <thead>
+                <tr>
+                  <th scope="col">対象になる</th>
+                  <th scope="col">対象にならない</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>病院・歯科の治療費、処方薬</td>
+                  <td>美容目的の施術、疲労回復のサプリメント</td>
+                </tr>
+                <tr>
+                  <td>治療のために買った市販薬</td>
+                  <td>予防接種、病気予防のための薬</td>
+                </tr>
+                <tr>
+                  <td>通院の電車・バス代</td>
+                  <td>自家用車のガソリン代・駐車場代</td>
+                </tr>
+                <tr>
+                  <td>妊娠中の定期検診・出産の費用（出産育児一時金を引いた額）</td>
+                  <td>異常が見つからなかった健康診断・人間ドック</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">{YEAR}中に支払った分が対象です。治療が済んでいても、支払いが翌年なら翌年分になります。</p>
+        </Section>
+        <Section title="10万円に届かないときのセルフメディケーション税制">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>どちらか一方だけを選んで申告する</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">医療費控除</th>
+                  <th scope="col">セルフメディケーション税制</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">対象</th>
+                  <td>治療費・薬代・通院費など</td>
+                  <td>対象の市販薬（レシートに印がある）</td>
+                </tr>
+                <tr>
+                  <th scope="row">控除額</th>
+                  <td>10万円（総所得200万円未満は5%）を超えた額。最大200万円</td>
+                  <td>12,000円を超えた額。最大88,000円</td>
+                </tr>
+                <tr>
+                  <th scope="row">条件</th>
+                  <td>なし</td>
+                  <td>申告する人が、その年に健康診断や予防接種などを受けている</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['selfMedication']} />
+        </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
+        </Section>
+        <Section title="あわせて読む">
+          <LinkList
+            items={[
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+              { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算（医療費控除を入れると上限は下がる）' },
+            ]}
+          />
         </Section>
         <AffiliateSection context="freelance" heading="確定申告を簡単に済ませるサービス（PR）" />
       </article>
@@ -4774,11 +4957,12 @@ const kakuteiPage = (): PageSpec => {
       q: '還付申告はいつまでに提出すればよいですか',
       a: '医療費控除や住宅ローン控除1年目、ふるさと納税などの還付申告は、対象年の翌年1月1日から5年間提出できます。',
     },
+    ONESTOP_FAQ,
   ];
   return {
     path: KAKUTEI_PATH,
     title: `確定申告は必要？30秒セルフ判定チェックツール（${YEAR}）｜${SITE_NAME}`,
-    description: `会社員・フリーランス・副業・医療費控除・ふるさと納税・住宅ローン控除1年目など、確定申告が必要か還付されるかを8項目で即判定（${YEAR}）。`,
+    description: `会社員・フリーランス・副業・医療費控除・ふるさと納税・住宅ローン控除1年目など、確定申告が必要か還付されるかを10項目で即判定（${YEAR}）。`,
     jsonLd: [
       breadcrumbLd(crumbs),
       toolAppLd('ZEIKIN 確定申告30秒判定ツール', KAKUTEI_PATH, '確定申告の義務や還付の可能性をチェックリストで判定します。'),
@@ -4791,7 +4975,7 @@ const kakuteiPage = (): PageSpec => {
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`確定申告は必要？30秒セルフ判定（${YEAR}）`}>
           <p className="intro__lead">
-            当てはまる項目をオンにするだけで、確定申告の義務があるか、あるいは申告すると税金が戻るかを即判定します。
+            当てはまる項目をオンにするだけで、確定申告の義務があるか、あるいは申告すると税金が戻るかを即判定します。ワンストップ特例や20万円以下の副業など、申告するときに見落としやすい点も表示します。
           </p>
         </Intro>
       </>

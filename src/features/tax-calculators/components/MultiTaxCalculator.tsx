@@ -46,7 +46,9 @@ import {
   calculateStampDuty,
   calculateTaxCardPay,
   ENGINE_BAND_LABELS,
+  FILING_QUESTIONS,
   IDECO_MAX_MONTHLY,
+  judgeFiling,
 } from '@domain/taxes';
 import { prLink } from '../../../site/affiliates';
 import type { AffKey } from '../../../site/affiliates';
@@ -55,6 +57,7 @@ import type {
   ConsumptionMode,
   ConsumptionRate,
   EngineBand,
+  FilingQuestionId,
   GiftTaxType,
   HousingType,
   IdecoOccupation,
@@ -1592,37 +1595,30 @@ const MedicalTool = () => {
 
 /* ───────── 14. 確定申告が必要か30秒判定ツール ───────── */
 
-const FILING_QUESTIONS = [
-  { id: 'freelance', label: '個人事業主・フリーランスで所得が基礎控除を超える', must: true },
-  { id: 'sidejob', label: '会社員で、給与以外の副業・暗号資産等の所得が年20万円超', must: true },
-  { id: 'highsalary', label: '給与収入が年2,000万円を超えている', must: true },
-  { id: 'twojobs', label: '2か所以上から給与をもらっている（従たる給与20万円超）', must: true },
-  { id: 'medical', label: '1年間の医療費が10万円（または所得の5%）を超えた', must: false },
-  { id: 'furusato6', label: 'ふるさと納税を6自治体以上にした（またはワンストップ未申請）', must: false },
-  { id: 'housing1', label: '住宅ローン控除の1年目である', must: false },
-  { id: 'retired', label: '年の途中で退職し、年末調整を受けていない', must: false },
-] as const;
+const FILING_KIND_NOTES = {
+  must: '申告義務に関わる項目',
+  refund: '還付（節税）に関わる項目',
+  note: '申告のしかたに関わる項目',
+} as const;
+
+const FILING_VERDICTS = {
+  required: {
+    title: '確定申告が必要です',
+    detail: '該当項目があるため、2026年分は2027年2月16日〜3月15日に確定申告と納税を行います。クラウド会計を使うとe-Taxまで自動化できます。',
+  },
+  refund: {
+    title: '確定申告をすると税金が戻る可能性が高いです',
+    detail: '義務はありませんが、還付申告（2026年分は2027年1月1日から5年間）で、払いすぎた所得税の還付や翌年の住民税の減額を受けられます。',
+  },
+  none: { title: '原則として確定申告は不要です', detail: '勤務先の年末調整のみで完了します。' },
+} as const;
 
 const TaxFilingCheckerTool = () => {
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const toggle = (id: string, val: boolean) => setChecked((prev) => ({ ...prev, [id]: val }));
+  const [checked, setChecked] = useState<Partial<Record<FilingQuestionId, boolean>>>({});
+  const toggle = (id: FilingQuestionId, val: boolean) => setChecked((prev) => ({ ...prev, [id]: val }));
 
-  const mustCount = FILING_QUESTIONS.filter((q) => q.must && checked[q.id]).length;
-  const refundCount = FILING_QUESTIONS.filter((q) => !q.must && checked[q.id]).length;
-
-  const verdict =
-    mustCount > 0
-      ? '確定申告が必要です'
-      : refundCount > 0
-        ? '確定申告をすると税金が戻る可能性が高いです'
-        : '原則として確定申告は不要です';
-
-  const detail =
-    mustCount > 0
-      ? '該当項目があるため、翌年2月16日〜3月15日（原則）に確定申告と納税を行います。クラウド会計を使うとe-Taxまで自動化できます。'
-      : refundCount > 0
-        ? '義務はありませんが、還付申告（5年間有効）を行うことで払いすぎた所得税の還付や翌年住民税の減額を受けられます。'
-        : '勤務先の年末調整のみで完了します（ただし20万円以下の副業所得がある場合は別途住民税の申告が必要です）。';
+  const { verdict, mustCount, refundCount, cautions } = judgeFiling(checked);
+  const { title, detail } = FILING_VERDICTS[verdict];
 
   return (
     <div className="layout tax-tool__layout">
@@ -1633,7 +1629,7 @@ const TaxFilingCheckerTool = () => {
             <span className="ra-switch__track" aria-hidden="true">
               <span className="ra-switch__thumb" />
             </span>
-            <span className="option__note">{q.must ? '申告義務に関わる項目' : '還付（節税）に関わる項目'}</span>
+            <span className="option__note">{FILING_KIND_NOTES[q.kind]}</span>
           </Switch>
         ))}
       </section>
@@ -1649,9 +1645,12 @@ const TaxFilingCheckerTool = () => {
           <div>
             <p className="net__label">あなたの状況</p>
             <p className="net__rate" aria-live="polite">
-              <strong>{verdict}</strong>
+              <strong>{title}</strong>
             </p>
             <p className="net__sub">{detail}</p>
+            {cautions.map((c) => (
+              <p key={c} className="net__sub">{c}</p>
+            ))}
           </div>
         </div>
         <dl className="ledger__rows tax-tool__rows">

@@ -126,6 +126,14 @@ describe('各種税金の計算ロジック（calculators.ts）', () => {
     expect(res.totalBenefit).toBe(res.incomeTaxRefund + res.residentTaxReduction);
   });
 
+  it('医療費控除：基準額の5%は課税所得ではなく総所得（基礎控除を足し戻した額）に掛ける', () => {
+    // 課税所得80万円 → 総所得 184万円以上 → 基準額 92,000円（課税所得の5% = 40,000円ではない）
+    expect(calculateMedicalDeduction(800_000, 150_000).threshold).toBe(92_000);
+    expect(calculateMedicalDeduction(800_000, 150_000).deductionAmount).toBe(58_000);
+    // 総所得が200万円以上なら10万円
+    expect(calculateMedicalDeduction(960_000, 150_000).threshold).toBe(100_000);
+  });
+
   it('iDeCo節税：35歳・課税所得300万円・月2.3万円で25年間の累計節税が正しい', () => {
     const res = calculateIdecoTaxSaving(35, 3_000_000, 23_000);
     expect(res.yearsUntil60).toBe(25);

@@ -699,6 +699,9 @@ export interface MedicalDeductionResult {
   totalBenefit: number;
 }
 
+/** 令和8年分の基礎控除（合計所得 489万円以下） */
+const MEDICAL_BASIC_DEDUCTION = 1_040_000;
+
 export const calculateMedicalDeduction = (
   taxableIncome: number,
   medicalCost: number,
@@ -707,8 +710,9 @@ export const calculateMedicalDeduction = (
   const safeTaxable = Math.max(0, Math.floor(taxableIncome));
   const safeCost = Math.max(0, Math.floor(medicalCost));
   const safeReimbursed = Math.max(0, Math.floor(reimbursed));
-  // 基準額：原則10万円（総所得200万円未満は5%だが、ここでは課税所得ベースで簡易判定）
-  const threshold = safeTaxable < 1_000_000 ? Math.min(100_000, Math.floor(Math.max(0, safeTaxable) * 0.05)) : 100_000;
+  // 基準額：10万円と「総所得金額等の5%」の小さいほう（国税庁 No.1120）。課税所得は所得控除を引いた後の額なので、
+  // 少なくとも引かれている基礎控除を足し戻して総所得を見積もる（ほかの控除がある人の基準額はこれより高くなる）
+  const threshold = Math.min(100_000, Math.floor((safeTaxable + MEDICAL_BASIC_DEDUCTION) * 0.05));
   const deductionAmount = Math.min(2_000_000, Math.max(0, safeCost - safeReimbursed - threshold));
 
   if (deductionAmount === 0) {
