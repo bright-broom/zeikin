@@ -52,7 +52,7 @@ import { ZeikinMascot } from '../components/ZeikinMascot';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
-import { AFFILIATE_OFFERS, prLink } from './affiliates';
+import { AFFILIATE_OFFERS, hasPartners, partneredFirst, prLink } from './affiliates';
 import type { AffiliateContext, AffKey } from './affiliates';
 import {
   BASE_PREFECTURE,
@@ -440,8 +440,13 @@ const AdSlot = () => {
   );
 };
 
+/** 並び順に提携の有無が関わることを、比較表と紹介枠で読者に伝える */
+const PR_ORDER_NOTE = '広告の提携があるサービスを先に表示しています。並び順は優劣や計算結果とは関係ありません。';
+
+const PrOrderNote = () => (hasPartners ? <p className="doc__note">{PR_ORDER_NOTE}</p> : null);
+
 const AffiliateSection = ({ context, heading }: { context: AffiliateContext; heading?: string }) => {
-  const offers = AFFILIATE_OFFERS[context];
+  const offers = partneredFirst(AFFILIATE_OFFERS[context]);
   const isEn = context === 'global-en';
   return (
     <section className="doc__section affiliate" aria-label={heading ?? (isEn ? 'Recommended Services (Sponsored)' : '関連サービス（PR）')}>
@@ -465,6 +470,7 @@ const AffiliateSection = ({ context, heading }: { context: AffiliateContext; hea
           </li>
         ))}
       </ul>
+      {hasPartners && <p className="doc__note">{isEn ? 'Services we have an affiliate partnership with are listed first.' : PR_ORDER_NOTE}</p>}
       <AdSlot />
     </section>
   );
@@ -2703,7 +2709,7 @@ const furusatoNenshuPage = (man: number): PageSpec => {
                 </tr>
               </thead>
               <tbody>
-                {FURUSATO_PORTALS.map((r) => (
+                {partneredFirst(FURUSATO_PORTALS).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
                     <td>{r.onestop}</td>
@@ -2722,6 +2728,7 @@ const furusatoNenshuPage = (man: number): PageSpec => {
               </tbody>
             </table>
           </div>
+          <PrOrderNote />
           <p className="doc__note">
             <a href={HIKAKU_FURUSATO_PATH}>ふるさと納税サイト4社の詳しい比較</a>
           </p>
@@ -3681,7 +3688,7 @@ const enHomePage = (): PageSpec => {
       <Intro title={`Japan Salary & Take-Home Pay Calculator (${YEAR_NUM})`}>
         <p className="intro__lead">
           Calculate your 2026 Japanese take-home pay, income tax, resident tax, and social insurance (Tokyo & all 47
-          prefectures). Instant client-side calculation with zero tracking.
+          prefectures). The numbers you enter are calculated in your browser and never sent to our servers.
         </p>
         <p className="intro__note">
           Explore the <a href={EN_TAXES_PATH}>complete list of all {taxStats.total} taxes in Japan</a> or jump to common
@@ -5552,7 +5559,7 @@ const hikakuKaikeiPage = (): PageSpec => {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
                     <td>{r.blue65}</td>
@@ -5569,6 +5576,7 @@ const hikakuKaikeiPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <PrOrderNote />
           <p className="doc__note">
             先に節税額を確かめたい場合は<a href={FREELANCE_PATH}>フリーランス手取り計算機</a>で青色65万円控除と白色申告の差を試算できます。
           </p>
@@ -5617,7 +5625,7 @@ const hikakuFurusatoPage = (): PageSpec => {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
                     <td>{r.onestop}</td>
@@ -5633,6 +5641,7 @@ const hikakuFurusatoPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <PrOrderNote />
           <p className="doc__note">
             上限額がわからない場合は<a href={FURUSATO_PATH}>ふるさと納税の上限目安シミュレーター</a>で年収・家族構成から計算できます。
           </p>
@@ -5703,7 +5712,7 @@ const hikakuShokenPage = (): PageSpec => {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
                     <td>{r.ideco}</td>
@@ -5720,6 +5729,7 @@ const hikakuShokenPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <PrOrderNote />
           <p className="doc__note">
             <a href="/">手取り計算機</a>の「控除」欄に iDeCo 掛金を入れると、実際の節税額をその場で確認できます。
           </p>
@@ -5849,7 +5859,7 @@ const hikakuTenshokuPage = (): PageSpec => {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
                     <td>{r.type}</td>
@@ -5866,6 +5876,7 @@ const hikakuTenshokuPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <PrOrderNote />
           <p className="doc__note">
             年収が50万・100万円上がったときの手取り増額と10年累計差額は<a href={TENSHOKU_PATH}>転職手取りアップシミュレーター</a>で確認できます。
           </p>
@@ -5936,7 +5947,7 @@ const hikakuHousingPage = (): PageSpec => {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
                     <td>{r.type}</td>
@@ -5953,6 +5964,7 @@ const hikakuHousingPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <PrOrderNote />
           <p className="doc__note">
             控除額のシミュレーションは<a href={HOUSING_LOAN_PATH}>住宅ローン控除シミュレーター</a>で行えます。
           </p>
@@ -6023,7 +6035,7 @@ const hikakuCryptoPage = (): PageSpec => {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {partneredFirst(rows).map((r) => (
                   <tr key={r.name}>
                     <th scope="row">{r.name}</th>
                     <td>{r.type}</td>
@@ -6040,6 +6052,7 @@ const hikakuCryptoPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <PrOrderNote />
           <p className="doc__note">
             税額と実効税率の目安は<a href={CRYPTO_TAX_PATH}>仮想通貨（暗号資産）の税金計算機</a>で確認できます。
           </p>

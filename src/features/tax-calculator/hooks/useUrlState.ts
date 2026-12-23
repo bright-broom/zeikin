@@ -55,10 +55,25 @@ const digits = (value: string | null) => (value && /^\d{1,6}$/.test(value) ? val
 const decode = <T extends string>(codes: Record<T, string>, value: string | null, fallback: T): T =>
   (Object.keys(codes) as T[]).find((k) => codes[k] !== '' && codes[k] === value) ?? fallback;
 
+/**
+ * 条件は URL の # より後ろに置く。# より後ろはサーバーに送られず、解析や広告のタグにも渡さない（public/zk.js）。
+ * 以前のリンクは ? に条件が付いているので、読むだけは続ける
+ */
+const conditionQuery = () => {
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  return hash.has(KEY.prefecture) ? hash : new URLSearchParams(window.location.search);
+};
+
+/** URL に計算の条件が付いているか（付いていれば書き出し済みの HTML は使えない） */
+export const hasConditionsInUrl = () => {
+  const q = conditionQuery();
+  return q.has(KEY.prefecture) || q.has(KEY.salary);
+};
+
 /** URL の条件を読み、足りないところは初期値で埋める。おかしな値は無視する */
 export const readInputsFromUrl = (fallback: ConditionInputs): ConditionInputs => {
   if (typeof window === 'undefined') return fallback;
-  const q = new URLSearchParams(window.location.search);
+  const q = conditionQuery();
   const prefecture = q.get(KEY.prefecture);
   const fx = fallback.extra;
   const legacyCare = q.has(KEY.isCareInsured) ? q.get(KEY.isCareInsured) === '1' : null;
@@ -101,7 +116,7 @@ export const readInputsFromUrl = (fallback: ConditionInputs): ConditionInputs =>
   };
 };
 
-/** 入力を URL の検索部分にする。初期値のままの項目は書かない */
+/** 入力を URL に残す文字列にする。初期値のままの項目は書かない */
 export const inputsToQuery = (inputs: ConditionInputs): URLSearchParams => {
   const q = new URLSearchParams();
   if (inputs.salary) q.set(KEY.salary, inputs.salary);
@@ -141,9 +156,9 @@ const sameInputs = (a: ConditionInputs, b: ConditionInputs) => JSON.stringify(a)
 export const useSyncInputsToUrl = (inputs: ConditionInputs, initial: ConditionInputs) => {
   useEffect(() => {
     if (sameInputs(inputs, initial)) {
-      if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+      if (hasConditionsInUrl()) window.history.replaceState(null, '', window.location.pathname);
       return;
     }
-    window.history.replaceState(null, '', `${window.location.pathname}?${inputsToQuery(inputs).toString()}`);
+    window.history.replaceState(null, '', `${window.location.pathname}#${inputsToQuery(inputs).toString()}`);
   }, [inputs, initial]);
 };

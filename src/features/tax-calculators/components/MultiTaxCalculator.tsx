@@ -50,7 +50,7 @@ import {
   IDECO_MAX_MONTHLY,
   judgeFiling,
 } from '@domain/taxes';
-import { prLink } from '../../../site/affiliates';
+import { pickOffer, prLink } from '../../../site/affiliates';
 import type { AffKey } from '../../../site/affiliates';
 import type {
   CarTaxCondition,
@@ -987,6 +987,7 @@ const RetirementTool = () => {
 /* ───────── 8. 株式・投信・新NISA 節税計算 ───────── */
 
 const InvestmentTool = () => {
+  const nisaPr = pickOffer('sbiSec', 'SBI証券を見る');
   const id = useId();
   const [profitMan, setProfitMan] = useState('100');
   const res = useMemo(() => calculateInvestmentTax((Number(profitMan) || 0) * 10_000), [profitMan]);
@@ -1067,8 +1068,8 @@ const InvestmentTool = () => {
         </dl>
         <div className="slip__foot">
           <span>PR：新NISA口座（手数料無料）</span>
-          <a {...prLink('sbiSec', 'tool')} className="affiliate__cta">
-            <span>SBI証券を見る</span>
+          <a {...prLink(nisaPr.offer, 'tool')} className="affiliate__cta">
+            <span>{nisaPr.cta}</span>
             <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
           </a>
         </div>
@@ -1993,7 +1994,7 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
 };
 
 export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
-  const pr = TOOL_PR[tool];
+  const pr = { ...TOOL_PR[tool], ...pickOffer(TOOL_PR[tool].offer, TOOL_PR[tool].cta) };
   return (
     <div className="tax-tool">
       <ToolSwitcher active={tool} />
