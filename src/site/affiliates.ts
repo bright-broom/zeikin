@@ -1,6 +1,7 @@
 /*
  * アフィリエイト・収益化リンクの一元管理。
- * Cloudflare Pages の環境変数（VITE_AFF_*）に ASP の計測 URL を設定するだけで本番リンクへ切り替わる。
+ * Cloudflare Pages の環境変数（VITE_AFF_*）に ASP の計測 URL（A8.net は広告コード全体）を設定すると本番リンクへ切り替わる。
+ * 表示は PrAnchor（PrAnchor.tsx）を使う。
  * 景品表示法（ステマ規制）に従い、表示箇所には必ず「PR」表記と rel="sponsored noopener noreferrer" を付与する。
  */
 
@@ -55,11 +56,43 @@ export type AffKey = keyof typeof AFF_SERVICES;
 
 const AFF_KEYS = Object.keys(AFF_SERVICES) as AffKey[];
 
-/** 環境変数に入った ASP の計測 URL。https の URL でなければ未設定とみなす */
-const partnerUrl = (key: AffKey): string | undefined =>
+/** A8.net のテキスト広告。規約で文言の変更とリンク部分だけの使用が禁止されているため、3つを必ず一緒に使う */
+export interface A8Ad {
+  href: string;
+  text: string;
+  /** 表示回数を数える 1×1 の画像 */
+  pixel: string;
+}
+
+const A8_CODE =
+  /^<a href="(https:\/\/px\.a8\.net\/svt\/ejp\?a8mat=([\w+.-]+))" rel="nofollow">([^<>]+)<\/a>\s*<img border="0" width="1" height="1" src="(https:\/\/www\d+\.a8\.net\/0\.gif\?a8mat=([\w+.-]+))" alt="">$/;
+
+/** 管理画面の「通常広告用」のコードを読む。形が違うもの、リンクと画像の番号が合わないものは使わない */
+export const parseA8Code = (code: string): A8Ad | undefined => {
+  const m = A8_CODE.exec(code.trim());
+  return m && m[2] === m[5] ? { href: m[1], text: m[3], pixel: m[4] } : undefined;
+};
+
+/** 計測 URL。A8.net は URL だけの使用が禁止されているので、URL だけなら受け付けない */
+const isTrackingUrl = (v: string): boolean => /^https:\/\/\S+$/.test(v) && !/^https:\/\/([\w-]+\.)*a8\.net\//.test(v);
+
+const envValues = (key: AffKey): string[] =>
   AFF_SERVICES[key].env
     .map((name) => (import.meta.env as Record<string, string | undefined>)[name]?.trim())
-    .find((v) => v && /^https:\/\/\S+$/.test(v));
+    .filter((v): v is string => Boolean(v));
+
+/** 環境変数に A8.net の広告コードが入っているサービス */
+const A8_ADS: Partial<Record<AffKey, A8Ad>> = Object.fromEntries(
+  AFF_KEYS.flatMap((k) => {
+    const ad = envValues(k).map(parseA8Code).find(Boolean);
+    return ad ? [[k, ad]] : [];
+  }),
+);
+
+export const a8Ad = (key: AffKey): A8Ad | undefined => A8_ADS[key];
+
+/** 環境変数に入った計測 URL（A8.net は広告コードのリンク先）。どちらでもなければ未提携とみなす */
+const partnerUrl = (key: AffKey): string | undefined => A8_ADS[key]?.href ?? envValues(key).find(isTrackingUrl);
 
 /** リンク先の URL（提携済みなら計測 URL、まだなら公式 URL） */
 export const AFF_URLS = Object.fromEntries(AFF_KEYS.map((k) => [k, partnerUrl(k) ?? AFF_SERVICES[k].official])) as Record<AffKey, string>;
@@ -160,7 +193,7 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
 export type PrPlacement = 'section' | 'next-action' | 'tool' | 'comparison' | 'diagnosis' | 'furusato-table';
 
 /**
- * PR リンクの属性。すべての PR リンクはこれを使う。
+ * PR リンクの属性。画面では PrAnchor を通して使う。
  * 景品表示法の rel="sponsored" と、計測用の data-offer・data-genre・data-placement（public/zk.js が GA4 に送る）を必ず付ける。
  * ASP の計測 URL に切り替わるとリンク先のドメインでは案件を見分けられないため、data-offer が案件を表す。
  */

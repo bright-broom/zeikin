@@ -8,7 +8,6 @@ import {
   Calculator,
   Car,
   Coins,
-  ExternalLink,
   FileCheck2,
   FileSignature,
   Gift,
@@ -52,7 +51,8 @@ import { ZeikinMascot } from '../components/ZeikinMascot';
 import type { ConditionInputs } from '@features/tax-calculator';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL, SITE_NAME, SITE_URL } from './config';
-import { AFFILIATE_OFFERS, hasPartners, partneredFirst, prLink } from './affiliates';
+import { AFFILIATE_OFFERS, hasPartners, partneredFirst } from './affiliates';
+import { PrAnchor } from './PrAnchor';
 import type { AffiliateContext, AffKey } from './affiliates';
 import {
   BASE_PREFECTURE,
@@ -460,13 +460,7 @@ const AffiliateSection = ({ context, heading }: { context: AffiliateContext; hea
             <span className="affiliate__tag">{offer.tag}</span>
             <h3 className="affiliate__title">{offer.title}</h3>
             <p className="affiliate__summary">{offer.summary}</p>
-            <a
-              {...prLink(offer.offer, 'section')}
-              className="affiliate__cta"
-            >
-              <span>{offer.cta}</span>
-              <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
-            </a>
+            <PrAnchor offer={offer.offer} placement="section" cta={offer.cta} />
           </li>
         ))}
       </ul>
@@ -2715,13 +2709,7 @@ const furusatoNenshuPage = (man: number): PageSpec => {
                     <td>{r.onestop}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a
-                        {...prLink(r.offer, 'furusato-table')}
-                        className="affiliate__cta"
-                      >
-                        <span>公式を見る</span>
-                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
-                      </a>
+                      <PrAnchor offer={r.offer} placement="furusato-table" cta="公式を見る" iconSize={12} />
                     </td>
                   </tr>
                 ))}
@@ -5566,10 +5554,7 @@ const hikakuKaikeiPage = (): PageSpec => {
                     <td>{r.invoice}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
-                        <span>公式を見る</span>
-                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
-                      </a>
+                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
                   </tr>
                 ))}
@@ -5631,10 +5616,7 @@ const hikakuFurusatoPage = (): PageSpec => {
                     <td>{r.onestop}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
-                        <span>公式を見る</span>
-                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
-                      </a>
+                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
                   </tr>
                 ))}
@@ -5719,10 +5701,7 @@ const hikakuShokenPage = (): PageSpec => {
                     <td>{r.nisa}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
-                        <span>公式を見る</span>
-                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
-                      </a>
+                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
                   </tr>
                 ))}
@@ -5866,10 +5845,7 @@ const hikakuTenshokuPage = (): PageSpec => {
                     <td>{r.target}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
-                        <span>公式を見る</span>
-                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
-                      </a>
+                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
                   </tr>
                 ))}
@@ -5954,10 +5930,7 @@ const hikakuHousingPage = (): PageSpec => {
                     <td>{r.merit}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
-                        <span>公式を見る</span>
-                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
-                      </a>
+                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
                   </tr>
                 ))}
@@ -6042,10 +6015,7 @@ const hikakuCryptoPage = (): PageSpec => {
                     <td>{r.support}</td>
                     <td>{r.strength}</td>
                     <td>
-                      <a {...prLink(r.offer, 'comparison')} className="affiliate__cta">
-                        <span>公式を見る</span>
-                        <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
-                      </a>
+                      <PrAnchor offer={r.offer} placement="comparison" cta="公式を見る" iconSize={12} />
                     </td>
                   </tr>
                 ))}

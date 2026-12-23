@@ -10,7 +10,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 385 ページ**（OGP 画像 362 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 18 テストファイル / 153 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
+- **テスト**: 18 テストファイル / 156 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
 
 ---
 
@@ -27,6 +27,7 @@
 | **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
 | **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
+| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：マネーフォワード クラウド確定申告・弥生シリーズ。審査中：税理士ドットコム・さとふる・クリプタクト（2026-12-23 申請） |
 | **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
 
 ### AdSense 審査通過までの厳守事項（重要）
@@ -72,6 +73,7 @@
 | 2026-12-23 | PR #61 | iDeCo の拠出限度額を2026年12月分からの額に更新（会社員 6.2万・公務員 5.4万・自営業 7.5万円）し、シミュレーターに掛金の入力を追加。生命保険料控除は23歳未満の扶養親族がいる人の6万円上限（所得税・2026〜2027年分）に対応 |
 | 2026-12-23 | PR #62 | プライバシーポリシーを実態（GA4 の Cookie 利用など）に合わせて修正、運営者名を BrightBroom に変更。計算条件を URL の `?` から `#` に移し、GA4 に送る URL からも除外（障害者・ひとり親などの区分が解析に渡らないように）。`VITE_AFF_*` 設定済みのサービスを優先する PR 枠と、並び順の注記を追加 |
 | 2026-12-23 | PR #63 ほか | 楽天アフィリエイトに登録し、`zeikin.brightbroom.dpdns.org`（1位）と `brightbroom.dpdns.org`（2位）を運営サイトとして登録。Cloudflare 本番に `VITE_AFF_FURUSATO_URL` を設定。CSP に AdSense の不正対策用ドメイン（`ep1`/`ep2.adtrafficquality.google`）を追加 |
+| 2026-12-23 | A8.net 対応 | A8.net の広告コードを改変せずに表示する `PrAnchor` を追加し、全 PR リンクを統一。CSP に A8.net の計測用画像を追加し、プライバシーポリシーに明記。`/freelance/` のスマホ横はみ出しを修正 |
 
 ---
 
@@ -79,7 +81,7 @@
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
-   - A8.net：未登録。
+   - A8.net：審査中の3件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_SATOFULL_URL`・`VITE_AFF_CRYPTO_TAX_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する。
    - 問い合わせ先（`VITE_CONTACT_EMAIL`）：未設定。公開するアドレスが決まったら入れる。
    - A8.net / アクセストレード / バリューコマース / 楽天アフィリエイト / Wise 等で発行した URL を Cloudflare Pages 本番環境変数（`VITE_AFF_*`）へ登録して再デプロイ。
 2. **AdSense 審査通過後の対応**

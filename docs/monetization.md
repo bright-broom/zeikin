@@ -35,9 +35,12 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 
 ## 3. 本番反映の手順（Cloudflare Pages）
 
-1. 各 ASP にサイト（`https://zeikin-tedori.pages.dev` または独自ドメイン）を登録し、提携申請を行う。
+1. 各 ASP にサイト（`https://zeikin.brightbroom.dpdns.org/` と `https://brightbroom.dpdns.org/`）を登録し、提携申請を行う。
 2. 発行されたアフィリエイト計測 URL を、Cloudflare Pages の **Settings → Environment variables** に上記キーで登録する。
 3. 値が `https://` で始まる URL のサービスは「提携済み」になり、紹介枠・比較表で先に並ぶ。1件だけの枠は、同じ種類（会計・証券・ふるさと納税・暗号資産の損益計算）の提携済みサービスに入れ替わる（`partneredFirst`・`pickOffer`）。このとき「提携があるサービスを先に表示」の注記も自動で出る。
+   - **A8.net は URL だけを入れない**。広告コードの文言変更と、リンク部分だけの使用が規約で禁止されている。管理画面の「広告リンク作成」→ 広告タイプ「テキスト」→「通常広告用」のコード（`<a>` と `<img>` の全体）を、改行を除いて1行で同じキーに入れる。`parseA8Code` が読み、`PrAnchor` が文言と計測用画像をそのまま出す。URL だけの値は無視され、公式 URL のままになる。
+   - A8.net の会員限定情報（報酬額・成果条件・確定率など）は、サイトにもこのリポジトリにも書かない。
+   - A8.net のコードは本番（Production）の環境変数だけに入れる。Preview や iOS アプリは登録外の媒体になるため入れない。
 4. 再デプロイすると、全ページの PR 枠のリンク先が自動でアフィリエイト URL に切り替わる。
 
 ## 3. 景品表示法（ステマ規制）と信頼性
@@ -51,7 +54,7 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
   - `gtag('config', <ID>)` を呼んで GA4 の計測を開始する（gtag.js を読むだけでは計測されない）。
   - ページ内の AdSense 明示スロット（`ins.adsbygoogle`）を `adsbygoogle.push({})` で埋める。
   - `rel` に `sponsored` を含むリンクのクリックを GA4 イベント `affiliate_click` として送る。パラメータは `offer_id`（`AFF_URLS` のキー）・`offer_genre`・`placement`・`link_domain`・`link_text`・`page_path`。
-- PR リンクはすべて `prLink(キー, 置き場所)`（`src/site/affiliates.ts`）で作る。ASP の計測 URL に切り替えると遷移先ドメインでは案件を見分けられないため、`data-offer` が案件を表す。
+- PR リンクはすべて `<PrAnchor>`（`src/site/PrAnchor.tsx`、属性は `prLink`）で作る。ASP の計測 URL に切り替えると遷移先ドメインでは案件を見分けられないため、`data-offer` が案件を表す。
 - GA4 の設定（キーイベント・カスタム ディメンション）と Looker Studio のレポートの作り方は `docs/looker-studio.md`。
 
 ## 5. 年収別ふるさと納税上限ページ（`/tedori/furusato/nenshu-{年収}man/`）
