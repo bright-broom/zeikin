@@ -523,6 +523,8 @@ a {
 /* React Aria Select & Popover */
 .ra-select {
   display: grid;
+  /* 長い選択肢でも画面からはみ出さないように */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .ra-select__trigger {
@@ -2705,6 +2707,33 @@ a.masthead__name {
   font-size: var(--fs-xs);
   font-weight: 700;
   text-decoration: none;
+}
+
+/* A8.net の広告は文言を変えられないため、長い文は折り返して収める */
+.affiliate__a8 {
+  position: relative;
+  display: grid;
+}
+
+.affiliate__a8 .affiliate__cta {
+  padding-block: 0.35rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.doc__table .affiliate__a8 {
+  min-width: 13rem;
+}
+
+/* 比較表の「特徴」の列。スマホで細くつぶれないようにし、横に送って読む */
+.doc__table td:has(+ td .affiliate__cta) {
+  min-width: 14rem;
+}
+
+.affiliate__a8 img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
 }
 
 .affiliate__cta:hover {

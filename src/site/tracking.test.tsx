@@ -3,7 +3,7 @@ import { renderPages } from '../entry-server';
 import { AFF_GENRE, AFF_URLS } from './affiliates';
 
 const pages = renderPages({ method: '<p>m</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
-const sponsoredLinks = (html: string) => html.match(/<a\b[^>]*rel="sponsored[^"]*"[^>]*>/g) ?? [];
+const sponsoredLinks = (html: string) => html.match(/<a\b[^>]*rel="(?:nofollow )?sponsored[^"]*"[^>]*>/g) ?? [];
 const attr = (tag: string, name: string) => tag.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 
 describe('PR リンクの計測（GA4 affiliate_click → Looker Studio）', () => {

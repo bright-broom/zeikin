@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const load = async (env: Record<string, string> = {}) => {
@@ -10,7 +11,11 @@ const load = async (env: Record<string, string> = {}) => {
 
 afterEach(() => vi.unstubAllEnvs());
 
-const TRACKED = 'https://px.a8.net/svt/ejp?a8mat=TEST';
+const TRACKED = 'https://asp.example/click?id=TEST';
+
+const A8_TEXT = '自動化でカンタンに書類作成';
+const a8Code = (link = 'AAA+BBB+CCC', pixel = link) =>
+  `<a href="https://px.a8.net/svt/ejp?a8mat=${link}" rel="nofollow">${A8_TEXT}</a>\n<img border="0" width="1" height="1" src="https://www10.a8.net/0.gif?a8mat=${pixel}" alt="">`;
 
 describe('提携済みの案件を優先する PR 枠', () => {
   it('提携がないときは、元の順番と公式 URL のまま', async () => {
@@ -40,5 +45,38 @@ describe('提携済みの案件を優先する PR 枠', () => {
     expect(m.isPartnered('freee')).toBe(false);
     expect(m.AFF_URLS.freee).toBe('https://www.freee.co.jp/');
     expect(m.AFF_URLS.fpConsult).toBe(TRACKED);
+  });
+});
+
+describe('A8.net の広告コード', () => {
+  it('文言・リンク先・計測用の画像をコードのまま出し、PR の属性を足す', async () => {
+    const m = await load({ VITE_AFF_MF_URL: a8Code() });
+    const { PrAnchor } = await import('./PrAnchor');
+    const html = renderToStaticMarkup(<PrAnchor offer="moneyForward" placement="section" cta="詳細を見る" />);
+    expect(m.isPartnered('moneyForward')).toBe(true);
+    expect(html).toContain('href="https://px.a8.net/svt/ejp?a8mat=AAA+BBB+CCC"');
+    expect(html).toContain(`>${A8_TEXT}</a>`);
+    expect(html).not.toContain('詳細を見る');
+    expect(html).toContain('rel="nofollow sponsored noopener noreferrer"');
+    expect(html).toContain('data-offer="moneyForward"');
+    expect(html).toMatch(/<img border="0" width="1" height="1" alt="" src="https:\/\/www10\.a8\.net\/0\.gif\?a8mat=AAA\+BBB\+CCC"/);
+  });
+
+  it('改行のない1行のコードも読める', async () => {
+    const m = await load();
+    expect(m.parseA8Code(a8Code().replace('\n', ''))?.text).toBe(A8_TEXT);
+  });
+
+  it('URL だけ、番号の食い違い、別サイトへのリンクは使わず、公式 URL のままにする', async () => {
+    for (const bad of [
+      'https://px.a8.net/svt/ejp?a8mat=AAA',
+      a8Code('AAA', 'BBB'),
+      a8Code().replace('px.a8.net', 'example.com'),
+      a8Code().replace('<img', '<script>x</script><img'),
+    ]) {
+      const m = await load({ VITE_AFF_MF_URL: bad });
+      expect(m.isPartnered('moneyForward')).toBe(false);
+      expect(m.AFF_URLS.moneyForward).toBe('https://biz.moneyforward.com/tax_return/');
+    }
   });
 });

@@ -1,8 +1,9 @@
 import { memo } from 'react';
-import { ArrowRight, ExternalLink, FileText, TrendingUp } from 'lucide-react';
+import { ArrowRight, FileText, TrendingUp } from 'lucide-react';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
-import { pickOffer, prLink } from '../../../site/affiliates';
+import { pickOffer } from '../../../site/affiliates';
+import { PrAnchor } from '../../../site/PrAnchor';
 import type { AffKey } from '../../../site/affiliates';
 
 interface NextActionCardProps {
@@ -178,13 +179,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
             </div>
             <p className="next-action__text">{item.title}</p>
             <div className="next-action__actions">
-              <a
-                {...prLink(item.offer, 'next-action')}
-                className="affiliate__cta"
-              >
-                <span>{item.cta}</span>
-                <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
-              </a>
+              <PrAnchor offer={item.offer} placement="next-action" cta={item.cta} />
               {item.compareHref && item.compareLabel && (
                 <a href={item.compareHref} className="next-action__compare">
                   <span>{item.compareLabel}</span>

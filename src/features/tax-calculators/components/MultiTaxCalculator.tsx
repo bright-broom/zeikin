@@ -19,7 +19,6 @@ import {
   Check,
   ChevronDown,
   Coins,
-  ExternalLink,
   FileSignature,
   Gift,
   Home,
@@ -50,7 +49,8 @@ import {
   IDECO_MAX_MONTHLY,
   judgeFiling,
 } from '@domain/taxes';
-import { pickOffer, prLink } from '../../../site/affiliates';
+import { pickOffer } from '../../../site/affiliates';
+import { PrAnchor } from '../../../site/PrAnchor';
 import type { AffKey } from '../../../site/affiliates';
 import type {
   CarTaxCondition,
@@ -1068,10 +1068,7 @@ const InvestmentTool = () => {
         </dl>
         <div className="slip__foot">
           <span>PR：新NISA口座（手数料無料）</span>
-          <a {...prLink(nisaPr.offer, 'tool')} className="affiliate__cta">
-            <span>{nisaPr.cta}</span>
-            <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
-          </a>
+          <PrAnchor offer={nisaPr.offer} placement="tool" cta={nisaPr.cta} />
         </div>
       </article>
     </div>
@@ -2021,10 +2018,7 @@ export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
           <span className="affiliate__tag">{pr.tag}</span>
           <span className="tool-pr__text">{pr.text}</span>
         </div>
-        <a {...prLink(pr.offer, 'tool')} className="affiliate__cta">
-          <span>{pr.cta}</span>
-          <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
-        </a>
+        <PrAnchor offer={pr.offer} placement="tool" cta={pr.cta} />
       </aside>
     </div>
   );

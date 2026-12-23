@@ -19,7 +19,7 @@
 ## SEO・テスト・iOS・法務の制約
 - **SEO テスト（`src/site/site.test.tsx`）**: 全ページで `path`・`title`・`description` が一意、URL 末尾 `/`、`description <= 170文字`。ページ数を増減したら `src/site/site.test.tsx` の件数アサーションも更新する。
 - **iOS アプリ配慮**: `npm run build:spa`（`embedded === false`）では `NextActionCard` を表示しない設計を維持する。
-- **景品表示法（ステマ規制）**: 全アフィリエイト枠に `PR` 表記と `rel="sponsored noopener noreferrer"` を付与する。
+- **景品表示法（ステマ規制）**: 全アフィリエイト枠に `PR` 表記と `rel="sponsored noopener noreferrer"` を付与する。PR リンクは `PrAnchor`（`src/site/PrAnchor.tsx`）で作る。A8.net の広告コードは文言を変えず、URL だけを取り出して使わない。
 - **Google AdSense 審査中ルール**: `docs/handoff.md` 記載のとおり、`VITE_ADSENSE_CLIENT`（AdSense タグ＋`ads.txt`）と `https://brightbroom.dpdns.org/` の HTTP 200 配信を絶対に壊さない。
 - **個人情報・シークレット厳禁**: 氏名・住所・電話番号・API キー等の機密情報は絶対にリポジトリへコミットしない。
 

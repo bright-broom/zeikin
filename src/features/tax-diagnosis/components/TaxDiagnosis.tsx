@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { ArrowRight, Briefcase, Coins, ExternalLink, FileText, Home, Laptop, ShieldCheck, SlidersHorizontal, TrendingUp } from 'lucide-react';
-import { pickOffer, prLink } from '../../../site/affiliates';
+import { ArrowRight, Briefcase, Coins, FileText, Home, Laptop, ShieldCheck, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { pickOffer } from '../../../site/affiliates';
+import { PrAnchor } from '../../../site/PrAnchor';
 import type { AffKey } from '../../../site/affiliates';
 
 type WorkType = 'employee' | 'sidejob' | 'freelance' | 'executive';
@@ -236,13 +237,7 @@ export const TaxDiagnosis = () => {
               <h3 className="diagnosis__card-title">{rec.title}</h3>
               <p className="diagnosis__reason">{rec.reason}</p>
               <div className="diagnosis__cta-row">
-                <a
-                  {...prLink(rec.offer, 'diagnosis')}
-                  className="affiliate__cta"
-                >
-                  <span>{rec.cta}</span>
-                  <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
-                </a>
+                <PrAnchor offer={rec.offer} placement="diagnosis" cta={rec.cta} />
                 <a href={rec.toolHref} className="next-action__compare">
                   <span>{rec.toolLabel}</span>
                   <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
