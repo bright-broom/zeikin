@@ -19,6 +19,14 @@
   window.gtag = gtag;
 
   if (ga4) {
+    // 計算の条件が URL に付いていても GA4 に送らない。流入元を見分けるための名前だけ残す
+    var kept = [];
+    new URLSearchParams(window.location.search).forEach(function (value, key) {
+      if (/^(utm_\w+|gclid)$/.test(key)) kept.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+    });
+    gtag('set', {
+      page_location: window.location.origin + window.location.pathname + (kept.length ? '?' + kept.join('&') : ''),
+    });
     gtag('js', new Date());
     gtag('config', ga4);
   }

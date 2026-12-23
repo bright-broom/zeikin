@@ -4,6 +4,7 @@ import App from './App.tsx';
 import { TaxCatalog } from '@features/tax-catalog';
 import { MultiTaxCalculator } from '@features/tax-calculators';
 import { TaxDiagnosis } from '@features/tax-diagnosis';
+import { hasConditionsInUrl } from '@features/tax-calculator/hooks/useUrlState';
 import { readPageData } from './pageData';
 // 書体はアプリに同梱する（CSP で外部フォントを読まないため）。
 // 本文の BIZ UDPゴシックは Windows に標準で入っているのでそれを使い、Mac ではヒラギノに任せる
@@ -36,7 +37,7 @@ const app = (
 
 // 書き出し済みの HTML があり、URL に条件が付いていなければ、その HTML をそのまま使って動かす。
 // 条件付きのリンクから開いたときは、中身が変わるので描き直す
-if (rootElement.hasChildNodes() && !window.location.search) {
+if (rootElement.hasChildNodes() && !(page?.kind === 'tax-catalog' ? window.location.search : hasConditionsInUrl())) {
   hydrateRoot(rootElement, app);
 } else {
   rootElement.textContent = '';

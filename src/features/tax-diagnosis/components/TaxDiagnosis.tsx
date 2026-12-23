@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { ArrowRight, Briefcase, Coins, ExternalLink, FileText, Home, Laptop, ShieldCheck, SlidersHorizontal, TrendingUp } from 'lucide-react';
-import { prLink } from '../../../site/affiliates';
+import { pickOffer, prLink } from '../../../site/affiliates';
 import type { AffKey } from '../../../site/affiliates';
 
 type WorkType = 'employee' | 'sidejob' | 'freelance' | 'executive';
@@ -154,7 +154,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
     });
   }
 
-  return list.slice(0, 3).map((item, idx) => ({ ...item, priority: idx + 1 }));
+  return list.slice(0, 3).map((item, idx) => ({ ...item, ...pickOffer(item.offer, item.cta), priority: idx + 1 }));
 };
 
 export const TaxDiagnosis = () => {

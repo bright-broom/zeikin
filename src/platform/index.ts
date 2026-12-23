@@ -19,7 +19,7 @@ export const isNativeApp = (): boolean =>
  * 同じ条件の Web 版の URL にする
  */
 export const shareableUrl = (): string =>
-  isNativeApp() ? `${SITE_URL}/${window.location.search}` : window.location.href;
+  isNativeApp() ? `${SITE_URL}/${window.location.hash}` : window.location.href;
 
 export const copyText = async (text: string): Promise<void> => {
   if (isNativeApp()) {

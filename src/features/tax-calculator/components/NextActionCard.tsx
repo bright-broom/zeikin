@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { ArrowRight, ExternalLink, FileText, TrendingUp } from 'lucide-react';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
-import { prLink } from '../../../site/affiliates';
+import { pickOffer, prLink } from '../../../site/affiliates';
 import type { AffKey } from '../../../site/affiliates';
 
 interface NextActionCardProps {
@@ -140,6 +140,12 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
         },
       ];
 
+  const shown = items.map((item) => ({
+    ...item,
+    // 見出しにサービス名が入る項目（mf）は入れ替えない
+    ...(item.id === 'mf' ? {} : pickOffer(item.offer, item.cta, items.filter((o) => o !== item).map((o) => o.offer))),
+  }));
+
   return (
     <section className="next-action" aria-labelledby="next-action-title">
       <div className="next-action__head">
@@ -164,7 +170,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit }: NextAction
         </p>
       )}
       <ul className="next-action__list">
-        {items.map((item) => (
+        {shown.map((item) => (
           <li key={item.id} className="next-action__item">
             <div className="next-action__meta">
               <span className="affiliate__tag">{item.tag}</span>

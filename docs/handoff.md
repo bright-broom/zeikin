@@ -10,7 +10,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 385 ページ**（OGP 画像 362 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 16 テストファイル / 147 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
+- **テスト**: 18 テストファイル / 153 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
 
 ---
 
@@ -25,7 +25,7 @@
 | **Google Search Console** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出）** |
 | **Bing Webmaster Tools** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出・エラー 0）** |
 | **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
-| **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `src/site/tracking.ts` 連携） |
+| **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
 | **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
 
@@ -69,7 +69,8 @@
 | 2026-12-22 | PR #58 (`72d305e`) | 青白一辺倒から脱却し、生成り（`#f4efe6`）×墨（`#1c1b18`）×常盤ティール（`#185a50`）×柿朱（`#c84b31`）×山吹（`#c4881c`）の温かみあるモダン配色へ全面刷新 |
 | 2026-12-22 | PR #59 | 金額入力枠・スライダー・給与明細ヘッダー/締め帯・内訳バー・折りたたみ・税金一覧4色メトリクス・ゼブラ比較表・ホバー手触りを新パレットに統一 |
 | 2026-12-23 | PR #60 | 医療費控除の基準額（5%は総所得に掛ける）の計算を修正。30秒判定にワンストップ特例の無効化・20万円以下の副業の注意を追加（`src/domain/taxes/filing.ts`）。確定申告・医療費控除・ふるさと納税・副業・青色申告のページに、期限、2027年分からの改正、セルフメディケーション税制、国税庁の出典を追加 |
-| 2026-12-23 | 制度改正への追随 | iDeCo の拠出限度額を2026年12月分からの額に更新（会社員 6.2万・公務員 5.4万・自営業 7.5万円）し、シミュレーターに掛金の入力を追加。生命保険料控除は23歳未満の扶養親族がいる人の6万円上限（所得税・2026〜2027年分）に対応 |
+| 2026-12-23 | PR #61 | iDeCo の拠出限度額を2026年12月分からの額に更新（会社員 6.2万・公務員 5.4万・自営業 7.5万円）し、シミュレーターに掛金の入力を追加。生命保険料控除は23歳未満の扶養親族がいる人の6万円上限（所得税・2026〜2027年分）に対応 |
+| 2026-12-23 | 信頼性と提携の優先 | プライバシーポリシーを実態（GA4 の Cookie 利用など）に合わせて修正、運営者名を BrightBroom に変更。計算条件を URL の `?` から `#` に移し、GA4 に送る URL からも除外（障害者・ひとり親などの区分が解析に渡らないように）。`VITE_AFF_*` 設定済みのサービスを優先する PR 枠と、並び順の注記を追加 |
 
 ---
 

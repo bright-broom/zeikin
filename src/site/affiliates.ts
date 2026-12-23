@@ -16,49 +16,98 @@ export interface AffiliateOffer {
   cta: string;
 }
 
-export const envAff = (key: string, fallback: string): string => {
-  const v = (import.meta.env as Record<string, string | undefined>)[key];
-  return v && v.trim() ? v.trim() : fallback;
+/**
+ * サービスごとの環境変数と公式 URL。環境変数に ASP の計測 URL が入ると、提携済みとしてリンク先が切り替わる。
+ * env が2つあるものは、前がドキュメントの名前、後ろが以前の名前
+ */
+const AFF_SERVICES = {
+  rakutenFurusato: { env: ['VITE_AFF_FURUSATO_URL'], official: 'https://event.rakuten.co.jp/furusato/' },
+  satofull: { env: ['VITE_AFF_SATOFULL_URL'], official: 'https://www.satofull.jp/' },
+  furunavi: { env: ['VITE_AFF_FURUNAVI_URL'], official: 'https://furunavi.jp/' },
+  furusatoChoice: { env: ['VITE_AFF_CHOICE_URL'], official: 'https://www.furusato-tax.jp/' },
+  sbiSec: { env: ['VITE_AFF_BROKER_URL'], official: 'https://www.sbisec.co.jp/' },
+  rakutenSec: { env: ['VITE_AFF_RAKUTEN_SEC_URL'], official: 'https://www.rakuten-sec.co.jp/' },
+  monexSec: { env: ['VITE_AFF_MONEX_SEC_URL'], official: 'https://www.monex.co.jp/' },
+  bizreach: { env: ['VITE_AFF_CAREER_URL'], official: 'https://www.bizreach.jp/' },
+  recruitDirect: { env: ['VITE_AFF_RECRUIT_DIRECT_URL'], official: 'https://directscout.recruit.co.jp/' },
+  doda: { env: ['VITE_AFF_DODA_URL'], official: 'https://doda.jp/' },
+  fpConsult: { env: ['VITE_AFF_FP_CONSULT_URL', 'VITE_AFF_FP_URL'], official: 'https://www.hokennomadoguchi.com/' },
+  sbiShinsei: { env: ['VITE_AFF_SBI_SHINSEI_URL'], official: 'https://www.sbishinseibank.co.jp/retail/housing/' },
+  auJibun: { env: ['VITE_AFF_AU_JIBUN_URL'], official: 'https://www.jibunbank.co.jp/products/homeloan/' },
+  freee: { env: ['VITE_AFF_FREEE_URL'], official: 'https://www.freee.co.jp/' },
+  moneyForward: { env: ['VITE_AFF_MF_URL'], official: 'https://biz.moneyforward.com/tax_return/' },
+  yayoi: { env: ['VITE_AFF_YAYOI_URL'], official: 'https://www.yayoi-kk.co.jp/' },
+  zeirishi: { env: ['VITE_AFF_ZEIRISHI_URL'], official: 'https://www.zeiri4.com/' },
+  inheritance: { env: ['VITE_AFF_INHERITANCE_URL'], official: 'https://www.zeiri4.com/' },
+  realEstate: { env: ['VITE_AFF_REALESTATE_URL'], official: 'https://www.home4u.jp/' },
+  housingLoan: { env: ['VITE_AFF_HOUSING_LOAN_URL'], official: 'https://mogecheck.jp/' },
+  cryptoTax: { env: ['VITE_AFF_CRYPTO_TAX_URL'], official: 'https://www.cryptact.com/' },
+  gtax: { env: ['VITE_AFF_GTAX_URL'], official: 'https://crypto-city.net/' },
+  cryptoExchange: { env: ['VITE_AFF_CRYPTO_EXCHANGE_URL'], official: 'https://coin.z.com/jp/' },
+  carInsurance: { env: ['VITE_AFF_CAR_INSURANCE_URL'], official: 'https://www.insweb.co.jp/' },
+  bizCard: { env: ['VITE_AFF_BIZ_CARD_URL'], official: 'https://www.smbc-card.com/hojin/' },
+  highRewardCard: { env: ['VITE_AFF_HIGH_REWARD_CARD_URL', 'VITE_AFF_REWARD_CARD_URL'], official: 'https://www.rakuten-card.co.jp/' },
+  wise: { env: ['VITE_AFF_WISE_URL'], official: 'https://wise.com/' },
+  japanJobs: { env: ['VITE_AFF_JAPAN_JOBS_URL'], official: 'https://www.tokyodev.com/' },
+} as const satisfies Record<string, { env: readonly string[]; official: string }>;
+
+export type AffKey = keyof typeof AFF_SERVICES;
+
+const AFF_KEYS = Object.keys(AFF_SERVICES) as AffKey[];
+
+/** 環境変数に入った ASP の計測 URL。https の URL でなければ未設定とみなす */
+const partnerUrl = (key: AffKey): string | undefined =>
+  AFF_SERVICES[key].env
+    .map((name) => (import.meta.env as Record<string, string | undefined>)[name]?.trim())
+    .find((v) => v && /^https:\/\/\S+$/.test(v));
+
+/** リンク先の URL（提携済みなら計測 URL、まだなら公式 URL） */
+export const AFF_URLS = Object.fromEntries(AFF_KEYS.map((k) => [k, partnerUrl(k) ?? AFF_SERVICES[k].official])) as Record<AffKey, string>;
+
+const PARTNERED: ReadonlySet<AffKey> = new Set(AFF_KEYS.filter((k) => partnerUrl(k)));
+
+export const isPartnered = (key: AffKey): boolean => PARTNERED.has(key);
+export const hasPartners = PARTNERED.size > 0;
+
+/** 提携済みのサービスを先に並べる。同じ区分の中では元の順のまま */
+export const partneredFirst = <T extends { offer: AffKey }>(items: readonly T[]): T[] => [
+  ...items.filter((i) => isPartnered(i.offer)),
+  ...items.filter((i) => !isPartnered(i.offer)),
+];
+
+/** 紹介文を変えずに入れ替えられる、同じ種類のサービス。ボタンの文言には name を使う */
+const SUBSTITUTES: readonly (readonly { key: AffKey; name: string }[])[] = [
+  [
+    { key: 'freee', name: 'freee会計' },
+    { key: 'moneyForward', name: 'マネーフォワード' },
+    { key: 'yayoi', name: '弥生' },
+  ],
+  [
+    { key: 'sbiSec', name: 'SBI証券' },
+    { key: 'rakutenSec', name: '楽天証券' },
+    { key: 'monexSec', name: 'マネックス証券' },
+  ],
+  [
+    { key: 'rakutenFurusato', name: '楽天ふるさと納税' },
+    { key: 'satofull', name: 'さとふる' },
+    { key: 'furunavi', name: 'ふるなび' },
+    { key: 'furusatoChoice', name: 'ふるさとチョイス' },
+  ],
+  [
+    { key: 'cryptoTax', name: 'クリプタクト' },
+    { key: 'gtax', name: 'Gtax' },
+  ],
+];
+
+/**
+ * 1件だけ紹介する枠のリンク先。元のサービスが未提携で、同じ種類に提携済みのものがあれば入れ替える。
+ * exclude には、同じ枠にすでに出ているサービスを渡す
+ */
+export const pickOffer = (offer: AffKey, cta: string, exclude: readonly AffKey[] = []): { offer: AffKey; cta: string } => {
+  if (isPartnered(offer)) return { offer, cta };
+  const substitute = SUBSTITUTES.find((g) => g.some((s) => s.key === offer))?.find((s) => isPartnered(s.key) && !exclude.includes(s.key));
+  return substitute ? { offer: substitute.key, cta: `${substitute.name}を見る` } : { offer, cta };
 };
-
-const env = envAff;
-
-/** 比較表ページ・動的おすすめカードからも参照する個別 URL */
-export const AFF_URLS = {
-  rakutenFurusato: env('VITE_AFF_FURUSATO_URL', 'https://event.rakuten.co.jp/furusato/'),
-  satofull: env('VITE_AFF_SATOFULL_URL', 'https://www.satofull.jp/'),
-  furunavi: env('VITE_AFF_FURUNAVI_URL', 'https://furunavi.jp/'),
-  furusatoChoice: env('VITE_AFF_CHOICE_URL', 'https://www.furusato-tax.jp/'),
-  sbiSec: env('VITE_AFF_BROKER_URL', 'https://www.sbisec.co.jp/'),
-  rakutenSec: env('VITE_AFF_RAKUTEN_SEC_URL', 'https://www.rakuten-sec.co.jp/'),
-  monexSec: env('VITE_AFF_MONEX_SEC_URL', 'https://www.monex.co.jp/'),
-  bizreach: env('VITE_AFF_CAREER_URL', 'https://www.bizreach.jp/'),
-  recruitDirect: env('VITE_AFF_RECRUIT_DIRECT_URL', 'https://directscout.recruit.co.jp/'),
-  doda: env('VITE_AFF_DODA_URL', 'https://doda.jp/'),
-  // ドキュメントの VITE_AFF_FP_CONSULT_URL を優先し、以前の名前 VITE_AFF_FP_URL も読む
-  fpConsult: env('VITE_AFF_FP_CONSULT_URL', env('VITE_AFF_FP_URL', 'https://www.hokennomadoguchi.com/')),
-  sbiShinsei: env('VITE_AFF_SBI_SHINSEI_URL', 'https://www.sbishinseibank.co.jp/retail/housing/'),
-  auJibun: env('VITE_AFF_AU_JIBUN_URL', 'https://www.jibunbank.co.jp/products/homeloan/'),
-  freee: env('VITE_AFF_FREEE_URL', 'https://www.freee.co.jp/'),
-  moneyForward: env('VITE_AFF_MF_URL', 'https://biz.moneyforward.com/tax_return/'),
-  yayoi: env('VITE_AFF_YAYOI_URL', 'https://www.yayoi-kk.co.jp/'),
-  zeirishi: env('VITE_AFF_ZEIRISHI_URL', 'https://www.zeiri4.com/'),
-  inheritance: env('VITE_AFF_INHERITANCE_URL', 'https://www.zeiri4.com/'),
-  realEstate: env('VITE_AFF_REALESTATE_URL', 'https://www.home4u.jp/'),
-  housingLoan: env('VITE_AFF_HOUSING_LOAN_URL', 'https://mogecheck.jp/'),
-  cryptoTax: env('VITE_AFF_CRYPTO_TAX_URL', 'https://www.cryptact.com/'),
-  gtax: env('VITE_AFF_GTAX_URL', 'https://crypto-city.net/'),
-  cryptoExchange: env('VITE_AFF_CRYPTO_EXCHANGE_URL', 'https://coin.z.com/jp/'),
-  carInsurance: env('VITE_AFF_CAR_INSURANCE_URL', 'https://www.insweb.co.jp/'),
-  bizCard: env('VITE_AFF_BIZ_CARD_URL', 'https://www.smbc-card.com/hojin/'),
-  // ドキュメントの VITE_AFF_HIGH_REWARD_CARD_URL を優先し、以前の名前 VITE_AFF_REWARD_CARD_URL も読む
-  highRewardCard: env('VITE_AFF_HIGH_REWARD_CARD_URL', env('VITE_AFF_REWARD_CARD_URL', 'https://www.rakuten-card.co.jp/')),
-  wise: env('VITE_AFF_WISE_URL', 'https://wise.com/'),
-  japanJobs: env('VITE_AFF_JAPAN_JOBS_URL', 'https://www.tokyodev.com/'),
-} as const;
-
-
-export type AffKey = keyof typeof AFF_URLS;
 
 /** 計測（GA4 の offer_genre）と Looker Studio での集計に使うジャンル */
 export type OfferGenre =
