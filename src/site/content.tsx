@@ -56,6 +56,7 @@ import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_URL, CONTACT_EMAIL
 import { AFFILIATE_OFFERS, hasPartners, partneredFirst } from './affiliates';
 import { AVERAGE_SALARY, salaryRank } from '@features/tax-calculator/life';
 import { PrAnchor } from './PrAnchor';
+import { RakutenShelf } from './RakutenShelf';
 import { CompareCards, Fold, HeadingIcon, LinkList, TopicCards, useTopic } from './blocks';
 import { offerImages } from './images';
 import { TopicPhoto } from './TopicPhoto';
@@ -6436,6 +6437,7 @@ const hikakuFurusatoPage = (): PageSpec => {
           <p className="doc__note">
             2025年10月から、寄附に対するポータルサイト独自のポイント付与は原則禁止されています。サイトはポイントではなく、返礼品と支払い方法で選びます。
           </p>
+          <RakutenShelf />
         </Section>
         <Section title={`${YEAR}分に間に合わせる支払い方法`}>
           <div className="doc__scroll">
