@@ -40,6 +40,7 @@ const AFF_SERVICES = {
   freee: { env: ['VITE_AFF_FREEE_URL'], official: 'https://www.freee.co.jp/' },
   moneyForward: { env: ['VITE_AFF_MF_URL'], official: 'https://biz.moneyforward.com/tax_return/' },
   yayoi: { env: ['VITE_AFF_YAYOI_URL'], official: 'https://www.yayoi-kk.co.jp/' },
+  taxnap: { env: ['VITE_AFF_TAXNAP_URL'], official: 'https://taxnap.com/' },
   zeirishi: { env: ['VITE_AFF_ZEIRISHI_URL'], official: 'https://www.zeiri4.com/' },
   inheritance: { env: ['VITE_AFF_INHERITANCE_URL'], official: 'https://www.zeiri4.com/' },
   realEstate: { env: ['VITE_AFF_REALESTATE_URL'], official: 'https://www.home4u.jp/' },
@@ -191,6 +192,7 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
   auJibun: 'housing-loan',
   freee: 'accounting',
   moneyForward: 'accounting',
+  taxnap: 'accounting',
   yayoi: 'accounting',
   zeirishi: 'tax-pro',
   inheritance: 'tax-pro',
@@ -260,14 +262,24 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
       cta: '詳細を見る',
       offer: 'yayoi',
     },
-    {
-      id: 'cloud-accounting-mf',
-      tag: '確定申告・インボイス',
-      title: 'マネーフォワード クラウド確定申告',
-      summary: 'インボイス・消費税申告・電子帳簿保存法に対応した個人事業主向け会計ソフト。',
-      cta: '詳細を見る',
-      offer: 'moneyForward',
-    },
+    // 提携しているほうを出す。両方とも提携していれば、マネーフォワードを残す
+    isPartnered('taxnap') && !isPartnered('moneyForward')
+      ? {
+          id: 'tax-app-taxnap',
+          tag: 'スマホで確定申告',
+          title: 'タックスナップ',
+          summary: '明細をスマホで振り分けて、確定申告書まで作るアプリ。14日間の無料期間のあとは、解約しないと有料になります。',
+          cta: '詳細を見る',
+          offer: 'taxnap',
+        }
+      : {
+          id: 'cloud-accounting-mf',
+          tag: '確定申告・インボイス',
+          title: 'マネーフォワード クラウド確定申告',
+          summary: 'インボイス・消費税申告・電子帳簿保存法に対応した個人事業主向け会計ソフト。',
+          cta: '詳細を見る',
+          offer: 'moneyForward',
+        },
     {
       id: 'tax-accountant-match',
       tag: '税理士紹介',
