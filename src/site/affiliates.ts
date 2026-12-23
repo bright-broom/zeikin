@@ -354,8 +354,8 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
     {
       id: 'fp-free-consult',
       tag: '無料FP相談',
-      title: '節税・保険・老後資金をFPに何度でも無料相談',
-      summary: 'iDeCo・新NISA・住宅ローン・生命保険の見直しをプロのFPが個別に試算。',
+      title: '保険・老後資金・住宅ローンをFPに無料で相談',
+      summary: '家計全体を見ながら考えたい人向け。相談の中で保険などの商品を案内されることがあります。',
       cta: '無料相談を予約',
       offer: 'fpConsult',
     },

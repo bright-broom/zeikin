@@ -21,13 +21,13 @@
 | **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/`（Cloudflare Pages `zeikin-tedori` に CNAME 紐付け・HTTPS 有効） |
 | **ルートドメイン** | 稼働中 | `https://brightbroom.dpdns.org/`（AdSense 審査用に Cloudflare Pages へ CNAME 紐付け・HTTP 200 配信） |
 | **旧 URL 正規化** | 稼働中 | `https://zeikin-tedori.pages.dev/*` → `https://zeikin.brightbroom.dpdns.org/:splat`（`public/_redirects` で 301 リダイレクト） |
-| **Cloudflare Pages 本番環境変数** | 設定済み（5種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税の計測 URL。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
+| **Cloudflare Pages 本番環境変数** | 設定済み（7種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税の計測 URL）, `VITE_AFF_MF_URL`・`VITE_AFF_YAYOI_URL`（A8.net の広告コード全体。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
 | **Google Search Console** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出）** |
 | **Bing Webmaster Tools** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出・エラー 0）** |
 | **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
 | **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
-| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：マネーフォワード クラウド確定申告・弥生シリーズ。審査中：税理士ドットコム・さとふる・クリプタクト（2026-12-23 申請） |
+| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：マネーフォワード クラウド確定申告・弥生シリーズ。審査中：税理士ドットコム・さとふる・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・モゲチェック借り入れ（2026-12-23 申請） |
 | **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
 
 ### AdSense 審査通過までの厳守事項（重要）
@@ -74,6 +74,7 @@
 | 2026-12-23 | PR #62 | プライバシーポリシーを実態（GA4 の Cookie 利用など）に合わせて修正、運営者名を BrightBroom に変更。計算条件を URL の `?` から `#` に移し、GA4 に送る URL からも除外（障害者・ひとり親などの区分が解析に渡らないように）。`VITE_AFF_*` 設定済みのサービスを優先する PR 枠と、並び順の注記を追加 |
 | 2026-12-23 | PR #63 ほか | 楽天アフィリエイトに登録し、`zeikin.brightbroom.dpdns.org`（1位）と `brightbroom.dpdns.org`（2位）を運営サイトとして登録。Cloudflare 本番に `VITE_AFF_FURUSATO_URL` を設定。CSP に AdSense の不正対策用ドメイン（`ep1`/`ep2.adtrafficquality.google`）を追加 |
 | 2026-12-23 | A8.net 対応 | A8.net の広告コードを改変せずに表示する `PrAnchor` を追加し、全 PR リンクを統一。CSP に A8.net の計測用画像を追加し、プライバシーポリシーに明記。`/freelance/` のスマホ横はみ出しを修正 |
+| 2026-12-23 | PR 表現の見直し | 診断・住宅ローン・FP相談の、根拠のない節約額（「年10〜30万円」「数百万円差」など）を削除。`/hikaku/fp/` に、相談が無料の理由・相談できること・相談前の確認を追加 |
 
 ---
 
@@ -81,7 +82,9 @@
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
-   - A8.net：審査中の3件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_SATOFULL_URL`・`VITE_AFF_CRYPTO_TAX_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する。
+   - A8.net：審査中の3件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_SATOFULL_URL`・`VITE_AFF_CRYPTO_TAX_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する（`/hikaku/kaikei/` は登録済み）。
+   - 広告主の掲載ルール：FP・保険相談は「必ず安くなる」などの断定や特典の強調をしない。モゲチェックは、特定の銀行名と限定金利を結び付けて書かない。根拠のない節税額・節約額は PR 枠の近くに書かない。
+   - 三菱UFJ eスマート証券は未申請。申請するとアフィリエイトガイドライン（https://kabu.com/pdf/affiliate_guideline.pdf）に同意したことになるため、運営者の承諾を得てから申請する。
    - 問い合わせ先（`VITE_CONTACT_EMAIL`）：未設定。公開するアドレスが決まったら入れる。
    - A8.net / アクセストレード / バリューコマース / 楽天アフィリエイト / Wise 等で発行した URL を Cloudflare Pages 本番環境変数（`VITE_AFF_*`）へ登録して再デプロイ。
 2. **AdSense 審査通過後の対応**
