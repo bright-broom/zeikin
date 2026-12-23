@@ -21,12 +21,14 @@ export type TaxToolId =
   | 'ideco'
   | 'tenshoku'
   | 'card-pay'
-  | 'gensen';
+  | 'gensen'
+  | 'change-2027';
 
 /* ───────── 1. 消費税 ───────── */
 
 export type ConsumptionMode = 'exclusive' | 'inclusive';
-export type ConsumptionRate = 0.1 | 0.08;
+/** 0.01 は 2027年4月1日〜2029年3月31日の飲食料品（国税庁「消費税率引下げ特設サイト」） */
+export type ConsumptionRate = 0.1 | 0.08 | 0.01;
 
 export interface ConsumptionTaxResult {
   taxExcluded: number;
@@ -44,10 +46,11 @@ export const calculateConsumptionTax = (
   mode: ConsumptionMode,
 ): ConsumptionTaxResult => {
   const safe = Math.max(0, Math.floor(amount));
-  const taxExcluded = mode === 'exclusive' ? safe : Math.ceil(safe / (1 + rate));
-  const taxAmount = mode === 'exclusive' ? Math.floor(safe * rate) : safe - taxExcluded;
+  const percent = Math.round(rate * 100);
+  const taxExcluded = mode === 'exclusive' ? safe : Math.ceil((safe * 100) / (100 + percent));
+  const taxAmount = mode === 'exclusive' ? Math.floor((safe * percent) / 100) : safe - taxExcluded;
   const taxIncluded = mode === 'exclusive' ? safe + taxAmount : safe;
-  // 標準10% = 国税7.8% + 地方2.2%、軽減8% = 国税6.24% + 地方1.76%
+  // 標準10% = 国税7.8% + 地方2.2%、軽減8% = 国税6.24% + 地方1.76%、飲食料品1% = 国税0.78% + 地方0.22%
   const nationalRatio = 78 / 100;
   const nationalTax = Math.floor(taxAmount * nationalRatio);
   const localTax = taxAmount - nationalTax;

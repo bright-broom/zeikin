@@ -47,6 +47,7 @@ import {
   PURPOSE_LABELS,
   TAXPAYER_LABELS,
   calculateTaxCardPay,
+  calculateChange2027,
 } from '@domain/taxes';
 import type { EngineBand, HousingType, TaxItem, TaxToolId } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
@@ -96,6 +97,7 @@ import {
   aoiroPath,
   furusatoNenshuPath,
   FUTSUCHOSHU_PATH,
+  CHANGE_2027_PATH,
   GENSEN_PATH,
   ONESTOP_PATH,
   GEKKYU_LIST,
@@ -546,6 +548,7 @@ const gekkyuPage = (man: number): PageSpec => {
   const next = calcGekkyu(man + 1).employee;
   const bonus2 = calcGekkyu(man, { annualBonus: man * MAN * 2 }).employee;
   const bonus4 = calcGekkyu(man, { annualBonus: man * MAN * 4 }).employee;
+  const change = calculateChange2027({ monthlySalary: man * MAN, spouse: false, dependents: 0, food: 0 });
   const title = `月給${man}万円の手取りは約${manLabel(e.takeHome.monthly)}`;
 
   const faqs: Faq[] = [
@@ -650,6 +653,14 @@ const gekkyuPage = (man: number): PageSpec => {
             {yen(r.employer.total.monthly)}円払っています。月給{man}万円の人を雇うのにかかる額は、毎月
             {yen(e.grossIncome.monthly + r.employer.total.monthly)}円です。
           </p>
+        </Section>
+        <Section title="2027年1月から変わる天引き額">
+          <p>
+            扶養なしの場合、月給{man}万円から天引きされる所得税は、2026年の{yen(change.withheld2026)}円から、2027年1月に
+            {yen(change.withheld2027)}円へ、{yen(change.withholdingCut)}円減ります。
+            {change.pensionIncrease > 0 && `9月分からは、厚生年金の上限が上がり、本人負担が月${yen(change.pensionIncrease)}円増えます。`}
+          </p>
+          <LinkList items={[{ href: CHANGE_2027_PATH, label: '2027年に手取りと食費がどう変わるかを計算する' }]} />
         </Section>
         <Section title="都道府県による違い">
           <PrefectureNote monthlySalary={man * MAN} annualBonus={0} />
@@ -1587,6 +1598,185 @@ const furusatoPage = (): PageSpec => {
   };
 };
 
+/* ───────── 2027年に変わること ───────── */
+
+const CHANGES_2027 = [
+  { when: '1月', what: '給料から天引きする所得税の表', detail: '基礎控除の引き上げが毎月の天引きに入り、天引き額が少し減る', who: '会社員・パート' },
+  { when: '1月', what: '防衛特別所得税', detail: '所得税額の1%。復興特別所得税が2.1%から1.1%に下がるので、合計の2.1%は変わらない', who: '所得税を払う人' },
+  { when: '1月', what: 'ひとり親控除', detail: '所得税の控除が35万円から38万円に上がる（2027年分から）', who: 'ひとり親' },
+  { when: '4月', what: '食料品の消費税', detail: '8%から1%に下がる。2029年3月31日まで。外食とお酒は10%のまま', who: '全員' },
+  { when: '4月', what: '子ども・子育て支援金', detail: '全体の額が約6,000億円から約8,000億円に増える予定。2027年度の率はまだ決まっていない', who: '健康保険に入っている人' },
+  { when: '6月', what: '住民税', detail: '年収220万円以下の人は、給与所得控除が74万円に上がった分だけ下がる', who: 'パート・アルバイト・新社会人' },
+  { when: '9月', what: '厚生年金の上限', detail: '保険料の計算に使う給料の上限が65万円から68万円に上がる', who: '月給66.5万円以上の人' },
+  { when: '10月', what: '社会保険に入るパートの範囲', detail: '従業員51人以上の会社から、36人以上の会社に広がる', who: '週20時間以上働くパート' },
+];
+
+const change2027Page = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '2027年に変わること', path: CHANGE_2027_PATH },
+  ];
+  const at = (man: number, food = 0) => calculateChange2027({ monthlySalary: man * MAN, spouse: false, dependents: 0, food });
+  const base = at(30, 50_000);
+  const faqs: Faq[] = [
+    {
+      q: '2027年1月の給料から手取りは増えますか',
+      a: `少し増えます。扶養なしの会社員で月給30万円なら、天引きの所得税が${yen(base.withheld2026)}円から${yen(base.withheld2027)}円に、${yen(base.withholdingCut)}円減ります。1年分の所得税の計算は2026年と同じなので、その分、年末調整で戻る額は少なくなります。`,
+    },
+    {
+      q: '防衛特別所得税で手取りは減りますか',
+      a: '2027年に、この税で手取りが減ることはありません。所得税額の1%が新しくかかる一方で、復興特別所得税が2.1%から1.1%に下がり、合計は2.1%のままです。復興特別所得税の期間は2047年まで10年延びました。',
+    },
+    {
+      q: '食料品の消費税はいつから1%になりますか',
+      a: `2027年4月1日から2029年3月31日までです。いま8%の食料品と飲み物が対象で、外食とお酒は10%のままです。税込5万円の食費なら、税率どおりに値下がりすると月に約${yen(base.foodSaving)}円減ります。`,
+    },
+    {
+      q: '年収の壁178万円は2027年も同じですか',
+      a: '同じです。所得税がかからない年収の目安178万円は、2026年分と2027年分に決まっている特例です。社会保険の壁は、2027年10月から従業員36人以上の会社に広がります。',
+    },
+    {
+      q: '健康保険料は2027年にいくらになりますか',
+      a: '協会けんぽの料率は例年3月分から変わり、2027年度の率はまだ決まっていません。決まりしだい、このサイトの計算に反映します。',
+    },
+  ];
+  return {
+    path: CHANGE_2027_PATH,
+    title: `2027年に手取りはどう変わる？1月の給料・食料品の消費税1%・社会保険を月給別に計算｜${SITE_NAME}`,
+    description: `2027年（令和9年）に変わる税金と社会保険を時期の順に整理。1月から月給30万円の天引きは${yen(base.withholdingCut)}円減り、4月から食料品の消費税が1%に。月給と食費を入れると、1か月の差が分かります。`,
+    og: { kicker: '2027年（令和9年）', title: '手取りと食費はどう変わる', figureLabel: '月給30万円・食費5万円', figure: `月+${yen(base.monthly.apr)}円`, note: '4月から。東京都・40歳未満・扶養なし' },
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 2027年の手取りの変化', CHANGE_2027_PATH, '2027年の源泉徴収税額、食料品の消費税1%、厚生年金の上限の引き上げによる1か月の差を計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'change-2027',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title="2027年に手取りはどう変わるか">
+          <p className="intro__lead">
+            1月の給料から天引きの所得税が少し減り、4月からは食料品の消費税が8%から1%に下がります。月給30万円・食費5万円の人なら、4月からの差は1か月に約
+            <strong className="num">{yen(base.monthly.apr)}円</strong>です。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="2027年に変わることの一覧">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>2026年12月24日の時点で決まっていること</caption>
+              <thead>
+                <tr>
+                  <th scope="col">時期と変わること</th>
+                  <th scope="col">内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                {CHANGES_2027.map((c) => (
+                  <tr key={c.what}>
+                    <th scope="row">
+                      {c.when}：{c.what}
+                    </th>
+                    <td>
+                      {c.detail}（対象：{c.who}）
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Sources keys={['kaisei2026', 'food1', 'shienkin', 'juminzei2027', 'pensionCap', 'tekiyoKakudai']} />
+        </Section>
+        <Section title="月給別の、1月からの天引き額の早見表">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>毎月の給料から天引きされる所得税（{BASE_PREFECTURE}・40歳未満・扶養なし）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">月給</th>
+                  <th scope="col">減る額</th>
+                  <th scope="col">2026年</th>
+                  <th scope="col">2027年</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[18, 20, 25, 30, 35, 40, 50, 60, 70, 80, 100].map((m) => {
+                  const c = at(m);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">
+                        <a href={gekkyuPath(m)}>{m}万円</a>
+                      </th>
+                      <td className="num">{yen(c.withholdingCut)}円</td>
+                      <td className="num">{yen(c.withheld2026)}円</td>
+                      <td className="num">{yen(c.withheld2027)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            1年分の所得税の計算は、2026年と2027年で同じです。2026年は基礎控除の引き上げを12月の年末調整でまとめて精算しましたが、2027年は毎月の天引きに入ります。そのため、毎月の手取りが増える分、年末調整で戻る額は少なくなります。
+          </p>
+          <Sources keys={['gensen2027']} />
+        </Section>
+        <Section title="食費別の、消費税が下がる額の早見表">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>店の値段が税率どおりに下がった場合。食費は税込で、外食とお酒を除く</caption>
+              <thead>
+                <tr>
+                  <th scope="col">1か月の食費</th>
+                  <th scope="col">1か月で減る額</th>
+                  <th scope="col">1年で減る額</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[20_000, 30_000, 50_000, 70_000, 100_000].map((f) => {
+                  const { foodSaving } = at(30, f);
+                  return (
+                    <tr key={f}>
+                      <th scope="row">{f / MAN}万円</th>
+                      <td className="num">{yen(foodSaving)}円</td>
+                      <td className="num">{yen(foodSaving * 12)}円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            値段は店が決めるので、税率が下がった分だけ安くなるとは限りません。税込と税抜の計算は<a href={taxDetailPath('shohizei')}>消費税の計算機</a>でできます。
+          </p>
+        </Section>
+        <Section title="手取りが減る可能性がある人">
+          <ul>
+            <li>月給66.5万円以上の人：9月分から、厚生年金の本人負担が月2,745円増える。払った分は将来の年金に反映される。</li>
+            <li>従業員36〜50人の会社で働くパートの人：10月から社会保険に入ると、毎月の手取りは減る。年金と、休んだときの手当は増える。</li>
+            <li>2026年に年収が上がった人：住民税は前の年の所得で決まるので、2027年6月から上がる。</li>
+          </ul>
+          <LinkList
+            items={[
+              { href: KABE_PATH, label: '年収の壁（106万・130万・178万円）の違い' },
+              { href: '/', label: 'いまの手取りを計算する' },
+              { href: KAKUTEI_KOJIN_PATH, label: '個人事業主が2027年1月から変えること' },
+              { href: GENSEN_PATH, label: '源泉徴収票で2026年分の税金を確かめる' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
 /* ───────── 源泉徴収票の見方 ───────── */
 
 const SLIP_COLUMNS = [
@@ -2482,6 +2672,13 @@ const ONESTOP_FAQ: Faq = {
 };
 
 const NTA_SOURCES = {
+  gensen2027: { href: 'https://www.nta.go.jp/publication/pamph/gensen/zeigakuhyo2027/data/denshi_01.pdf', label: '国税庁「月額表の甲欄を適用する給与等に対する税額の電算機計算の特例」（令和9年分以降）' },
+  kaisei2026: { href: 'https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm', label: '財務省「令和8年度税制改正の大綱の概要」' },
+  food1: { href: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm', label: '国税庁「消費税率引下げ特設サイト」' },
+  pensionCap: { href: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000147284_00024.html', label: '厚生労働省「厚生年金等の標準報酬月額の上限の段階的引上げについて」' },
+  tekiyoKakudai: { href: 'https://www.mhlw.go.jp/content/12500000/001487053.pdf', label: '厚生労働省「社会保険の加入対象の拡大」' },
+  shienkin: { href: 'https://www.mhlw.go.jp/content/12401000/001670257.pdf', label: 'こども家庭庁「子ども・子育て支援金制度について」' },
+  juminzei2027: { href: 'https://www.city.kobe.lg.jp/a83576/kurashi/tax/shikenminze/r9kaisei.html', label: '神戸市「令和9年度 個人住民税の主な改正」' },
   kokuzeiCard: { href: 'https://www.nta.go.jp/taxes/tetsuzuki/shinsei/nofu-shomei/nofu/credit_nofu/index.htm', label: '国税庁「クレジットカード納付の手続」' },
   rakutenCardTax: { href: 'https://www.rakuten-card.co.jp/info/news/20210601/', label: '楽天カード「公共料金等のご利用獲得ポイントに関するご案内」' },
   aoiroSystem: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2070.htm', label: '国税庁 No.2070 青色申告制度' },
@@ -3659,6 +3856,7 @@ const homePage = (): PageSpec => {
         <Section title="目的から選ぶ" id="purpose">
           <TopicCards
             items={[
+              { href: CHANGE_2027_PATH, title: '2027年に変わること', text: '1月の給料と、食料品の消費税1%' },
               { href: GENSEN_PATH, title: '源泉徴収票の見方', text: '4つの数字で税額と戻る額を確かめる' },
               { href: KAKUTEI_HUB_PATH, title: '確定申告', text: '必要な人と期限、やり方', image: 'filing' },
               { href: IRYOUHI_PATH, title: '医療費控除', text: '戻ってくる税金を計算する' },
@@ -3901,7 +4099,7 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
   if (tool === 'shohizei') {
     const amounts = [1000, 3000, 5000, 10000, 30000, 50000, 100000, 500000, 1000000];
     return (
-      <Section title="消費税の金額別早見表（10%・8%）">
+      <Section title="消費税の金額別早見表（10%・8%・1%）">
         <div className="doc__scroll">
           <table className="doc__table">
             <caption>税抜金額ごとの消費税額と税込金額</caption>
@@ -3912,6 +4110,7 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
                 <th scope="col">10%税込</th>
                 <th scope="col">8%の消費税</th>
                 <th scope="col">8%税込</th>
+                <th scope="col">1%税込</th>
               </tr>
             </thead>
             <tbody>
@@ -3925,12 +4124,17 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
                     <td className="num">{yen(r10.taxIncluded)}円</td>
                     <td className="num">{yen(r8.taxAmount)}円</td>
                     <td className="num">{yen(r8.taxIncluded)}円</td>
+                    <td className="num">{yen(calculateConsumptionTax(a, 0.01, 'exclusive').taxIncluded)}円</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
+        <p>
+          食料品と飲み物は、2027年4月1日から2029年3月31日まで8%から1%に下がります。外食とお酒は10%のままです。家計の差は<a href={CHANGE_2027_PATH}>2027年に変わること</a>で計算できます。
+        </p>
+        <Sources keys={['food1']} />
       </Section>
     );
   }
@@ -7002,6 +7206,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   futsuchoshuPage(),
   furusatoPage(),
   onestopPage(),
+  change2027Page(),
   gensenPage(),
   ...NENSHU_LIST.map(furusatoNenshuPage),
   hikakuHubPage(),
@@ -7136,6 +7341,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
             <li><a href={HUB_PATH}>月給・年収 手取り早見表</a></li>
             <li><a href={BONUS_PATH}>ボーナス（賞与）計算</a></li>
             <li><a href={KABE_PATH}>年収の壁（106万・130万・178万）</a></li>
+            <li><a href={CHANGE_2027_PATH}>2027年に変わる手取りと税金</a></li>
             <li><a href={GENSEN_PATH}>源泉徴収票の見方と検算</a></li>
             <li><a href={FUKUGYO_PATH}>副業の税金・20万円ルール</a></li>
             <li><a href={FREELANCE_PATH}>フリーランス・個人事業主</a></li>

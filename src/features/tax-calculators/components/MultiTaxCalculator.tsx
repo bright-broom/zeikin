@@ -30,6 +30,7 @@ import {
 import { calculatePay, MAN } from '@domain/tax';
 import {
   calculateCarTax,
+  calculateChange2027,
   calculateConsumptionTax,
   calculateCryptoTax,
   calculateGiftTax,
@@ -73,6 +74,7 @@ const toDigits = (raw: string) => {
 };
 
 const TOOL_LINKS: { id: TaxToolId; label: string; href: string; Icon: typeof ShoppingBag }[] = [
+  { id: 'change-2027', label: '2027年の変更', href: '/2027/', Icon: TrendingUp },
   { id: 'shohizei', label: '消費税', href: '/zeikin/shohizei/', Icon: ShoppingBag },
   { id: 'zoyozei', label: '贈与税', href: '/zeikin/zoyozei/', Icon: Gift },
   { id: 'sozokuzei', label: '相続税', href: '/zeikin/sozokuzei/', Icon: Scale },
@@ -151,18 +153,20 @@ const ConsumptionTool = () => {
         <div className="field">
           <span className="field__label">税率</span>
           <ToggleButtonGroup
-            className="period period--full"
+            className="presets"
             selectionMode="single"
             disallowEmptySelection
             selectedKeys={new Set([String(rate)])}
             onSelectionChange={(keys) => {
               const next = [...keys][0];
-              if (next === '0.1' || next === '0.08') setRate(Number(next) as ConsumptionRate);
+              if (next === '0.1' || next === '0.08' || next === '0.01') setRate(Number(next) as ConsumptionRate);
             }}
           >
-            <ToggleButton id="0.1">標準 10%</ToggleButton>
-            <ToggleButton id="0.08">軽減 8%</ToggleButton>
+            <ToggleButton className="preset" id="0.1">標準 10%</ToggleButton>
+            <ToggleButton className="preset" id="0.08">軽減 8%</ToggleButton>
+            <ToggleButton className="preset" id="0.01">食料品 1%</ToggleButton>
           </ToggleButtonGroup>
+          <p className="field__hint">食料品の1%は2027年4月1日から2029年3月31日まで。それまでは8%です。外食とお酒は10%のままです。</p>
         </div>
 
         <div className="field">
@@ -226,11 +230,11 @@ const ConsumptionTool = () => {
             <dd className="num">{yen(res.taxExcluded)}円</dd>
           </div>
           <div className="row">
-            <dt>消費税額（国税 {rate === 0.1 ? '7.8%' : '6.24%'}）</dt>
+            <dt>消費税額（国税 {rate === 0.1 ? '7.8%' : rate === 0.08 ? '6.24%' : '0.78%'}）</dt>
             <dd className="num">{yen(res.nationalTax)}円</dd>
           </div>
           <div className="row">
-            <dt>地方消費税額（地方 {rate === 0.1 ? '2.2%' : '1.76%'}）</dt>
+            <dt>地方消費税額（地方 {rate === 0.1 ? '2.2%' : rate === 0.08 ? '1.76%' : '0.22%'}）</dt>
             <dd className="num">{yen(res.localTax)}円</dd>
           </div>
           <div className="row row--total">
@@ -1974,6 +1978,146 @@ const CardPayTool = () => {
   );
 };
 
+/* ───────── 19. 2027年の手取りと食費の変化 ───────── */
+
+const signed = (n: number) => (n > 0 ? `+${yen(n)}` : yen(n));
+
+const Change2027Tool = () => {
+  const salaryId = useId();
+  const foodId = useId();
+  const [salaryMan, setSalaryMan] = useState('30');
+  const [food, setFood] = useState('50000');
+  const [family, setFamily] = useState('0');
+
+  const res = useMemo(
+    () =>
+      calculateChange2027({
+        monthlySalary: (Number(salaryMan) || 0) * 10_000,
+        spouse: family !== '0',
+        dependents: family === '2' ? 1 : family === '3' ? 2 : 0,
+        food: Number(food) || 0,
+      }),
+    [salaryMan, food, family],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="2027年の変化の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={salaryId}>
+            月給（額面）
+          </label>
+          <div className="amount amount--large">
+            <input
+              id={salaryId}
+              className="amount__input"
+              inputMode="numeric"
+              value={salaryMan}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setSalaryMan(v);
+              }}
+            />
+            <span className="amount__unit">万円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([salaryMan])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setSalaryMan(String(next));
+            }}
+            aria-label="月給の候補"
+          >
+            {[20, 25, 30, 40, 50, 70].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">
+                {v}万
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+        <div className="field">
+          <span className="field__label">扶養している家族</span>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={new Set([family])}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next !== undefined) setFamily(String(next));
+            }}
+            aria-label="扶養している家族"
+          >
+            {[
+              ['0', 'なし'],
+              ['1', '配偶者'],
+              ['2', '配偶者＋1人'],
+              ['3', '配偶者＋2人'],
+            ].map(([id, label]) => (
+              <ToggleButton key={id} id={id} className="preset">
+                {label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+          <p className="field__hint">人数に入れるのは16歳以上の子どもや親です。15歳以下は天引き額に関係しません。</p>
+        </div>
+        <div className="field">
+          <label className="field__label" htmlFor={foodId}>
+            1か月の食費（税込）
+          </label>
+          <div className="amount amount--large">
+            <input
+              id={foodId}
+              className="amount__input"
+              inputMode="numeric"
+              value={food}
+              onChange={(e) => {
+                const v = toDigits(e.target.value);
+                if (v !== null) setFood(v);
+              }}
+            />
+            <span className="amount__unit">円</span>
+          </div>
+          <p className="field__hint">スーパーや持ち帰りの分だけを入れます。外食とお酒は税率が変わりません。</p>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="2027年の変化の結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>2027年の1か月の変化</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">4月からの1か月の差（手取り＋食費）</p>
+            <p className="net__amount" aria-live="polite">
+              {signed(res.monthly.apr)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">
+              1月の給料からは <span className="num">{signed(res.monthly.jan)}円</span>
+            </p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row"><dt>天引きの所得税（2026年）</dt><dd className="num">{yen(res.withheld2026)}円</dd></div>
+          <div className="row"><dt>天引きの所得税（2027年1月から）</dt><dd className="num">{yen(res.withheld2027)}円</dd></div>
+          <div className="row"><dt>食費の消費税が下がる分（4月から）</dt><dd className="num">{signed(res.foodSaving)}円</dd></div>
+          <div className="row"><dt>厚生年金の上限の引き上げ（9月分から）</dt><dd className="num">{res.pensionIncrease > 0 ? `−${yen(res.pensionIncrease)}` : '0'}円</dd></div>
+          <div className="row row--total"><dt>9月分からの1か月の差</dt><dd className="num">{signed(res.monthly.sep)}円</dd></div>
+        </dl>
+        <p className="slip__note">
+          東京都・40歳未満の会社員の目安です。食費は、店の値段が税率どおりに下がった場合の額です。天引きが減った分は、年末調整で戻る額がその分少なくなります。
+        </p>
+      </article>
+    </div>
+  );
+};
+
 /* ───────── 18. 源泉徴収票の読み取り ───────── */
 
 const SLIP_FIELDS = [
@@ -2090,6 +2234,7 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
   ideco: { tag: 'iDeCo口座', text: '商品の数と手数料で比べて選ぶ（60歳まで原則引き出せず、元本割れの可能性もあります）', cta: '松井証券 iDeCoを見る', offer: 'matsuiIdeco' },
   tenshoku: { tag: '年収の相場', text: 'いまの経験でどのくらいの年収が提示されるかを、無料の登録で確かめる', cta: 'ビズリーチを見る', offer: 'bizreach' },
   'card-pay': { tag: 'ビジネスカード', text: '事業の支払いを私用と分け、明細を会計ソフトに取り込みやすくする', cta: 'カード詳細を見る', offer: 'bizCard' },
+  'change-2027': { tag: 'ふるさと納税', text: '上限の目安までなら、自己負担2,000円で返礼品を受け取れる', cta: '楽天ふるさと納税を見る', offer: 'rakutenFurusato' },
   gensen: { tag: 'ふるさと納税', text: '上限の目安までなら、自己負担2,000円で返礼品を受け取れる', cta: '楽天ふるさと納税を見る', offer: 'rakutenFurusato' },
 };
 
@@ -2116,6 +2261,7 @@ export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
       {tool === 'tenshoku' && <TenshokuTool />}
       {tool === 'card-pay' && <CardPayTool />}
       {tool === 'gensen' && <SlipTool />}
+      {tool === 'change-2027' && <Change2027Tool />}
       <aside className="tool-pr" aria-label="関連サービス（PR）">
         <div className="tool-pr__body">
           <span className="affiliate__pr">PR</span>

@@ -219,7 +219,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     purpose: 'general',
     taxpayer: 'both',
     summary: '商品やサービスの消費全般に広く課される国税（地方消費税と併せて10%・軽減8%）。',
-    rateSummary: '国税分7.8%（軽減6.24%）。地方消費税と合計10%・8%',
+    rateSummary: '国税分7.8%（軽減6.24%）。地方消費税と合計10%・8%。飲食料品は2027年4月から2年間1%',
     scenes: ['買い物', '外食', 'インボイス', 'フリーランス'],
     status: 'active',
     calculatorPath: '/zeikin/shohizei/',

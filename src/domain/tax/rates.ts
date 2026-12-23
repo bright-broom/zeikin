@@ -161,6 +161,17 @@ export const WITHHOLDING_2026 = {
 } as const;
 
 /**
+ * 月々の源泉徴収税額の電算機計算の特例（令和9年分以降）。国税庁「令和9年分 源泉徴収税額表」denshi_01。
+ * 基礎控除・給与所得控除の引き上げが月々の天引きに入る。税率の表と扶養1人あたりの額は令和8年分と同じ
+ * （防衛特別所得税 1%＋復興特別所得税 1.1% で、合計 2.1% は変わらない）
+ */
+export const WITHHOLDING_2027 = {
+  ...WITHHOLDING_2026,
+  salaryDeduction: [{ upTo: 169_444, fixed: 57_500, rate: 0, plus: 0 }, ...WITHHOLDING_2026.salaryDeduction.slice(1)],
+  basic: [{ upTo: 2_120_833, amount: 51_667 }, ...WITHHOLDING_2026.basic.slice(1)],
+} as const;
+
+/**
  * 協会けんぽ 都道府県単位の健康保険料率（令和8年3月分から）。全国健康保険協会「令和8年度保険料率」。
  * 介護保険料率（40〜64歳）は全国一律 1.62%、子ども・子育て支援金率は全国一律 0.23%（令和8年4月分から）。
  */

@@ -47,6 +47,8 @@ export const furusatoNenshuPath = (man: number) => `/tedori/furusato/nenshu-${ma
 /** ワンストップ特例の期限・書類・間に合わないとき */
 export const ONESTOP_PATH = '/tedori/furusato/onestop/';
 /** 源泉徴収票の見方と検算 */
+/** 2027年の手取り・税金の変更 */
+export const CHANGE_2027_PATH = '/2027/';
 export const GENSEN_PATH = '/gensen-choshuhyo/';
 export const HUB_PATH = '/tedori/';
 export const TAXES_PATH = '/zeikin/';
