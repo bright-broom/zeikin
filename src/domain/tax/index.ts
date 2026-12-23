@@ -18,6 +18,7 @@ export type {
 export { calculatePay, furusatoLimitFor } from './calculate';
 export { PREFECTURES, TAX_YEAR_LABEL, CARE_INSURANCE_RATE, CHILD_SUPPORT_RATE, HEALTH_INSURANCE_RATES, NATIONAL_PENSION_MONTHLY } from './rates';
 export type { Prefecture, Industry } from './rates';
+export { monthlyWithholding } from './withholding';
 export { MAN, splitDeductions, takeHomeRate } from './summary';
 export { ageGroupOf } from './premiums';
 export { BLUE_RETURN_MAX, SIDE_JOB_FILING_THRESHOLD, sideJobTax } from './side-job';
