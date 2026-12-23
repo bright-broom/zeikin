@@ -2,6 +2,7 @@
 import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 import {
+  MessagesSquare,
   Briefcase,
   BookOpenCheck,
   Building2,
@@ -167,6 +168,7 @@ const OFFER_ICON: Partial<Record<AffKey, LucideIcon>> = {
   bizreach: Briefcase,
   recruitDirect: Building2,
   doda: Users,
+  adecco: MessagesSquare,
   housingLoan: Scale,
   sbiShinsei: Landmark,
   auJibun: ShieldCheck,

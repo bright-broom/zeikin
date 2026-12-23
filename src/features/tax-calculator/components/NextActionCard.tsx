@@ -139,11 +139,11 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
           id: 'career',
           tag: annualGross >= 5_000_000 ? 'ハイクラス年収査定' : '年収アップ',
           metric: `現在 年収${Math.round(annualGross / 10_000).toLocaleString('ja-JP')}万円`,
-          title: '同職種の適正年収・スカウト相場を確認',
+          title: '同じ職種の年収相場を確認',
           cta: '年収相場を調べる',
           offer: 'bizreach' as AffKey,
           compareHref: '/hikaku/tenshoku/',
-          compareLabel: '転職サービス3社を比較',
+          compareLabel: '転職サービス4社を比較',
         },
       ];
 

@@ -74,7 +74,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
         cta: 'ビズリーチで相場確認',
         offer: 'bizreach',
         toolHref: '/hikaku/tenshoku/',
-        toolLabel: '転職サービス3社を比較',
+        toolLabel: '転職サービス4社を比較',
       });
     }
     list.push({
