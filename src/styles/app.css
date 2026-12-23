@@ -580,8 +580,8 @@ a {
 .slip .slip__note {
   margin: 0;
   padding: 0.25rem 1rem 1rem;
-  color: var(--shu);
-  font-size: var(--fs-s);
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
 }
 
 /* 手取りの使いみち・年収が変わると・年収の位置 */
