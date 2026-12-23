@@ -1078,17 +1078,19 @@ const InvestmentTool = () => {
 /* ───────── 9. 住宅ローン控除（13年間） ───────── */
 
 const HOUSING_TYPE_OPTIONS: [HousingType, string][] = [
-  ['long-term', '長期優良住宅・低炭素住宅（13年）'],
-  ['zeh', 'ZEH水準省エネ住宅（13年）'],
-  ['energy', '省エネ基準適合住宅（13年）'],
-  ['existing', '中古住宅・既存住宅（10年）'],
+  ['long-term', '新築：長期優良・低炭素（13年）'],
+  ['zeh', '新築：ZEH水準省エネ（13年）'],
+  ['energy', '新築：省エネ基準適合（13年）'],
+  ['existing-certified', '中古：長期優良・低炭素・ZEH（13年）'],
+  ['existing-energy', '中古：省エネ基準適合（13年）'],
+  ['existing', '中古：そのほか（10年）'],
 ];
 
 const HousingLoanTool = () => {
   const id = useId();
   const [loanMan, setLoanMan] = useState('4000');
-  const [housingType, setHousingType] = useState<HousingType>('long-term');
-  const [isChildRaising, setIsChildRaising] = useState(true);
+  const [housingType, setHousingType] = useState<HousingType>('energy');
+  const [isChildRaising, setIsChildRaising] = useState(false);
 
   const res = useMemo(
     () => calculateHousingLoanCredit((Number(loanMan) || 0) * 10_000, housingType, isChildRaising),
@@ -1166,7 +1168,7 @@ const HousingLoanTool = () => {
           <span className="ra-switch__track" aria-hidden="true">
             <span className="ra-switch__thumb" />
           </span>
-          <span className="option__note">借入限度額の上乗せを適用</span>
+          <span className="option__note">19歳未満の扶養親族がいる、または夫婦のどちらかが40歳未満（床面積50㎡以上）</span>
         </Switch>
       </section>
 
@@ -1179,7 +1181,7 @@ const HousingLoanTool = () => {
         </header>
         <div className="net">
           <div>
-            <p className="net__label">{res.years}年間の最大控除見込額</p>
+            <p className="net__label">{res.years}年間の控除上限の目安</p>
             <p className="net__amount" aria-live="polite">
               {yen(res.estimatedTotalCredit)}
               <span className="net__yen">円</span>
@@ -1200,7 +1202,7 @@ const HousingLoanTool = () => {
             <dd className="num">0.7% / {res.years}年間</dd>
           </div>
           <div className="row row--total">
-            <dt>累計減税メリット目安</dt>
+            <dt>累計の控除上限の目安</dt>
             <dd className="num">{yen(res.estimatedTotalCredit)}円</dd>
           </div>
         </dl>

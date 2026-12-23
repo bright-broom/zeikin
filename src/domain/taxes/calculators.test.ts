@@ -100,6 +100,24 @@ describe('各種税金の計算ロジック（calculators.ts）', () => {
     expect(res.estimatedTotalCredit).toBeGreaterThan(2_500_000);
   });
 
+  it('住宅ローン控除：2026年入居の借入限度額と控除期間（子育て世帯等の上乗せを含む）', () => {
+    const cap = (type: Parameters<typeof calculateHousingLoanCredit>[1], family = false) => {
+      const r = calculateHousingLoanCredit(100_000_000, type, family);
+      return [r.capAmount / 10_000, r.years, r.firstYearMaxCredit];
+    };
+    expect(cap('long-term')).toEqual([4500, 13, 315_000]);
+    expect(cap('long-term', true)).toEqual([5000, 13, 350_000]);
+    expect(cap('zeh')).toEqual([3500, 13, 245_000]);
+    expect(cap('zeh', true)).toEqual([4500, 13, 315_000]);
+    expect(cap('energy')).toEqual([2000, 13, 140_000]);
+    expect(cap('energy', true)).toEqual([3000, 13, 210_000]);
+    expect(cap('existing-certified')).toEqual([3500, 13, 245_000]);
+    expect(cap('existing-certified', true)).toEqual([4500, 13, 315_000]);
+    expect(cap('existing-energy', true)).toEqual([3000, 13, 210_000]);
+    expect(cap('existing')).toEqual([2000, 10, 140_000]);
+    expect(cap('existing', true)).toEqual([2000, 10, 140_000]);
+  });
+
   it('不動産取得税・登録免許税：軽減特例が正しく適用される', () => {
     const acq = calculateRealEstateAcquisitionTax(15_000_000, 12_000_000, true);
     expect(acq.buildingTax).toBe(0);

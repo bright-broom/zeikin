@@ -545,7 +545,8 @@ export const calculateInvestmentTax = (profit: number): InvestmentTaxResult => {
 
 /* ───────── 9. 住宅ローン控除（減税）13年間シミュレーター ───────── */
 
-export type HousingType = 'long-term' | 'zeh' | 'energy' | 'existing';
+/** existing-* は中古。existing は省エネ基準に当てはまらない中古 */
+export type HousingType = 'long-term' | 'zeh' | 'energy' | 'existing-certified' | 'existing-energy' | 'existing';
 
 export interface HousingLoanCreditResult {
   loanAmount: number;
@@ -556,11 +557,17 @@ export interface HousingLoanCreditResult {
   estimatedTotalCredit: number;
 }
 
-const HOUSING_CAP: Record<HousingType, { cap: number; years: number }> = {
-  'long-term': { cap: 45_000_000, years: 13 },
-  zeh: { cap: 35_000_000, years: 13 },
-  energy: { cap: 30_000_000, years: 13 },
-  existing: { cap: 20_000_000, years: 10 },
+/**
+ * 2026年（令和8年）に入居した場合の借入限度額と控除期間。familyCap は子育て世帯・若者夫婦世帯（床面積50㎡以上）。
+ * 出典：令和8年度税制改正の大綱、国税庁 No.1211-1・No.1211-3
+ */
+const HOUSING_CAP: Record<HousingType, { cap: number; familyCap: number; years: number }> = {
+  'long-term': { cap: 45_000_000, familyCap: 50_000_000, years: 13 },
+  zeh: { cap: 35_000_000, familyCap: 45_000_000, years: 13 },
+  energy: { cap: 20_000_000, familyCap: 30_000_000, years: 13 },
+  'existing-certified': { cap: 35_000_000, familyCap: 45_000_000, years: 13 },
+  'existing-energy': { cap: 20_000_000, familyCap: 30_000_000, years: 13 },
+  existing: { cap: 20_000_000, familyCap: 20_000_000, years: 10 },
 };
 
 export const calculateHousingLoanCredit = (
@@ -570,14 +577,7 @@ export const calculateHousingLoanCredit = (
 ): HousingLoanCreditResult => {
   const safeLoan = Math.max(0, Math.floor(loanAmount));
   const spec = HOUSING_CAP[housingType];
-  // 子育て世帯・若者夫婦世帯の上乗せ（長期優良5,000万 / ZEH 4,500万 / 省エネ4,000万）
-  const childBonus =
-    isChildRaising && housingType !== 'existing'
-      ? housingType === 'long-term'
-        ? 5_000_000
-        : 10_000_000
-      : 0;
-  const capAmount = spec.cap + childBonus;
+  const capAmount = isChildRaising ? spec.familyCap : spec.cap;
   const eligibleBalance = Math.min(safeLoan, capAmount);
   const firstYearMaxCredit = Math.floor(eligibleBalance * 0.007);
   // 35年元利均等返済を想定した残高逓減係数（約0.82）で控除期間合計を概算

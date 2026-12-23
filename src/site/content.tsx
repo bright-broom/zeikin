@@ -45,7 +45,7 @@ import {
   PURPOSE_LABELS,
   TAXPAYER_LABELS,
 } from '@domain/taxes';
-import type { EngineBand, TaxItem, TaxToolId } from '@domain/taxes';
+import type { EngineBand, HousingType, TaxItem, TaxToolId } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import { ZeikinMascot } from '../components/ZeikinMascot';
 import type { ConditionInputs } from '@features/tax-calculator';
@@ -81,6 +81,7 @@ import {
   JIKYU_LIST,
   jikyuPath,
   FUKUGYO_SHOTOKU_LIST,
+  KAKUTEI_HOUSING_PATH,
   KAKUTEI_HUB_PATH,
   kakuteiFukugyoPath,
   aoiroPath,
@@ -2122,6 +2123,11 @@ const NTA_SOURCES = {
   invoice: { href: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/index.htm', label: '国税庁「インボイス制度 令和8年度税制改正特集」' },
   ideco: { href: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html', label: '厚生労働省「2025年の制度改正」' },
   selfMedication: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm', label: '国税庁 No.1129 セルフメディケーション税制' },
+  housingNew: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm', label: '国税庁 No.1211-1（新築）' },
+  housingUsed: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-3.htm', label: '国税庁 No.1211-3（中古）' },
+  housingChosho: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1230.htm', label: '国税庁 No.1230 調書方式' },
+  housingDocs: { href: 'https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/pdf/030.pdf', label: '国税庁「確定申告の手引き」（2026年分）' },
+  housingReform: { href: 'https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.html', label: '財務省「令和8年度税制改正の大綱」' },
 } as const;
 
 const Sources = ({ keys }: { keys: (keyof typeof NTA_SOURCES)[] }) => (
@@ -2327,6 +2333,7 @@ const kakuteiHubPage = (): PageSpec => {
           <LinkList
             items={[
               { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフト（freee・マネーフォワード・弥生）の比較' },
+              { href: KAKUTEI_HOUSING_PATH, label: '住宅ローン控除1年目の確定申告（必要書類と流れ）' },
               { href: IRYOUHI_PATH, label: '医療費控除で戻る税金の計算' },
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
               { href: CRYPTO_TAX_PATH, label: '暗号資産（仮想通貨）の税金の計算' },
@@ -2338,6 +2345,252 @@ const kakuteiHubPage = (): PageSpec => {
           <FaqList faqs={faqs} />
         </Section>
         <AffiliateSection context="freelance" heading="確定申告を e-Tax で済ませられるサービス" />
+      </article>
+    ),
+  };
+};
+
+/* ───────── 住宅ローン控除1年目の確定申告 ───────── */
+
+const HOUSING_LIMITS: { label: string; type: HousingType }[] = [
+  { label: '新築：長期優良住宅・低炭素住宅', type: 'long-term' },
+  { label: '新築：ZEH水準省エネ住宅', type: 'zeh' },
+  { label: '新築：省エネ基準適合住宅', type: 'energy' },
+  { label: '中古：長期優良・低炭素・ZEH水準', type: 'existing-certified' },
+  { label: '中古：省エネ基準適合住宅', type: 'existing-energy' },
+  { label: '中古：そのほか', type: 'existing' },
+];
+
+const HOUSING_CHECKS = [
+  { item: 'ローンの名義と住まい', rule: 'ローンを組んだ本人が、その家を自分の住まいとして使っている（同居しているだけの人は対象外）' },
+  { item: '入居の時期', rule: '引き渡し・取得から6か月以内に入居し、その年の12月31日まで住み続けている' },
+  { item: '床面積（登記の面積）', rule: '50㎡以上で、半分以上が自分の住まい。40㎡以上50㎡未満でも対象になる場合がある（所得1,000万円以下など）' },
+  { item: '合計所得金額', rule: '2,000万円以下（給与だけなら年収およそ2,195万円以下）' },
+  { item: 'ローンの返済期間', rule: '10年以上' },
+  { item: '省エネ基準（新築）', rule: '2026年入居は、省エネ基準を満たさない新築は原則対象外。2023年末までに建築確認を受けた住宅などは、限度額2,000万円・10年間で対象' },
+  { item: '耐震（中古）', rule: '1982年（昭和57年）1月1日以後に建てられた住宅。それより前の住宅は、耐震基準を満たす証明などが必要' },
+];
+
+const HOUSING_DOCS = [
+  { doc: '住宅借入金等特別控除額の計算明細書', where: '確定申告書等作成コーナーで作れる', shomei: '必要', chosho: '必要' },
+  { doc: 'ローンの年末残高等証明書', where: '金融機関', shomei: '必要', chosho: '不要' },
+  { doc: '売買契約書・工事請負契約書の写し', where: '手元の契約書', shomei: '必要', chosho: '不要' },
+  { doc: '建物の登記事項証明書', where: '法務局（不動産番号を書けば省略できる）', shomei: '必要', chosho: '必要' },
+  { doc: '土地の登記事項証明書（土地のローンもある場合）', where: '法務局（不動産番号を書けば省略できる）', shomei: '必要', chosho: '必要' },
+  { doc: '土地の売買契約書の写し（土地のローンもある場合）', where: '手元の契約書', shomei: '必要', chosho: '家を新築したときだけ必要' },
+  { doc: '省エネ性能・認定住宅の証明書', where: '売主・建築会社', shomei: '区分に応じて必要', chosho: '区分に応じて必要' },
+];
+
+const HOUSING_FILING_NENSHU = [300, 400, 500, 600, 700, 800, 1000] as const;
+/** 年収別の表で使う例：省エネ基準適合住宅の上限（14万円）と、ZEH水準の上限（24.5万円） */
+const HOUSING_FILING_CREDITS = [140_000, 245_000] as const;
+
+const kakuteiHousingPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '確定申告', path: KAKUTEI_HUB_PATH },
+    { name: '住宅ローン控除1年目', path: KAKUTEI_HOUSING_PATH },
+  ];
+  const usable = (man: number, credit: number): number => {
+    const { basis } = calculatePay({ ...baseInput(Math.floor((man * MAN) / 12)), deductions: { housingLoanCredit: credit } });
+    return (basis.housingLoanIncomeCredit ?? 0) + (basis.housingLoanResidentCredit ?? 0);
+  };
+  const faqs: Faq[] = [
+    {
+      q: '会社員でも住宅ローン控除の確定申告は必要ですか',
+      a: '1年目は会社員も確定申告が必要です。年末調整では受けられません。2年目からは、税務署から届く控除証明書などを勤務先に出せば年末調整で受けられます。',
+    },
+    {
+      q: `${YEAR}に入居した人の確定申告はいつからできますか`,
+      a: '会社員が控除を受けるための還付申告は、2027年1月1日から5年間提出できます。副業の所得が20万円を超える人やフリーランスなど、確定申告の義務がある人は2027年3月15日（月）までです。',
+    },
+    {
+      q: 'ふるさと納税のワンストップ特例を申請済みです。どうなりますか',
+      a: '確定申告をするとワンストップ特例は無効になります。申請済みの分も含めて、その年のふるさと納税をすべて確定申告書に書いてください。書き忘れると控除されません。',
+    },
+    {
+      q: 'ペアローンや連帯債務の場合は1人が申告すればよいですか',
+      a: 'いいえ。ペアローンも連帯債務も、控除を受ける人がそれぞれ自分の分を確定申告します。連帯債務は、負担の割合を書く付表も必要です。',
+    },
+    {
+      q: '1年目の申告を忘れたらどうなりますか',
+      a: '確定申告の義務がない会社員は、入居した年の翌年1月1日から5年以内なら還付申告ができます。すでに別の内容で確定申告をしている場合は扱いが変わるため、税務署に確認してください。',
+    },
+  ];
+  return {
+    path: KAKUTEI_HOUSING_PATH,
+    title: `住宅ローン控除1年目の確定申告（${YEAR}入居）｜必要書類・期限・やり方｜${SITE_NAME}`,
+    description: `${YEAR}に入居した人の住宅ローン控除1年目の確定申告を解説。対象になる条件、住宅の種類別の上限額、必要書類、年収別に戻る税金の目安、ふるさと納税の注意点。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.9,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
+        <Intro title={`住宅ローン控除1年目の確定申告（${YEAR}入居）`}>
+          <p className="intro__lead">
+            住宅ローン控除は、会社員でも<strong>1年目は確定申告が必要</strong>です。{YEAR}に入居した人は
+            <strong className="num">2027年1月1日</strong>から申告できます。ふるさと納税をした人は、ワンストップ特例が無効になる点に注意してください。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="年内に確かめておくこと">
+          <ul>
+            <li>
+              借入先の金融機関が「調書方式」か「証明書方式」かを確かめる。調書方式なら、「住宅ローン控除の適用申請書」を金融機関に出し、マイナポータルで年末残高の情報を受け取る設定をする。国税庁は、入居した年のうちに準備するよう案内しています。
+            </li>
+            <li>住宅の省エネ区分がわかる証明書を、売主か建築会社からもらっているか確かめる。</li>
+            <li>12月31日の時点でその家に住んでいる。</li>
+          </ul>
+        </Section>
+        <Section title="対象になる条件">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>主な条件。親族からの購入や、前の家を売ったときの特例を使った場合などは対象外になることがある</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">条件</th>
+                </tr>
+              </thead>
+              <tbody>
+                {HOUSING_CHECKS.map((r) => (
+                  <tr key={r.item}>
+                    <th scope="row">{r.item}</th>
+                    <td>{r.rule}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title={`住宅の種類別の上限額（${YEAR}入居）`}>
+          <p>控除額は「年末のローン残高 × 0.7%」です。残高は、住宅の種類ごとの限度額まで数えます。</p>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>1年の控除の上限。カッコの中は子育て世帯・若者夫婦世帯</caption>
+              <thead>
+                <tr>
+                  <th scope="col">住宅の種類</th>
+                  <th scope="col">借入限度額</th>
+                  <th scope="col">1年の上限</th>
+                  <th scope="col">期間</th>
+                </tr>
+              </thead>
+              <tbody>
+                {HOUSING_LIMITS.map((r) => {
+                  const std = calculateHousingLoanCredit(100_000_000, r.type);
+                  const fam = calculateHousingLoanCredit(100_000_000, r.type, true);
+                  const more = fam.capAmount > std.capAmount;
+                  return (
+                    <tr key={r.type}>
+                      <th scope="row">{r.label}</th>
+                      <td className="num">
+                        {yen(std.capAmount / MAN)}万円{more && `（${yen(fam.capAmount / MAN)}万円）`}
+                      </td>
+                      <td className="num">
+                        {std.firstYearMaxCredit / MAN}万円{more && `（${fam.firstYearMaxCredit / MAN}万円）`}
+                      </td>
+                      <td className="num">{std.years}年</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            子育て世帯・若者夫婦世帯は、19歳未満の扶養親族がいる人、または本人か配偶者が40歳未満の夫婦です。床面積50㎡未満の住宅には上乗せがありません。
+          </p>
+          <Sources keys={['housingNew', 'housingUsed', 'housingReform']} />
+        </Section>
+        <Section title="年収別に、実際に戻る・減る額の目安">
+          <p>控除は、納めている所得税と住民税から引くしくみです。上限額まで戻るとは限りません。所得税で引ききれない分は、翌年度の住民税から最大97,500円まで引かれます。</p>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>会社員・東京都・40歳未満・扶養なし・賞与なし。ほかの控除なし。所得税と住民税の合計</caption>
+              <thead>
+                <tr>
+                  <th scope="col">年収</th>
+                  {HOUSING_FILING_CREDITS.map((c) => (
+                    <th scope="col" key={c}>控除額{c / MAN}万円の場合</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {HOUSING_FILING_NENSHU.map((man) => (
+                  <tr key={man}>
+                    <th scope="row" className="num">{man.toLocaleString('ja-JP')}万円</th>
+                    {HOUSING_FILING_CREDITS.map((c) => (
+                      <td className="num" key={c}>{yen(usable(man, c))}円</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            残高2,000万円で14万円、3,500万円で24.5万円です。自分の借入額での上限は<a href={HOUSING_LOAN_PATH}>住宅ローン控除シミュレーター</a>で計算できます。
+          </p>
+        </Section>
+        <Section title="1年目の必要書類">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>金融機関が「証明書方式」か「調書方式」かで変わる</caption>
+              <thead>
+                <tr>
+                  <th scope="col">書類</th>
+                  <th scope="col">入手先</th>
+                  <th scope="col">証明書方式</th>
+                  <th scope="col">調書方式</th>
+                </tr>
+              </thead>
+              <tbody>
+                {HOUSING_DOCS.map((r) => (
+                  <tr key={r.doc}>
+                    <th scope="row">{r.doc}</th>
+                    <td>{r.where}</td>
+                    <td>{r.shomei}</td>
+                    <td>{r.chosho}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="doc__note">
+            このほか、源泉徴収票とマイナンバーカードを手元に用意します。源泉徴収票は提出しませんが、入力に使います。補助金や、住宅資金の贈与の非課税を受けた人は、その書類も必要です。
+          </p>
+          <Sources keys={['housingDocs', 'housingChosho']} />
+        </Section>
+        <Section title="申告の流れ">
+          <ol className="doc__steps">
+            <li>源泉徴収票、契約書、登記事項証明書、年末残高の情報、ふるさと納税などの控除の証明書をそろえる</li>
+            <li>国税庁の確定申告書等作成コーナーで、給与の内容を入力する</li>
+            <li>「住宅借入金等特別控除」で、入居日・取得した金額・床面積・年末残高を入力する</li>
+            <li>ふるさと納税、医療費控除など、ほかの控除も入力する</li>
+            <li>マイナンバーカードで e-Tax から送信する。還付金は指定した口座に振り込まれる</li>
+          </ol>
+        </Section>
+        <Section title="ふるさと納税をした人の注意">
+          <ul>
+            <li>確定申告をすると、ワンストップ特例は無効になります。申請済みの分も、すべて申告書に書きます。</li>
+            <li>住宅ローン控除で所得税が0円になる人は、ふるさと納税の自己負担が2,000円を超えることがあります。上限いっぱいまで寄附せず、余裕を持たせるのが無難です。</li>
+          </ul>
+          <Sources keys={['onestop']} />
+          <LinkList
+            items={[
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
+              { href: HOUSING_LOAN_PATH, label: '住宅ローン控除の13年間シミュレーター' },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="housing" />
       </article>
     ),
   };
@@ -4434,7 +4687,7 @@ const housingLoanPage = (): PageSpec => {
   const faqs: Faq[] = [
     {
       q: '住宅ローン控除は最大何年間・いくら戻ってきますか',
-      a: '新築の長期優良住宅・ZEH水準省エネ住宅・省エネ基準適合住宅は最大13年間、年末残高の0.7%が所得税・住民税から控除されます。借入4,000万円なら初年度最大28万円、13年累計で約300万円規模の減税メリットが見込めます。',
+      a: '2026年入居の新築は、省エネ基準を満たす住宅なら13年間、年末残高の0.7%が所得税・住民税から控除されます。1年の上限は、長期優良住宅・低炭素住宅が31.5万円、ZEH水準が24.5万円、省エネ基準適合が14万円です（子育て世帯・若者夫婦世帯は35万円・31.5万円・21万円）。納めている税金より多くは戻りません。',
     },
     {
       q: '所得税から引ききれない住宅ローン控除はどうなりますか',
@@ -4457,7 +4710,7 @@ const housingLoanPage = (): PageSpec => {
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`住宅ローン控除（減税）シミュレーター（${YEAR}）`}>
           <p className="intro__lead">
-            借入額と住宅区分を入れるだけで、初年度の控除上限と13年間（中古は10年間）の累計減税見込額を即試算します。
+            借入額と住宅区分を入れるだけで、2026年に入居した場合の初年度の控除上限と、13年間（省エネ基準に当てはまらない中古は10年間）の累計の目安を試算します。実際に戻る額は、納めている所得税と住民税の範囲までです。
           </p>
         </Intro>
       </>
@@ -4491,6 +4744,7 @@ const housingLoanPage = (): PageSpec => {
           </div>
           <LinkList
             items={[
+              { href: KAKUTEI_HOUSING_PATH, label: '住宅ローン控除1年目の確定申告（必要書類と流れ）' },
               { href: taxDetailPath('fudosan-shutokuzei'), label: '不動産取得税を計算する' },
               { href: taxDetailPath('toroku-menkyozei'), label: '登録免許税を計算する' },
               { href: taxDetailPath('koteishisanzei'), label: '固定資産税・都市計画税を計算する' },
@@ -5973,7 +6227,7 @@ const hikakuHousingPage = (): PageSpec => {
           </div>
           <PrOrderNote />
           <p className="doc__note">
-            控除額のシミュレーションは<a href={HOUSING_LOAN_PATH}>住宅ローン控除シミュレーター</a>で行えます。
+            控除額のシミュレーションは<a href={HOUSING_LOAN_PATH}>住宅ローン控除シミュレーター</a>、1年目の手続きは<a href={KAKUTEI_HOUSING_PATH}>住宅ローン控除1年目の確定申告</a>で確かめられます。
           </p>
         </Section>
       </article>
@@ -6127,6 +6381,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   iryouhiPage(),
   kakuteiPage(),
   kakuteiHubPage(),
+  kakuteiHousingPage(),
   ...FUKUGYO_SHOTOKU_LIST.map(kakuteiFukugyoPage),
   ...FREELANCE_NENSHO_LIST.map(aoiroPage),
   idecoPage(),

@@ -85,6 +85,8 @@ export const TAX_CARD_PAY_PATH = '/tedori/tax-card-pay/';
 export const HOUJINKA_PATH = '/freelance/houjinka/';
 /** 確定申告のまとめ（期限・必要な人・やり方） */
 export const KAKUTEI_HUB_PATH = '/kakutei-shinkoku/';
+/** 住宅ローン控除1年目の確定申告 */
+export const KAKUTEI_HOUSING_PATH = '/kakutei-shinkoku/jutaku-loan/';
 /** 副業の所得（万円）ごとのページ。「副業 20万 税金」「副業 年100万 確定申告」で探す人向け */
 export const FUKUGYO_SHOTOKU_LIST = [5, 10, 20, 30, 50, 80, 100, 150, 200, 300] as const;
 export const kakuteiFukugyoPath = (man: number) => `/kakutei-shinkoku/fukugyo-${man}man/`;
