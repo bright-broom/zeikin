@@ -2493,6 +2493,7 @@ const NTA_SOURCES = {
   aoiro: { href: 'https://www.nta.go.jp/taxes/shiraberu/shinkoku/kojin_jigyo/0026011-122.pdf', label: '国税庁「青色申告特別控除の適用判定に関する留意事項」（2026年11月）' },
   invoice: { href: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/index.htm', label: '国税庁「インボイス制度 令和8年度税制改正特集」' },
   ideco: { href: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html', label: '厚生労働省「2025年の制度改正」' },
+  idecoFee: { href: 'https://info.monex.co.jp/news/2026/20260605_04.html', label: 'マネックス証券「国民年金基金連合会の手数料改定について」（2026年6月）' },
   selfMedication: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm', label: '国税庁 No.1129 セルフメディケーション税制' },
   housingNew: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm', label: '国税庁 No.1211-1（新築）' },
   housingUsed: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-3.htm', label: '国税庁 No.1211-3（中古）' },
@@ -6575,12 +6576,15 @@ const hikakuShokenPage = (): PageSpec => {
           <ul>
             <li>投資信託や株式は値動きがあり、受け取る額が払い込んだ額を下回ることがあります。</li>
             <li>iDeCo は原則60歳まで引き出せません。生活費や数年以内に使うお金は入れないのが基本です。</li>
-            <li>iDeCo の運営管理手数料が0円でも、国民年金基金連合会などに払う手数料は別にかかります。</li>
+            <li>
+              iDeCo の運営管理手数料が0円でも、加入時に2,829円、掛金を払う間は毎月の手数料がかかります。国民年金基金連合会に払う分は、2027年1月26日の引き落としから月105円が120円に上がり、信託銀行の66円と合わせて月186円が目安です。
+            </li>
             <li>投資信託には、売買手数料が0円でも、持っている間ずっとかかる信託報酬があります。</li>
             <li>新NISAの損失は、ほかの口座の利益と相殺（損益通算）できません。</li>
             <li>iDeCo は受け取るときに課税の対象になります。退職金と受け取る時期が近いと、税金が増えることがあります。</li>
           </ul>
           <p className="doc__note">手数料とサービスの内容は変わることがあります。申し込む前に各社の公式サイトで確認してください。</p>
+          <Sources keys={['idecoFee']} />
         </Section>
       </article>
     ),

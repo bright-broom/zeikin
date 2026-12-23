@@ -113,7 +113,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       tag: 'iDeCo・新NISA',
       title: '掛金全額控除（iDeCo）＋利益非課税（新NISA）を併用',
       impact: 'iDeCo は掛金の全額が所得控除',
-      reason: '新NISAは運用益にかかる20.315%の税金が非課税です。どちらも元本割れの可能性があります。',
+      reason: '新NISAは運用益にかかる20.315%の税金が非課税です。どちらも元本割れの可能性があり、iDeCo は原則60歳まで引き出せません。',
       cta: 'SBI証券で口座を見る',
       offer: 'sbiSec',
       toolHref: '/hikaku/shoken/',
