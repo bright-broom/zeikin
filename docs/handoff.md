@@ -27,7 +27,7 @@
 | **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
 | **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
-| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：マネーフォワード クラウド確定申告・弥生シリーズ。審査中：税理士ドットコム・さとふる・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・モゲチェック借り入れ・三菱UFJ eスマート証券・アデコ転職エージェント（2026-12-23 申請） |
+| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：マネーフォワード クラウド確定申告・弥生シリーズ。審査中：税理士ドットコム・さとふる・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・モゲチェック借り入れ・三菱UFJ eスマート証券・アデコ転職エージェント・松井証券 iDeCo（2026-12-23 申請） |
 | **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
 
 ### AdSense 審査通過までの厳守事項（重要）
@@ -84,6 +84,7 @@
 | 2026-12-23 | 見やすさの作り直し | 比較サイトを参考に、余白・文字・配色・ボタンを変更。12分野の写真、見出しとリンクのアイコン、比較カード（`blocks.tsx`・`images.ts`）、スマホでの表のカード化、よくある質問の折りたたみ。トップを写真の入り口に整理。診断に残っていた根拠のない節税額と、トップのFAQの「広告や解析を読み込まない」という誤りを修正 |
 | 2026-12-23 | 転職の比較 | `/hikaku/tenshoku/` にアデコ転職エージェントと、スカウト型・エージェント型の選び方を追加（4社）。転職の PR 枠も、提携済みのサービスへ自動で入れ替わるようにした |
 | 2026-12-23 | iDeCo の PR 枠 | 手取り結果・トップなどの iDeCo 枠に、元本割れと60歳までの引き出し制限を追記（証券会社の掲載ルール対応）。比較ページに2027年1月からの手数料改定を追加 |
+| 2026-12-23 | 証券の比較 | `/hikaku/shoken/` に松井証券を追加（4社）。iDeCo だけの枠を分け、`VITE_AFF_MATSUI_IDECO_URL` で切り替わるようにした |
 | 2026-12-23 | note | 住宅ローン控除の記事を12月24日7:30、ふるさと納税を12月26日9:00、源泉徴収票を12月28日7:30、ワンストップ特例を12月30日9:00、医療費控除を1月2日9:00、独立・副業1年目の確定申告を1月4日7:30に予約投稿。間隔は2日おき（平日7:30・休日9:00）。文章は Claude と Gemini（Neon 標準。必要なら ChatGPT も）で書き比べ、見出し画像は Gemini で作る |
 
 ---
@@ -92,9 +93,9 @@
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
-   - A8.net：審査中の8件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_SATOFULL_URL`・`VITE_AFF_CRYPTO_TAX_URL`・`VITE_AFF_ADECCO_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する（`/hikaku/kaikei/` は登録済み）。
+   - A8.net：審査中の9件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_SATOFULL_URL`・`VITE_AFF_CRYPTO_TAX_URL`・`VITE_AFF_ADECCO_URL`・`VITE_AFF_MATSUI_IDECO_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する（`/hikaku/kaikei/` は登録済み）。
    - アデコ転職エージェント：`/hikaku/tenshoku/` に掲載済み。`VITE_AFF_ADECCO_URL` に広告コードを入れると、手取り結果・診断・転職シミュレーターの転職枠もビズリーチ（未提携）からアデコに替わる。サイト内に紹介文がないと成果が否認されるので、比較ページの紹介文を消さない。
-   - 次の提携候補（未申請・運営者の承諾待ち）：松井証券 iDeCo。ガイドライン（https://www.matsui.co.jp/utility/rule/stock_affiliate_guideline.pdf）は確認済み。根拠のない最上級表現、直接の勧誘、税を免れることの示唆、リスク記載が著しく少ない表示が禁止。会社と商品の説明は公式ページの範囲で書き、日付を添える。
+   - 松井証券 iDeCo：運営者の承諾を得てガイドライン（https://www.matsui.co.jp/utility/rule/stock_affiliate_guideline.pdf）に同意済み。提携は iDeCo だけなので、新NISAの枠には出さない。根拠のない最上級表現、直接の勧誘、税を免れることの示唆、リスク記載が著しく少ない表示が禁止。会社と商品の説明は公式ページの範囲で書き、日付を添える。
    - 広告主の掲載ルール：FP・保険相談は「必ず安くなる」などの断定や特典の強調をしない。モゲチェックは、特定の銀行名と限定金利を結び付けて書かない。根拠のない節税額・節約額は PR 枠の近くに書かない。
    - 三菱UFJ eスマート証券：運営者の承諾を得てアフィリエイトガイドライン（https://kabu.com/pdf/affiliate_guideline.pdf）に同意済み。「業界最安」「絶対」「稼げる」などを書かず、元本割れなどのリスクを必ず添える。承認されたら `affiliates.ts` にサービスを追加し、`/hikaku/shoken/` の表に載せる。
    - 問い合わせ先（`VITE_CONTACT_EMAIL`）：未設定。公開するアドレスが決まったら入れる。

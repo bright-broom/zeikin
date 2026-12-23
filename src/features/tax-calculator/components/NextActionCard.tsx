@@ -95,13 +95,13 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
           ? [
               {
                 id: 'ideco-free',
-                tag: 'iDeCo・NISA',
+                tag: 'iDeCo',
                 metric: `年 約${yen(idecoSaving)}円 節税目安`,
                 title: 'iDeCoなどの掛金を年60万円払う場合。iDeCoは原則60歳まで引き出せず、選ぶ商品によっては元本割れもあります',
-                cta: 'ネット証券を見る',
-                offer: 'sbiSec' as AffKey,
+                cta: 'iDeCoの口座を見る',
+                offer: 'matsuiIdeco' as AffKey,
                 compareHref: '/hikaku/shoken/',
-                compareLabel: '証券会社3社を比較',
+                compareLabel: '証券会社4社を比較',
               },
             ]
           : []),
@@ -125,13 +125,13 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
           ? [
               {
                 id: 'ideco',
-                tag: 'iDeCo・新NISA',
+                tag: 'iDeCo',
                 metric: `年 約${yen(idecoSaving)}円 節税目安`,
                 title: 'iDeCoに月2.3万円を払う場合。原則60歳まで引き出せず、選ぶ商品によっては元本割れもあります',
-                cta: 'ネット証券を見る',
-                offer: 'sbiSec' as AffKey,
+                cta: 'iDeCoの口座を見る',
+                offer: 'matsuiIdeco' as AffKey,
                 compareHref: '/hikaku/shoken/',
-                compareLabel: '証券会社3社を比較',
+                compareLabel: '証券会社4社を比較',
               },
             ]
           : []),

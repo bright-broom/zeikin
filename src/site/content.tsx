@@ -4927,7 +4927,7 @@ const toushiPage = (): PageSpec => {
             </table>
           </div>
           <p>
-            <a href={HIKAKU_SHOKEN_PATH}>iDeCo・新NISAおすすめネット証券3社を比較する</a>
+            <a href={HIKAKU_SHOKEN_PATH}>iDeCo・新NISAおすすめネット証券4社を比較する</a>
           </p>
         </Section>
         <Section title="よくある質問">
@@ -5763,7 +5763,7 @@ const hikakuHubPage = (): PageSpec => {
             items={[
               { href: HIKAKU_FURUSATO_PATH, title: 'ふるさと納税サイト', text: '4サイトの違いと年内の締め切り' },
               { href: HIKAKU_KAIKEI_PATH, title: 'クラウド会計ソフト', text: '青色申告65万円控除に対応する3社' },
-              { href: HIKAKU_SHOKEN_PATH, title: 'iDeCo・新NISAの証券会社', text: '手数料と商品で比べる3社' },
+              { href: HIKAKU_SHOKEN_PATH, title: 'iDeCo・新NISAの証券会社', text: '手数料と商品で比べる4社' },
               { href: HIKAKU_TENSHOKU_PATH, title: '転職・年収査定', text: 'スカウト型とエージェント型の4社' },
               { href: HIKAKU_HOUSING_PATH, title: '住宅ローン', text: '診断サービスとネット銀行の3社' },
               { href: HIKAKU_FP_PATH, title: '家計・保険の相談', text: '無料の理由と、相談前の確認' },
@@ -6541,6 +6541,13 @@ const hikakuShokenPage = (): PageSpec => {
       strength: 'dカード積立や銘柄分析ツール・米国株の取扱いに強み。',
       offer: 'monexSec' as AffKey,
     },
+    {
+      name: '松井証券',
+      ideco: '運営管理手数料 0円',
+      nisa: '売買手数料 0円（日本株・米国株・投資信託）',
+      strength: 'iDeCo は低コストの投資信託が中心で、eMAXIS Slim シリーズを13本扱う。元本確保型も選べる。平日8時30分〜17時に電話で相談できる（2026年12月時点、同社サイトより）。',
+      offer: 'matsuiIdeco' as AffKey,
+    },
   ];
   const crumbs = [
     { name: SITE_NAME, path: '/' },
@@ -6550,7 +6557,7 @@ const hikakuShokenPage = (): PageSpec => {
   return {
     path: HIKAKU_SHOKEN_PATH,
     title: `iDeCo・新NISAおすすめネット証券比較（${YEAR}）｜節税メリットと手数料｜${SITE_NAME}`,
-    description: `SBI証券・楽天証券・マネックス証券の3社を比較（${YEAR}）。iDeCoの全額所得控除と新NISAの非課税運用を始めるための選び方を整理。`,
+    description: `SBI証券・楽天証券・マネックス証券・松井証券の4社を比較（${YEAR}）。iDeCoの全額所得控除と新NISAの非課税運用を始めるための選び方を整理。`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.8,
     top: (
@@ -6558,14 +6565,14 @@ const hikakuShokenPage = (): PageSpec => {
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`iDeCo・新NISA ネット証券比較（${YEAR}・PR）`}>
           <p className="intro__lead">
-            iDeCoは掛金全額が所得控除となり所得税・住民税が直接減ります。主要ネット証券3社の手数料と特徴を比べます。どちらの制度も、選ぶ商品によっては元本割れの可能性があります。
+            iDeCoは掛金全額が所得控除となり所得税・住民税が直接減ります。ネット証券4社の手数料と特徴を比べます。どちらの制度も、選ぶ商品によっては元本割れの可能性があります。
           </p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要ネット証券3社の比較（PR）">
+        <Section title="ネット証券4社の比較（PR）">
           <CompareCards rows={rows} specs={[{ label: 'iDeCo手数料', key: 'ideco' }, { label: '新NISA', key: 'nisa' }]} />
           <PrOrderNote />
           <p className="doc__note">

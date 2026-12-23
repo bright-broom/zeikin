@@ -29,6 +29,7 @@ const AFF_SERVICES = {
   sbiSec: { env: ['VITE_AFF_BROKER_URL'], official: 'https://www.sbisec.co.jp/' },
   rakutenSec: { env: ['VITE_AFF_RAKUTEN_SEC_URL'], official: 'https://www.rakuten-sec.co.jp/' },
   monexSec: { env: ['VITE_AFF_MONEX_SEC_URL'], official: 'https://www.monex.co.jp/' },
+  matsuiIdeco: { env: ['VITE_AFF_MATSUI_IDECO_URL'], official: 'https://www.matsui.co.jp/ideco/' },
   bizreach: { env: ['VITE_AFF_CAREER_URL'], official: 'https://www.bizreach.jp/' },
   recruitDirect: { env: ['VITE_AFF_RECRUIT_DIRECT_URL'], official: 'https://directscout.recruit.co.jp/' },
   doda: { env: ['VITE_AFF_DODA_URL'], official: 'https://doda.jp/' },
@@ -121,6 +122,13 @@ const SUBSTITUTES: readonly (readonly { key: AffKey; name: string }[])[] = [
     { key: 'rakutenSec', name: '楽天証券' },
     { key: 'monexSec', name: 'マネックス証券' },
   ],
+  // iDeCo だけを紹介する枠。松井証券の提携は iDeCo 専用なので、新NISAの枠（上の組）には出さない
+  [
+    { key: 'matsuiIdeco', name: '松井証券 iDeCo' },
+    { key: 'sbiSec', name: 'SBI証券' },
+    { key: 'rakutenSec', name: '楽天証券' },
+    { key: 'monexSec', name: 'マネックス証券' },
+  ],
   [
     { key: 'rakutenFurusato', name: '楽天ふるさと納税' },
     { key: 'satofull', name: 'さとふる' },
@@ -173,6 +181,7 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
   sbiSec: 'broker',
   rakutenSec: 'broker',
   monexSec: 'broker',
+  matsuiIdeco: 'broker',
   bizreach: 'career',
   recruitDirect: 'career',
   doda: 'career',

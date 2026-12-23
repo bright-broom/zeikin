@@ -117,7 +117,7 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
       cta: 'SBI証券で口座を見る',
       offer: 'sbiSec',
       toolHref: '/hikaku/shoken/',
-      toolLabel: 'ネット証券3社を比較',
+      toolLabel: 'ネット証券4社を比較',
     });
   } else if (goal === 'asset') {
     list.unshift({
