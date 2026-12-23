@@ -2722,11 +2722,21 @@ a.masthead__name {
 }
 
 .doc__table .affiliate__a8 {
-  min-width: 13rem;
+  min-width: 11rem;
+}
+
+/* 比較表の公式リンク。A8.net の長い広告文だけ折り返す */
+.doc__table td > .affiliate__cta {
+  white-space: nowrap;
+}
+
+/* リンクのある比較表は、残りの列も縦につぶれない幅にする */
+.doc__table tr:has(.affiliate__cta) td:not(:has(.affiliate__cta), :last-child) {
+  min-width: 7rem;
 }
 
 /* 比較表の「特徴」の列。スマホで細くつぶれないようにし、横に送って読む */
-.doc__table td:has(+ td .affiliate__cta) {
+.doc__table tr:has(.affiliate__cta) td:last-child {
   min-width: 14rem;
 }
 
