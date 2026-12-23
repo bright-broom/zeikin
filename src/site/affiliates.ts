@@ -228,8 +228,8 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
     {
       id: 'nisa-ideco',
       tag: 'iDeCo・NISA',
-      title: '所得控除と非課税運用で手取りを増やす',
-      summary: 'iDeCo（掛金全額所得控除）や新NISAに対応した主要ネット証券。',
+      title: 'iDeCo・新NISAの口座を選ぶ',
+      summary: 'iDeCo は掛金が所得控除、新NISAは運用益が非課税。どちらも元本割れの可能性があり、iDeCo は原則60歳まで引き出せません。',
       cta: '口座の詳細を見る',
       offer: 'sbiSec',
     },
