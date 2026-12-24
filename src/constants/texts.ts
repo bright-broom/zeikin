@@ -247,22 +247,25 @@ export const texts = {
   curve: {
     title: '月給を変えると',
     freelanceTitle: '月額売上を変えると',
-    marginal: (takeHome: string, deductions: string) =>
-      `いまの月給から1万円上がると、手取りは毎月 ${takeHome}円 増えます。残りの ${deductions}円は税金と社会保険に回ります。`,
+    marginal: (takeHome: string, deductions: string, freelance = false) =>
+      `いまの${freelance ? '月の売上' : '月給'}から1万円上がると、手取りは毎月 ${takeHome}円 増えます。残りの ${deductions}円は税金と社会保険に回ります。`,
     gradeUp: 'この1万円で標準報酬月額の等級が1つ上がるため、社会保険料が段になって増えます。',
     summary: (min: number, max: number, salary: number, takeHome: string) =>
       `月給${min}万〜${max}万円での手取り・税金・社会保険の内訳の図。いまの月給${salary}万円では手取り${takeHome}円。`,
     caption: '賞与のない月の内訳です。グラフをなぞると各月給の内訳が、押すとその月給で計算した明細が出ます。',
     yUnit: '万円',
     xUnit: '月給（万円）',
+    freelanceXUnit: '月の売上（万円）',
     pensionCap: '厚生年金はここで頭打ち',
     now: 'いまの条件',
-    tipSalary: (salary: number) => `月給 ${salary}万円`,
+    tipSalary: (salary: number, freelance = false) => `${freelance ? '月の売上' : '月給'} ${salary}万円`,
     clickHint: '押すとこの月給にします',
   },
   print: {
-    conditions: (salary: string, bonus: string, prefecture: string, insured: boolean, age: string) =>
-      `計算の条件：月給 ${salary}円、賞与 年${bonus}円、${prefecture}、${insured ? '健康保険・厚生年金に加入' : '健康保険・厚生年金に未加入'}、${age}`,
+    conditions: (salary: string, bonus: string, prefecture: string, insured: boolean, age: string, freelance = false) =>
+      freelance
+        ? `計算の条件：フリーランス、月の売上 ${salary}円、国民健康保険は東京23区の目安、${age}`
+        : `計算の条件：月給 ${salary}円、賞与 年${bonus}円、${prefecture}、${insured ? '健康保険・厚生年金に加入' : '健康保険・厚生年金に未加入'}、${age}`,
   },
     exporting: {
     title: '給与明細の試算',

@@ -16,6 +16,8 @@ export interface ConsumptionTaxResult {
   localTax: number;
   /** インボイス2割特例での納税目安（売上税額の20%） */
   invoiceSpecialPay: number;
+  /** インボイス3割特例での納税目安（個人事業者の令和9・10年分。売上税額の30%） */
+  invoiceSpecialPay30: number;
 }
 
 export const calculateConsumptionTax = (
@@ -32,8 +34,9 @@ export const calculateConsumptionTax = (
   const nationalRatio = 78 / 100;
   const nationalTax = Math.floor(taxAmount * nationalRatio);
   const localTax = taxAmount - nationalTax;
-  const invoiceSpecialPay = Math.floor(taxAmount * 0.2);
-  return { taxExcluded, taxIncluded, taxAmount, nationalTax, localTax, invoiceSpecialPay };
+  const invoiceSpecialPay = Math.floor((taxAmount * 2) / 10);
+  const invoiceSpecialPay30 = Math.floor((taxAmount * 3) / 10);
+  return { taxExcluded, taxIncluded, taxAmount, nationalTax, localTax, invoiceSpecialPay, invoiceSpecialPay30 };
 };
 
 /* ───────── 2. 贈与税（暦年課税） ───────── */

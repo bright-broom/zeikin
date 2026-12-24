@@ -255,7 +255,8 @@ export const NHI_2026 = {
   medical: { rate: 0.0751, perPerson: 47_600, cap: 670_000 },
   elderlySupport: { rate: 0.028, perPerson: 17_600, cap: 260_000 },
   care: { rate: 0.0243, perPerson: 17_800, cap: 170_000 },
-  childSupport: { rate: 0.0027, perPerson: 1_800, cap: 30_000 },
+  // 均等割は全員分 1,800円＋18歳以上分 73円（18歳以下は全額軽減）
+  childSupport: { rate: 0.0027, perPerson: 1_873, cap: 30_000 },
 } as const;
 
 /** 個人事業税の事業主控除（年間290万円）。青色申告特別控除は差し引かない */

@@ -9,7 +9,7 @@ import type { Faq } from '../blocks';
 import { BASE_PREFECTURE, baseInput, calcNenshu, CRYPTO_TAX_PATH, FURUSATO_PATH, idecoJobPath, KAKUTEI_HOUSING_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HUB_PATH, FUTSUCHOSHU_PATH, CHANGE_2027_PATH, SHIENKIN_PATH, GENSEN_PATH, gekkyuPath, HIKAKU_CRYPTO_PATH, HIKAKU_FP_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, HUB_PATH, IDECO_PATH, KABE_PATH, KAKUTEI_PATH, NENSHU_LIST, nenshuPath, TAISHOKUKIN_PATH, TAX_CARD_PAY_PATH, taxDetailPath, TENSHOKU_PATH, TOUSHI_PATH, CALC_PATH } from '../pages';
 import type { IdecoJobSlug } from '../pages';
 import type { PageSpec } from './types';
-import { YEAR, breadcrumbLd, faqLd, toolAppLd, AffiliateSection, Sources, shienkinAt, shienkinCell } from './shared';
+import { YEAR, breadcrumbLd, faqLd, toolAppLd, AffiliateSection, Sources, okuLabel, shienkinAt, shienkinCell } from './shared';
 
 const CHANGES_2027 = [
   { when: '1月', what: '給料から天引きする所得税の表', detail: '基礎控除の引き上げが毎月の天引きに入り、天引き額が少し減る', who: '会社員・パート' },
@@ -759,6 +759,10 @@ export const taishokukinPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <p>
+            控除を引いた残りは、2分の1にしてから税率をかけます。ただし勤続5年以下の人は、残りのうち300万円を超える部分を2分の1にしません。勤続5年以下の役員は、全額が2分の1になりません。上の計算機は、役員でない人の計算です。
+          </p>
+          <Sources keys={['taishokuShort']} />
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
@@ -825,7 +829,7 @@ export const toushiPage = (): PageSpec => {
                   const tax = Math.floor(m * MAN * 0.20315);
                   return (
                     <tr key={m}>
-                      <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                      <th scope="row" className="num">{okuLabel(m)}</th>
                       <td className="num">{yen(tax)}円</td>
                       <td className="num">{yen(m * MAN - tax)}円</td>
                       <td className="num">{yen(m * MAN)}円</td>
@@ -903,7 +907,7 @@ export const housingLoanPage = (): PageSpec => {
                   const r = calculateHousingLoanCredit(m * MAN, 'long-term', true);
                   return (
                     <tr key={m}>
-                      <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                      <th scope="row" className="num">{okuLabel(m)}</th>
                       <td className="num">{yen(r.firstYearMaxCredit)}円</td>
                       <td className="num">{yen(r.estimatedTotalCredit)}円</td>
                     </tr>
@@ -991,7 +995,7 @@ export const cryptoTaxPage = (): PageSpec => {
                   const r = calculateCryptoTax(3_000_000, m * MAN);
                   return (
                     <tr key={m}>
-                      <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                      <th scope="row" className="num">{okuLabel(m)}</th>
                       <td className="num">{yen(r.totalAdditionalTax)}円</td>
                       <td className="num">{r.effectiveRate.toFixed(1)}%</td>
                       <td className="num">{yen(r.netCryptoProfit)}円</td>
@@ -1001,6 +1005,9 @@ export const cryptoTaxPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <p>
+            合計所得が489万円を超えると所得税の基礎控除が減り、2,500万円を超えると0円になります。この表はその分を含まないため、利益が大きい人の税額は、これより多くなります。
+          </p>
         </Section>
         <Section title="分離課税に変わると、税額はいくら違うか">
           <p>
@@ -1019,7 +1026,7 @@ export const cryptoTaxPage = (): PageSpec => {
               <tbody>
                 {[50, 100, 200, 500, 1000, 3000].map((m) => (
                   <tr key={m}>
-                    <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                    <th scope="row" className="num">{okuLabel(m)}</th>
                     <td className="num">{yen(calculateCryptoTax(3_000_000, m * MAN).totalAdditionalTax)}円</td>
                     <td className="num">{yen(Math.floor((m * MAN * 20_315) / 100_000))}円</td>
                   </tr>

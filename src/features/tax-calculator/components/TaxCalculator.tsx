@@ -152,6 +152,7 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
             inputs.prefecture,
             inputs.hasSocialInsurance,
             texts.form.age.options[inputs.extra.age],
+            inputs.extra.workStyle === 'freelance',
           )}
         </p>
       )}

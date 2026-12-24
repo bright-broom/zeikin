@@ -167,4 +167,26 @@ describe('各種税金の計算ロジック（calculators.ts）', () => {
     expect(res.netGain).toBe(510);
     expect(res.isProfitable).toBe(true);
   });
+
+  it('印紙税：工事の請負の軽減は、500万円まで不動産売買と区分が違う（国税庁 No.7108）', () => {
+    const tax = (amount: number) => calculateStampDuty(amount, 'contract').stampTax;
+    expect([1_000_000, 2_000_000, 3_000_000, 5_000_000, 10_000_000].map(tax)).toEqual([200, 200, 500, 1_000, 5_000]);
+    expect(calculateStampDuty(2_000_000, 'real-estate').stampTax).toBe(1_000);
+  });
+
+  it('自動車税：13年超の4.5L超〜6.0L以下は101,200円', () => {
+    expect(calculateCarTax('6000', 'over-13y').annualTax).toBe(101_200);
+  });
+
+  it('退職金：勤続5年以下は、控除後300万円を超える部分を1/2にしない', () => {
+    // 1,000万円・5年：控除200万円、残り800万円 → 150万円＋500万円
+    expect(calculateRetirementTax(10_000_000, 5).taxableRetirementIncome).toBe(6_500_000);
+    expect(calculateRetirementTax(10_000_000, 6).taxableRetirementIncome).toBe(3_800_000);
+    expect(calculateRetirementTax(10_000_000, 5, true).taxableRetirementIncome).toBe(8_000_000);
+  });
+
+  it('固定資産税・都市計画税：税目ごとに百円未満を切り捨てる', () => {
+    const res = calculatePropertyTax({ landValue: 10_000_000, buildingValue: 10_000_000, isResidentialLand: true, isNewBuilding: false, inUrbanizationArea: true });
+    expect([res.fixedAssetTax, res.cityPlanningTax, res.totalAnnualTax]).toEqual([163_300, 39_900, 203_200]);
+  });
 });

@@ -71,7 +71,8 @@ export const ConsumptionTool = () => {
           { label: `消費税額（国税 ${rate === 0.1 ? '7.8%' : rate === 0.08 ? '6.24%' : '0.78%'}）`, value: `${yen(res.nationalTax)}円` },
           { label: `地方消費税額（地方 ${rate === 0.1 ? '2.2%' : rate === 0.08 ? '1.76%' : '0.22%'}）`, value: `${yen(res.localTax)}円` },
           { label: '税込合計', value: `${yen(res.taxIncluded)}円`, total: true },
-          { label: 'インボイス2割特例の納税目安', value: `${yen(res.invoiceSpecialPay)}円` },
+          { label: '2割特例で納める額（2026年分まで）', value: `${yen(res.invoiceSpecialPay)}円` },
+          { label: '3割特例で納める額（個人の2027・2028年分）', value: `${yen(res.invoiceSpecialPay30)}円` },
         ]}
       />
     </div>

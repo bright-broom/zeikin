@@ -34,7 +34,7 @@ export const RetirementTool = () => {
         />
 
         <ToolAmountField
-          label="勤続年数（1年未満切り上げ）"
+          label="勤続年数（1年未満は切り上げ）"
           value={years}
           onValue={setYears}
           unit="年"
@@ -228,7 +228,7 @@ export const CryptoTaxTool = () => {
         />
 
         <ToolAmountField
-          label="本業の課税所得（目安：年収500万なら約230万円）"
+          label="本業の課税所得（目安：年収500万円なら約180万円、700万円なら約350万円）"
           value={baseMan}
           onValue={setBaseMan}
           unit="万円"
@@ -304,7 +304,7 @@ export const IdecoTool = () => {
           presets={[25, 30, 35, 40, 45, 50].map((v) => [String(v), `${v}歳`])}
         />
         <ToolAmountField
-          label="課税所得の目安（年収500万なら約230万円）"
+          label="課税所得の目安（年収500万円なら約180万円、700万円なら約350万円）"
           value={taxableMan}
           onValue={setTaxableMan}
           unit="万円"
@@ -315,12 +315,12 @@ export const IdecoTool = () => {
         ariaLabel="iDeCo節税額の計算結果"
         icon={<TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />}
         title="iDeCo 60歳までの累計節税額"
-        netLabel={`60歳までの確定節税メリット（${res.yearsUntil60}年間）`}
+        netLabel={`60歳までに減る税金の目安（${res.yearsUntil60}年間）`}
         amount={yen(res.totalTaxSaving)}
         rate={
           <>
-            毎年 <span className="num">{yen(res.annualTaxSaving)}円</span> 節税（実質利回り{' '}
-            <span className="num">{res.marginalRate.toFixed(1)}%</span> 相当）
+            毎年 <span className="num">{yen(res.annualTaxSaving)}円</span>（掛金の{' '}
+            <span className="num">{res.marginalRate.toFixed(1)}%</span>）
           </>
         }
         rows={[
