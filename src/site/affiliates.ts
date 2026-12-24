@@ -381,7 +381,7 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
       id: 'housing-loan-compare',
       tag: '住宅ローン比較',
       title: '住宅ローンの金利を銀行ごとに比べる',
-      summary: '新規の借入れと借り換えのどちらにも対応した、無料の住宅ローン比較サービス。金利は毎月変わり、適用される金利は審査で決まります。',
+      summary: 'これから家を買う人が、条件に合う銀行を無料で比べられるサービス。金利は毎月変わり、適用される金利は審査で決まります。',
       cta: '金利を比較する',
       offer: 'housingLoan',
     },
