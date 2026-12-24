@@ -115,6 +115,8 @@ export const PREFECTURE_SLUGS: Record<Prefecture, string> = {
 export const prefecturePath = (pref: Prefecture) => `/tedori/prefecture/${PREFECTURE_SLUGS[pref]}/`;
 /** 制作・開発の相談（受託） */
 export const SEISAKU_PATH = '/seisaku/';
+/** 計算機を他社サイトに置く月額契約 */
+export const EMBED_PATH = '/keisanki-setchi/';
 export const METHOD_PATH = '/keisan-houhou/';
 export const PRIVACY_PATH = '/privacy/';
 export const SUPPORT_PATH = '/support/';
