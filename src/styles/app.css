@@ -4695,6 +4695,16 @@ li .num:only-child {
   margin: 0;
 }
 
+.embed__logo {
+  display: block;
+  width: auto;
+  max-width: 60%;
+  height: 2.5rem;
+  margin-bottom: 1rem;
+  object-fit: contain;
+  object-position: left center;
+}
+
 .embed__foot {
   margin-top: 1rem;
   color: var(--ink-faint);

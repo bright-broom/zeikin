@@ -19,8 +19,14 @@ describe('計算機を置く契約先の設定', () => {
     ['PR の入る計算機', { ...base, tools: ['toushi'] }],
     ['色の形', { ...base, color: 'red}' }],
     ['ボタンの行き先', { ...base, cta: { label: '相談', href: 'javascript:alert(1)' } }],
+    ['ロゴの行き先', { ...base, logo: { src: 'http://example.co.jp/logo.png', alt: '例' } }],
+    ['ロゴの名前なし', { ...base, logo: { src: 'https://example.co.jp/logo.png', alt: '' } }],
   ])('止める：%s', (_, c) => expect(() => parse(c)).toThrow('EMBED_CLIENTS'));
   it('同じ id は止める', () => expect(() => parse(base, base)).toThrow('重なっている'));
+  it('ロゴの画像は、置いてあるサイトからだけ読む', () => {
+    const headers = embedHeaders({ id: 'abc12345', hosts: ['https://example.co.jp'], tools: ['housing-loan'], logo: { src: 'https://img.example.co.jp/a/logo.png', alt: '例' } });
+    expect(headers).toContain("img-src 'self' data: https://img.example.co.jp;");
+  });
   it('契約先のサイトにだけ表示を許す', () => {
     expect(embedHeaders({ id: 'abc12345', hosts: ['https://example.co.jp'], tools: ['housing-loan'] })).toContain("frame-ancestors 'self' https://example.co.jp;");
   });

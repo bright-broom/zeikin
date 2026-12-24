@@ -36,11 +36,13 @@ export interface EmbedClient {
   tools: EmbedToolId[];
   /** ボタンや数字の色（#rrggbb）。省くと ZEIKIN の色 */
   color?: string;
+  /** 計算機の上に出す契約先のロゴ。契約先のサイトにある画像の URL と、読み上げ用の名前 */
+  logo?: { src: string; alt: string };
   /** 計算機の下に置く、契約先への相談ボタン */
   cta?: { label: string; href: string };
   /** 「提供：ZEIKIN」を出すか。省くと出す */
   credit?: boolean;
-  /** 最後に表示する日（YYYY-MM-DD）。過ぎたあとのビルドから外れる。試用で使う */
+  /** 最後に表示する日（日本時間の YYYY-MM-DD）。翌日から自動で消える（public/embed-frame.js）。試用で使う */
   until?: string;
 }
 
@@ -68,6 +70,7 @@ export const parseEmbedClients = (raw: string | undefined, today: string): Embed
       if (!Array.isArray(c.tools) || c.tools.length === 0 || !c.tools.every((t) => Object.keys(EMBED_TOOLS).includes(t))) fail(c.id, 'tools に置けない計算機がある');
       if (c.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(c.color)) fail(c.id, 'color は #rrggbb');
       if (c.cta !== undefined && (typeof c.cta.label !== 'string' || !c.cta.label || !isHttps(c.cta.href))) fail(c.id, 'cta は label と https の href');
+      if (c.logo !== undefined && (typeof c.logo.alt !== 'string' || !c.logo.alt || !isHttps(c.logo.src))) fail(c.id, 'logo は https の src と alt');
       if (c.until !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(c.until)) fail(c.id, 'until は YYYY-MM-DD');
       return c;
     })
@@ -82,7 +85,7 @@ export const embedHeaders = (client: EmbedClient): string =>
     `/embed/${client.id}/*`,
     '  ! X-Frame-Options',
     '  ! Content-Security-Policy',
-    `  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors ${["'self'", ...client.hosts].join(' ')}; base-uri 'self'; object-src 'none'; form-action 'none'`,
+    `  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:${client.logo ? ` ${new URL(client.logo.src).origin}` : ''}; font-src 'self'; connect-src 'self'; frame-ancestors ${["'self'", ...client.hosts].join(' ')}; base-uri 'self'; object-src 'none'; form-action 'none'`,
     '  X-Robots-Tag: noindex',
     '',
   ].join('\n');

@@ -8,6 +8,7 @@
   var calc = script && script.getAttribute('data-calc');
   if (!calc || !/^[a-z0-9]+\/[a-z0-9-]+$/.test(calc)) return;
   var origin = new URL(script.src).origin;
+  var alive = false;
   var frame = document.createElement('iframe');
   frame.src = origin + '/embed/' + calc + '/';
   frame.title = script.getAttribute('data-title') || '税金の計算機';
@@ -16,7 +17,16 @@
   window.addEventListener('message', function (e) {
     if (e.origin !== origin || e.source !== frame.contentWindow) return;
     var h = e.data && e.data.zeikinHeight;
-    if (typeof h === 'number' && h > 100 && h < 10000) frame.style.height = Math.ceil(h) + 'px';
+    if (typeof h !== 'number' || h <= 100 || h >= 10000) return;
+    alive = true;
+    frame.style.display = 'block';
+    frame.style.height = Math.ceil(h) + 'px';
+  });
+  // 契約や試用が終わると高さが届かない。空の枠を残さずに隠す
+  frame.addEventListener('load', function () {
+    setTimeout(function () {
+      if (!alive) frame.style.display = 'none';
+    }, 3000);
   });
   script.parentNode.insertBefore(frame, script);
 })();
