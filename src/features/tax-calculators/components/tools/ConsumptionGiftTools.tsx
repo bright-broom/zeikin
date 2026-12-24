@@ -1,15 +1,14 @@
-import { useId, useMemo, useState } from 'react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { useMemo, useState } from 'react';
 import { Gift, Scale, ShoppingBag } from 'lucide-react';
 import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculateConsumptionTax, calculateGiftTax, calculateInheritanceTax } from '@domain/taxes';
 import type { ConsumptionMode, ConsumptionRate, GiftTaxType } from '@domain/taxes';
-import { formatYen as yen, toDigits } from '@utils';
+import { formatYen as yen } from '@utils';
+import { ToolAmountField, ToolSegment } from './ToolFields';
 
 /* ───────── 1. 消費税 ───────── */
 
 export const ConsumptionTool = () => {
-  const id = useId();
   const [amount, setAmount] = useState('10000');
   const [rate, setRate] = useState<ConsumptionRate>(0.1);
   const [mode, setMode] = useState<ConsumptionMode>('exclusive');
@@ -19,76 +18,41 @@ export const ConsumptionTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="消費税の条件">
-        <div className="field">
-          <span className="field__label">入力方式</span>
-          <ToggleButtonGroup
-            className="period period--full"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([mode])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next === 'exclusive' || next === 'inclusive') setMode(next);
-            }}
-          >
-            <ToggleButton id="exclusive">税抜から計算</ToggleButton>
-            <ToggleButton id="inclusive">税込から逆算</ToggleButton>
-          </ToggleButtonGroup>
-        </div>
+        <ToolSegment
+          label="入力方式"
+          value={mode}
+          onValue={setMode}
+          options={[
+            ['exclusive', '税抜から計算'],
+            ['inclusive', '税込から逆算'],
+          ]}
+        />
 
-        <div className="field">
-          <span className="field__label">税率</span>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([String(rate)])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next === '0.1' || next === '0.08' || next === '0.01') setRate(Number(next) as ConsumptionRate);
-            }}
-          >
-            <ToggleButton className="preset" id="0.1">標準 10%</ToggleButton>
-            <ToggleButton className="preset" id="0.08">軽減 8%</ToggleButton>
-            <ToggleButton className="preset" id="0.01">食料品 1%</ToggleButton>
-          </ToggleButtonGroup>
-          <p className="field__hint">食料品の1%は2027年4月1日から2029年3月31日まで。それまでは8%です。外食とお酒は10%のままです。</p>
-        </div>
+        <ToolSegment
+          label="税率"
+          variant="presets"
+          value={String(rate)}
+          onValue={(v) => setRate(Number(v) as ConsumptionRate)}
+          options={[
+            ['0.1', '標準 10%'],
+            ['0.08', '軽減 8%'],
+            ['0.01', '食料品 1%'],
+          ]}
+          hint="食料品の1%は2027年4月1日から2029年3月31日まで。それまでは8%です。外食とお酒は10%のままです。"
+        />
 
-        <div className="field">
-          <label className="field__label" htmlFor={id}>
-            {mode === 'exclusive' ? '税抜金額' : '税込金額'}
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={id}
-              className="amount__input"
-              inputMode="numeric"
-              value={amount}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setAmount(v);
-              }}
-            />
-            <span className="amount__unit">円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([amount])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setAmount(String(next));
-            }}
-            aria-label="金額の候補"
-          >
-            {[1000, 5000, 10000, 50000, 100000, 500000].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">
-                {v >= 10000 ? `${v / 10000}万` : `${v.toLocaleString('ja-JP')}`}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label={mode === 'exclusive' ? '税抜金額' : '税込金額'}
+          value={amount}
+          onValue={setAmount}
+          unit="円"
+          large
+          presetsLabel="金額の候補"
+          presets={[1000, 5000, 10000, 50000, 100000, 500000].map((v) => [
+            String(v),
+            v >= 10000 ? `${v / 10000}万` : v.toLocaleString('ja-JP'),
+          ])}
+        />
       </section>
 
       <article className="slip" aria-label="消費税の計算結果">
@@ -140,7 +104,6 @@ export const ConsumptionTool = () => {
 /* ───────── 2. 贈与税 ───────── */
 
 export const GiftTool = () => {
-  const id = useId();
   const [amountMan, setAmountMan] = useState('300');
   const [type, setType] = useState<GiftTaxType>('special');
 
@@ -149,58 +112,26 @@ export const GiftTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="贈与税の条件">
-        <div className="field">
-          <span className="field__label">贈与の区分</span>
-          <ToggleButtonGroup
-            className="period period--full"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([type])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next === 'special' || next === 'general') setType(next);
-            }}
-          >
-            <ToggleButton id="special">特例（親・祖父母→18歳以上）</ToggleButton>
-            <ToggleButton id="general">一般（それ以外）</ToggleButton>
-          </ToggleButtonGroup>
-        </div>
+        <ToolSegment
+          label="贈与の区分"
+          value={type}
+          onValue={setType}
+          options={[
+            ['special', '特例（親・祖父母→18歳以上）'],
+            ['general', '一般（それ以外）'],
+          ]}
+        />
 
-        <div className="field">
-          <label className="field__label" htmlFor={id}>
-            年間にもらう贈与額
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={id}
-              className="amount__input"
-              inputMode="numeric"
-              value={amountMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setAmountMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-          <p className="field__hint">暦年課税では年110万円まで非課税です。</p>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([amountMan])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setAmountMan(String(next));
-            }}
-            aria-label="贈与額の候補"
-          >
-            {[110, 200, 300, 500, 1000, 2000].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">
-                {v}万
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label="年間にもらう贈与額"
+          value={amountMan}
+          onValue={setAmountMan}
+          unit="万円"
+          large
+          hint="暦年課税では年110万円まで非課税です。"
+          presetsLabel="贈与額の候補"
+          presets={[110, 200, 300, 500, 1000, 2000].map((v) => [String(v), `${v}万`])}
+        />
       </section>
 
       <article className="slip" aria-label="贈与税の計算結果">
@@ -255,7 +186,6 @@ export const GiftTool = () => {
 /* ───────── 3. 相続税 ───────── */
 
 export const InheritanceTool = () => {
-  const id = useId();
   const [estateMan, setEstateMan] = useState('8000');
   const [hasSpouse, setHasSpouse] = useState(true);
   const [children, setChildren] = useState('2');
@@ -268,40 +198,18 @@ export const InheritanceTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="相続税の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={id}>
-            正味の遺産総額
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={id}
-              className="amount__input"
-              inputMode="numeric"
-              value={estateMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setEstateMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([estateMan])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setEstateMan(String(next));
-            }}
-            aria-label="遺産総額の候補"
-          >
-            {[4000, 5000, 8000, 10000, 15000, 30000].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">
-                {v >= 10000 ? `${v / 10000}億` : `${v}万`}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label="正味の遺産総額"
+          value={estateMan}
+          onValue={setEstateMan}
+          unit="万円"
+          large
+          presetsLabel="遺産総額の候補"
+          presets={[4000, 5000, 8000, 10000, 15000, 30000].map((v) => [
+            String(v),
+            v >= 10000 ? `${v / 10000}億` : `${v}万`,
+          ])}
+        />
 
         <Toggle
           title="配偶者がいる"

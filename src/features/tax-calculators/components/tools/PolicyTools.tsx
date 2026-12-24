@@ -1,16 +1,14 @@
-import { useId, useMemo, useState } from 'react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { useMemo, useState } from 'react';
 import { HandCoins, TrendingUp } from 'lucide-react';
 import { calculateChange2027, calculateShienkin, shienkinLimit } from '@domain/taxes';
-import { formatYen as yen, toDigits } from '@utils';
+import { formatYen as yen } from '@utils';
+import { ToolAmountField, ToolSegment } from './ToolFields';
 
 /* ───────── 19. 2027年の手取りと食費の変化 ───────── */
 
 const signed = (n: number) => (n > 0 ? `+${yen(n)}` : yen(n));
 
 export const Change2027Tool = () => {
-  const salaryId = useId();
-  const foodId = useId();
   const [salaryMan, setSalaryMan] = useState('30');
   const [food, setFood] = useState('50000');
   const [family, setFamily] = useState('0');
@@ -29,85 +27,37 @@ export const Change2027Tool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="2027年の変化の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={salaryId}>
-            月給（額面）
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={salaryId}
-              className="amount__input"
-              inputMode="numeric"
-              value={salaryMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setSalaryMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([salaryMan])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setSalaryMan(String(next));
-            }}
-            aria-label="月給の候補"
-          >
-            {[20, 25, 30, 40, 50, 70].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">
-                {v}万
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
-        <div className="field">
-          <span className="field__label">扶養している家族</span>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([family])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setFamily(String(next));
-            }}
-            aria-label="扶養している家族"
-          >
-            {[
-              ['0', 'なし'],
-              ['1', '配偶者'],
-              ['2', '配偶者＋1人'],
-              ['3', '配偶者＋2人'],
-            ].map(([id, label]) => (
-              <ToggleButton key={id} id={id} className="preset">
-                {label}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-          <p className="field__hint">人数に入れるのは16歳以上の子どもや親です。15歳以下は天引き額に関係しません。</p>
-        </div>
-        <div className="field">
-          <label className="field__label" htmlFor={foodId}>
-            1か月の食費（税込）
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={foodId}
-              className="amount__input"
-              inputMode="numeric"
-              value={food}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setFood(v);
-              }}
-            />
-            <span className="amount__unit">円</span>
-          </div>
-          <p className="field__hint">スーパーや持ち帰りの分だけを入れます。外食とお酒は税率が変わりません。</p>
-        </div>
+        <ToolAmountField
+          label="月給（額面）"
+          value={salaryMan}
+          onValue={setSalaryMan}
+          unit="万円"
+          large
+          presetsLabel="月給の候補"
+          presets={[20, 25, 30, 40, 50, 70].map((v) => [String(v), `${v}万`])}
+        />
+        <ToolSegment
+          label="扶養している家族"
+          variant="presets"
+          ariaLabel="扶養している家族"
+          value={family}
+          onValue={setFamily}
+          options={[
+            ['0', 'なし'],
+            ['1', '配偶者'],
+            ['2', '配偶者＋1人'],
+            ['3', '配偶者＋2人'],
+          ]}
+          hint="人数に入れるのは16歳以上の子どもや親です。15歳以下は天引き額に関係しません。"
+        />
+        <ToolAmountField
+          label="1か月の食費（税込）"
+          value={food}
+          onValue={setFood}
+          unit="円"
+          large
+          hint="スーパーや持ち帰りの分だけを入れます。外食とお酒は税率が変わりません。"
+        />
       </section>
 
       <article className="slip" aria-label="2027年の変化の結果">
@@ -147,7 +97,6 @@ export const Change2027Tool = () => {
 /* ───────── 就業者負担軽減支援金 ───────── */
 
 export const ShienkinTool = () => {
-  const revenueId = useId();
   const [revenueMan, setRevenueMan] = useState('350');
   const [children, setChildren] = useState('0');
   const [insured, setInsured] = useState('yes');
@@ -161,83 +110,36 @@ export const ShienkinTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="支援金の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={revenueId}>
-            自分の年収（額面）
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={revenueId}
-              className="amount__input"
-              inputMode="numeric"
-              value={revenueMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setRevenueMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([revenueMan])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setRevenueMan(String(next));
-            }}
-            aria-label="年収の候補"
-          >
-            {[100, 200, 300, 400, 450, 500].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">
-                {v}万
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-          <p className="field__hint">世帯の合計ではなく、1人ずつの年収です。2027年の支給は、2026年の年収で決まります。</p>
-        </div>
-        <div className="field">
-          <span className="field__label">自分の扶養に入れている子ども</span>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([children])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setChildren(String(next));
-            }}
-            aria-label="子どもの人数"
-          >
-            {['0', '1', '2', '3'].map((n) => (
-              <ToggleButton key={n} id={n} className="preset">
-                {n === '0' ? 'なし' : `${n}人`}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-          <p className="field__hint">2027・2028年度は16歳未満、2029年度からは19歳未満の子どもを数えます。共働きなら、税金の扶養に入れている親だけに加算されます。</p>
-        </div>
-        <div className="field">
-          <span className="field__label">健康保険と年金</span>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([insured])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setInsured(String(next));
-            }}
-            aria-label="健康保険と年金"
-          >
-            <ToggleButton id="yes" className="preset">
-              自分で払っている
-            </ToggleButton>
-            <ToggleButton id="no" className="preset">
-              配偶者の扶養
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label="自分の年収（額面）"
+          value={revenueMan}
+          onValue={setRevenueMan}
+          unit="万円"
+          large
+          presetsLabel="年収の候補"
+          presets={[100, 200, 300, 400, 450, 500].map((v) => [String(v), `${v}万`])}
+          hint="世帯の合計ではなく、1人ずつの年収です。2027年の支給は、2026年の年収で決まります。"
+        />
+        <ToolSegment
+          label="自分の扶養に入れている子ども"
+          variant="presets"
+          ariaLabel="子どもの人数"
+          value={children}
+          onValue={setChildren}
+          options={['0', '1', '2', '3'].map((n) => [n, n === '0' ? 'なし' : `${n}人`])}
+          hint="2027・2028年度は16歳未満、2029年度からは19歳未満の子どもを数えます。共働きなら、税金の扶養に入れている親だけに加算されます。"
+        />
+        <ToolSegment
+          label="健康保険と年金"
+          variant="presets"
+          ariaLabel="健康保険と年金"
+          value={insured}
+          onValue={setInsured}
+          options={[
+            ['yes', '自分で払っている'],
+            ['no', '配偶者の扶養'],
+          ]}
+        />
       </section>
 
       <article className="slip" aria-label="支援金の目安">

@@ -1,18 +1,15 @@
 import { useId, useMemo, useState } from 'react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Briefcase, Check, Coins, FileSignature } from 'lucide-react';
 import { Toggle } from '@/components/FormPrimitives';
 import { calculatePay, MAN } from '@domain/tax';
 import { calculateMedicalDeduction, calculateTaxCardPay, FILING_QUESTIONS, judgeFiling, readWithholdingSlip } from '@domain/taxes';
 import type { FilingQuestionId } from '@domain/taxes';
 import { formatYen as yen, toDigits } from '@utils';
+import { ToolAmountField, ToolSegment } from './ToolFields';
 
 /* ───────── 13. 医療費控除シミュレーター ───────── */
 
 export const MedicalTool = () => {
-  const costId = useId();
-  const reimbId = useId();
-  const incId = useId();
   const [cost, setCost] = useState('300000');
   const [reimbursed, setReimbursed] = useState('0');
   const [taxableMan, setTaxableMan] = useState('300');
@@ -25,38 +22,17 @@ export const MedicalTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="医療費控除の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={costId}>1年間の医療費合計（家族合算可）</label>
-          <div className="amount amount--large">
-            <input id={costId} className="amount__input" inputMode="numeric" value={cost} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setCost(v); }} />
-            <span className="amount__unit">円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([cost])}
-            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setCost(String(next)); }}
-            aria-label="医療費の候補"
-          >
-            {[150000, 200000, 300000, 500000, 1000000].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">{v / 10000}万</ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
-        <div className="field">
-          <label className="field__label" htmlFor={reimbId}>保険金・高額療養費などの補填額</label>
-          <div className="amount">
-            <input id={reimbId} className="amount__input" inputMode="numeric" value={reimbursed} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setReimbursed(v); }} />
-            <span className="amount__unit">円</span>
-          </div>
-        </div>
-        <div className="field">
-          <label className="field__label" htmlFor={incId}>課税所得の目安（年収500万なら約230万円）</label>
-          <div className="amount">
-            <input id={incId} className="amount__input" inputMode="numeric" value={taxableMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setTaxableMan(v); }} />
-            <span className="amount__unit">万円</span>
-          </div>
-        </div>
+        <ToolAmountField
+          label="1年間の医療費合計（家族合算可）"
+          value={cost}
+          onValue={setCost}
+          unit="円"
+          large
+          presetsLabel="医療費の候補"
+          presets={[150000, 200000, 300000, 500000, 1000000].map((v) => [String(v), `${v / 10000}万`])}
+        />
+        <ToolAmountField label="保険金・高額療養費などの補填額" value={reimbursed} onValue={setReimbursed} unit="円" />
+        <ToolAmountField label="課税所得の目安（年収500万なら約230万円）" value={taxableMan} onValue={setTaxableMan} unit="万円" />
       </section>
 
       <article className="slip" aria-label="医療費控除の還付・減額結果">
@@ -160,7 +136,6 @@ export const TaxFilingCheckerTool = () => {
 /* ───────── 16. 転職・昇給の手取りアップシミュレーター ───────── */
 
 export const TenshokuTool = () => {
-  const curId = useId();
   const [currentMan, setCurrentMan] = useState('500');
   const [raiseMan, setRaiseMan] = useState('100');
 
@@ -185,40 +160,24 @@ export const TenshokuTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="転職・昇給の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={curId}>現在の年収</label>
-          <div className="amount amount--large">
-            <input id={curId} className="amount__input" inputMode="numeric" value={currentMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setCurrentMan(v); }} />
-            <span className="amount__unit">万円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([currentMan])}
-            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setCurrentMan(String(next)); }}
-            aria-label="現在年収の候補"
-          >
-            {[350, 400, 500, 600, 700, 800, 1000].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">{v}万</ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label="現在の年収"
+          value={currentMan}
+          onValue={setCurrentMan}
+          unit="万円"
+          large
+          presetsLabel="現在年収の候補"
+          presets={[350, 400, 500, 600, 700, 800, 1000].map((v) => [String(v), `${v}万`])}
+        />
 
-        <div className="field">
-          <span className="field__label">転職・昇給による年収アップ額</span>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([raiseMan])}
-            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setRaiseMan(String(next)); }}
-            aria-label="昇給額の候補"
-          >
-            {[50, 100, 150, 200, 300, 500].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">+{v}万</ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolSegment
+          label="転職・昇給による年収アップ額"
+          variant="presets"
+          ariaLabel="昇給額の候補"
+          value={raiseMan}
+          onValue={setRaiseMan}
+          options={[50, 100, 150, 200, 300, 500].map((v) => [String(v), `+${v}万`])}
+        />
       </section>
 
       <article className="slip" aria-label="転職後の手取り増加シミュレーション">
@@ -254,7 +213,6 @@ export const TenshokuTool = () => {
 /* ───────── 17. 税金クレカ納付 損益分岐点シミュレーター ───────── */
 
 export const CardPayTool = () => {
-  const taxId = useId();
   const [taxMan, setTaxMan] = useState('30');
   const [rateStr, setRateStr] = useState('1.5');
 
@@ -266,62 +224,25 @@ export const CardPayTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="税金クレカ納付の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={taxId}>
-            納付する税額（所得税・消費税・法人税など）
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={taxId}
-              className="amount__input"
-              inputMode="numeric"
-              value={taxMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setTaxMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([taxMan])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setTaxMan(String(next));
-            }}
-            aria-label="納税額の候補"
-          >
-            {[5, 10, 30, 50, 100, 300].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">
-                {v}万
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label="納付する税額（所得税・消費税・法人税など）"
+          value={taxMan}
+          onValue={setTaxMan}
+          unit="万円"
+          large
+          presetsLabel="納税額の候補"
+          presets={[5, 10, 30, 50, 100, 300].map((v) => [String(v), `${v}万`])}
+        />
 
-        <div className="field">
-          <span className="field__label">クレジットカードのポイント還元率</span>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([rateStr])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setRateStr(String(next));
-            }}
-            aria-label="還元率の候補"
-          >
-            {['0.2', '0.5', '1.0', '1.2', '1.5', '2.0'].map((r) => (
-              <ToggleButton key={r} id={r} className="preset">
-                {r}%
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-          <p className="field__hint">国税の決済手数料は1万円ごとに99円（約0.99%）です。税金の支払いだけ還元率を下げているカードもあるので、税金の支払いでの率を選んでください。</p>
-        </div>
+        <ToolSegment
+          label="クレジットカードのポイント還元率"
+          variant="presets"
+          ariaLabel="還元率の候補"
+          value={rateStr}
+          onValue={setRateStr}
+          options={['0.2', '0.5', '1.0', '1.2', '1.5', '2.0'].map((r) => [r, `${r}%`])}
+          hint="国税の決済手数料は1万円ごとに99円（約0.99%）です。税金の支払いだけ還元率を下げているカードもあるので、税金の支払いでの率を選んでください。"
+        />
       </section>
 
       <article className="slip" aria-label="税金クレカ納付の損益結果">
