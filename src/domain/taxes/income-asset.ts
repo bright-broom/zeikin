@@ -37,8 +37,11 @@ export const calculateRetirementTax = (
       ? Math.max(800_000, 400_000 * safeYears)
       : 8_000_000 + 700_000 * (safeYears - 20);
   const excess = Math.max(0, safeAmount - deduction);
-  // 勤続5年以下の特定役員退職手当等は1/2課税なし、一般は1/2（千円未満切捨て）
-  const rawTaxable = isOfficerShort && safeYears <= 5 ? excess : Math.floor(excess / 2);
+  // 1/2 にするのが原則。勤続5年以下は、役員なら 1/2 にせず、役員でない人も控除後 300万円を超える部分は 1/2 にしない
+  // （国税庁 No.2737・No.2740）。千円未満は切り捨て
+  const isShort = safeYears <= 5;
+  const halvable = isShort ? (isOfficerShort ? 0 : Math.min(excess, 3_000_000)) : excess;
+  const rawTaxable = Math.floor(halvable / 2) + (excess - halvable);
   const taxableRetirementIncome = Math.floor(rawTaxable / 1000) * 1000;
 
   let incomeTax = 0;

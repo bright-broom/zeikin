@@ -31,7 +31,22 @@ const STAMP_RECEIPT_TABLE: readonly [number, number][] = [
   [Infinity, 200_000],
 ];
 
-// 不動産譲渡（第1号）・建設工事請負（第2号）の軽減税率（令和9年3月31日まで延長）
+// 建設工事請負（第2号）の軽減税率。500万円を超える区分は不動産譲渡と同じ（国税庁 No.7108）
+const STAMP_REDUCED_CONSTRUCTION_TABLE: readonly [number, number][] = [
+  [9_999, 0],
+  [2_000_000, 200],
+  [3_000_000, 500],
+  [5_000_000, 1_000],
+  [10_000_000, 5_000],
+  [50_000_000, 10_000],
+  [100_000_000, 30_000],
+  [500_000_000, 60_000],
+  [1_000_000_000, 160_000],
+  [5_000_000_000, 320_000],
+  [Infinity, 480_000],
+];
+
+// 不動産譲渡（第1号）の軽減税率（令和9年3月31日まで。国税庁 No.7108）
 const STAMP_REDUCED_CONTRACT_TABLE: readonly [number, number][] = [
   [9_999, 0],
   [100_000, 200],
@@ -78,7 +93,9 @@ export const calculateStampDuty = (amount: number, docType: StampDocType, isElec
       ? STAMP_RECEIPT_TABLE
       : docType === 'loan'
         ? STAMP_LOAN_TABLE
-        : STAMP_REDUCED_CONTRACT_TABLE;
+        : docType === 'contract'
+          ? STAMP_REDUCED_CONSTRUCTION_TABLE
+          : STAMP_REDUCED_CONTRACT_TABLE;
   const [, stampTax] = table.find(([limit]) => safe <= limit)!;
   const note =
     docType === 'receipt'
@@ -158,7 +175,7 @@ export const calculateCarTax = (band: EngineBand, condition: CarTaxCondition): C
   if (condition === 'ev-green') {
     const baseTax = CAR_TAX_NEW['1000'];
     // グリーン化特例（おおむね75%軽減、百円未満切捨て）
-    const annualTax = Math.floor((baseTax * 0.25) / 100) * 100;
+    const annualTax = Math.floor((baseTax * 25) / 10_000) * 100;
     return {
       baseTax,
       annualTax,
@@ -169,7 +186,7 @@ export const calculateCarTax = (band: EngineBand, condition: CarTaxCondition): C
   if (condition === 'over-13y') {
     const baseTax = CAR_TAX_OLD[band];
     // 新規登録から13年超のガソリン車等はおおむね15%重課（百円未満切捨て）
-    const annualTax = Math.floor((baseTax * 1.15) / 100) * 100;
+    const annualTax = Math.floor((baseTax * 115) / 10_000) * 100;
     return {
       baseTax,
       annualTax,
@@ -214,23 +231,26 @@ export interface PropertyTaxResult {
   quarterlyInstallment: number;
 }
 
+const floorTo100 = (amount: number) => Math.floor(amount / 100) * 100;
+
 export const calculatePropertyTax = (input: PropertyTaxInput): PropertyTaxResult => {
   const land = Math.max(0, Math.floor(input.landValue));
   const building = Math.max(0, Math.floor(input.buildingValue));
 
   // 小規模住宅用地（200㎡以下）特例：固定資産税 1/6、都市計画税 1/3
   const landFixedBase = input.isResidentialLand ? Math.floor(land / 6) : land;
-  const landFixedTax = Math.floor(landFixedBase * 0.014);
+  const landFixedTax = Math.floor((landFixedBase * 14) / 1000);
 
   // 新築住宅の軽減（床面積120㎡相当分まで3年間/マンション5年間 1/2）
-  const rawBuildingFixedTax = Math.floor(building * 0.014);
+  const rawBuildingFixedTax = Math.floor((building * 14) / 1000);
   const buildingFixedTax = input.isNewBuilding ? Math.floor(rawBuildingFixedTax / 2) : rawBuildingFixedTax;
-  const fixedAssetTax = landFixedTax + buildingFixedTax;
+  // 納める額は、税目ごとに百円未満を切り捨てる
+  const fixedAssetTax = floorTo100(landFixedTax + buildingFixedTax);
 
   let cityPlanningTax = 0;
   if (input.inUrbanizationArea) {
     const landCityBase = input.isResidentialLand ? Math.floor(land / 3) : land;
-    cityPlanningTax = Math.floor(landCityBase * 0.003) + Math.floor(building * 0.003);
+    cityPlanningTax = floorTo100(((landCityBase + building) * 3) / 1000);
   }
 
   const totalAnnualTax = fixedAssetTax + cityPlanningTax;
@@ -280,13 +300,14 @@ export const calculateHousingLoanCredit = (
   const spec = HOUSING_CAP[housingType];
   const capAmount = isChildRaising ? spec.familyCap : spec.cap;
   const eligibleBalance = Math.min(safeLoan, capAmount);
-  const firstYearMaxCredit = Math.floor(eligibleBalance * 0.007);
-  // 35年元利均等返済を想定した残高逓減係数（約0.82）で控除期間合計を概算
+  // 控除額は百円未満を切り捨てる
+  const creditOf = (balance: number) => floorTo100((balance * 7) / 1000);
+  const firstYearMaxCredit = creditOf(eligibleBalance);
+  // 35年で残高が毎年同じ額ずつ減るとして、控除期間の合計を概算
   let total = 0;
   for (let y = 0; y < spec.years; y++) {
-    const remainingRatio = Math.max(0, 1 - y / 35);
-    const bal = Math.min(Math.floor(safeLoan * remainingRatio), capAmount);
-    total += Math.floor(bal * 0.007);
+    const bal = Math.min(Math.round((safeLoan * (35 - y)) / 35), capAmount);
+    total += creditOf(bal);
   }
   return {
     loanAmount: safeLoan,
@@ -341,9 +362,9 @@ export const calculateRegistrationTax = (
   const safeBldg = Math.max(0, Math.floor(buildingValue));
   const safeLoan = Math.max(0, Math.floor(loanAmount));
   // 土地売買移転：軽減1.5%（本則2.0%）、新築保存：軽減0.15%（本則0.4%）、抵当権設定：軽減0.1%（本則0.4%）
-  const landTransferTax = Math.floor((safeLand * (useReduction ? 0.015 : 0.02)) / 100) * 100;
-  const buildingPreserveTax = Math.floor((safeBldg * (useReduction ? 0.0015 : 0.004)) / 100) * 100;
-  const mortgageTax = Math.floor((safeLoan * (useReduction ? 0.001 : 0.004)) / 100) * 100;
+  const landTransferTax = Math.floor((safeLand * (useReduction ? 15 : 20)) / 100_000) * 100;
+  const buildingPreserveTax = Math.floor((safeBldg * (useReduction ? 15 : 40)) / 1_000_000) * 100;
+  const mortgageTax = Math.floor((safeLoan * (useReduction ? 1 : 4)) / 100_000) * 100;
   return {
     landTransferTax,
     buildingPreserveTax,

@@ -192,7 +192,7 @@ export const PropertyTaxTool = () => {
           { label: '固定資産税（土地・1.4%）', value: `${yen(res.landFixedTax)}円` },
           { label: '固定資産税（家屋・1.4%）', value: `${yen(res.buildingFixedTax)}円` },
           { label: '都市計画税（0.3%）', value: `${yen(res.cityPlanningTax)}円` },
-          { label: '年間合計', value: `${yen(res.totalAnnualTax)}円`, total: true },
+          { label: '年間合計（税目ごとに百円未満切り捨て）', value: `${yen(res.totalAnnualTax)}円`, total: true },
         ]}
       />
     </div>

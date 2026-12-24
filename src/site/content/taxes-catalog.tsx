@@ -9,7 +9,7 @@ import type { Faq } from '../blocks';
 import { calcNenshu, EN_TAXES_PATH, FREELANCE_PATH, FURUSATO_PATH, KAKUTEI_HUB_PATH, FUTSUCHOSHU_PATH, CHANGE_2027_PATH, GENSEN_PATH, HOUJINKA_PATH, HUB_PATH, JUMINZEI_PATH, KABE_PATH, METHOD_PATH, nenshuPath, SHINSOTSU_PATH, TAXES_PATH, taxDetailPath, CALC_PATH, CATALOG_PATH } from '../pages';
 import { DATA_FILES } from '../data-files';
 import type { PageSpec } from './types';
-import { YEAR, breadcrumbLd, datasetLd, DataLink, faqLd, toolAppLd, taxCatalogLd, AffiliateSection, Sources } from './shared';
+import { YEAR, breadcrumbLd, datasetLd, DataLink, faqLd, toolAppLd, taxCatalogLd, AffiliateSection, Sources, okuLabel } from './shared';
 
 export const taxesCatalogPage = (): PageSpec => {
   const stats = getTaxCatalogStats();
@@ -198,7 +198,7 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
                 const gen = calculateGiftTax(m * MAN, 'general');
                 return (
                   <tr key={m}>
-                    <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                    <th scope="row" className="num">{okuLabel(m)}</th>
                     <td className="num">{yen(sp.taxAmount)}円</td>
                     <td className="num">{yen(gen.taxAmount)}円</td>
                   </tr>
@@ -229,7 +229,7 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
                 const r = calculateInheritanceTax(m * MAN, true, 2);
                 return (
                   <tr key={m}>
-                    <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                    <th scope="row" className="num">{okuLabel(m)}</th>
                     <td className="num">{yen(r.totalTaxBeforeSpouseRelief)}円</td>
                     <td className="num">{yen(r.estimatedTotalTax)}円</td>
                   </tr>
@@ -247,12 +247,13 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
       <Section title="印紙税の記載金額別早見表">
         <div className="doc__scroll">
           <table className="doc__table">
-            <caption>領収書（第17号）と不動産売買・請負契約書（軽減税率）の収入印紙額</caption>
+            <caption>領収書（第17号）と、軽減税率の契約書（2027年3月31日まで）、金銭消費貸借契約書の印紙税</caption>
             <thead>
               <tr>
                 <th scope="col">記載金額</th>
                 <th scope="col">領収書</th>
-                <th scope="col">不動産売買・請負（軽減）</th>
+                <th scope="col">不動産売買（軽減）</th>
+                <th scope="col">工事の請負（軽減）</th>
                 <th scope="col">金銭消費貸借</th>
               </tr>
             </thead>
@@ -262,6 +263,7 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
                   <th scope="row" className="num">{yen(a)}円</th>
                   <td className="num">{yen(calculateStampDuty(a, 'receipt').stampTax)}円</td>
                   <td className="num">{yen(calculateStampDuty(a, 'real-estate').stampTax)}円</td>
+                  <td className="num">{yen(calculateStampDuty(a, 'contract').stampTax)}円</td>
                   <td className="num">{yen(calculateStampDuty(a, 'loan').stampTax)}円</td>
                 </tr>
               ))}
@@ -650,7 +652,7 @@ const TOBACCO_PRICE = 580;
 const tabakozeiGuide = (): TaxGuide => {
   const now = tobaccoPackTax(TOBACCO_STAGES[0].national);
   const last = tobaccoPackTax(TOBACCO_STAGES[3].national);
-  const vat = Math.round((TOBACCO_PRICE * 1000) / 11) / 100;
+  const vat = Math.round((TOBACCO_PRICE * 100) / 11) / 100;
   const share = Math.round(((now + vat) / TOBACCO_PRICE) * 1000) / 10;
   return {
     title: `たばこ税は1箱いくら？2027年4月からの引き上げと内訳（紙巻き・加熱式）｜${SITE_NAME}`,

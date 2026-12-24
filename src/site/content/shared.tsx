@@ -24,6 +24,13 @@ export const YEAR_NUM = String(TAX_YEAR);
 /** 23万4,567円 → 「23.5万円」 */
 export const manLabel = (amount: number) => `${(Math.round(amount / 1000) / 10).toLocaleString('ja-JP')}万円`;
 
+/** 万円の数を「8,000万円」「1億5,000万円」と書く */
+export const okuLabel = (man: number) => {
+  const oku = Math.floor(man / 10_000);
+  const rest = man % 10_000;
+  return `${oku ? `${oku}億` : ''}${rest || !oku ? `${rest.toLocaleString('ja-JP')}万` : ''}円`;
+};
+
 export const shienkinAt = (man: number, children: number, phase: ShienkinPhase) =>
   calculateShienkin({ revenue: man * MAN, children, insured: true }, phase);
 
@@ -440,6 +447,7 @@ const NTA_SOURCES = {
   cryptact: { href: 'https://www.cryptact.com/', label: 'クリプタクト' },
   gtaxMerged: { href: 'https://www.cryptact.com/gtax', label: 'クリプタクト「Gtaxはクリプタクトに統合しました」' },
   gmoCoin: { href: 'https://coin.z.com/jp/', label: 'GMOコイン' },
+  taishokuShort: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2740.htm', label: '国税庁 No.2740 短期退職手当等' },
   shotokuzei: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm', label: '国税庁 No.2260 所得税の税率' },
   boeiShotoku: { href: 'https://www.nta.go.jp/publication/pamph/pdf/0026005-024_02.pdf', label: '国税庁「防衛特別所得税及び復興特別所得税の源泉徴収のあらまし」' },
   juminzei: { href: 'https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/150790_06.html', label: '総務省「個人住民税」' },

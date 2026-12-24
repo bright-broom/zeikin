@@ -57,6 +57,7 @@ export const Curve = memo(({ salary, base, onSelect }: CurveProps) => {
   const { points, min, max, pensionCapAt } = curve;
   const yTop = Math.ceil((points[points.length - 1]?.gross ?? MAN) / MAN / niceStep(max)) * niceStep(max) * MAN;
   const x = (s: number) => PAD.left + ((s - min) / (max - min)) * PLOT_W;
+  const freelance = base.workStyle === 'freelance';
   const y = (v: number) => PAD.top + (1 - v / yTop) * PLOT_H;
 
   const paths = BANDS.map((band) => {
@@ -88,10 +89,10 @@ export const Curve = memo(({ salary, base, onSelect }: CurveProps) => {
   return (
     <section className="curve" aria-labelledby="curve-title">
       <h2 className="curve__title" id="curve-title">
-        {base.workStyle === 'freelance' ? texts.curve.freelanceTitle : texts.curve.title}
+        {freelance ? texts.curve.freelanceTitle : texts.curve.title}
       </h2>
       <p className="curve__lead">
-        {texts.curve.marginal(yen(marginal.takeHome), yen(marginal.deductions))}
+        {texts.curve.marginal(yen(marginal.takeHome), yen(marginal.deductions), freelance)}
         {marginal.gradeUp && texts.curve.gradeUp}
       </p>
 
@@ -120,7 +121,7 @@ export const Curve = memo(({ salary, base, onSelect }: CurveProps) => {
               {texts.curve.yUnit}
             </text>
             <text className="curve__axis" x={W - PAD.right} y={H - 2} textAnchor="end">
-              {texts.curve.xUnit}
+              {freelance ? texts.curve.freelanceXUnit : texts.curve.xUnit}
             </text>
 
             {paths.map((p) => (
@@ -169,7 +170,7 @@ export const Curve = memo(({ salary, base, onSelect }: CurveProps) => {
 
           <div className="curve__tip" style={{ left: `${tipLeft}%` }} aria-hidden="true" data-side={Number(tipLeft) > 60 ? 'left' : 'right'}>
             <p className="curve__tip-head">
-              {texts.curve.tipSalary(shown.salary)}
+              {texts.curve.tipSalary(shown.salary, freelance)}
               {!hover && <span>{texts.curve.now}</span>}
             </p>
             <dl>

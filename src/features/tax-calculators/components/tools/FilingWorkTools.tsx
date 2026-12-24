@@ -32,7 +32,7 @@ export const MedicalTool = () => {
           presets={[150000, 200000, 300000, 500000, 1000000].map((v) => [String(v), `${v / 10000}万`])}
         />
         <ToolAmountField label="保険金・高額療養費などの補填額" value={reimbursed} onValue={setReimbursed} unit="円" />
-        <ToolAmountField label="課税所得の目安（年収500万なら約230万円）" value={taxableMan} onValue={setTaxableMan} unit="万円" />
+        <ToolAmountField label="課税所得の目安（年収500万円なら約180万円、700万円なら約350万円）" value={taxableMan} onValue={setTaxableMan} unit="万円" />
       </section>
 
       <ToolResultSlip

@@ -1358,7 +1358,7 @@ export const houjinkaPage = (): PageSpec => {
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.9,
     app: {
-      ...defaultInputs(84),
+      ...defaultInputs(1000),
       extra: { ...DEFAULT_EXTRA, workStyle: 'freelance', inputMode: 'annual', annualExpenses: '200' },
     },
     top: (
