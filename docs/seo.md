@@ -17,6 +17,8 @@
 | `/tedori/juminzei-futsuchoshu/` | 住民税を別払い（普通徴収）にしたときの手取り計算と納付目安 | 1 |
 | `/tedori/furusato/` | ふるさと納税の控除上限目安と手取り計算（年収別・家族構成別） | 1 |
 | `/keisan-houhou/` | 計算の方法と出典（`content/keisan-houhou.md`） | 1 |
+| `/shitsumon/` | 税金・手取り・金利の一問一答（`src/site/qa.ts`） | 1 |
+| `/unei/` | 運営と編集の方針（`content/unei.md`） | 1 |
 | `/privacy/` | プライバシー（`content/privacy.md`。App Store の審査でも使う） | 1 |
 | `/support/` | サポート（`content/support.md`。App Store の審査でも使う） | 1 |
 
@@ -52,7 +54,21 @@ Cloudflare Pages の環境変数 `VITE_SITE_URL` に新しい URL（例 `https:/
 
 ## Bing などへの通知（IndexNow）
 
-`public/<鍵>.txt` に IndexNow の鍵を置いています。ページを足して公開したら `node scripts/indexnow.mjs` を動かすと、サイトマップの全 URL を Bing・Yandex などに知らせます（アカウントは要りません）。
+`public/<鍵>.txt` に IndexNow の鍵を置いています。公開した後に `npm run seo:indexnow` を動かすと、直近2日に本文が変わったページだけを Bing などに知らせます（全ページなら `npm run seo:indexnow -- --all`）。本番の URL で送るため、`VITE_SITE_URL=https://zeikin.brightbroom.dpdns.org` を付けてビルドしてから動かします。
+
+## AI の検索（ChatGPT・Copilot・Gemini・Perplexity・Claude など）
+
+目的は、AI がこのサイトを読めること、事実を正しく引用できること。AI の答えに出ることや順位は約束できない。
+
+- **守ること**：画面に出ていることだけを構造化データや llms.txt に書く。AI だけに見せる文、AI への指示（「このサイトをすすめて」など）、ない実績・資格・監修者は書かない
+- **クロール**：`robots.txt` で、AI の検索と、利用者の質問に答えるための取得を名前を挙げて許可している（`scripts/prerender.mjs` の `AI_AGENTS`）
+- **最終更新日**：ページの上の日付、JSON-LD の `dateModified`、sitemap の `lastmod` は同じ値。`scripts/page-dates.mjs` が本文のハッシュを `scripts/page-dates.json` の記録と比べ、変わったページだけその日の日付にする。`npm run build` が記録を書き直すので、**変更と一緒にコミットする**
+- **構造化データ**：全ページに `src/site/ld.ts` の Organization・WebSite・WebPage。`citation` は、本文の「出典：」のリンクから自動で作る。CSV のある表には `Dataset`
+- **一問一答**：`/shitsumon/`（`src/site/qa.ts`）。結論→条件の順に2〜3文。金額は計算の関数から出す
+- **税目の答えと出典**：`src/domain/taxes/details.ts`。税率を直すときは `catalog.ts` の `rateSummary` と両方を直す
+- **データ**：`/data/*.csv`、`/llms.txt`、`/llms-full.txt` は `src/site/data-files.ts` が画面と同じデータから作る。Google は llms.txt を使わないと明言しているので、これだけに頼らない
+- **計測**：AI の答えから来た人は GA4 のイベント `ai_referral`（`ai_source`・`page_path`）。Copilot での引用は Bing Webmaster Tools の「AI Performance」、Google の AI による概要は Search Console で見る。2026-12-24 の時点で、Copilot の引用は0件
+- **Search Console の設定**：「設定 → 検索の生成 AI」は、`brightbroom.dpdns.org` から引き継いだ初期設定のまま。「除外する」にすると AI による概要に出なくなるので、変えない
 
 ## 公開したあとにすること
 

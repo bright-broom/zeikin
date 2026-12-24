@@ -718,7 +718,7 @@ const CarTaxTool = () => {
         <header className="slip__head">
           <h2 className="slip__title">
             <Car size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>自動車税（種別割）の年額</span>
+            <span>自動車税の年額</span>
           </h2>
         </header>
         <div className="net">

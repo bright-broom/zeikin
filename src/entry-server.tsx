@@ -8,6 +8,8 @@ import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
 import { TopicContext } from './site/blocks';
+import { PAGE_DATE, PAGE_DATE_JA, pageLd } from './site/ld';
+import { POLICY_PATH } from './site/pages';
 import { topicFor } from './site/images';
 import { DEMO_CLIENT, EMBED_TOOLS, embedHeaders, embedPath, parseEmbedClients } from './site/embeds';
 import type { PageData } from './pageData';
@@ -150,6 +152,26 @@ export const renderEmbeds = (raw: string | undefined, today: string): RenderedEm
   };
 };
 
+const DATE_LABEL: Record<SiteLang, string> = {
+  ja: '最終更新：',
+  en: 'Last updated: ',
+  'zh-Hans': '最后更新：',
+  ko: '최종 업데이트: ',
+  vi: 'Cập nhật lần cuối: ',
+  pt: 'Última atualização: ',
+};
+
+/** 本文が変わった日と、数字の確かめ方へのリンク。日付は scripts/prerender.mjs が入れる */
+const pageDate = (lang: SiteLang) => (
+  <p className="page-date">
+    <span>
+      {DATE_LABEL[lang]}
+      <time dateTime={PAGE_DATE}>{lang === 'ja' ? PAGE_DATE_JA : PAGE_DATE}</time>
+    </span>
+    {lang === 'ja' && <a href={POLICY_PATH}>数字の確かめ方と訂正</a>}
+  </p>
+);
+
 export const renderPages = (text: TextSources): RenderedPage[] =>
   buildPages(text).map((page) => {
     const lang: SiteLang = page.lang ?? 'ja';
@@ -178,6 +200,12 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
           `<link rel="alternate" hreflang="${lang}" href="${url}" />`,
           `<link rel="alternate" hreflang="x-default" href="${url}" />`,
         ];
+    const bottom = renderToStaticMarkup(
+      <>
+        {page.bottom}
+        <SiteFooter lang={lang} />
+      </>,
+    );
     const head = [
       `<title>${escapeAttr(page.title)}</title>`,
       `<meta name="description" content="${escapeAttr(page.description)}" />`,
@@ -220,7 +248,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
             `<script defer src="/zk.js"${GA4_ID ? ` data-ga4="${escapeAttr(GA4_ID)}"` : ''}${ADSENSE_CLIENT && ADSENSE_SLOT ? ' data-ads="1"' : ''}></script>`,
           ]
         : []),
-      ...page.jsonLd.map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
+      ...[pageLd({ path: page.path, title: page.title, description: page.description, lang, image: `${SITE_URL}${ogImage}`, html: bottom }), ...page.jsonLd].map((ld) => `<script type="application/ld+json">${safeJson(ld)}</script>`),
     ].join('\n    ');
 
     const top = renderToStaticMarkup(
@@ -231,12 +259,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
           alternateHref={page.alternates ? (lang === 'ja' ? page.alternates.en : page.alternates.ja) : undefined}
         />
         <TopicContext.Provider value={topicFor(page.path)}>{page.top}</TopicContext.Provider>
-      </>,
-    );
-    const bottom = renderToStaticMarkup(
-      <>
-        {page.bottom}
-        <SiteFooter lang={lang} />
+        {page.path !== '/' && pageDate(lang)}
       </>,
     );
 
@@ -288,3 +311,5 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
     };
   });
 export { SITE_URL } from './site/config';
+export { renderDataFiles, renderLlms } from './site/data-files';
+export { PAGE_DATE, PAGE_DATE_JA } from './site/ld';

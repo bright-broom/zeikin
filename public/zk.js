@@ -4,6 +4,7 @@
  *   data-ads : "1" のとき、ページ内の AdSense 明示スロット（ins.adsbygoogle）を埋める
  * PR リンク（rel に sponsored を含む a）のクリックを affiliate_click、画面に入ったことを affiliate_view、
  * 計算機を使ったことを calculator_use として GA4 に送る（クリック率 ＝ affiliate_click ÷ affiliate_view）。
+ * AI の回答から来た人は ai_referral（ai_source に ChatGPT などの名前）として送る。
  * パラメータは src/site/affiliates.ts の prLink が付ける data-offer・data-genre・data-placement（Looker Studio の集計軸）。
  */
 (function () {
@@ -30,6 +31,23 @@
     });
     gtag('js', new Date());
     gtag('config', ga4);
+
+    // AI の回答から来た人。参照元の名前か、ChatGPT などが付ける utm_source で見分ける。質問の内容は分からない
+    var AI = {
+      'chatgpt.com': 'chatgpt', 'chat.openai.com': 'chatgpt', openai: 'chatgpt',
+      'perplexity.ai': 'perplexity', perplexity: 'perplexity',
+      'claude.ai': 'claude', 'gemini.google.com': 'gemini', 'copilot.microsoft.com': 'copilot', 'copilot.com': 'copilot',
+      'felo.ai': 'felo', 'genspark.ai': 'genspark', 'grok.com': 'grok', 'chat.mistral.ai': 'mistral', 'chat.deepseek.com': 'deepseek',
+    };
+    var from = '';
+    try {
+      from = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+    } catch (e) {
+      from = '';
+    }
+    var tagged = (new URLSearchParams(window.location.search).get('utm_source') || '').toLowerCase().replace(/^www\./, '');
+    var ai = (AI.hasOwnProperty(from) && AI[from]) || (AI.hasOwnProperty(tagged) && AI[tagged]);
+    if (ai) gtag('event', 'ai_referral', { ai_source: ai, page_path: window.location.pathname });
   }
 
   if (ads) {

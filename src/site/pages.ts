@@ -127,6 +127,10 @@ export const SEISAKU_PATH = '/seisaku/';
 /** 計算機を他社サイトに置く月額契約 */
 export const EMBED_PATH = '/keisanki-setchi/';
 export const METHOD_PATH = '/keisan-houhou/';
+/** 運営と編集の方針（数字の確かめ方・更新・訂正・引用） */
+export const POLICY_PATH = '/unei/';
+/** 税金・手取り・金利の一問一答 */
+export const QA_PATH = '/shitsumon/';
 export const PRIVACY_PATH = '/privacy/';
 export const SUPPORT_PATH = '/support/';
 

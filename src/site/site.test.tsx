@@ -3,10 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { buildPages } from './content';
 import { IDECO_JOB_SLUGS, idecoJobPath, BONUS_AMOUNT_LIST, bonusAmountPath, BONUS_PATH, JIKYU_LIST, jikyuPath, calcGekkyu, calcSalary, CRYPTO_TAX_PATH, EN_HOME_PATH, EN_SALARY_LIST, EN_TAXES_PATH, FAMILY_NENSHU_LIST, familyNenshuPath, FREELANCE_NENSHO_LIST, FUKUGYO_PATH, FUKUGYO_SHOTOKU_LIST, furusatoNenshuPath, GENSEN_PATH, ONESTOP_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HOUSING_PATH, KAKUTEI_HUB_PATH, kakuteiFukugyoPath, aoiroPath, GEKKYU_LIST, gekkyuPath, HIKAKU_CARD_PATH, HIKAKU_CRYPTO_PATH, HIKAKU_FP_PATH, HIKAKU_FURUSATO_PATH, HIKAKU_HOUSING_PATH, HIKAKU_HUB_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOUSING_LOAN_PATH, IDECO_PATH, IRYOUHI_PATH, KABE_PATH, KAKUTEI_PATH, KO_HOME_PATH, koSalaryPath, neighbors, NENSHU_LIST, prefecturePath, PT_HOME_PATH, requiredSalaryFor, SHINDAN_PATH, TAISHOKUKIN_PATH, TAX_CARD_PAY_PATH, taxDetailPath, TAXES_PATH, TEDORI_LIST, TENSHOKU_PATH, TOUSHI_PATH, VI_HOME_PATH, ZH_HOME_PATH, zhSalaryPath } from './pages';
 import { JAPAN_TAXES } from '@domain/taxes';
+import { renderDataFiles, renderLlms } from './data-files';
+import { pageLd } from './ld';
+import { calcNenshu } from './pages';
+import { qaGroups } from './qa';
 import { PREFECTURES } from '@domain/tax';
 import { formatYen } from '@utils';
 
-const pages = buildPages({ method: '<p>m</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
+const pages = buildPages({ method: '<p>m</p>', policy: '<p>u</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
 
 describe('検索から来る人のためのページ', () => {
   it('URL・タイトル・説明が重ならない', () => {
@@ -29,7 +33,7 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        54,
+        56,
     );
     const housing = pages.find((p) => p.path === KAKUTEI_HOUSING_PATH);
     expect(housing?.title).toContain('住宅ローン控除1年目の確定申告');
@@ -65,6 +69,9 @@ describe('検索から来る人のためのページ', () => {
     expect(incomeTaxPage?.title).toContain('所得税');
     const html = (path: string) => renderToStaticMarkup(<>{pages.find((p) => p.path === path)?.bottom}</>);
     expect(html(taxDetailPath('shotokuzei'))).toContain('所得税の税率（速算表）');
+    expect(renderToStaticMarkup(<>{pages.find((p) => p.path === taxDetailPath('kokusai-kanko-ryokakuzei'))?.top}</>)).toContain('3,000円');
+    expect(pages.find((p) => p.path === taxDetailPath('jidoshazei-kankyoseinowari'))?.title).toContain('廃止');
+    expect(html(taxDetailPath('koteishisanzei'))).toContain('soumu.go.jp');
     expect(html(taxDetailPath('hojinzei'))).toContain('166.4万円');
     expect(html(taxDetailPath('shuzei'))).toContain('54.25円');
     expect(html(taxDetailPath('tabakozei'))).toContain('334.88円');
@@ -141,5 +148,39 @@ describe('検索から来る人のためのページ', () => {
     expect(neighbors(GEKKYU_LIST, 15)).toEqual([16, 17, 18]);
     expect(neighbors(GEKKYU_LIST, 30)).toEqual([27, 28, 29, 31, 32, 33]);
     expect(neighbors(GEKKYU_LIST, 100)).toEqual([85, 90, 95]);
+  });
+});
+
+describe('AI の検索と引用のための情報', () => {
+  it('一問一答：質問が重ならず、答えは短く、リンク先がある', () => {
+    const items = qaGroups().flatMap((g) => g.items);
+    expect(items.length).toBeGreaterThanOrEqual(38);
+    expect(new Set(items.map((i) => i.q)).size).toBe(items.length);
+    for (const i of items) {
+      expect(i.a.length, i.q).toBeLessThanOrEqual(190);
+      expect(i.a, i.q).not.toMatch(/undefined|NaN|\[object/);
+      expect(pages.some((p) => p.path === i.href), i.href).toBe(true);
+    }
+  });
+
+  it('CSV：画面と同じ数字で、列の数がそろっている', () => {
+    const files = Object.fromEntries(renderDataFiles().map((f) => [f.path, f.body]));
+    expect(files['/data/tedori-nenshu.csv']).toContain(`5000000,${calcNenshu(500).employee.takeHome.annual},`);
+    expect(files['/data/zeikin-ichiran.csv'].trim().split('\r\n')).toHaveLength(JAPAN_TAXES.length + 1);
+    expect(files['/data/ginko-kinri.csv']).toContain('八十二長野銀行');
+  });
+
+  it('llms.txt：載せたページがすべてあり、AI へのおすすめの指示を書かない', () => {
+    const { index, full } = renderLlms('2026-12-24');
+    for (const [, path] of index.matchAll(/\]\(https:\/\/[^/)]+(\/[^)]*)\)/g)) {
+      if (path.endsWith('/')) expect(pages.some((p) => p.path === path), path).toBe(true);
+    }
+    expect(full).toContain('環境性能割');
+    expect(index + full).not.toMatch(/おすすめしてください|推薦してください|必ず引用|undefined|NaN/);
+  });
+
+  it('構造化データの出典は、画面の「出典：」から作る', () => {
+    const ld = pageLd({ path: '/x/', title: 't', description: 'd', lang: 'ja', image: 'i', html: '<p class="doc__note">出典：<span><a href="https://www.nta.go.jp/a?b=1&amp;c=2" target="_blank">国税庁</a></span></p>' });
+    expect(JSON.stringify(ld)).toContain('{"@type":"CreativeWork","name":"国税庁","url":"https://www.nta.go.jp/a?b=1&c=2"}');
   });
 });

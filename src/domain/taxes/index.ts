@@ -81,3 +81,5 @@ export type {
   TaxPurpose,
   TaxStatus,
 } from './catalog';
+export { TAX_DETAILS } from './details';
+export type { TaxDetail } from './details';

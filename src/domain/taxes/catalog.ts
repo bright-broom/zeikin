@@ -12,7 +12,7 @@ export type TaxPurpose = 'general' | 'earmarked';
 
 export type Taxpayer = 'individual' | 'corporate' | 'both';
 
-export type TaxStatus = 'active' | 'suspended';
+export type TaxStatus = 'active' | 'suspended' | 'abolished';
 
 export interface TaxItem {
   slug: string;
@@ -273,7 +273,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     purpose: 'general',
     taxpayer: 'both',
     summary: 'ガソリン（揮発油）の製造場からの移出・輸入にかかる国税。',
-    rateSummary: '1リットルあたり24.3円（本則。特例税率の扱いは改正に連動）',
+    rateSummary: '1リットルあたり24.3円（上乗せの暫定税率は2025年12月31日に廃止）',
     scenes: ['ガソリン', '車', '給油'],
     status: 'active',
   },
@@ -286,7 +286,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     purpose: 'general',
     taxpayer: 'both',
     summary: '揮発油税と併せて徴収し、全額を地方自治体へ譲与する国税。',
-    rateSummary: '1リットルあたり4.4円（本則）',
+    rateSummary: '1リットルあたり4.4円',
     scenes: ['ガソリン', '車', '給油'],
     status: 'active',
   },
@@ -312,7 +312,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     purpose: 'general',
     taxpayer: 'corporate',
     summary: '国内線などの航空機に積み込まれる燃料にかかる国税。',
-    rateSummary: '1キロリットルあたり13,000円（軽減措置あり）',
+    rateSummary: '1キロリットルあたり15,000円（軽減後。2027年4月から18,000円）',
     scenes: ['飛行機', '旅行', '航空'],
     status: 'active',
   },
@@ -364,7 +364,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     purpose: 'general',
     taxpayer: 'individual',
     summary: '日本から航空機や船舶で出国する旅客（2歳以上）に課される国税。',
-    rateSummary: '出国1回につき1,000円（航空券等に上乗せ）',
+    rateSummary: '出国1回につき3,000円（2026年7月1日から。航空券等に上乗せ）',
     scenes: ['海外旅行', '出張', '飛行機', '出国税'],
     status: 'active',
   },
@@ -530,14 +530,14 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     purpose: 'general',
     taxpayer: 'both',
     summary: 'ディーゼル車などの燃料である軽油の引取りにかかる都道府県税。',
-    rateSummary: '1リットルあたり15.0円（本則）',
+    rateSummary: '1リットルあたり15.0円（上乗せの暫定税率は2026年4月1日に廃止）',
     scenes: ['軽油', 'ディーゼル', '車', '給油'],
     status: 'active',
   },
   {
     slug: 'jidoshazei-shubetsuwari',
-    name: '自動車税（種別割）',
-    kana: 'じどうしゃぜいしゅべつわり',
+    name: '自動車税',
+    kana: 'じどうしゃぜい',
     authority: 'prefectural',
     category: 'asset',
     purpose: 'general',
@@ -556,10 +556,10 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     category: 'consumption',
     purpose: 'general',
     taxpayer: 'both',
-    summary: '自動車を取得したとき、燃費性能に応じて課される都道府県税。',
-    rateSummary: '取得価額の0%〜3%（自家用乗用車）',
+    summary: '自動車を取得したとき、燃費性能に応じて課されていた都道府県税。',
+    rateSummary: '2026年3月31日で廃止（廃止前は取得価額の0%〜3%）',
     scenes: ['車を買う', '自動車'],
-    status: 'active',
+    status: 'abolished',
   },
   {
     slug: 'kokuzei',
@@ -583,7 +583,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     purpose: 'earmarked',
     taxpayer: 'individual',
     summary: '鳥獣保護や狩猟行政の財源として、狩猟者の登録を受ける人に課される都道府県税。',
-    rateSummary: '免許区分・所得に応じ4,500円〜16,500円（有害鳥獣捕獲等の軽減あり）',
+    rateSummary: '免許区分・所得に応じ5,500円〜16,500円（有害鳥獣捕獲等の軽減あり）',
     scenes: ['狩猟', '免許'],
     status: 'active',
   },
@@ -633,8 +633,8 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
   },
   {
     slug: 'keijidoshazei-shubetsuwari',
-    name: '軽自動車税（種別割）',
-    kana: 'けいじどうしゃぜいしゅべつわり',
+    name: '軽自動車税',
+    kana: 'けいじどうしゃぜい',
     authority: 'municipal',
     category: 'asset',
     purpose: 'general',
@@ -652,10 +652,10 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     category: 'consumption',
     purpose: 'general',
     taxpayer: 'both',
-    summary: '軽自動車を取得したとき、燃費性能に応じて課される市町村税（徴収は都道府県が代行）。',
-    rateSummary: '取得価額の0%〜2%（自家用軽乗用車）',
+    summary: '軽自動車を取得したとき、燃費性能に応じて課されていた市町村税。',
+    rateSummary: '2026年3月31日で廃止（廃止前は取得価額の0%〜2%）',
     scenes: ['軽自動車', '車を買う'],
-    status: 'active',
+    status: 'abolished',
   },
   {
     slug: 'shichoson-tabakozei',
@@ -764,7 +764,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '受益の限度内で自治体の条例により定める',
     scenes: ['共同施設', '自治体'],
     status: 'active',
-    note: '地方税法に規定はあるが、現在課税している自治体は極めて少ない。',
+    note: '地方税法に規定はあるが、現在課税している自治体はない。',
   },
   {
     slug: 'takuchi-kaihatsuzei',
@@ -778,7 +778,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '宅地の面積に応じ条例で定める',
     scenes: ['宅地開発', '不動産開発'],
     status: 'active',
-    note: '地方税法に規定はあるが、現在課税している自治体は極めて少ない。',
+    note: '地方税法に規定はあるが、現在課税している自治体はない。',
   },
 ] as const;
 
@@ -821,6 +821,8 @@ export interface TaxCatalogStats {
   total: number;
   active: number;
   suspended: number;
+  /** 廃止されたが、調べる人のために載せているもの */
+  abolished: number;
   byAuthority: Record<TaxAuthority, number>;
   byCategory: Record<TaxCategory, number>;
 }
@@ -839,18 +841,21 @@ export const getTaxCatalogStats = (items: readonly TaxItem[] = JAPAN_TAXES): Tax
   };
   let active = 0;
   let suspended = 0;
+  let abolished = 0;
 
   for (const item of items) {
     byAuthority[item.authority] += 1;
     byCategory[item.category] += 1;
     if (item.status === 'active') active += 1;
-    else suspended += 1;
+    else if (item.status === 'suspended') suspended += 1;
+    else abolished += 1;
   }
 
   return {
     total: items.length,
     active,
     suspended,
+    abolished,
     byAuthority,
     byCategory,
   };

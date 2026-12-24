@@ -181,6 +181,11 @@ import {
   zhSalaryPath,
 } from './pages';
 import type { IdecoJobSlug } from './pages';
+import { POLICY_PATH, QA_PATH } from './pages';
+import { TAX_DETAILS } from '@domain/taxes';
+import { DATA_FILES } from './data-files';
+import { qaGroups } from './qa';
+import { ORG_ID, PAGE_DATE, WEBSITE_ID } from './ld';
 
 /*
  * 静的なページの中身。ビルドのときに HTML にする（scripts/prerender.mjs）。
@@ -305,6 +310,35 @@ const breadcrumbLd = (items: { name: string; path: string }[]) => ({
   })),
 });
 
+/** 画面にある表と、その CSV ファイル。日付は scripts/prerender.mjs が入れる */
+const datasetLd = (name: string, description: string, path: string, file: string, columns: string[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name,
+  description,
+  url: absoluteUrl(path),
+  inLanguage: 'ja',
+  isAccessibleForFree: true,
+  creator: { '@id': ORG_ID },
+  dateModified: PAGE_DATE,
+  variableMeasured: columns,
+  distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: absoluteUrl(file) },
+});
+
+/** 表の下に置く、保存用のリンク */
+const DataLink = ({ files }: { files: { href: string; label: string }[] }) => (
+  <p className="doc__note">
+    この表を保存する：
+    {files.map((f, i) => (
+      <span key={f.href}>
+        {i > 0 && '、'}
+        <a href={f.href} download>{f.label}（CSV）</a>
+      </span>
+    ))}
+    。引用のしかたは<a href={POLICY_PATH}>運営と編集の方針</a>にあります。
+  </p>
+);
+
 interface Faq {
   q: string;
   a: string;
@@ -350,16 +384,12 @@ const appLd = () => ({
 const websiteLd = () => ({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': WEBSITE_ID,
   name: SITE_NAME,
   alternateName: 'ZEIKIN 税金・手取り計算と日本の全税金一覧',
   url: `${SITE_URL}/`,
   inLanguage: 'ja',
-  publisher: {
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: `${SITE_URL}/`,
-    logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 },
-  },
+  publisher: { '@id': ORG_ID },
   potentialAction: {
     '@type': 'SearchAction',
     target: {
@@ -1113,14 +1143,18 @@ const hubPage = (): PageSpec => {
     path: HUB_PATH,
     title: `手取り早見表（${YEAR}）月給15万〜100万円・年収200万〜2000万円｜${SITE_NAME}`,
     description: `月給15万〜100万円、年収200万〜2000万円の手取りと、手取り12万〜60万円に必要な額面を一覧にしました（${YEAR}・${BASE_PREFECTURE}・40歳未満・扶養なし）。所得税・住民税・社会保険料を引いた後の金額と手取り率。`,
-    jsonLd: [breadcrumbLd(crumbs)],
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      datasetLd('年収別の手取り（2026年）', `年収200万〜2,000万円の会社員の手取り、所得税、住民税、社会保険料。${BASE_PREFECTURE}・40歳未満・扶養なし・賞与なし。`, HUB_PATH, DATA_FILES.nenshu, ['年収', '手取り', '所得税', '住民税', '社会保険料', '手取り率']),
+      datasetLd('月給別の手取り（2026年）', `月給15万〜100万円の会社員の手取り、所得税、住民税、社会保険料。${BASE_PREFECTURE}・40歳未満・扶養なし・賞与なし。`, HUB_PATH, DATA_FILES.gekkyu, ['月給', '手取り', '所得税', '住民税', '社会保険料', '手取り率']),
+    ],
     priority: 0.9,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`手取り早見表（${YEAR}）`}>
           <p className="intro__lead">
-            月給・年収ごとの手取りと、手取りから逆算した額面の一覧です。{BASE_PREFECTURE}・40歳未満・扶養なしの会社員で計算しています。金額を押すと、内訳と賞与ありの場合を見られます。自分の条件で計算するときは
+            月給30万円の手取りは{yen(calcGekkyu(30).employee.takeHome.monthly)}円、年収500万円の手取りは年{yen(calcNenshu(500).employee.takeHome.annual)}円です。{BASE_PREFECTURE}・40歳未満・扶養なしの会社員で計算しています。金額を押すと、内訳と賞与ありの場合を見られます。自分の条件で計算するときは
             <a href="/">計算機</a>を使ってください。
           </p>
         </Intro>
@@ -1159,6 +1193,7 @@ const hubPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+          <DataLink files={[{ href: DATA_FILES.gekkyu, label: '月給別' }, { href: DATA_FILES.nenshu, label: '年収別' }]} />
         </Section>
         <Section title="手取りから額面を逆算（賞与のない月）" id="tedori">
           <div className="doc__scroll">
@@ -4463,6 +4498,7 @@ const homePage = (): PageSpec => {
               { href: IDECO_PATH, title: 'iDeCo', text: '60歳までに減る税金を計算する' },
               { href: TENSHOKU_PATH, title: '転職後の手取り', text: '年収が上がると増える額' },
               { href: KABE_PATH, title: '年収の壁', text: '106万円の撤廃後と130万・178万円' },
+              { href: QA_PATH, title: 'よくある質問', text: '手取り・税率・期限・金利の一問一答' },
               { href: TAX_CARD_PAY_PATH, title: '税金のカード払い', text: '手数料と還元の損得' },
             ]}
           />
@@ -4582,7 +4618,7 @@ const taxesCatalogPage = (): PageSpec => {
   const faqs: Faq[] = [
     {
       q: '日本には全部で何種類の税金がありますか',
-      a: `法律に定められた法定税目は、国税${stats.byAuthority.national}種・道府県税${stats.byAuthority.prefectural}種・市町村税${stats.byAuthority.municipal}種の合計${stats.total}種です（課税停止中の地価税・特別土地保有税を含みます）。このほか自治体が条例で独自に設ける法定外税（宿泊税など）があります。`,
+      a: `法律に定められた法定税目は、国税${stats.byAuthority.national}種・道府県税${stats.byAuthority.prefectural}種・市町村税${stats.byAuthority.municipal}種の合計${stats.total}種です（課税停止中の地価税・特別土地保有税と、2026年3月末に廃止された自動車税・軽自動車税の環境性能割を含みます。除くと${stats.active}種です）。このほか自治体が条例で独自に設ける法定外税（宿泊税など）があります。`,
     },
     {
       q: '国税と地方税の違いは何ですか',
@@ -4607,7 +4643,12 @@ const taxesCatalogPage = (): PageSpec => {
     alternates: { ja: TAXES_PATH, en: EN_TAXES_PATH },
     title: `日本に存在するすべての税金一覧（全${stats.total}種・${YEAR}）｜国税・地方税の分類と税率目安｜${SITE_NAME}`,
     description: `日本にある国税${stats.byAuthority.national}種・地方税${localTotal}種（計${stats.total}種）の法定税目と、宿泊税などの法定外税を一覧で整理。国税/地方税・所得/資産/消費・個人/法人・キーワードで絞り込めます。`,
-    jsonLd: [breadcrumbLd(crumbs), taxCatalogLd(), faqLd(faqs)],
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      taxCatalogLd(),
+      datasetLd(`日本の税金の一覧（${YEAR}）`, `日本の法定税目${stats.total}種の区分、税率の目安、概要、公式の出典。`, TAXES_PATH, DATA_FILES.taxes, ['税目', '国税・地方税', '状態', '税率の目安']),
+      faqLd(faqs),
+    ],
     priority: 0.9,
     catalog: true,
     top: (
@@ -4617,7 +4658,7 @@ const taxesCatalogPage = (): PageSpec => {
           <p className="intro__lead">
             日本の法律で定められている国税<strong className="num">{stats.byAuthority.national}種</strong>・地方税
             <strong className="num">{localTotal}種</strong>の計<strong className="num">{stats.total}種</strong>
-            を一覧にまとめています。国税・地方税、課税の区分、納税者、身近な場面で絞り込めます。
+            を一覧にまとめています（課税停止中{stats.suspended}種と、2026年3月末に廃止された{stats.abolished}種を含む）。国税・地方税、課税の区分、納税者、身近な場面で絞り込めます。
           </p>
           <p className="intro__note">
             「計算する」が付いている税目は、そのまま<a href="/">手取り計算</a>や<a href={FREELANCE_PATH}>フリーランス計算</a>で金額を試算できます。
@@ -4627,6 +4668,7 @@ const taxesCatalogPage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
+        <DataLink files={[{ href: DATA_FILES.taxes, label: '日本の税金の一覧と税率' }]} />
         <Section title="自治体が独自に設ける法定外税">
           <p>
             上の表にある法定税目のほか、都道府県や市区町村は総務大臣の同意を得て条例で独自の「法定外税（法定外普通税・法定外目的税）」を設けることができます。代表的なものは次のとおりです。
@@ -4835,7 +4877,7 @@ const TaxToolQuickTable = ({ tool }: { tool: TaxToolId }) => {
   if (tool === 'jidoshazei-shubetsuwari') {
     const bands = Object.keys(ENGINE_BAND_LABELS) as EngineBand[];
     return (
-      <Section title="排気量別の自動車税（種別割）早見表">
+      <Section title="排気量別の自動車税の早見表">
         <div className="doc__scroll">
           <table className="doc__table">
             <caption>自家用乗用車の排気量・登録時期ごとの年額</caption>
@@ -5377,7 +5419,7 @@ const enTaxesPage = (): PageSpec => {
                     <td>{EN_CATEGORY[tax.category]}</td>
                     <td>
                       {tax.rateSummary}
-                      {tax.status === 'suspended' ? ' (Suspended)' : ''}
+                      {tax.status === 'suspended' ? ' (Suspended)' : tax.status === 'abolished' ? ' (Abolished on March 31, 2026)' : ''}
                     </td>
                   </tr>
                 ))}
@@ -7830,7 +7872,11 @@ const kinriBankPage = (): PageSpec => {
     title: `全国の銀行一覧と預金金利（${KINRI_MONTH}）｜普通預金・定期1年を${s.listed}行で比較｜${SITE_NAME}`,
     description: `メガバンク、ネット銀行、信託銀行、地方銀行、第二地方銀行の普通預金と定期預金1年の金利を、地域別の一覧に。各行の公式ページで確かめ、いつの金利か、2027年に上がる予定の金利、公式ページへのリンクを付けています。`,
     og: { kicker: `全国の銀行の預金金利（${KINRI_MONTH}）`, title: '普通預金でいちばん多い金利', figureLabel: `${s.withOrdinary}行のうち${s.atHalf}行`, figure: '0.50%', note: '地域別の一覧と、2027年に上がる予定の金利' },
-    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      datasetLd(`全国の銀行の預金金利（${KINRI_MONTH}）`, `日本の銀行${s.listed}行の普通預金と定期預金1年の金利（税引前の年利）。各行の公式ページで確認し、確かめられなかった金利は空欄。`, KINRI_BANK_PATH, DATA_FILES.banks, ['普通預金の金利', '定期預金1年の金利', '次の普通預金の金利']),
+      faqLd(faqs),
+    ],
     priority: 0.9,
     top: (
       <>
@@ -7850,6 +7896,7 @@ const kinriBankPage = (): PageSpec => {
           <p className="doc__note">
             {KINRI_CHECKED}に各行の公式ページで確認。「公式で確認」は、公式ページの数字を読み取れなかったところです。金利は変わるため、預ける前に公式ページを見てください。
           </p>
+          <DataLink files={[{ href: DATA_FILES.banks, label: '全国の銀行の預金金利' }]} />
         </Section>
         <Section title="1年定期の金利が高い順の早見表">
           <div className="doc__scroll">
@@ -8208,6 +8255,7 @@ const juminzeiPage = (): PageSpec => {
 
 const taxDetailPage = (tax: TaxItem): PageSpec => {
   const guide = TAX_GUIDES[tax.slug]?.();
+  const detail = TAX_DETAILS[tax.slug];
   const authorityLabel = AUTHORITY_LABELS[tax.authority];
   const categoryLabel = CATEGORY_LABELS[tax.category];
   const purposeLabel = PURPOSE_LABELS[tax.purpose];
@@ -8223,11 +8271,11 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
     },
     {
       q: `${tax.name}は誰が納める税金ですか`,
-      a: `主な納税者は${taxpayerLabel}です。${tax.summary}`,
+      a: `${tax.status === 'active' ? '主な納税者は' : '課税されていたのは、主に'}${taxpayerLabel}です。${tax.summary}`,
     },
     {
-      q: `${tax.name}の税率の目安はどのくらいですか`,
-      a: `${tax.rateSummary}です。特例措置や自治体ごとの条例によって変わる場合があります。`,
+      q: tax.status === 'active' ? `${tax.name}はいくらかかりますか` : `${tax.name}は、いまもかかりますか`,
+      a: detail.lead,
     },
   ];
 
@@ -8237,14 +8285,16 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
     { name: tax.name, path },
   ];
 
-  const rawDesc = `${tax.name}（${tax.kana}）は${authorityLabel}・${purposeLabel}（${categoryLabel}課税）。${tax.summary}税率目安：${tax.rateSummary}`;
+  const rawDesc = `${tax.name}（${tax.kana}・${authorityLabel}）。${detail.lead}${tax.summary}`;
   const description = rawDesc.length > 165 ? `${rawDesc.slice(0, 164)}…` : rawDesc;
 
   return {
     path,
     title: guide ? guide.title : tool
       ? `${tax.name}計算シミュレーター（${YEAR}）｜${authorityLabel}の仕組みと税率目安｜${SITE_NAME}`
-      : `${tax.name}とは？${authorityLabel}の仕組みと税率目安（${YEAR}）｜${SITE_NAME}`,
+      : tax.status === 'abolished'
+        ? `${tax.name}は2026年3月31日で廃止｜車を買うときにかかっていた税金｜${SITE_NAME}`
+        : `${tax.name}とは？${authorityLabel}の仕組みと税率目安（${YEAR}）｜${SITE_NAME}`,
     description: guide?.description ?? description,
     jsonLd: [
       breadcrumbLd(crumbs),
@@ -8257,10 +8307,10 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: tax.name }]} />
         <Intro title={`${tax.name}（${tax.kana}）`}>
-          <p className="intro__lead">{guide?.lead ?? tax.summary}</p>
+          <p className="intro__lead">{guide?.lead ?? detail.lead}</p>
           <p className="intro__note">
             区分：{authorityLabel}（{purposeLabel}）／ {categoryLabel}課税 ／ 主な納税者：{taxpayerLabel}
-            {tax.status === 'suspended' ? ' ／ 現在課税停止中' : ''}
+            {tax.status === 'suspended' ? ' ／ 現在課税停止中' : tax.status === 'abolished' ? ' ／ 2026年3月31日で廃止' : ''}
           </p>
         </Intro>
       </>
@@ -8268,6 +8318,22 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
     bottom: (
       <article className="doc">
         {guide?.body}
+        {detail.points.length > 0 && (
+          <Section title={tax.status === 'active' ? `${tax.name}の決まりと金額` : `${tax.name}のいまの扱い`}>
+            <ul className="doc__list">
+              {detail.points.map((point) => <li key={point}>{point}</li>)}
+            </ul>
+            <p className="doc__note">
+              出典：
+              {detail.source.map((src, i) => (
+                <span key={src.href}>
+                  {i > 0 && '、'}
+                  <a href={src.href} target="_blank" rel="noopener noreferrer">{src.label}</a>
+                </span>
+              ))}
+            </p>
+          </Section>
+        )}
         {tool && <TaxToolQuickTable tool={tool} />}
         {(tax.slug === 'dofukenminzei' || tax.slug === 'shichosonminzei') && (
           <Section title="住民税としてまとめて計算する">
@@ -9064,6 +9130,60 @@ const hikakuCryptoPage = (): PageSpec => {
 
 /* ───────── 文章だけのページ（計算方法・プライバシー・サポート） ───────── */
 
+/* ───────── 一問一答（/shitsumon/） ───────── */
+
+const qaPage = (): PageSpec => {
+  const groups = qaGroups();
+  const items = groups.flatMap((g) => g.items);
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: 'よくある質問', path: QA_PATH },
+  ];
+  return {
+    path: QA_PATH,
+    title: `税金・手取り・金利のよくある質問${items.length}（${YEAR}12月）｜${SITE_NAME}`,
+    description: `年収別の手取り、年収の壁、税率、確定申告の期限、預金や住宅ローンの金利。よく聞かれる${items.length}の質問に、結論と条件を短く答えます。計算機と出典のあるページへのリンク付き。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(items)],
+    priority: 0.9,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title="税金・手取り・金利のよくある質問">
+          <p className="intro__lead">
+            よく聞かれる{items.length}の質問に、結論と条件を短く答えます。金額は2026年の制度で計算しています。くわしい内訳と出典は、それぞれのリンク先にあります。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="分野から探す">
+          <LinkList items={groups.map((g) => ({ href: `#${g.id}`, label: g.title }))} />
+        </Section>
+        {groups.map((g) => (
+          <Section key={g.id} id={g.id} title={g.title}>
+            {g.items.map((item) => (
+              <div key={item.q} className="qa">
+                <h3 className="qa__q">{item.q}</h3>
+                <p>{item.a}</p>
+                <p className="qa__more"><a href={item.href}>{item.more}</a></p>
+              </div>
+            ))}
+          </Section>
+        ))}
+        <Section title="計算の方法と、数字の確かめ方">
+          <LinkList
+            items={[
+              { href: METHOD_PATH, label: '計算の方法と出典' },
+              { href: POLICY_PATH, label: '運営と編集の方針' },
+            ]}
+          />
+        </Section>
+      </article>
+    ),
+  };
+};
+
 const textPage = (path: string, name: string, title: string, description: string, html: string): PageSpec => {
   const crumbs = [
     { name: SITE_NAME, path: '/' },
@@ -9087,6 +9207,7 @@ const textPage = (path: string, name: string, title: string, description: string
 
 export interface TextSources {
   method: string;
+  policy: string;
   privacy: string;
   support: string;
 }
@@ -9159,6 +9280,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   hikakuHousingPage(),
   hikakuCryptoPage(),
   shindanPage(),
+  qaPage(),
   textPage(
     METHOD_PATH,
     '計算の方法と出典',
@@ -9166,6 +9288,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
     `${SITE_NAME}が手取りを計算する方法。所得税・住民税・社会保険料の料率、標準報酬月額、端数処理、前提と出典（財務省・国税庁・協会けんぽ・厚生労働省・日本年金機構）。`,
     text.method,
   ),
+  textPage(POLICY_PATH, '運営と編集の方針', '運営と編集の方針', `${SITE_NAME}の数字の確かめ方、更新と訂正、広告の表示、引用のしかた。主な表のCSVファイルもここから保存できます。`, text.policy),
   textPage(PRIVACY_PATH, 'プライバシー', 'プライバシーについて', `${SITE_NAME}（Web・iPhone アプリ）が扱う情報について。入れた金額は端末の外に送りません。`, text.privacy),
   textPage(
     SUPPORT_PATH,
@@ -9325,7 +9448,9 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
         <div className="site-footer__col">
           <h2 className="site-footer__heading">サイト情報・多言語</h2>
           <ul>
+            <li><a href={QA_PATH}>税金・手取り・金利のよくある質問</a></li>
             <li><a href={METHOD_PATH}>計算の方法と出典</a></li>
+            <li><a href={POLICY_PATH}>運営と編集の方針</a></li>
             <li><a href={PRIVACY_PATH}>プライバシー</a></li>
             <li><a href={SUPPORT_PATH}>サポート・お問い合わせ</a></li>
             <li><a href={SEISAKU_PATH}>計算ツール・Webアプリの制作</a></li>
