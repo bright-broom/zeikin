@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- SSG ビルド時に静的ページを生成するモジュール */
 import { calculatePay, MAN } from '@domain/tax';
 import type { TaxCalculationInput } from '@domain/tax';
 import { calculateCryptoTax, calculateHousingLoanCredit, calculateChange2027 } from '@domain/taxes';

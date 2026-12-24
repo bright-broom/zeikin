@@ -8,7 +8,7 @@ import { getTaxCatalogStats, JAPAN_TAXES } from '@domain/taxes';
 import type { TaxCategory } from '@domain/taxes';
 import { Breadcrumb, FaqList, Intro, LinkList, RowLinks, Section, TopicCards } from './blocks';
 import type { Faq } from './blocks';
-import type { PageSpec } from './content';
+import type { PageSpec } from './content/types';
 import { SITE_NAME } from './config';
 import { Bars, BankMap, DEADLINES, FurusatoFlow, HealthRateMap, healthRateOf, HouseTimeline, HundredCoins, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
 import * as P from './pages';

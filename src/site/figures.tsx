@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- ビルドのときだけ使う */
 /*
  * 図。文章や表の代わりに、割合・時期・場所・段の高さを形で見せる。
  * 数字は計算の関数と、金利・税率のデータから出す。色は手取り＝緑、税金＝朱、社会保険＝山吹（docs/design.md）。

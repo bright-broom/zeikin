@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- SSG ビルド時に静的ページを生成するモジュール */
 import type { ReactNode } from 'react';
 import { Landmark } from 'lucide-react';
 import { MAN } from '@domain/tax';

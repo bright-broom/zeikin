@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- SSG ビルド時に静的ページを生成するモジュール */
 import { embedPath } from '../embeds';
 import { SITE_NAME } from '../config';
 import { Breadcrumb, FaqList, Intro, Section, LinkList } from '../blocks';

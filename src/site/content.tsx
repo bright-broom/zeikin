@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- 静的ページ生成ファサード */
 import { PREFECTURES } from '@domain/tax';
 import { JAPAN_TAXES } from '@domain/taxes';
 import { CONTACT_EMAIL, SITE_NAME } from './config';
