@@ -22,7 +22,8 @@ export type TaxToolId =
   | 'tenshoku'
   | 'card-pay'
   | 'gensen'
-  | 'change-2027';
+  | 'change-2027'
+  | 'shienkin';
 
 /* ───────── 1. 消費税 ───────── */
 

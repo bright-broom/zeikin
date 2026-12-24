@@ -29,7 +29,7 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        45,
+        46,
     );
     const housing = pages.find((p) => p.path === KAKUTEI_HOUSING_PATH);
     expect(housing?.title).toContain('住宅ローン控除1年目の確定申告');
@@ -39,6 +39,8 @@ describe('検索から来る人のためのページ', () => {
     expect(renderToStaticMarkup(<>{kojin?.bottom}</>)).toContain('開業から2か月以内');
     expect(pages.find((p) => p.path === GENSEN_PATH)?.tool).toBe('gensen');
     expect(pages.find((p) => p.path === '/2027/')?.tool).toBe('change-2027');
+    expect(pages.find((p) => p.path === '/shienkin/')?.tool).toBe('shienkin');
+    expect(renderToStaticMarkup(<>{pages.find((p) => p.path === '/tedori/nenshu-400man/')?.bottom}</>)).toContain('年収400万円でもらえる支援金の目安');
     expect(renderToStaticMarkup(<>{pages.find((p) => p.path === ONESTOP_PATH)?.top}</>)).toContain('2027年1月10日');
     expect(pages.find((p) => p.path === SHINDAN_PATH)?.diagnosis).toBe(true);
     expect(pages.find((p) => p.path === KAKUTEI_HUB_PATH)?.title).toContain('確定申告');

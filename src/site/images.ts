@@ -47,7 +47,7 @@ const TOPICS: readonly [RegExp, TopicImage][] = [
   [/iryouhi/, 'medical'],
   [/card/, 'card'],
   [/crypto/, 'coin'],
-  [/hikaku\/fp|kazoku|sozoku|zoyo|kabe/, 'family'],
+  [/shienkin|hikaku\/fp|kazoku|sozoku|zoyo|kabe/, 'family'],
   [/kaikei|kojin-jigyo|aoiro|freelance|fukugyo/, 'filing'],
   [/gensen|kakutei|keisan-houhou|privacy|support|zeikin\/|\/taxes/, 'papers'],
   [/hikaku|shindan/, 'scale'],
