@@ -7,10 +7,10 @@ import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
-import { TopicContext } from './site/blocks';
+import { PathContext, ReadNext, TopicContext } from './site/blocks';
+import { topicOf } from './site/areas';
 import { PAGE_DATE, PAGE_DATE_JA, pageLd } from './site/ld';
 import { POLICY_PATH } from './site/pages';
-import { topicFor } from './site/images';
 import { DEMO_CLIENT, EMBED_TOOLS, embedHeaders, embedPath, parseEmbedClients } from './site/embeds';
 import type { PageData } from './pageData';
 
@@ -202,7 +202,8 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
         ];
     const bottom = renderToStaticMarkup(
       <>
-        {page.bottom}
+        <PathContext.Provider value={page.path}>{page.bottom}</PathContext.Provider>
+        {lang === 'ja' && page.path !== '/' && <ReadNext path={page.path} />}
         <SiteFooter lang={lang} />
       </>,
     );
@@ -211,6 +212,8 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       `<meta name="description" content="${escapeAttr(page.description)}" />`,
       `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />`,
       `<link rel="canonical" href="${url}" />`,
+      // 以前はトップが計算機だった。条件の付いた古いリンクは、計算機のページへ送る
+      ...(page.path === '/' ? ['<script src="/home.js"></script>'] : []),
       ...altLinks,
       `<meta property="og:title" content="${escapeAttr(page.title)}" />`,
       `<meta property="og:description" content="${escapeAttr(page.description)}" />`,
@@ -258,7 +261,9 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
           lang={lang}
           alternateHref={page.alternates ? (lang === 'ja' ? page.alternates.en : page.alternates.ja) : undefined}
         />
-        <TopicContext.Provider value={topicFor(page.path)}>{page.top}</TopicContext.Provider>
+        <PathContext.Provider value={lang === 'ja' ? page.path : null}>
+          <TopicContext.Provider value={topicOf(page.path)}>{page.top}</TopicContext.Provider>
+        </PathContext.Provider>
         {page.path !== '/' && pageDate(lang)}
       </>,
     );

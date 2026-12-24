@@ -14,7 +14,6 @@ import {
 import {
   Briefcase,
   Building,
-  Calculator,
   Car,
   Check,
   ChevronDown,
@@ -84,56 +83,6 @@ const toDecimal = (raw: string) => {
   const value = raw.replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
   return /^\d*\.?\d*$/.test(value) ? value : null;
 };
-
-const TOOL_LINKS: { id: TaxToolId; label: string; href: string; Icon: typeof ShoppingBag }[] = [
-  { id: 'change-2027', label: '2027年の変更', href: '/2027/', Icon: TrendingUp },
-  { id: 'shienkin', label: '支援金（給付）', href: '/shienkin/', Icon: HandCoins },
-  { id: 'shohizei', label: '消費税', href: '/zeikin/shohizei/', Icon: ShoppingBag },
-  { id: 'zoyozei', label: '贈与税', href: '/zeikin/zoyozei/', Icon: Gift },
-  { id: 'sozokuzei', label: '相続税', href: '/zeikin/sozokuzei/', Icon: Scale },
-  { id: 'inshizei', label: '印紙税', href: '/zeikin/inshizei/', Icon: FileSignature },
-  { id: 'jidoshazei-shubetsuwari', label: '自動車税', href: '/zeikin/jidoshazei-shubetsuwari/', Icon: Car },
-  { id: 'koteishisanzei', label: '固定資産税', href: '/zeikin/koteishisanzei/', Icon: Home },
-  { id: 'housing-loan', label: '住宅ローン控除', href: '/tedori/housing-loan/', Icon: KeyRound },
-  { id: 'home-budget', label: '住宅ローンの目安', href: '/tedori/jutaku-yosan/', Icon: Home },
-  { id: 'deposit-interest', label: '預金の利息', href: '/kinri/risoku/', Icon: PiggyBank },
-  { id: 'fudosan-shutokuzei', label: '不動産取得税', href: '/zeikin/fudosan-shutokuzei/', Icon: Building },
-  { id: 'toroku-menkyozei', label: '登録免許税', href: '/zeikin/toroku-menkyozei/', Icon: FileSignature },
-  { id: 'taishokukin', label: '退職金', href: '/tedori/taishokukin/', Icon: Briefcase },
-  { id: 'toushi', label: '株・新NISA', href: '/tedori/toushi-zeikin/', Icon: TrendingUp },
-  { id: 'crypto', label: '仮想通貨', href: '/tedori/crypto-tax/', Icon: Coins },
-  { id: 'medical', label: '医療費控除', href: '/tedori/iryouhi-koujo/', Icon: FileSignature },
-  { id: 'filing-check', label: '確定申告判定', href: '/tedori/kakutei-shinkoku/', Icon: Check },
-  { id: 'ideco', label: 'iDeCo節税', href: '/tedori/ideco/', Icon: TrendingUp },
-  { id: 'tenshoku', label: '転職手取りアップ', href: '/tedori/tenshoku/', Icon: Briefcase },
-  { id: 'gensen', label: '源泉徴収票', href: '/gensen-choshuhyo/', Icon: FileSignature },
-  { id: 'card-pay', label: 'クレカ納付', href: '/tedori/tax-card-pay/', Icon: Coins },
-];
-
-const ToolSwitcher = ({ active }: { active: TaxToolId }) => (
-  <nav className="tool-nav" aria-label="ほかの税金計算機">
-    <ul>
-      <li>
-        <a href="/" className="tool-nav__link">
-          <Calculator size={14} strokeWidth={1.75} aria-hidden="true" />
-          <span>給与・手取り</span>
-        </a>
-      </li>
-      {TOOL_LINKS.map(({ id, label, href, Icon }) => (
-        <li key={id}>
-          <a
-            href={href}
-            className={id === active ? 'tool-nav__link tool-nav__link--active' : 'tool-nav__link'}
-            aria-current={id === active ? 'page' : undefined}
-          >
-            <Icon size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>{label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-);
 
 /* ───────── 1. 消費税 ───────── */
 
@@ -2632,7 +2581,6 @@ export const MultiTaxCalculator = ({ tool, plain = false }: { tool: TaxToolId; p
   const pr = { ...TOOL_PR[tool], ...pickOffer(TOOL_PR[tool].offer, TOOL_PR[tool].cta) };
   return (
     <div className="tax-tool">
-      {!plain && <ToolSwitcher active={tool} />}
       {tool === 'shohizei' && <ConsumptionTool />}
       {tool === 'zoyozei' && <GiftTool />}
       {tool === 'sozokuzei' && <InheritanceTool />}

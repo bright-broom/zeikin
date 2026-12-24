@@ -52,6 +52,12 @@ export const CHANGE_2027_PATH = '/2027/';
 export const SHIENKIN_PATH = '/shienkin/';
 /** 源泉徴収票の見方と検算 */
 export const GENSEN_PATH = '/gensen-choshuhyo/';
+/** 給与明細の計算機。トップは入口だけにし、計算機はここに置く */
+export const CALC_PATH = '/keisan/';
+/** 税金の一覧と検索（/zeikin/ は分野の入口） */
+export const CATALOG_PATH = '/zeikin/ichiran/';
+/** 社会保険料のしくみ */
+export const SHAKAIHOKEN_PATH = '/kyuyo/shakaihoken/';
 export const HUB_PATH = '/tedori/';
 export const TAXES_PATH = '/zeikin/';
 export const taxDetailPath = (slug: string) => `/zeikin/${slug}/`;
@@ -200,3 +206,6 @@ export const requiredSalaryFor = (targetTakeHome: number, overrides: Partial<Tax
   }
   throw new Error(`手取り ${targetTakeHome} 円に届く月給が見つかりません`);
 };
+
+/** 金利のページに出す月。毎月の金利の更新で直す */
+export const KINRI_MONTH = '2026年12月';

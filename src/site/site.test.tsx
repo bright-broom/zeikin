@@ -7,6 +7,7 @@ import { renderDataFiles, renderLlms } from './data-files';
 import { pageLd } from './ld';
 import { calcNenshu } from './pages';
 import { qaGroups } from './qa';
+import { AREAS, CHAPTERS, neighborsOf, parentOf, trailFor, treePaths } from './tree';
 import { PREFECTURES } from '@domain/tax';
 import { formatYen } from '@utils';
 
@@ -33,14 +34,17 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        56,
+        56 +
+        CHAPTERS.length +
+        // 計算機、分野の入口（5）、かかるもの別（4）、税金の一覧、早見表の入口（6）、社会保険料
+        18,
     );
     const housing = pages.find((p) => p.path === KAKUTEI_HOUSING_PATH);
     expect(housing?.title).toContain('住宅ローン控除1年目の確定申告');
-    expect(renderToStaticMarkup(<>{housing?.bottom}</>)).toContain('2,000万円（3,000万円）');
+    expect(renderToStaticMarkup(<>{pages.find((p) => p.path === `${KAKUTEI_HOUSING_PATH}joken/`)?.bottom}</>)).toContain('2,000万円（3,000万円）');
     const kojin = pages.find((p) => p.path === KAKUTEI_KOJIN_PATH);
     expect(kojin?.title).toContain('はじめての確定申告');
-    expect(renderToStaticMarkup(<>{kojin?.bottom}</>)).toContain('開業から2か月以内');
+    expect(renderToStaticMarkup(<>{pages.find((p) => p.path === `${KAKUTEI_KOJIN_PATH}aoiro/`)?.bottom}</>)).toContain('開業から2か月以内');
     expect(pages.find((p) => p.path === '/tedori/jutaku-yosan/')?.tool).toBe('home-budget');
     expect(pages.find((p) => p.path === GENSEN_PATH)?.tool).toBe('gensen');
     expect(pages.find((p) => p.path === '/2027/')?.tool).toBe('change-2027');
@@ -64,7 +68,8 @@ describe('検索から来る人のためのページ', () => {
     expect(pages.find((p) => p.path === HIKAKU_CRYPTO_PATH)).toBeDefined();
     expect(pages.filter((p) => p.focus === 'furusato').length).toBe(NENSHU_LIST.length + 1);
     const taxesPage = pages.find((p) => p.path === TAXES_PATH);
-    expect(taxesPage?.catalog).toBe(true);
+    expect(taxesPage?.path).toBe(TAXES_PATH);
+    expect(pages.find((p) => p.path === '/zeikin/ichiran/')?.catalog).toBe(true);
     const incomeTaxPage = pages.find((p) => p.path === taxDetailPath('shotokuzei'));
     expect(incomeTaxPage?.title).toContain('所得税');
     const html = (path: string) => renderToStaticMarkup(<>{pages.find((p) => p.path === path)?.bottom}</>);
@@ -78,8 +83,8 @@ describe('検索から来る人のためのページ', () => {
     expect(html('/zeikin/juminzei/')).toContain('119万円');
     expect(html('/tedori/nenshu-no-kabe/')).toContain('撤廃');
     expect(html(jikyuPath(1200))).toContain('週20時間の壁');
-    expect(html('/kinri/ginko/')).toContain('八十二長野銀行');
-    expect(html('/kinri/')).toContain('9.5%');
+    expect(html('/kinri/ginko/kanto/')).toContain('八十二長野銀行');
+    expect(html('/kinri/nozei/')).toContain('9.5%');
     expect(html('/kinri/jutaku-loan/')).toContain('3.85%');
     expect(pages.find((p) => p.path === '/kinri/risoku/')?.tool).toBe('deposit-interest');
     const consumptionTaxPage = pages.find((p) => p.path === taxDetailPath('shohizei'));
@@ -115,6 +120,7 @@ describe('検索から来る人のためのページ', () => {
     expect(pages.find((p) => p.path === EN_TAXES_PATH)?.lang).toBe('en');
     const home = pages.find((p) => p.path === '/')!;
     const homeBottomHtml = renderToStaticMarkup(<>{home.bottom}</>);
+    for (const a of AREAS) expect(homeBottomHtml).toContain(`href="${a.path}"`);
     expect(homeBottomHtml).toContain(TAXES_PATH);
   });
 
@@ -182,5 +188,33 @@ describe('AI の検索と引用のための情報', () => {
   it('構造化データの出典は、画面の「出典：」から作る', () => {
     const ld = pageLd({ path: '/x/', title: 't', description: 'd', lang: 'ja', image: 'i', html: '<p class="doc__note">出典：<span><a href="https://www.nta.go.jp/a?b=1&amp;c=2" target="_blank">国税庁</a></span></p>' });
     expect(JSON.stringify(ld)).toContain('{"@type":"CreativeWork","name":"国税庁","url":"https://www.nta.go.jp/a?b=1&c=2"}');
+  });
+});
+
+describe('ページの地図（tree.ts）', () => {
+  const ja = pages.filter((p) => (p.lang ?? 'ja') === 'ja');
+  const paths = new Set(ja.map((p) => p.path));
+
+  it('地図にあるページは、すべて書き出される', () => {
+    expect(treePaths().filter((p) => !paths.has(p))).toEqual([]);
+  });
+
+  it('日本語のページは、案内のページを除いて、トップまでたどれる', () => {
+    const info = ['/', '/keisan-houhou/', '/unei/', '/privacy/', '/support/', '/seisaku/', '/keisanki-setchi/'];
+    const lost = ja.filter((p) => !info.includes(p.path) && trailFor(p.path, 'x')?.[0].path !== '/').map((p) => p.path);
+    expect(lost).toEqual([]);
+  });
+
+  it('分野の中は、前と次でつながっている', () => {
+    for (const a of AREAS) {
+      const first = a.groups.flatMap((g) => g.items).find((i) => !i.also && parentOf(i.path))!;
+      let at: string | undefined = first.path;
+      const seen = new Set<string>();
+      while (at && !seen.has(at)) {
+        seen.add(at);
+        at = neighborsOf(at)?.next?.path;
+      }
+      expect(seen.size, a.path).toBeGreaterThanOrEqual(2);
+    }
   });
 });

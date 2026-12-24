@@ -1,4 +1,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Building2, ChartArea, ChartNoAxesColumn, Download, House, TrendingUp } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { calculatePay, furusatoLimitFor, MAN, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
@@ -113,6 +117,23 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
   // 図は明細と同じ条件で描く。条件が変わったときだけ作り直す
   const curveBase = useMemo(() => toBaseInput(inputs, bonusMan * MAN), [inputs, bonusMan]);
 
+  // 明細の次に読む区画。縦に積まず、見たいものを選ぶ
+  const tabs: { id: string; label: string; Icon: LucideIcon; panel: ReactNode }[] =
+    calc && result
+      ? [
+          ...(isFurusato ? [] : [{ id: 'budget', label: '家賃と貯金', Icon: House, panel: <BudgetPanel monthly={result.employee.takeHome.monthly} embedded={embedded} /> }]),
+          ...(isFreelance || isFurusato
+            ? []
+            : [
+                { id: 'raise', label: '年収が変わると', Icon: TrendingUp, panel: <RaisePanel input={calc.input} embedded={embedded} /> },
+                { id: 'rank', label: '全体での位置', Icon: ChartNoAxesColumn, panel: <RankPanel result={result} /> },
+              ]),
+          ...(isFurusato ? [] : [{ id: 'curve', label: '月給と手取り', Icon: ChartArea, panel: <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} /> }]),
+          ...(isFreelance || isFurusato ? [] : [{ id: 'employer', label: '会社の負担', Icon: Building2, panel: <EmployerCost result={result} period={period} /> }]),
+          { id: 'export', label: '保存', Icon: Download, panel: <ExportPanel input={calc.input} result={result} /> },
+        ]
+      : [];
+
   return (
     <div className={embedded ? 'page page--embedded' : 'page'}>
       {!embedded && (
@@ -153,14 +174,27 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
               <PaySlip result={result} input={calc.input} period={period} onPeriodChange={setPeriod} />
               {/* 画面の下の区画は Suspense で分け、1つずつ動かす。まとめて動かすと、スマホで操作を受け付けるまでが長くなる */}
               <Actions />
+              {tabs.length === 1 && tabs[0].panel}
+              {tabs.length > 1 && (
+                <Tabs className="tabs">
+                  <TabList aria-label="結果をくわしく見る" className="tabs__list">
+                    {tabs.map(({ id, label, Icon }) => (
+                      <Tab key={id} id={id} className="tabs__tab">
+                        <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
+                        <span>{label}</span>
+                      </Tab>
+                    ))}
+                  </TabList>
+                  {/* 閉じているタブの中身も HTML に残し、検索エンジンと印刷から読めるようにする */}
+                  {tabs.map(({ id, panel }) => (
+                    <TabPanel key={id} id={id} shouldForceMount className="tabs__panel">
+                      <Suspense fallback={null}>{panel}</Suspense>
+                    </TabPanel>
+                  ))}
+                </Tabs>
+              )}
               <Suspense fallback={null}>{embedded && <NextActionCard input={calc.input} result={result} furusatoLimit={furusatoLimit} hideFurusato={isFurusato} />}</Suspense>
-              <Suspense fallback={null}>{!isFurusato && <BudgetPanel monthly={result.employee.takeHome.monthly} embedded={embedded} />}</Suspense>
-              <Suspense fallback={null}>{!isFreelance && !isFurusato && <RaisePanel input={calc.input} embedded={embedded} />}</Suspense>
-              <Suspense fallback={null}>{!isFreelance && !isFurusato && <RankPanel result={result} />}</Suspense>
-              <Suspense fallback={null}>{!isFurusato && <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} />}</Suspense>
-              <Suspense fallback={null}>{!isFreelance && !isFurusato && <EmployerCost result={result} period={period} />}</Suspense>
               <Suspense fallback={null}><Basis result={result} input={calc.input} furusatoLimit={furusatoLimit} /></Suspense>
-              <Suspense fallback={null}><ExportPanel input={calc.input} result={result} /></Suspense>
             </>
           )}
         </main>

@@ -2,30 +2,11 @@
 import { embedPath } from './embeds';
 import type { ReactNode } from 'react';
 import {
-  ArrowRight,
   BookOpen,
-  Briefcase,
-  Building2,
   Calculator,
-  Car,
-  ChevronDown,
-  Coins,
-  FileCheck2,
-  FileSignature,
-  Gift,
   Globe,
-  Home,
   Landmark,
-  Laptop,
-  MapPin,
-  Percent,
-  Scale,
-  ShoppingBag,
-  SlidersHorizontal,
   Table2,
-  TrendingUp,
-  Users,
-  Wallet,
 } from 'lucide-react';
 import { BLUE_RETURN_MAX, bonusPayment, calculatePay, furusatoLimitFor, INCOME_TAX_BRACKETS, incomeTaxFor, MAN, marginalIncomeTaxRate, sideJobTax, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
 import type { BlueReturnDeduction, Prefecture, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
@@ -49,7 +30,6 @@ import {
   calculateStampDuty,
   CATEGORY_LABELS,
   ENGINE_BAND_LABELS,
-  getCategorySummaries,
   getTaxCatalogStats,
   JAPAN_TAXES,
   NON_STATUTORY_TAX_EXAMPLES,
@@ -86,7 +66,8 @@ import { AFFILIATE_OFFERS, hasPartners, partneredFirst } from './affiliates';
 import { AVERAGE_SALARY, salaryRank } from '@features/tax-calculator/life';
 import { PrAnchor } from './PrAnchor';
 import { RakutenShelf } from './RakutenShelf';
-import { CompareCards, Fold, HeadingIcon, LinkList, TopicCards, useTopic } from './blocks';
+import { Breadcrumb, FaqList, Intro, Section, CompareCards, HeadingIcon, LinkList, TopicCards } from './blocks';
+import type { Faq } from './blocks';
 import { offerImages } from './images';
 import { TopicPhoto } from './TopicPhoto';
 import type { AffiliateContext, AffKey } from './affiliates';
@@ -184,6 +165,10 @@ import type { IdecoJobSlug } from './pages';
 import { POLICY_PATH, QA_PATH } from './pages';
 import { TAX_DETAILS } from '@domain/taxes';
 import { DATA_FILES } from './data-files';
+import { areaPages, calcPage, homePage } from './areas';
+import { arrangePages } from './split';
+import { CALC_PATH, CATALOG_PATH, KINRI_MONTH } from './pages';
+import { areaOf, AREAS } from './tree';
 import { qaGroups } from './qa';
 import { ORG_ID, PAGE_DATE, WEBSITE_ID } from './ld';
 
@@ -252,17 +237,6 @@ const annualInputs = (man: number): ConditionInputs => ({
   ...defaultInputs(man),
   extra: { ...DEFAULT_EXTRA, inputMode: 'annual' },
 });
-
-/** ページの中の移動先。計算機の区画（LifePanels など）の id に合わせる */
-const PageJump = () => (
-  <nav className="jump" aria-label="このページの内容">
-    <a href="#slip">給与明細</a>
-    <a href="#budget-title">家賃と貯金</a>
-    <a href="#raise-title">年収が変わると</a>
-    <a href="#rank-title">年収の位置</a>
-    <a href="#faq">よくある質問</a>
-  </nav>
-);
 
 /** 額面ごとの手取りの並び。いまのページの行は太字にし、ほかの行は各ページへつなぐ */
 const NearbyTable = ({ rows, unit }: { unit: '年収' | '月給'; rows: { man: number; href: string | null; annual: number; monthly: number }[] }) => (
@@ -339,11 +313,6 @@ const DataLink = ({ files }: { files: { href: string; label: string }[] }) => (
   </p>
 );
 
-interface Faq {
-  q: string;
-  a: string;
-}
-
 const faqLd = (faqs: Faq[]) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -359,7 +328,7 @@ const appLd = () => ({
   '@type': 'WebApplication',
   name: SITE_NAME,
   alternateName: ['ZEIKIN 給与計算・手取り計算', '手取り計算 ZEIKIN', '給与計算ツール ZEIKIN'],
-  url: `${SITE_URL}/`,
+  url: absoluteUrl(CALC_PATH),
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web, iOS',
   inLanguage: 'ja',
@@ -394,7 +363,7 @@ const websiteLd = () => ({
     '@type': 'SearchAction',
     target: {
       '@type': 'EntryPoint',
-      urlTemplate: `${SITE_URL}${TAXES_PATH}?q={search_term_string}`,
+      urlTemplate: `${SITE_URL}${CATALOG_PATH}?q={search_term_string}`,
     },
     'query-input': 'required name=search_term_string',
   },
@@ -417,7 +386,7 @@ const taxCatalogLd = () => ({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   name: `日本に存在するすべての税金一覧（全${JAPAN_TAXES.length}種・${YEAR}）`,
-  url: absoluteUrl(TAXES_PATH),
+  url: absoluteUrl(CATALOG_PATH),
   inLanguage: 'ja',
   mainEntity: {
     '@type': 'ItemList',
@@ -432,50 +401,6 @@ const taxCatalogLd = () => ({
 });
 
 /* ───────── 共通の部品 ───────── */
-
-const Breadcrumb = ({ items }: { items: { name: string; path?: string }[] }) => (
-  <nav className="crumbs" aria-label="現在の位置">
-    <ol>
-      {items.map((item) => (
-        <li key={item.name}>{item.path ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}</li>
-      ))}
-    </ol>
-  </nav>
-);
-
-const Intro = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <div className="intro">
-    <TopicPhoto name={useTopic()} className="intro__photo" eager />
-    <div className="intro__body">
-      <h1 className="intro__title">{title}</h1>
-      {children}
-    </div>
-  </div>
-);
-
-const Section = ({ title, children, id }: { title: string; children: ReactNode; id?: string }) => (
-  <section className="doc__section" id={id}>
-    <h2 className="doc__title">
-      <HeadingIcon title={title} />
-      <span>{title}</span>
-    </h2>
-    {children}
-  </section>
-);
-
-const FaqList = ({ faqs }: { faqs: Faq[] }) => (
-  <div className="faq">
-    {faqs.map((f, i) => (
-      <details key={f.q} className="faq__item" open={i === 0}>
-        <summary>
-          <span>{f.q}</span>
-          <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
-        </summary>
-        <p>{f.a}</p>
-      </details>
-    ))}
-  </div>
-);
 
 const Premise = () => (
   <p className="doc__note">
@@ -664,7 +589,6 @@ const gekkyuPage = (man: number): PageSpec => {
             、手取り率は{rate}%です。毎月引かれる{yen(e.totalTax.monthly)}円のうち、税金が{yen(tax)}円、社会保険料が
             {yen(insurance)}円です。賞与がなければ年間の手取りは{yen(e.takeHome.annual)}円になります。
           </p>
-          <PageJump />
         </Intro>
       </>
     ),
@@ -819,7 +743,6 @@ const nenshuPage = (man: number): PageSpec => {
             、毎月の手取りは{yen(e.takeHome.monthly)}円です。1年で税金が{yen(tax)}円、社会保険料が{yen(insurance)}
             円引かれ、手取り率は{rate}%です。
           </p>
-          <PageJump />
         </Intro>
       </>
     ),
@@ -1155,7 +1078,7 @@ const hubPage = (): PageSpec => {
         <Intro title={`手取り早見表（${YEAR}）`}>
           <p className="intro__lead">
             月給30万円の手取りは{yen(calcGekkyu(30).employee.takeHome.monthly)}円、年収500万円の手取りは年{yen(calcNenshu(500).employee.takeHome.annual)}円です。{BASE_PREFECTURE}・40歳未満・扶養なしの会社員で計算しています。金額を押すと、内訳と賞与ありの場合を見られます。自分の条件で計算するときは
-            <a href="/">計算機</a>を使ってください。
+            <a href={CALC_PATH}>計算機</a>を使ってください。
           </p>
         </Intro>
       </>
@@ -1876,7 +1799,7 @@ const change2027Page = (): PageSpec => {
           <LinkList
             items={[
               { href: KABE_PATH, label: '年収の壁（週20時間・130万・178万円）の違い' },
-              { href: '/', label: 'いまの手取りを計算する' },
+              { href: CALC_PATH, label: 'いまの手取りを計算する' },
               { href: KAKUTEI_KOJIN_PATH, label: '個人事業主が2027年1月から変えること' },
               { href: GENSEN_PATH, label: '源泉徴収票で2026年分の税金を確かめる' },
             ]}
@@ -1970,7 +1893,7 @@ const seisakuPage = (): PageSpec => {
           </ul>
           <LinkList
             items={[
-              { href: '/', label: '手取り計算を使ってみる' },
+              { href: CALC_PATH, label: '手取り計算を使ってみる' },
               { href: SHIENKIN_PATH, label: '新しい制度の計算機（法律の成立から10日で公開）' },
               { href: METHOD_PATH, label: '計算の方法と出典' },
             ]}
@@ -2496,7 +2419,7 @@ const gensenPage = (): PageSpec => {
               { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
               { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限額シミュレーター' },
-              { href: '/', label: '手取りを給与明細の形で計算する' },
+              { href: CALC_PATH, label: '手取りを給与明細の形で計算する' },
             ]}
           />
         </Section>
@@ -4421,195 +4344,6 @@ const homeFaqs: Faq[] = [
   },
 ];
 
-const HOME_TILES = [
-  { href: FURUSATO_PATH, label: 'ふるさと納税', image: 'furusato' },
-  { href: KAKUTEI_HUB_PATH, label: '確定申告', image: 'filing' },
-  { href: HOUSING_LOAN_PATH, label: '住宅ローン', image: 'house' },
-  { href: IDECO_PATH, label: 'iDeCo', image: 'invest' },
-  { href: HIKAKU_HUB_PATH, label: '比較', image: 'scale' },
-] as const;
-
-/** トップの最初の画面。写真の上に見出し、その下によく使う入り口を写真で並べる */
-const HomeHero = ({ children }: { children: ReactNode }) => (
-  <div className="hero">
-    <picture>
-      <source media="(max-width: 640px)" srcSet="/img/desk-s.webp" width={780} height={234} />
-      <img src="/img/desk.webp" width={1392} height={560} alt="" className="hero__photo" fetchPriority="high" />
-    </picture>
-    <div className="hero__body">
-      <h1 className="intro__title">給与計算・手取り計算</h1>
-      {children}
-    </div>
-    <nav className="hero__tiles" aria-label="よく使われる計算">
-      {HOME_TILES.map((t) => (
-        <a key={t.href} href={t.href}>
-          <TopicPhoto name={t.image} eager />
-          <span>{t.label}</span>
-        </a>
-      ))}
-    </nav>
-  </div>
-);
-
-const homePage = (): PageSpec => {
-  const taxStats = getTaxCatalogStats();
-  const taxCategories = getCategorySummaries();
-  const localTotal = taxStats.byAuthority.prefectural + taxStats.byAuthority.municipal;
-  const catIcon = {
-    income: Wallet,
-    asset: Home,
-    consumption: ShoppingBag,
-    other: FileCheck2,
-  } as const;
-
-  return {
-    path: '/',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
-    title: `給与計算・手取り計算（${YEAR}）｜日本の税金一覧と手取りシミュレーター｜${SITE_NAME}`,
-    description: `月給・年収・賞与やフリーランスの売上から、所得税・住民税・社会保険料と手取りを明細の形で計算。${TAX_YEAR_LABEL}の税率・47都道府県に対応。日本に存在する全${taxStats.total}種の税金一覧も確認できます。`,
-    jsonLd: [websiteLd(), appLd(), faqLd(homeFaqs)],
-    priority: 1,
-    app: defaultInputs(30),
-    top: (
-      <HomeHero>
-        <p className="intro__note">
-          {TAX_YEAR_LABEL}・47都道府県・フリーランス・普通徴収・各種控除対応。
-          <a href={TAXES_PATH} className="inline-link">
-            <span>全{taxStats.total}種の税金一覧</span>
-            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-          </a>
-        </p>
-      </HomeHero>
-    ),
-    bottom: (
-      <article className="doc">
-        <Section title="目的から選ぶ" id="purpose">
-          <TopicCards
-            items={[
-              { href: SHIENKIN_PATH, title: '年収480万円までの支援金', text: '2027年秋からの新しい給付の額' },
-              { href: CHANGE_2027_PATH, title: '2027年に変わること', text: '1月の給料と、食料品の消費税1%' },
-              { href: GENSEN_PATH, title: '源泉徴収票の見方', text: '4つの数字で税額と戻る額を確かめる' },
-              { href: KAKUTEI_HUB_PATH, title: '確定申告', text: '必要な人と期限、やり方', image: 'filing' },
-              { href: IRYOUHI_PATH, title: '医療費控除', text: '戻ってくる税金を計算する' },
-              { href: HOUSING_LOAN_PATH, title: '住宅ローン控除', text: '13年間で減る税金を計算する' },
-              { href: HOME_BUDGET_PATH, title: '住宅ローンの目安', text: '手取りから、返せる借入額を計算する' },
-              { href: KINRI_PATH, title: '金利の一覧', text: '政策金利・預金・住宅ローン・延滞税' },
-              { href: KINRI_BANK_PATH, title: '全国の銀行の金利', text: '普通預金と定期1年を地域別に比べる' },
-              { href: IDECO_PATH, title: 'iDeCo', text: '60歳までに減る税金を計算する' },
-              { href: TENSHOKU_PATH, title: '転職後の手取り', text: '年収が上がると増える額' },
-              { href: KABE_PATH, title: '年収の壁', text: '106万円の撤廃後と130万・178万円' },
-              { href: QA_PATH, title: 'よくある質問', text: '手取り・税率・期限・金利の一問一答' },
-              { href: TAX_CARD_PAY_PATH, title: '税金のカード払い', text: '手数料と還元の損得' },
-            ]}
-          />
-        </Section>
-        <Section title="税金の種類から計算する" id="tax-tools">
-          <LinkList
-            items={[
-              { href: taxDetailPath('shotokuzei'), label: '所得税の税率と計算', Icon: Wallet },
-              { href: JUMINZEI_PATH, label: '住民税の計算', Icon: Landmark },
-              { href: taxDetailPath('shohizei'), label: '消費税の計算', Icon: ShoppingBag },
-              { href: taxDetailPath('zoyozei'), label: '贈与税の計算', Icon: Gift },
-              { href: taxDetailPath('sozokuzei'), label: '相続税の計算', Icon: Scale },
-              { href: taxDetailPath('inshizei'), label: '印紙税の計算', Icon: FileSignature },
-              { href: taxDetailPath('jidoshazei-shubetsuwari'), label: '自動車税の計算', Icon: Car },
-              { href: taxDetailPath('koteishisanzei'), label: '固定資産税の計算', Icon: Home },
-              { href: TAISHOKUKIN_PATH, label: '退職金の税金と手取り', Icon: Briefcase },
-              { href: TOUSHI_PATH, label: '株・新NISAの税金', Icon: TrendingUp },
-              { href: CRYPTO_TAX_PATH, label: '仮想通貨の税金', Icon: Coins },
-              { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定', Icon: FileCheck2 },
-              { href: BONUS_PATH, label: 'ボーナスの手取り', Icon: Wallet },
-              { href: FUKUGYO_PATH, label: '副業の税金（20万円ルール）', Icon: Laptop },
-              { href: FREELANCE_PATH, label: 'フリーランスの手取り', Icon: Laptop },
-              { href: HOUJINKA_PATH, label: '個人事業主の法人化', Icon: Building2 },
-              { href: FUTSUCHOSHU_PATH, label: '住民税を別払いにする場合', Icon: Landmark },
-              { href: SHINSOTSU_PATH, label: '新卒1年目の手取り', Icon: Briefcase },
-            ]}
-          />
-        </Section>
-        <Section title="金額から手取りを探す" id="amounts">
-          <Fold title="年収から探す" icon={Wallet}>
-            <LinkList items={[300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000].map((m) => ({ href: nenshuPath(m), label: `年収${m.toLocaleString('ja-JP')}万円` }))} />
-          </Fold>
-          <Fold title="月給から探す" icon={Calculator}>
-            <LinkList items={[18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 100].map((m) => ({ href: gekkyuPath(m), label: `月給${m}万円` }))} />
-          </Fold>
-          <Fold title="ほしい手取りから、必要な額面を探す" icon={Coins}>
-            <LinkList items={[15, 18, 20, 22, 25, 28, 30, 35, 40].map((m) => ({ href: tedoriPath(m), label: `手取り${m}万円` }))} />
-          </Fold>
-          <Fold title="独身・夫婦・子ありで比べる" icon={Users}>
-            <LinkList items={FAMILY_NENSHU_LIST.map((m) => ({ href: familyNenshuPath(m), label: `年収${m}万円` }))} />
-          </Fold>
-          <Fold title="都道府県の違いを見る" icon={MapPin}>
-            <LinkList
-              items={(['東京都', '神奈川県', '大阪府', '愛知県', '埼玉県', '千葉県', '兵庫県', '北海道', '福岡県', '新潟県', '佐賀県'] as const).map((pref) => ({
-                href: prefecturePath(pref),
-                label: pref,
-              }))}
-            />
-          </Fold>
-          <LinkList items={[{ href: HUB_PATH, label: 'すべての月給・年収の手取り早見表' }]} />
-        </Section>
-        <Section title="日本にあるすべての税金" id="all-taxes">
-          <p className="doc__lead">
-            国税 <strong className="num">{taxStats.byAuthority.national}</strong>種・地方税{' '}
-            <strong className="num">{localTotal}</strong>種（計 <strong className="num">{taxStats.total}</strong>種）を区分別に整理。
-          </p>
-          <ul className="taxkinds">
-            {taxCategories.map((row) => {
-              const Icon = catIcon[row.category];
-              return (
-                <li key={row.category}>
-                  <a href={`${TAXES_PATH}?category=${row.category}`}>
-                    <Icon size={28} strokeWidth={1.5} aria-hidden="true" />
-                    <strong>
-                      {row.label}
-                      <span className="num">{row.count}種</span>
-                    </strong>
-                    <span>{row.featured.slice(0, 3).map((tax) => tax.name).join('、')}など</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="doc__note">宿泊税・産業廃棄物税などの法定外税も一覧ページに掲載しています。</p>
-          <ul className="links links--authority">
-            <li>
-              <a href={TAXES_PATH} className="links__primary">
-                <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>全{taxStats.total}種の税金一覧</span>
-                <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-              </a>
-            </li>
-            <li>
-              <a href={`${TAXES_PATH}?authority=national`}>
-                <Landmark size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>国税（{taxStats.byAuthority.national}）</span>
-              </a>
-            </li>
-            <li>
-              <a href={`${TAXES_PATH}?authority=prefectural`}>
-                <Building2 size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>道府県税（{taxStats.byAuthority.prefectural}）</span>
-              </a>
-            </li>
-            <li>
-              <a href={`${TAXES_PATH}?authority=municipal`}>
-                <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>市町村税（{taxStats.byAuthority.municipal}）</span>
-              </a>
-            </li>
-          </ul>
-        </Section>
-        <Section title="よくある質問">
-          <FaqList faqs={homeFaqs} />
-        </Section>
-        <AffiliateSection context="salary" />
-      </article>
-    ),
-  };
-};
-
 /* ───────── 日本のすべての税金一覧 ───────── */
 
 const taxesCatalogPage = (): PageSpec => {
@@ -4639,14 +4373,14 @@ const taxesCatalogPage = (): PageSpec => {
   ];
 
   return {
-    path: TAXES_PATH,
-    alternates: { ja: TAXES_PATH, en: EN_TAXES_PATH },
+    path: CATALOG_PATH,
+    alternates: { ja: CATALOG_PATH, en: EN_TAXES_PATH },
     title: `日本に存在するすべての税金一覧（全${stats.total}種・${YEAR}）｜国税・地方税の分類と税率目安｜${SITE_NAME}`,
     description: `日本にある国税${stats.byAuthority.national}種・地方税${localTotal}種（計${stats.total}種）の法定税目と、宿泊税などの法定外税を一覧で整理。国税/地方税・所得/資産/消費・個人/法人・キーワードで絞り込めます。`,
     jsonLd: [
       breadcrumbLd(crumbs),
       taxCatalogLd(),
-      datasetLd(`日本の税金の一覧（${YEAR}）`, `日本の法定税目${stats.total}種の区分、税率の目安、概要、公式の出典。`, TAXES_PATH, DATA_FILES.taxes, ['税目', '国税・地方税', '状態', '税率の目安']),
+      datasetLd(`日本の税金の一覧（${YEAR}）`, `日本の法定税目${stats.total}種の区分、税率の目安、概要、公式の出典。`, CATALOG_PATH, DATA_FILES.taxes, ['税目', '国税・地方税', '状態', '税率の目安']),
       faqLd(faqs),
     ],
     priority: 0.9,
@@ -4661,7 +4395,7 @@ const taxesCatalogPage = (): PageSpec => {
             を一覧にまとめています（課税停止中{stats.suspended}種と、2026年3月末に廃止された{stats.abolished}種を含む）。国税・地方税、課税の区分、納税者、身近な場面で絞り込めます。
           </p>
           <p className="intro__note">
-            「計算する」が付いている税目は、そのまま<a href="/">手取り計算</a>や<a href={FREELANCE_PATH}>フリーランス計算</a>で金額を試算できます。
+            「計算する」が付いている税目は、そのまま<a href={CALC_PATH}>手取り計算</a>や<a href={FREELANCE_PATH}>フリーランス計算</a>で金額を試算できます。
           </p>
         </Intro>
       </>
@@ -4711,7 +4445,7 @@ const taxesCatalogPage = (): PageSpec => {
           </p>
           <LinkList
             items={[
-              { href: '/', label: '給与・手取り計算に戻る' },
+              { href: CALC_PATH, label: '給与・手取り計算に戻る' },
               { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
               { href: HUB_PATH, label: '月給・年収別の手取り早見表' },
               { href: METHOD_PATH, label: '計算の方法と出典' },
@@ -5260,7 +4994,7 @@ const enHomePage = (): PageSpec => {
   return {
     path: EN_HOME_PATH,
     lang: 'en',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
+    alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `Japan Salary & Take-Home Pay Calculator (${YEAR_NUM})｜Income Tax & All Taxes｜${SITE_NAME}`,
     description: desc,
     jsonLd: [
@@ -5358,7 +5092,7 @@ const enTaxesPage = (): PageSpec => {
   return {
     path: EN_TAXES_PATH,
     lang: 'en',
-    alternates: { ja: TAXES_PATH, en: EN_TAXES_PATH },
+    alternates: { ja: CATALOG_PATH, en: EN_TAXES_PATH },
     title: `Complete List of All ${stats.total} Taxes in Japan (${YEAR_NUM})｜National & Local｜${SITE_NAME}`,
     description: `All ${stats.total} statutory taxes in Japan (${stats.byAuthority.national} national, ${stats.byAuthority.prefectural} prefectural, ${stats.byAuthority.municipal} municipal) plus local hotel taxes explained.`,
     jsonLd: [
@@ -5909,7 +5643,7 @@ const zhHomePage = (): PageSpec => {
   return {
     path: ZH_HOME_PATH,
     lang: 'zh-Hans',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
+    alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `日本工资税后计算器（${YEAR}）｜年薪到手・所得税・社保与日本全税金｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} 日本工资税后计算器`, ZH_HOME_PATH, desc), faqLd(faqs)],
@@ -5979,7 +5713,7 @@ const koHomePage = (): PageSpec => {
   return {
     path: KO_HOME_PATH,
     lang: 'ko',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
+    alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `일본 연봉 실수령액 계산기 (${YEAR_NUM}년)｜일본 세금・사회보험료 계산｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} 일본 연봉 실수령액 계산기`, KO_HOME_PATH, desc), faqLd(faqs)],
@@ -7129,7 +6863,7 @@ const hikakuFpPage = (): PageSpec => {
             <li>見直しで保険料が下がるとは限らない。いまの保険を解約する前に、新しい契約の保障が始まる日を確かめる</li>
           </ul>
           <p className="doc__note">
-            先に数字を出しておくと、相談で話すことがはっきりします。<a href="/">手取り計算機</a>と<a href={FURUSATO_PATH}>ふるさと納税の上限</a>をご利用ください。
+            先に数字を出しておくと、相談で話すことがはっきりします。<a href={CALC_PATH}>手取り計算機</a>と<a href={FURUSATO_PATH}>ふるさと納税の上限</a>をご利用ください。
           </p>
         </Section>
         <AffiliateSection context="fp" heading="無料FP相談・資産形成サービス（PR）" />
@@ -7154,7 +6888,7 @@ const viHomePage = (): PageSpec => {
   return {
     path: VI_HOME_PATH,
     lang: 'vi',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
+    alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR_NUM})｜Tedori Calculator｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} Tính lương thực nhận Nhật Bản`, VI_HOME_PATH, desc), faqLd(faqs)],
@@ -7222,7 +6956,7 @@ const ptHomePage = (): PageSpec => {
   return {
     path: PT_HOME_PATH,
     lang: 'pt',
-    alternates: { ja: '/', en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
+    alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `Calculadora de Salário Líquido e Impostos no Japão (${YEAR_NUM})｜${SITE_NAME}`,
     description: desc,
     jsonLd: [toolAppLd(`${SITE_NAME} Calculadora Salário Japão`, PT_HOME_PATH, desc), faqLd(faqs)],
@@ -7375,7 +7109,7 @@ const shotokuzeiGuide = (): TaxGuide => {
           <p>右の税率は、課税所得のいちばん高い部分にかかる率です。年収全体にかかるわけではありません。</p>
           <LinkList
             items={[
-              { href: '/', label: '自分の条件で所得税と手取りを計算する' },
+              { href: CALC_PATH, label: '自分の条件で所得税と手取りを計算する' },
               { href: JUMINZEI_PATH, label: '住民税の計算のしかた' },
               { href: GENSEN_PATH, label: '源泉徴収票で所得税を確かめる' },
               { href: KAKUTEI_HUB_PATH, label: '確定申告が必要な人と期限' },
@@ -7691,7 +7425,6 @@ const shortDate = (iso: string) => {
   return y === 2026 ? `${m}/${d}` : `${y}/${m}/${d}`;
 };
 const KINRI_CHECKED = jpDate(BANKS_CHECKED);
-const KINRI_MONTH = '2026年12月';
 
 const Out = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
@@ -8181,7 +7914,7 @@ const juminzeiPage = (): PageSpec => {
             </table>
           </div>
           <p className="doc__note">会社員・東京都・40歳未満・扶養なし・賞与なしの場合。毎月の額は百円未満を切り捨て、端数は6月分に入ります。</p>
-          <LinkList items={[{ href: '/', label: '家族や控除を入れて、自分の住民税を計算する' }]} />
+          <LinkList items={[{ href: CALC_PATH, label: '家族や控除を入れて、自分の住民税を計算する' }]} />
         </Section>
         <Section title="住民税の計算の順番">
           <div className="doc__scroll">
@@ -8357,7 +8090,7 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
                 <tr>
                   <th scope="row">国税・地方税</th>
                   <td>
-                    <a href={`${TAXES_PATH}?authority=${tax.authority}`}>{authorityLabel}</a>
+                    <a href={`${CATALOG_PATH}?authority=${tax.authority}`}>{authorityLabel}</a>
                   </td>
                 </tr>
                 <tr>
@@ -8367,7 +8100,7 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
                 <tr>
                   <th scope="row">課税の区分</th>
                   <td>
-                    <a href={`${TAXES_PATH}?category=${tax.category}`}>{categoryLabel}</a>
+                    <a href={`${CATALOG_PATH}?category=${tax.category}`}>{categoryLabel}</a>
                   </td>
                 </tr>
                 <tr>
@@ -8412,7 +8145,7 @@ const taxDetailPage = (tax: TaxItem): PageSpec => {
             }))}
           />
           <p>
-            <a href={TAXES_PATH}>日本のすべての税金一覧に戻る</a>
+            <a href={TAXES_PATH}>税金の種類の入口へ</a>
           </p>
         </Section>
         {(tax.slug === 'fudosan-shutokuzei' || tax.slug === 'toroku-menkyozei') && (
@@ -8724,7 +8457,7 @@ const hikakuShokenPage = (): PageSpec => {
           <CompareCards rows={rows} specs={[{ label: 'iDeCo手数料', key: 'ideco' }, { label: '新NISA', key: 'nisa' }]} />
           <PrOrderNote />
           <p className="doc__note">
-            <a href="/">手取り計算機</a>の「控除」欄に iDeCo 掛金を入れると、減る税金の目安を確認できます。
+            <a href={CALC_PATH}>手取り計算機</a>の「控除」欄に iDeCo 掛金を入れると、減る税金の目安を確認できます。
           </p>
         </Section>
         <Section title="口座を開く前に知っておくこと">
@@ -8792,7 +8525,7 @@ const shindanPage = (): PageSpec => {
         <Section title="関連シミュレーター・比較ガイド">
           <LinkList
             items={[
-              { href: '/', label: '給与・手取り計算機（トップ）' },
+              { href: CALC_PATH, label: '給与・手取り計算機（トップ）' },
               { href: HIKAKU_HUB_PATH, label: '節税・確定申告サービス比較まとめ' },
               { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
               { href: IDECO_PATH, label: 'iDeCo 60歳までの累計節税シミュレーター' },
@@ -9212,8 +8945,17 @@ export interface TextSources {
   support: string;
 }
 
-export const buildPages = (text: TextSources): PageSpec[] => [
-  homePage(),
+export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
+  homePage(websiteLd()),
+  calcPage(
+    {
+      app: defaultInputs(30),
+      jsonLd: [appLd(), faqLd(homeFaqs)],
+      alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
+    },
+    homeFaqs,
+  ),
+  ...areaPages(<Sources keys={['pensionCap', 'shienkin']} />),
   enHomePage(),
   zhHomePage(),
   koHomePage(),
@@ -9302,7 +9044,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
         : '<p>お問い合わせ先は準備中です。</p>',
     ),
   ),
-];
+]);
 
 /* ───────── すべてのページの頭と足 ───────── */
 
@@ -9323,12 +9065,8 @@ export const SiteHeader = ({
         { href: enSalaryPath(5), label: '5M JPY Net', active: currentPath.startsWith('/en/salary-'), Icon: Table2 },
       ]
     : [
-        { href: '/', label: '手取り計算', active: currentPath === '/', Icon: Calculator },
-        { href: SHINDAN_PATH, label: '節税診断', active: currentPath === SHINDAN_PATH, Icon: SlidersHorizontal },
-        { href: TAXES_PATH, label: '税金一覧', active: currentPath.startsWith(TAXES_PATH), Icon: BookOpen },
-        { href: KINRI_PATH, label: '金利', active: currentPath.startsWith(KINRI_PATH), Icon: Percent },
-        { href: HUB_PATH, label: '早見表', active: currentPath.startsWith(HUB_PATH), Icon: Table2 },
-        { href: HIKAKU_HUB_PATH, label: '比較', active: currentPath.startsWith(HIKAKU_HUB_PATH), Icon: Scale },
+        { href: CALC_PATH, label: '計算', active: currentPath === CALC_PATH, Icon: Calculator },
+        ...AREAS.map((a) => ({ href: a.path, label: a.short, active: currentPath !== CALC_PATH && areaOf(currentPath)?.path === a.path, Icon: a.Icon })),
       ];
 
   const switchHref = alternateHref ?? (isEn ? '/' : EN_HOME_PATH);
@@ -9398,53 +9136,18 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
   return (
     <footer className="site-footer">
       <nav className="site-footer__grid" aria-label="サイトの案内">
-        <div className="site-footer__col">
-          <h2 className="site-footer__heading">手取り・働き方</h2>
-          <ul>
-            <li><a href="/">給与・手取り計算</a></li>
-            <li><a href={HUB_PATH}>月給・年収 手取り早見表</a></li>
-            <li><a href={BONUS_PATH}>ボーナス（賞与）計算</a></li>
-            <li><a href={KABE_PATH}>年収の壁（106万円の撤廃後）</a></li>
-            <li><a href={CHANGE_2027_PATH}>2027年に変わる手取りと税金</a></li>
-            <li><a href={SHIENKIN_PATH}>就業者負担軽減支援金の計算</a></li>
-            <li><a href={GENSEN_PATH}>源泉徴収票の見方と検算</a></li>
-            <li><a href={FUKUGYO_PATH}>副業の税金・20万円ルール</a></li>
-            <li><a href={FREELANCE_PATH}>フリーランス・個人事業主</a></li>
-            <li><a href={HOUJINKA_PATH}>法人化シミュレーション</a></li>
-          </ul>
-        </div>
-        <div className="site-footer__col">
-          <h2 className="site-footer__heading">税金一覧・シミュレーター</h2>
-          <ul>
-            <li><a href={TAXES_PATH}>日本のすべての税金一覧（52種）</a></li>
-            <li><a href={taxDetailPath('shotokuzei')}>所得税の税率と計算</a></li>
-            <li><a href={JUMINZEI_PATH}>住民税の計算と非課税の年収</a></li>
-            <li><a href={FURUSATO_PATH}>ふるさと納税 控除上限額</a></li>
-            <li><a href={ONESTOP_PATH}>ワンストップ特例の期限と書類</a></li>
-            <li><a href={IDECO_PATH}>iDeCo 累計節税シミュレーター</a></li>
-            <li><a href={HOME_BUDGET_PATH}>手取りから考える住宅ローン</a></li>
-            <li><a href={KINRI_PATH}>金利の一覧（預金・ローン・延滞税）</a></li>
-            <li><a href={KINRI_BANK_PATH}>全国の銀行の預金金利</a></li>
-            <li><a href={KINRI_RISOKU_PATH}>預金の利息の計算</a></li>
-            <li><a href={HOUSING_LOAN_PATH}>住宅ローン控除 13年間計算</a></li>
-            <li><a href={CRYPTO_TAX_PATH}>仮想通貨（暗号資産）税金</a></li>
-            <li><a href={IRYOUHI_PATH}>医療費控除 還付金計算</a></li>
-            <li><a href={KAKUTEI_PATH}>確定申告 30秒判定</a></li>
-          </ul>
-        </div>
-        <div className="site-footer__col">
-          <h2 className="site-footer__heading">診断・サービス比較（PR）</h2>
-          <ul>
-            <li><a href={SHINDAN_PATH}>節税・手取りの条件診断</a></li>
-            <li><a href={HIKAKU_HUB_PATH}>サービス比較まとめ</a></li>
-            <li><a href={HIKAKU_KAIKEI_PATH}>クラウド会計ソフト比較</a></li>
-            <li><a href={HIKAKU_FURUSATO_PATH}>ふるさと納税サイト比較</a></li>
-            <li><a href={HIKAKU_SHOKEN_PATH}>iDeCo・新NISA証券比較</a></li>
-            <li><a href={HIKAKU_TENSHOKU_PATH}>転職・年収査定比較</a></li>
-            <li><a href={HIKAKU_HOUSING_PATH}>住宅ローンの選び方・比較</a></li>
-            <li><a href={HIKAKU_CRYPTO_PATH}>仮想通貨損益ツール比較</a></li>
-          </ul>
-        </div>
+        {[AREAS.slice(0, 3), AREAS.slice(3, 6), AREAS.slice(6)].map((list) => (
+          <div key={list[0].path} className="site-footer__col">
+            {list.map((a) => (
+              <div key={a.path} className="site-footer__area">
+                <h2 className="site-footer__heading"><a href={a.path}>{a.name}</a></h2>
+                <ul>
+                  {a.groups.flatMap((g) => g.items).filter((x) => !x.also).slice(0, 4).map((x) => <li key={x.path}><a href={x.path}>{x.label}</a></li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
         <div className="site-footer__col">
           <h2 className="site-footer__heading">サイト情報・多言語</h2>
           <ul>

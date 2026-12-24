@@ -26,7 +26,7 @@
 ## 関連ドキュメント
 - `docs/handoff.md` — 最新の本番状態・バックログ（最優先で参照）
 - `docs/history.md` — 終わった作業の履歴（必要なときだけ参照）
-- `docs/design.md` — 画面デザイン方針
+- `docs/design.md` — 画面デザイン方針（ページを足す・分けるときは「入口から順にたどる作り」を先に読む）
 - `docs/monetization.md` — 収益化・ASP 環境変数一覧・広告主の掲載ルール（広告を触る前に参照）
 - `docs/seo.md` — SEO 設計
 - `docs/calculation.md` — 税金・社会保険の計算根拠
