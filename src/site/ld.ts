@@ -31,7 +31,7 @@ const textOf = (html: string) =>
 const decode = (s: string) => textOf(s).replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').trim();
 
 /** 本文の「出典：」に並ぶ外部リンク */
-export const citationsIn = (html: string) => {
+const citationsIn = (html: string) => {
   const seen = new Map<string, string>();
   for (const [, note] of html.matchAll(/<p class="doc__note">\s*出典：([\s\S]*?)<\/p>/g)) {
     for (const [, href, label] of note.matchAll(/<a href="(https:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) seen.set(decode(href), decode(label));

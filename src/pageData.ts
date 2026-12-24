@@ -23,7 +23,7 @@ export type PageData =
       kind: 'tax-diagnosis';
     };
 
-export const PAGE_DATA_ATTR = 'data-page';
+const PAGE_DATA_ATTR = 'data-page';
 
 export const readPageData = (root: HTMLElement): PageData | null => {
   const raw = root.getAttribute(PAGE_DATA_ATTR);

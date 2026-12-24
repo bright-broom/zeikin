@@ -2,9 +2,6 @@
  * 預金の利息と税金。利息には国税15.315%と地方税5%がかかり、それぞれ1円未満を切り捨てる。
  * 2027年からは国税の内訳が変わる（復興特別所得税が下がり、防衛特別所得税が加わる）が、合計は同じ15.315%。
  */
-export const INTEREST_NATIONAL_TAX = 0.15315;
-export const INTEREST_LOCAL_TAX = 0.05;
-
 export interface DepositInterest {
   gross: number;
   nationalTax: number;

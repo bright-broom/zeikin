@@ -34,7 +34,7 @@ export interface ResidentTaxOptions {
  *   200万円超：{人的控除額の差 −（課税所得 − 200万円）} × 5%（5万円 × 5% を下回らない）
  *   合計所得 2,500万円超：なし
  */
-export const adjustmentCredit = (taxable: number, diff: number, totalIncome: number) => {
+const adjustmentCredit = (taxable: number, diff: number, totalIncome: number) => {
   if (totalIncome > 25_000_000) return { city: 0, pref: 0 };
   const base = taxable <= 2_000_000 ? Math.min(diff, taxable) : Math.max(diff - (taxable - 2_000_000), 50_000);
   return { city: base * 0.03, pref: base * 0.02 };

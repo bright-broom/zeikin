@@ -85,7 +85,7 @@ export const earthquakeDeduction = (paid: number) => {
 };
 
 /** 医療費控除。年間医療費 − min(10万円, 総所得 × 5%)、上限 200万円 */
-export const medicalDeduction = (ownerIncome: number, paid: number) => {
+const medicalDeduction = (ownerIncome: number, paid: number) => {
   const p = Math.max(0, Math.floor(paid));
   if (p === 0) return 0;
   const threshold = Math.min(100_000, Math.floor(Math.max(0, ownerIncome) * 0.05));
@@ -93,7 +93,7 @@ export const medicalDeduction = (ownerIncome: number, paid: number) => {
 };
 
 /** ふるさと納税（所得税の寄附金控除）。min(寄附額, 総所得 × 40%) − 2,000円 */
-export const furusatoIncomeDeduction = (ownerIncome: number, paid: number) => {
+const furusatoIncomeDeduction = (ownerIncome: number, paid: number) => {
   const p = Math.max(0, Math.floor(paid));
   if (p <= 2_000) return 0;
   return Math.max(0, Math.min(p, Math.floor(Math.max(0, ownerIncome) * 0.4)) - 2_000);

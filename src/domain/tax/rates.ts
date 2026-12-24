@@ -208,8 +208,6 @@ export const EMPLOYMENT_INSURANCE_BY_INDUSTRY = {
   construction: { employee: 0.006, employer: 0.0105 },
 } as const;
 export type Industry = keyof typeof EMPLOYMENT_INSURANCE_BY_INDUSTRY;
-/** 一般の事業（前からある名前。テストと書き出しが使う） */
-export const EMPLOYMENT_INSURANCE = EMPLOYMENT_INSURANCE_BY_INDUSTRY.general;
 
 /** 通勤手当の非課税限度額（月額。電車・バスなどの交通機関を使う場合） */
 export const COMMUTING_TAX_FREE_MONTHLY = 150_000;

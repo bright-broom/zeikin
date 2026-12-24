@@ -15,7 +15,7 @@ import { CATEGORY_PATH } from './tree';
 
 const yen = (n: number) => n.toLocaleString('ja-JP');
 
-export const Figure = ({ caption, children, className = '' }: { caption: ReactNode; children: ReactNode; className?: string }) => (
+const Figure = ({ caption, children, className = '' }: { caption: ReactNode; children: ReactNode; className?: string }) => (
   <figure className={`fig ${className}`}>
     {children}
     <figcaption>{caption}</figcaption>

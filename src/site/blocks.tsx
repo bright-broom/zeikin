@@ -76,7 +76,7 @@ export interface Faq {
 
 /** いま書き出しているページの分野。entry-server.tsx が渡す */
 export const TopicContext = createContext<TopicImage>('salary');
-export const useTopic = () => useContext(TopicContext);
+const useTopic = () => useContext(TopicContext);
 
 const TOPIC_ICON: Record<TopicImage, LucideIcon> = {
   salary: Wallet,
