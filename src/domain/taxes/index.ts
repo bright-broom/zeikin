@@ -23,6 +23,10 @@ export { calculateShienkin, SHIENKIN_LINES, SHIENKIN_PHASES, shienkinLimit } fro
 export type { ShienkinInput, ShienkinPhase } from './shienkin';
 export { borrowableFor, calculateHomeBudget, flat35Ratio, monthlyRepayment } from './homeBudget';
 export type { HomeBudgetInput, HomeBudgetResult } from './homeBudget';
+export { calculateCorporateTax } from './corporate';
+export type { CorporateTaxResult } from './corporate';
+export { liquorTax, liquorTaxPerKl, TOBACCO_LOCAL, TOBACCO_STAGES, tobaccoPackTax } from './excise';
+export type { LiquorKind } from './excise';
 export { readWithholdingSlip } from './gensen';
 export type { SlipReading, SlipVerdict, WithholdingSlip } from './gensen';
 export { FILING_QUESTIONS, judgeFiling } from './filing';
