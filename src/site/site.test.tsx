@@ -29,7 +29,7 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        46,
+        47,
     );
     const housing = pages.find((p) => p.path === KAKUTEI_HOUSING_PATH);
     expect(housing?.title).toContain('住宅ローン控除1年目の確定申告');

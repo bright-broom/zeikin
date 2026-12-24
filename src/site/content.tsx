@@ -101,6 +101,7 @@ import {
   FUTSUCHOSHU_PATH,
   CHANGE_2027_PATH,
   SHIENKIN_PATH,
+  SEISAKU_PATH,
   GENSEN_PATH,
   ONESTOP_PATH,
   GEKKYU_LIST,
@@ -1800,6 +1801,123 @@ const change2027Page = (): PageSpec => {
               { href: GENSEN_PATH, label: '源泉徴収票で2026年分の税金を確かめる' },
             ]}
           />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── 制作の相談 ───────── */
+
+/** 相談を受け付ける Google フォーム。回答は運営者にメールで届く */
+const SEISAKU_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdYtseXyy1o_Uuf85Iofs3Yw9EszEKnjhqwHVPEdw-9CRtmTg/viewform';
+
+const PriceTable = ({ caption, rows }: { caption: string; rows: { name: string; price: string; body: string }[] }) => (
+  <div className="doc__scroll">
+    <table className="doc__table tax-nonstat">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">内容</th>
+          <th scope="col">料金</th>
+          <th scope="col">含むもの</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.name}>
+            <th scope="row">{r.name}</th>
+            <td>{r.price}</td>
+            <td>{r.body}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
+const seisakuPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '制作のご相談', path: SEISAKU_PATH },
+  ];
+  const faqs: Faq[] = [
+    { q: '相談だけでもよいですか', a: 'はい。作らないほうがよい場合や、既製のサービスで足りる場合は、そうお伝えします。相談と概算の見積もりは無料です。' },
+    { q: '仕様が決まっていなくても頼めますか', a: '頼めます。いま手作業や表計算で行っていることを教えてください。作る範囲を一緒に決めてから、見積もりを出します。' },
+    { q: '支払いはいつですか', a: '着手のときに半分、確認が終わって納品するときに残りの半分です。' },
+    { q: '税金の相談もできますか', a: 'できません。税務の相談と申告書の作成は、税理士だけが行えます。計算の根拠になる公的資料の確認と、道具づくりを担当します。' },
+  ];
+  return {
+    path: SEISAKU_PATH,
+    title: `計算ツール・業務用Webアプリの制作のご相談｜${SITE_NAME}`,
+    description: '見積もりや料金の計算ツール、表計算で行っている業務のWebアプリ化を、設計から公開まで1人のエンジニアが担当します。制作例は、この手取り・税金計算サイトです。料金の目安と進め方を載せています。',
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.6,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title="計算ツールと業務用Webアプリの制作">
+          <p className="intro__lead">
+            料金の見積もり、シミュレーション、表計算で続けている作業を、ブラウザで使える道具にします。このサイトを作ったエンジニアが、設計から公開まで1人で担当します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="作れるもの">
+          <PriceTable
+            caption="料金の目安（税別）。内容を聞いてから、正式な見積もりを出します"
+            rows={[
+              { name: '計算・見積もりツール', price: '15万円から', body: '自社サイトに置く計算機1つ。スマホ対応、計算の検査、公開まで' },
+              { name: '業務用の小さなWebアプリ', price: '30万円から', body: '入力、一覧、書き出しなど。表計算からの置き換え' },
+              { name: '小規模事業者のホームページ', price: '10万円から', body: '1ページ10万円、6ページ25万円。制作サービス「紬」で受けます' },
+            ]}
+          />
+          <p>
+            <a href="https://tsumugi-six.vercel.app/price.html" target="_blank" rel="noopener noreferrer">紬の料金と、作るものの一覧を見る</a>
+          </p>
+        </Section>
+        <Section title="制作例：このサイト">
+          <p>ZEIKIN は、企画、設計、計算、デザイン、公開後の更新まで、すべて自分で行っています。</p>
+          <ul>
+            <li>手取りと税金の計算機が約20種類。47都道府県の保険料率に対応</li>
+            <li>税率や保険料は、国税庁や協会けんぽなどの資料で確かめ、出典を載せる</li>
+            <li>計算の結果は、国税庁の計算例などと照らし合わせる検査を、更新のたびに自動で行う</li>
+          </ul>
+          <LinkList
+            items={[
+              { href: '/', label: '手取り計算を使ってみる' },
+              { href: SHIENKIN_PATH, label: '新しい制度の計算機（法律の成立から10日で公開）' },
+              { href: METHOD_PATH, label: '計算の方法と出典' },
+            ]}
+          />
+        </Section>
+        <Section title="進め方">
+          <ol>
+            <li>相談：困っていることと、いまのやり方を教えてください。</li>
+            <li>見積もり：作る範囲、料金、納期を書面で出します。ここまで無料です。</li>
+            <li>制作：途中の画面を実際に触って確かめてもらいながら作ります。</li>
+            <li>公開：確認が終わったら公開します。作ったもののデータは、すべてお渡しします。</li>
+          </ol>
+        </Section>
+        <Section title="相談する" id="contact">
+          <p>フォームに、次の4つを書いて送ってください。3営業日以内に返信します。</p>
+          <ul>
+            <li>お名前と会社名</li>
+            <li>返信先のメールアドレス</li>
+            <li>作りたいもの、困っていること</li>
+            <li>希望の時期と予算（決まっていれば）</li>
+          </ul>
+          <p>
+            <a href={SEISAKU_FORM_URL} target="_blank" rel="noopener noreferrer" className="affiliate__cta">
+              相談フォームを開く
+            </a>
+          </p>
+          <p>Googleフォームが開きます。書いた内容は、返信と見積もりのためだけに使います。</p>
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
@@ -7487,6 +7605,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   onestopPage(),
   change2027Page(),
   shienkinPage(),
+  seisakuPage(),
   gensenPage(),
   ...NENSHU_LIST.map(furusatoNenshuPage),
   hikakuHubPage(),
@@ -7661,6 +7780,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
             <li><a href={METHOD_PATH}>計算の方法と出典</a></li>
             <li><a href={PRIVACY_PATH}>プライバシー</a></li>
             <li><a href={SUPPORT_PATH}>サポート・お問い合わせ</a></li>
+            <li><a href={SEISAKU_PATH}>計算ツール・Webアプリの制作</a></li>
             {APP_STORE_URL && <li><a href={APP_STORE_URL}>iPhone アプリ</a></li>}
             <li><a href={EN_HOME_PATH}>English</a></li>
             <li><a href={ZH_HOME_PATH}>中文</a></li>

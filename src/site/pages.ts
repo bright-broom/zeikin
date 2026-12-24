@@ -113,6 +113,8 @@ export const PREFECTURE_SLUGS: Record<Prefecture, string> = {
   福岡県: 'fukuoka', 佐賀県: 'saga', 長崎県: 'nagasaki', 熊本県: 'kumamoto', 大分県: 'oita', 宮崎県: 'miyazaki', 鹿児島県: 'kagoshima', 沖縄県: 'okinawa',
 };
 export const prefecturePath = (pref: Prefecture) => `/tedori/prefecture/${PREFECTURE_SLUGS[pref]}/`;
+/** 制作・開発の相談（受託） */
+export const SEISAKU_PATH = '/seisaku/';
 export const METHOD_PATH = '/keisan-houhou/';
 export const PRIVACY_PATH = '/privacy/';
 export const SUPPORT_PATH = '/support/';
