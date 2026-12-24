@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- SSG ビルド時に静的ページを生成するモジュール */
 import type { ReactNode } from 'react';
 import { INCOME_TAX_BRACKETS, incomeTaxFor, MAN, marginalIncomeTaxRate } from '@domain/tax';
 import { AUTHORITY_LABELS, calculateCarTax, calculateConsumptionTax, calculateGiftTax, calculateCorporateTax, liquorTax, TOBACCO_LOCAL, TOBACCO_STAGES, tobaccoPackTax, calculateInheritanceTax, calculatePropertyTax, calculateStampDuty, CATEGORY_LABELS, ENGINE_BAND_LABELS, getTaxCatalogStats, JAPAN_TAXES, NON_STATUTORY_TAX_EXAMPLES, PURPOSE_LABELS, TAXPAYER_LABELS, TAX_DETAILS } from '@domain/taxes';

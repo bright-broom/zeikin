@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- ビルドのときだけ使う */
 import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 import {

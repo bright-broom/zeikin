@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- ビルドのときだけ使う */
 /*
  * 長いページを、テーマごとのページに分ける。
  * content.tsx の1ページの中から、見出しの言葉で区画を選んで新しい URL に移し、元のページには入口だけを残す。
@@ -9,7 +8,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { BANK_GROUPS, BANKS } from '@domain/banks';
 import type { BankGroup } from '@domain/banks';
 import { Breadcrumb, ChapterNav, Fold, headingIcon, Intro, RowLinks, Section } from './blocks';
-import type { PageSpec } from './content';
+import type { PageSpec } from './content/types';
 import { SITE_NAME } from './config';
 import { LEAD_FIGURES } from './areas';
 import { Bars, HundredCoins, Remainder, TaxStairs, Timeline, WallFigure } from './figures';
