@@ -48,8 +48,10 @@ import {
   TAXPAYER_LABELS,
   calculateTaxCardPay,
   calculateChange2027,
+  calculateShienkin,
+  shienkinLimit,
 } from '@domain/taxes';
-import type { EngineBand, HousingType, TaxItem, TaxToolId } from '@domain/taxes';
+import type { EngineBand, HousingType, ShienkinPhase, TaxItem, TaxToolId } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import { ZeikinMascot } from '../components/ZeikinMascot';
 import type { ConditionInputs } from '@features/tax-calculator';
@@ -98,6 +100,7 @@ import {
   furusatoNenshuPath,
   FUTSUCHOSHU_PATH,
   CHANGE_2027_PATH,
+  SHIENKIN_PATH,
   GENSEN_PATH,
   ONESTOP_PATH,
   GEKKYU_LIST,
@@ -795,6 +798,33 @@ const nenshuPage = (man: number): PageSpec => {
             万円の人を雇うのにかかる額は、年{yen(e.grossIncome.annual + r.employer.total.annual)}円です。
           </p>
         </Section>
+        {man * MAN < shienkinLimit(2, 'full') && (
+          <Section title={`年収${man}万円でもらえる支援金の目安`}>
+            <div className="doc__scroll">
+              <table className="doc__table">
+                <caption>就業者負担軽減支援金（1人・1年あたり。2026年12月の政府案）</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">扶養する子ども</th>
+                    <th scope="col">2027・2028年度</th>
+                    <th scope="col">2029年度から</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[0, 1, 2].map((n) => (
+                    <tr key={n}>
+                      <th scope="row">{n === 0 ? 'なし' : `${n}人`}</th>
+                      <td className="num">{shienkinCell(shienkinAt(man, n, 'first'))}</td>
+                      <td className="num">{shienkinCell(shienkinAt(man, n, 'full'))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>2027年の秋から年1回、現金で振り込まれる新しい給付です。正式な額は年明け以降に決まります。</p>
+            <LinkList items={[{ href: SHIENKIN_PATH, label: '支援金の条件と、受け取るまでにすること' }]} />
+          </Section>
+        )}
         <Section title="都道府県による違い">
           <PrefectureNote monthlySalary={e.salary.monthly} annualBonus={0} />
         </Section>
@@ -1608,6 +1638,7 @@ const CHANGES_2027 = [
   { when: '4月', what: '子ども・子育て支援金', detail: '全体の額が約6,000億円から約8,000億円に増える予定。2027年度の率はまだ決まっていない', who: '健康保険に入っている人' },
   { when: '6月', what: '住民税', detail: '年収220万円以下の人は、給与所得控除が74万円に上がった分だけ下がる', who: 'パート・アルバイト・新社会人' },
   { when: '9月', what: '厚生年金の上限', detail: '保険料の計算に使う給料の上限が65万円から68万円に上がる', who: '月給66.5万円以上の人' },
+  { when: '秋', what: '就業者負担軽減支援金', detail: '1人最大2.5万円程度の現金を年1回支給する案。正式な額は年明け以降に決まる', who: '年収56万円を超え480万円までの働く人' },
   { when: '10月', what: '社会保険に入るパートの範囲', detail: '従業員51人以上の会社から、36人以上の会社に広がる', who: '週20時間以上働くパート' },
 ];
 
@@ -1689,7 +1720,8 @@ const change2027Page = (): PageSpec => {
               </tbody>
             </table>
           </div>
-          <Sources keys={['kaisei2026', 'food1', 'shienkin', 'juminzei2027', 'pensionCap', 'tekiyoKakudai']} />
+          <Sources keys={['kaisei2026', 'food1', 'shienkin', 'juminzei2027', 'pensionCap', 'shienkinAn', 'tekiyoKakudai']} />
+          <LinkList items={[{ href: SHIENKIN_PATH, label: '支援金がいくらもらえるかを年収で計算する' }]} />
         </Section>
         <Section title="月給別の、1月からの天引き額の早見表">
           <div className="doc__scroll">
@@ -1766,6 +1798,241 @@ const change2027Page = (): PageSpec => {
               { href: '/', label: 'いまの手取りを計算する' },
               { href: KAKUTEI_KOJIN_PATH, label: '個人事業主が2027年1月から変えること' },
               { href: GENSEN_PATH, label: '源泉徴収票で2026年分の税金を確かめる' },
+            ]}
+          />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── 就業者負担軽減支援金 ───────── */
+
+const SHIENKIN_ASOF = '2026年12月24日';
+const shienkinAt = (man: number, children: number, phase: ShienkinPhase) => calculateShienkin({ revenue: man * MAN, children, insured: true }, phase);
+const shienkinCell = (amount: number) => (amount > 0 ? `${yen(amount)}円` : '対象外');
+
+const ShienkinTable = ({ phase, caption }: { phase: ShienkinPhase; caption: string }) => (
+  <div className="doc__scroll">
+    <table className="doc__table">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">年収（額面）</th>
+          <th scope="col">子どもなし</th>
+          <th scope="col">子ども1人</th>
+          <th scope="col">子ども2人</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[100, 150, 200, 250, 280, 300, 350, 400, 450, 500, 550, 600].map((m) => (
+          <tr key={m}>
+            <th scope="row">{(NENSHU_LIST as readonly number[]).includes(m) ? <a href={nenshuPath(m)}>{m}万円</a> : `${m}万円`}</th>
+            {[0, 1, 2].map((n) => (
+              <td key={n} className="num">{shienkinCell(shienkinAt(m, n, phase))}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
+const INCOME_LIMITS = [
+  { name: '就業者負担軽減支援金', limit: '年収480万円まで（政府案）', effect: '2027年秋から年に最大2.5万円、2029年度から最大10万円を受け取る', how: '年末調整か確定申告をし、公金受取口座を登録する' },
+  { name: '基礎控除の上乗せ（42万円）', limit: '年収665万円まで', effect: '所得税の基礎控除が104万円になる。2026年分と2027年分', how: '年末調整で自動的に入る' },
+  { name: '基礎控除の上乗せ（5万円）', limit: '年収850万円まで', effect: '所得税の基礎控除が67万円になる。2026年分と2027年分', how: '年末調整で自動的に入る' },
+  { name: '所得税がかからない年収', limit: '年収178万円まで', effect: '所得税が0円になる', how: '天引きされていた分は年末調整で戻る' },
+];
+
+const shienkinPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '就業者負担軽減支援金', path: SHIENKIN_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '年収がいくらまでなら支援金をもらえますか',
+      a: '政府案では、給与の年収が56万円を超え、480万円までの人です。子どもを扶養していると上限が上がり、2人なら2027・2028年度は560万円、2029年度からは640万円が目安です。正式な額は、これから政令で決まります。',
+    },
+    {
+      q: '10万円もらえるのはいつからですか',
+      a: '2029年度からの案です。2027年度と2028年度は1人最大2.5万円程度です。どちらも満額になるのは年収280万円までで、それを超えると少しずつ減ります。',
+    },
+    {
+      q: '年収400万円だといくらですか',
+      a: `子どもがいない場合、2027・2028年度は年${yen(shienkinAt(400, 0, 'first'))}円、2029年度からは年${yen(shienkinAt(400, 0, 'full'))}円が目安です。子ども2人を扶養している場合は、年${yen(shienkinAt(400, 2, 'first'))}円と年${yen(shienkinAt(400, 2, 'full'))}円です。`,
+    },
+    {
+      q: '申請は必要ですか',
+      a: '年末調整か確定申告（住民税の申告でも可）を済ませ、公金受取口座を登録していれば、申請なしで振り込まれます。口座を登録していない人は、住んでいる市区町村での申請が必要です。',
+    },
+    {
+      q: '世帯の年収で決まりますか',
+      a: '1人ずつの所得で決まります。共働きなら、2人とも条件に合えば2人とも受け取れます。2029年度からは、配偶者の合計所得が2,000万円を超える人を除く案になっています。',
+    },
+    {
+      q: '個人事業主やフリーランスも対象ですか',
+      a: '対象です。政府案では、事業の所得（売上から経費を引いた額）が20万円を超えることが条件の1つです。確定申告か住民税の申告をしていないと所得が伝わらず、判定されません。',
+    },
+    {
+      q: '専業主婦（主夫）やパートの扶養内でももらえますか',
+      a: '配偶者の会社の扶養に入り、保険料を自分で払っていない人（第3号被保険者）は対象になりません。パートでも、自分で社会保険に入っていて年収などの条件に合えば対象です。',
+    },
+    {
+      q: '支援金に税金はかかりますか',
+      a: 'かかりません。支援金に税金をかけないことが法律で決まっています。',
+    },
+    {
+      q: '給付付き税額控除とは違うのですか',
+      a: '給付付き税額控除を検討する中で、税金を差し引く形をやめ、まずは給付だけにした制度です。税金の控除ではなく、口座に現金が振り込まれます。',
+    },
+  ];
+  return {
+    path: SHIENKIN_PATH,
+    title: `就業者負担軽減支援金はいくら？年収別の早見表と計算（年収480万円まで・最大10万円はいつから）｜${SITE_NAME}`,
+    description: `年収480万円までの働く人が受け取れる新しい給付を、年収と子どもの人数から計算。2027年秋から最大2.5万円、2029年度から最大10万円の政府案を、早見表・条件・申請・口座登録の期限とあわせて整理しました。`,
+    og: { kicker: '就業者負担軽減支援金', title: '年収別にいくらもらえるか', figureLabel: '2029年度からの案', figure: '最大10万円', note: '2027・2028年度は最大2.5万円。年収480万円まで（政府案）' },
+    jsonLd: [
+      breadcrumbLd(crumbs),
+      toolAppLd('ZEIKIN 就業者負担軽減支援金の計算', SHIENKIN_PATH, '年収と子どもの人数から、就業者負担軽減支援金の目安を2027・2028年度と2029年度以降に分けて計算します。'),
+      faqLd(faqs),
+    ],
+    priority: 0.9,
+    tool: 'shienkin',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title="就業者負担軽減支援金はいくらもらえるか">
+          <p className="intro__lead">
+            働いていて年収が480万円までの人に、2027年の秋から年1回、現金が振り込まれる制度です。政府案では、2027・2028年度は1人
+            <strong className="num">最大2.5万円</strong>、2029年度からは<strong className="num">最大10万円</strong>です。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="決まっていることと、まだ案のこと">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>{SHIENKIN_ASOF}の時点</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">決定：制度の開始</th><td>2026年12月14日に法律が成立。2027年4月に始まり、支給は秋ごろ</td></tr>
+                <tr><th scope="row">決定：判定のしかた</th><td>世帯ではなく1人ずつ。前年の所得と、税金・社会保険料の負担で決まる</td></tr>
+                <tr><th scope="row">決定：支給する所</th><td>1月1日に住んでいた市区町村</td></tr>
+                <tr><th scope="row">案：金額</th><td>2027・2028年度は最大2.5万円、2029年度からは最大10万円（1人・1年）</td></tr>
+                <tr><th scope="row">案：年収の範囲</th><td>56万円を超え、480万円まで。満額は112万〜280万円（社会保険料を年13万円以上払っている場合）</td></tr>
+                <tr><th scope="row">案：子どもの加算</th><td>1人につき0.5万円（16歳未満）。2029年度からは4万円（19歳未満）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            正式な額は、年明け以降に示される予定です。内閣府の特設サイトには、2027年1月中旬ごろに計算ツールが載ります。決まりしだい、このページの計算も直します。
+          </p>
+          <Sources keys={['shienkinAn', 'shienkinSite', 'shienkinHou']} />
+        </Section>
+        <Section title="2027・2028年度の、年収別の早見表">
+          <ShienkinTable phase="first" caption="1人・1年あたり。会社員などで、自分で社会保険料を払っている人（子どもは16歳未満）" />
+          <p>2027年度の分は2026年の年収で決まります。年収は、<a href={GENSEN_PATH}>源泉徴収票の「支払金額」</a>で確かめられます。</p>
+        </Section>
+        <Section title="2029年度からの、年収別の早見表">
+          <ShienkinTable phase="full" caption="1人・1年あたり。2027・2028年度と同じ年収の線で計算した目安（子どもは19歳未満）" />
+          <p>
+            2029年度の額と条件は、2028年末ごろの予算づくりで決まります。2029年度だけは、4月と秋の2回に分けて振り込まれます。
+          </p>
+        </Section>
+        <Section title="世帯でいくらになるか">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>子ども2人は、年収の多い方が扶養している場合</caption>
+              <thead>
+                <tr>
+                  <th scope="col">世帯</th>
+                  <th scope="col">2027・2028年度</th>
+                  <th scope="col">2029年度から</th>
+                </tr>
+              </thead>
+              <tbody>
+                {([
+                  ['1人暮らし・年収300万円', 300, 0, 0],
+                  ['共働き・280万円と200万円・子ども2人', 280, 200, 2],
+                  ['共働き・400万円と300万円・子ども2人', 400, 300, 2],
+                  ['共働き・500万円と120万円・子ども2人', 500, 120, 2],
+                  ['片働き・450万円・子ども2人', 450, 0, 2],
+                ] as const).map(([label, a, b, n]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    {(['first', 'full'] as const).map((p) => (
+                      <td key={p} className="num">{yen(shienkinAt(a, n, p) + shienkinAt(b, 0, p))}円</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>共働きの2人目は、扶養に入らず自分で社会保険料を払っている場合の額です。</p>
+        </Section>
+        <Section title="受け取るまでにすること">
+          <ol>
+            <li>2027年3月15日まで：給与以外の所得がある人は、確定申告か住民税の申告をする。年末調整だけで済む会社員は、何もしなくてよい。</li>
+            <li>2027年5月31日まで：マイナポータルか金融機関で、公金受取口座を登録する。登録しなくても、市区町村に申請すれば受け取れる。</li>
+            <li>2027年の秋ごろ：市区町村から決定の通知が届き、2か月以内に振り込まれる。</li>
+          </ol>
+          <p>
+            支援金の案内を装った電話やメールで、口座番号や暗証番号を聞かれても答えないでください。心配なときは、内閣府の特設サイトにあるコールセンターで確かめられます。
+          </p>
+          <LinkList
+            items={[
+              { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
+              { href: KAKUTEI_KOJIN_PATH, label: '個人事業主のはじめての確定申告' },
+              { href: KAKUTEI_HUB_PATH, label: '確定申告の期限とやり方' },
+            ]}
+          />
+          <Sources keys={['shienkinTetsuzuki']} />
+        </Section>
+        <Section title="年収に上限がある控除と給付">
+          <p>「年収がいくら以下なら控除を受けられる」という制度は、ほかにもあります。会社員の年収で並べました。</p>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>給与だけの人の目安（{YEAR}）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">制度</th>
+                  <th scope="col">年収の上限</th>
+                  <th scope="col">内容</th>
+                  <th scope="col">手続き</th>
+                </tr>
+              </thead>
+              <tbody>
+                {INCOME_LIMITS.map((l) => (
+                  <tr key={l.name}>
+                    <th scope="row">{l.name}</th>
+                    <td>{l.limit}</td>
+                    <td>{l.effect}</td>
+                    <td>{l.how}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>控除は税金の計算から引く額で、同じ額の現金が入るわけではありません。支援金は、口座に振り込まれる現金です。</p>
+          <Sources keys={['kaisei2026Pamph']} />
+          <LinkList
+            items={[
+              { href: CHANGE_2027_PATH, label: '2027年に手取りと食費がどう変わるか' },
+              { href: KABE_PATH, label: '年収の壁（106万・130万・178万円）の違い' },
+              { href: HUB_PATH, label: '年収別の手取り早見表' },
+              { href: FURUSATO_PATH, label: 'ふるさと納税の上限額' },
             ]}
           />
         </Section>
@@ -2673,6 +2940,11 @@ const ONESTOP_FAQ: Faq = {
 
 const NTA_SOURCES = {
   gensen2027: { href: 'https://www.nta.go.jp/publication/pamph/gensen/zeigakuhyo2027/data/denshi_01.pdf', label: '国税庁「月額表の甲欄を適用する給与等に対する税額の電算機計算の特例」（令和9年分以降）' },
+  shienkinAn: { href: 'https://www.cas.go.jp/jp/seisaku/kokuminkaigi/contents/20261209/01_siryou1.pdf', label: '内閣官房「就業者負担軽減支援金に関する国会審議の状況等」（2026年12月9日）' },
+  shienkinSite: { href: 'https://futankeigen-shienkin.go.jp/faq.html', label: '内閣府「就業者負担軽減支援金」特設サイトのFAQ' },
+  shienkinTetsuzuki: { href: 'https://futankeigen-shienkin.go.jp/procedure.html', label: '内閣府「受給手続のご案内」' },
+  shienkinHou: { href: 'https://www.sangiin.go.jp/japanese/joho1/kousei/gian/222/pdf/t0802220012220.pdf', label: '参議院「就業者負担軽減支援金の支給に関する法律」の本文' },
+  kaisei2026Pamph: { href: 'https://www.mof.go.jp/tax_policy/publication/brochure/zeisei2026_pdf/zeisei26_01.pdf', label: '財務省「令和8年度税制改正」パンフレット' },
   kaisei2026: { href: 'https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_gaiyou.htm', label: '財務省「令和8年度税制改正の大綱の概要」' },
   food1: { href: 'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm', label: '国税庁「消費税率引下げ特設サイト」' },
   pensionCap: { href: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000147284_00024.html', label: '厚生労働省「厚生年金等の標準報酬月額の上限の段階的引上げについて」' },
@@ -3856,6 +4128,7 @@ const homePage = (): PageSpec => {
         <Section title="目的から選ぶ" id="purpose">
           <TopicCards
             items={[
+              { href: SHIENKIN_PATH, title: '年収480万円までの支援金', text: '2027年秋からの新しい給付の額' },
               { href: CHANGE_2027_PATH, title: '2027年に変わること', text: '1月の給料と、食料品の消費税1%' },
               { href: GENSEN_PATH, title: '源泉徴収票の見方', text: '4つの数字で税額と戻る額を確かめる' },
               { href: KAKUTEI_HUB_PATH, title: '確定申告', text: '必要な人と期限、やり方', image: 'filing' },
@@ -4460,6 +4733,12 @@ const kabePage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+        </Section>
+        <Section title="年収の壁をやわらげる支援金（2027年秋から）">
+          <p>
+            自分で社会保険に入って手取りが減る年収112万〜169万円の人にも、就業者負担軽減支援金が満額（2027・2028年度は年2.5万円程度）になる加算が付く案です。配偶者の扶養に入ったままの人は対象になりません。
+          </p>
+          <LinkList items={[{ href: SHIENKIN_PATH, label: '支援金がいくらもらえるかを年収で計算する' }]} />
         </Section>
         <Section title="時給ごとの月収と手取り">
           <LinkList items={JIKYU_LIST.map((w) => ({ href: jikyuPath(w), label: `時給${w.toLocaleString('ja-JP')}円` }))} />
@@ -7207,6 +7486,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   furusatoPage(),
   onestopPage(),
   change2027Page(),
+  shienkinPage(),
   gensenPage(),
   ...NENSHU_LIST.map(furusatoNenshuPage),
   hikakuHubPage(),
@@ -7342,6 +7622,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
             <li><a href={BONUS_PATH}>ボーナス（賞与）計算</a></li>
             <li><a href={KABE_PATH}>年収の壁（106万・130万・178万）</a></li>
             <li><a href={CHANGE_2027_PATH}>2027年に変わる手取りと税金</a></li>
+            <li><a href={SHIENKIN_PATH}>就業者負担軽減支援金の計算</a></li>
             <li><a href={GENSEN_PATH}>源泉徴収票の見方と検算</a></li>
             <li><a href={FUKUGYO_PATH}>副業の税金・20万円ルール</a></li>
             <li><a href={FREELANCE_PATH}>フリーランス・個人事業主</a></li>
