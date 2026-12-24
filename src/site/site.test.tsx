@@ -218,3 +218,39 @@ describe('ページの地図（tree.ts）', () => {
     }
   });
 });
+
+describe('全ページのリンク整合性・見出し・画像 alt の保証', () => {
+  const validPagePaths = new Set(pages.map((p) => p.path));
+  const dataFilePaths = new Set(renderDataFiles().map((f) => f.path));
+
+  it('全ページの内部リンクにリンク切れ・末尾 / 抜けがなく、img に alt があり、h1 は各ページ1つ', () => {
+    const broken: string[] = [];
+    const missingAlt: string[] = [];
+    const badH1: string[] = [];
+
+    for (const p of pages) {
+      const html = renderToStaticMarkup(
+        <>
+          {p.top}
+          {p.bottom}
+        </>,
+      );
+
+      for (const [, target] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)(?:[?#][^"]*)?"/g)) {
+        if (validPagePaths.has(target) || dataFilePaths.has(target) || target.startsWith('/embed/')) continue;
+        broken.push(`${p.path} -> ${target}`);
+      }
+
+      for (const [imgTag] of html.matchAll(/<img\b[^>]*>/g)) {
+        if (!/\balt=/.test(imgTag)) missingAlt.push(`${p.path}: ${imgTag.slice(0, 60)}`);
+      }
+
+      const h1Count = (html.match(/<h1[\s>]/g) || []).length;
+      if (h1Count !== 1) badH1.push(`${p.path} (h1=${h1Count})`);
+    }
+
+    expect(broken).toEqual([]);
+    expect(missingAlt).toEqual([]);
+    expect(badH1).toEqual([]);
+  });
+});

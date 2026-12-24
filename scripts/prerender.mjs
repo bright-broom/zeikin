@@ -104,16 +104,19 @@ appendFileSync(join(dist, '_headers'), `\n${embeds.headers}`);
 if (process.env.VITE_SKIP_OG !== '1') {
   const host = SITE_URL.replace(/^https?:\/\//, '');
   const started = Date.now();
-  let made = 0;
-  for (const page of pages) {
-    if (!page.og) continue;
-    const png = await renderOg({ ...page.og, site: `${host}${page.path}` }, root);
-    const file = join(dist, page.ogImage);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, png);
-    made += 1;
+  const targets = pages.filter((p) => p.og);
+  const CONCURRENCY = 8;
+  for (let i = 0; i < targets.length; i += CONCURRENCY) {
+    await Promise.all(
+      targets.slice(i, i + CONCURRENCY).map(async (page) => {
+        const png = await renderOg({ ...page.og, site: `${host}${page.path}` }, root);
+        const file = join(dist, page.ogImage);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, png);
+      }),
+    );
   }
-  console.log(`prerender: OGP 画像 ${made} 枚（${((Date.now() - started) / 1000).toFixed(1)} 秒）`);
+  console.log(`prerender: OGP 画像 ${targets.length} 枚（${((Date.now() - started) / 1000).toFixed(1)} 秒）`);
 }
 
 // サイトマップ・robots.txt・llms.txt・404.html。URL は src/site/config.ts の SITE_URL（環境変数 VITE_SITE_URL）

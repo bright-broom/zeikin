@@ -4,7 +4,7 @@ import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculateCarTax, calculatePropertyTax, calculateStampDuty, ENGINE_BAND_LABELS } from '@domain/taxes';
 import type { CarTaxCondition, EngineBand, StampDocType } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
-import { ToolAmountField } from './ToolFields';
+import { ToolAmountField, ToolResultSlip } from './ToolFields';
 
 /* ───────── 4. 印紙税 ───────── */
 
@@ -57,24 +57,14 @@ export const StampTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="印紙税の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>必要な収入印紙額</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">{res.isExempt ? '非課税' : '印紙税額'}</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.stampTax)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__sub">{res.note}</p>
-          </div>
-        </div>
-      </article>
+      <ToolResultSlip
+        ariaLabel="印紙税の計算結果"
+        icon={<FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="必要な収入印紙額"
+        netLabel={res.isExempt ? '非課税' : '印紙税額'}
+        amount={yen(res.stampTax)}
+        sub={<p className="net__sub">{res.note}</p>}
+      />
     </div>
   );
 };
@@ -115,27 +105,19 @@ export const CarTaxTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="自動車税の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Car size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>自動車税の年額</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">年額（毎年4月1日時点）</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.annualTax)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              月あたり目安 <span className="num">{yen(res.monthlyEquivalent)}円</span>
-            </p>
-            <p className="net__sub">{res.note}</p>
-          </div>
-        </div>
-      </article>
+      <ToolResultSlip
+        ariaLabel="自動車税の計算結果"
+        icon={<Car size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="自動車税の年額"
+        netLabel="年額（毎年4月1日時点）"
+        amount={yen(res.annualTax)}
+        rate={
+          <>
+            月あたり目安 <span className="num">{yen(res.monthlyEquivalent)}円</span>
+          </>
+        }
+        sub={<p className="net__sub">{res.note}</p>}
+      />
     </div>
   );
 };
@@ -195,44 +177,24 @@ export const PropertyTaxTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="固定資産税の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Home size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>固定資産税・都市計画税の年額</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">年間合計目安</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.totalAnnualTax)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              年4回分納の1回あたり目安 <span className="num">{yen(res.quarterlyInstallment)}円</span>
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row">
-            <dt>固定資産税（土地・1.4%）</dt>
-            <dd className="num">{yen(res.landFixedTax)}円</dd>
-          </div>
-          <div className="row">
-            <dt>固定資産税（家屋・1.4%）</dt>
-            <dd className="num">{yen(res.buildingFixedTax)}円</dd>
-          </div>
-          <div className="row">
-            <dt>都市計画税（0.3%）</dt>
-            <dd className="num">{yen(res.cityPlanningTax)}円</dd>
-          </div>
-          <div className="row row--total">
-            <dt>年間合計</dt>
-            <dd className="num">{yen(res.totalAnnualTax)}円</dd>
-          </div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="固定資産税の計算結果"
+        icon={<Home size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="固定資産税・都市計画税の年額"
+        netLabel="年間合計目安"
+        amount={yen(res.totalAnnualTax)}
+        rate={
+          <>
+            年4回分納の1回あたり目安 <span className="num">{yen(res.quarterlyInstallment)}円</span>
+          </>
+        }
+        rows={[
+          { label: '固定資産税（土地・1.4%）', value: `${yen(res.landFixedTax)}円` },
+          { label: '固定資産税（家屋・1.4%）', value: `${yen(res.buildingFixedTax)}円` },
+          { label: '都市計画税（0.3%）', value: `${yen(res.cityPlanningTax)}円` },
+          { label: '年間合計', value: `${yen(res.totalAnnualTax)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };
