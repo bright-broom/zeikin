@@ -113,6 +113,7 @@ export const renderEmbeds = (raw: string | undefined, today: string): RenderedEm
             <MultiTaxCalculator tool={tool} plain />
           </StrictMode>,
         );
+        const logo = client.logo ? renderToStaticMarkup(<img className="embed__logo" src={client.logo.src} alt={client.logo.alt} />) : '';
         const foot = renderToStaticMarkup(
           <footer className="embed__foot">
             {client.cta && (
@@ -142,7 +143,7 @@ export const renderEmbeds = (raw: string | undefined, today: string): RenderedEm
             ...(client.color ? [`<style>:root{--ai:${client.color}}</style>`] : []),
             '<script defer src="/embed-frame.js"></script>',
           ].join('\n    '),
-          body: `<div class="embed"><div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${app}</div>${foot}</div>`,
+          body: `<div class="embed"${client.until ? ` data-until="${client.until}"` : ''}>${logo}<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${app}</div>${foot}</div>`,
         };
       }),
     ),

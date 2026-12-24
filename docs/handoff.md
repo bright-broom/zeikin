@@ -11,7 +11,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 392 ページ**（OGP 画像 369 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 24 テストファイル / 198 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
+- **テスト**: 24 テストファイル / 201 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
 
 ---
 
@@ -61,7 +61,7 @@
 0. **受託と月額契約**
    - `/seisaku/`（制作のご相談）：公開済み。相談は Google フォームで受け、回答は運営者にメールで届く。料金は税別で、計算ツール15万円から、業務用Webアプリ30万円から（2026-12-24 に運営者が承認）。ホームページは「紬」の料金（`bright-broom/tsumugi` の `src/content/prices.ts`）と合わせる。
    - 計算機の設置（契約先のサイトに置く）：仕組みは実装済み（下の「計算機の設置」）。案内ページ・利用条件・請求の方法は準備中。
-   - **計算機の設置の使い方**：Cloudflare Pages の本番の環境変数 `EMBED_CLIENTS` に、契約先の JSON の配列（`src/site/embeds.ts` の `EmbedClient`）を入れて再デプロイする。契約先には `<script async src="https://zeikin.brightbroom.dpdns.org/embed.js" data-calc="番号/計算機"></script>` を渡す。`hosts` に入れたサイトにだけ表示される。広告・解析は入らない。見本は `/embed/demo/housing-loan/`。
+   - **計算機の設置の使い方**：Cloudflare Pages の本番の環境変数 `EMBED_CLIENTS` に、契約先の JSON の配列（`src/site/embeds.ts` の `EmbedClient`）を入れて再デプロイする。契約先には `<script async src="https://zeikin.brightbroom.dpdns.org/embed.js" data-calc="番号/計算機"></script>` を渡す。`hosts` に入れたサイトにだけ表示される。広告・解析は入らない。`until`（試用の最終日）の翌日から自動で消える。契約が終わったら配列から外して再デプロイする（契約先のページに枠は残らない）。見本は `/embed/demo/housing-loan/`。
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
