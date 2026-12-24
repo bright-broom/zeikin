@@ -11,7 +11,7 @@ import { Breadcrumb, FaqList, Intro, LinkList, RowLinks, Section, TopicCards } f
 import type { Faq } from './blocks';
 import type { PageSpec } from './content/types';
 import { SITE_NAME } from './config';
-import { Bars, BankMap, DEADLINES, FurusatoFlow, HealthRateMap, healthRateOf, HouseTimeline, HundredCoins, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
+import { Bars, BankMap, DEADLINES, FurusatoFlow, HealthRateMap, healthRateOf, HouseTimeline, PaySplit, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
 import * as P from './pages';
 import { TAX_ICON } from './taxIcons';
 import { areaOf, AREAS, CATEGORY_PATH } from './tree';
@@ -111,7 +111,7 @@ const AREA_COPY: Record<string, { title: string; description: string; lead: stri
     title: `給料と手取りのしくみ（${YEAR}）｜計算・早見表・年収の壁`,
     description: '給料から引かれるものと、残る額。月給・年収・ボーナス・退職金の手取り計算、早見表、年収の壁、源泉徴収票の見方へ進めます。',
     lead: '給料は、税金と社会保険料を引いた残りが振り込まれます。年収500万円の会社員なら、だいたい2割が引かれます。',
-    figure: () => <HundredCoins result={P.calcNenshu(500)} subject="年収500万円の会社員（東京都・40歳未満・扶養なし）" />,
+    figure: () => <PaySplit result={P.calcNenshu(500)} subject="年収500万円の会社員（東京都・40歳未満・扶養なし）" />,
   },
   '/shinkoku/': {
     title: '確定申告と控除のまとめ｜必要な人・期限・減らせる税金',

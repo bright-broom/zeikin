@@ -11,7 +11,7 @@ import { Breadcrumb, ChapterNav, Fold, headingIcon, Intro, RowLinks, Section } f
 import type { PageSpec } from './content/types';
 import { SITE_NAME } from './config';
 import { LEAD_FIGURES } from './areas';
-import { Bars, HundredCoins, Remainder, TaxStairs, Timeline, WallFigure } from './figures';
+import { Bars, Remainder, TaxStairs, Timeline, WallFigure } from './figures';
 import { qaGroups } from './qa';
 import * as P from './pages';
 import { AREAS, chaptersOf, trailFor } from './tree';
@@ -235,10 +235,6 @@ const FOLDS: [RegExp, RegExp][] = [
 const figureFor = (path: string): ReactNode => {
   const own = LEAD_FIGURES[path];
   if (own) return own();
-  const nenshu = /^\/tedori\/nenshu-(\d+)man\/$/.exec(path);
-  if (nenshu) return <HundredCoins result={P.calcNenshu(Number(nenshu[1]))} subject={`年収${yen(Number(nenshu[1]))}万円`} />;
-  const gekkyu = /^\/tedori\/gekkyu-(\d+)man\/$/.exec(path);
-  if (gekkyu) return <HundredCoins result={P.calcGekkyu(Number(gekkyu[1]))} period="monthly" subject={`月給${gekkyu[1]}万円`} />;
   if (path === P.KABE_PATH) return <WallFigure />;
   if (path === P.taxDetailPath('shotokuzei')) return <TaxStairs />;
   if (path === P.HUB_PATH) {
