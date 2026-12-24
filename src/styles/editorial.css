@@ -6,72 +6,9 @@
   border-bottom: 1px solid var(--rule);
 }
 
-/* トップの最初の画面 */
-.hero {
-  position: relative;
-  display: grid;
-  margin-bottom: 2rem;
-  border-radius: var(--radius-l);
-  overflow: hidden;
-  background: var(--ai-tint);
-}
-
-.hero picture {
-  display: contents;
-}
-
-.hero__photo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  max-height: 19rem;
-  object-position: 80% 40%;
-  grid-area: 1 / 1 / 2 / 2;
-}
-
-.hero__body {
-  grid-area: 1 / 1 / 2 / 2;
-  align-self: center;
-  z-index: 1;
-  width: min(30rem, 52%);
-  margin: 2.25rem;
-  padding: 1.75rem 2rem;
-  border-radius: var(--radius-l);
-  background: var(--paper);
-}
-
-.hero__tiles {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1rem;
-  padding: 1rem;
-}
-
-.hero__tiles a {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.6rem;
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.hero__tiles a:hover,
 .topics__card:hover {
   color: var(--ai);
   outline: 2px solid var(--ai);
-}
-
-.hero__tiles img {
-  flex: none;
-  width: 4.5rem;
-  height: 3.9rem;
-  border-radius: 6px;
-  object-fit: cover;
 }
 
 /* 各ページの見出し */
@@ -358,50 +295,6 @@
 .links--authority {
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   margin-top: 1rem;
-}
-
-.taxkinds {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.taxkinds a {
-  display: grid;
-  gap: 0.5rem;
-  height: 100%;
-  align-content: start;
-  padding: 1.25rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-l);
-  background: var(--paper);
-  color: var(--ink-soft);
-  font-size: var(--fs-s);
-  line-height: 1.6;
-  text-decoration: none;
-}
-
-.taxkinds a:hover {
-  border-color: var(--ai);
-}
-
-.taxkinds svg {
-  color: var(--ai);
-}
-
-.taxkinds strong {
-  color: var(--ink);
-  font-size: var(--fs-m);
-}
-
-.taxkinds strong .num {
-  display: inline-block;
-  white-space: nowrap;
-  margin-left: 0.5rem;
-  color: var(--ai);
 }
 
 .fold {
@@ -702,8 +595,7 @@
 }
 
 @media (max-width: 960px) {
-  .topics,
-  .taxkinds {
+  .topics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -744,44 +636,6 @@
 
   .masthead__link--active {
     background: var(--ai);
-  }
-
-  .hero {
-    margin: 0 -0.25rem 1.5rem;
-  }
-
-  .hero__photo {
-    height: 6.5rem;
-    grid-area: auto;
-  }
-
-  .hero__body {
-    grid-area: auto;
-    width: auto;
-    margin: 0;
-    padding: 1.1rem 1.1rem 0.25rem;
-    background: transparent;
-  }
-
-  .hero__tiles {
-    gap: 0.4rem;
-    padding: 0.85rem 0.7rem 0.9rem;
-  }
-
-  .hero__tiles a {
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 0;
-    background: transparent;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    word-break: auto-phrase;
-    text-align: center;
-  }
-
-  .hero__tiles img {
-    width: 100%;
-    height: 3.4rem;
   }
 
   .intro {
@@ -969,19 +823,6 @@
     padding: 0.7rem 0.3rem;
     font-size: 0.8125rem;
     text-align: center;
-  }
-
-  .links--authority a.links__primary {
-    flex-direction: row;
-    font-size: var(--fs-s);
-  }
-
-  .taxkinds {
-    gap: 0.85rem;
-  }
-
-  .taxkinds a {
-    padding: 1rem;
   }
 
   .links--plain a {

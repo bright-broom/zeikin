@@ -1,11 +1,11 @@
-import { useId, useMemo, useState } from 'react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { useMemo, useState } from 'react';
 import { Building, FileSignature, Home, KeyRound } from 'lucide-react';
 import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculatePay, MAN } from '@domain/tax';
 import { calculateHomeBudget, calculateHousingLoanCredit, calculateRealEstateAcquisitionTax, calculateRegistrationTax } from '@domain/taxes';
 import type { HousingType } from '@domain/taxes';
-import { formatYen as yen, toDigits, toDecimal } from '@utils';
+import { formatYen as yen } from '@utils';
+import { ToolAmountField, ToolSegment } from './ToolFields';
 
 /* ───────── 9. 住宅ローン控除（13年間） ───────── */
 
@@ -19,7 +19,6 @@ const HOUSING_TYPE_OPTIONS: [HousingType, string][] = [
 ];
 
 export const HousingLoanTool = () => {
-  const id = useId();
   const [loanMan, setLoanMan] = useState('4000');
   const [housingType, setHousingType] = useState<HousingType>('energy');
   const [isChildRaising, setIsChildRaising] = useState(false);
@@ -32,40 +31,15 @@ export const HousingLoanTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="住宅ローン控除の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={id}>
-            住宅ローン借入額
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={id}
-              className="amount__input"
-              inputMode="numeric"
-              value={loanMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setLoanMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([loanMan])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setLoanMan(String(next));
-            }}
-            aria-label="借入額の候補"
-          >
-            {[2500, 3000, 4000, 5000, 6000].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">
-                {v}万
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label="住宅ローン借入額"
+          value={loanMan}
+          onValue={setLoanMan}
+          unit="万円"
+          large
+          presetsLabel="借入額の候補"
+          presets={[2500, 3000, 4000, 5000, 6000].map((v) => [String(v), `${v}万`])}
+        />
 
         <Choice
           label="住宅の省エネ区分"
@@ -125,9 +99,6 @@ export const HousingLoanTool = () => {
 /* ───────── 9-2. 手取りから考える住宅ローン ───────── */
 
 export const HomeBudgetTool = () => {
-  const incomeId = useId();
-  const rateId = useId();
-  const otherId = useId();
   const [incomeMan, setIncomeMan] = useState('500');
   const [rate, setRate] = useState('2');
   const [years, setYears] = useState('35');
@@ -156,74 +127,51 @@ export const HomeBudgetTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="住宅ローンの条件">
-        <div className="field">
-          <label className="field__label" htmlFor={incomeId}>年収（額面）</label>
-          <div className="amount amount--large">
-            <input id={incomeId} className="amount__input" inputMode="numeric" value={incomeMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setIncomeMan(v); }} />
-            <span className="amount__unit">万円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([incomeMan])}
-            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setIncomeMan(String(next)); }}
-            aria-label="年収の候補"
-          >
-            {[400, 500, 600, 700, 800, 1000].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">{v}万</ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label="年収（額面）"
+          value={incomeMan}
+          onValue={setIncomeMan}
+          unit="万円"
+          large
+          presetsLabel="年収の候補"
+          presets={[400, 500, 600, 700, 800, 1000].map((v) => [String(v), `${v}万`])}
+        />
 
-        <div className="field">
-          <span className="field__label">手取りのうち返済に回す割合</span>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([share])}
-            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setShare(String(next)); }}
-            aria-label="手取りのうち返済に回す割合"
-          >
-            {[20, 25, 30, 35].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">{v}%</ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolSegment
+          label="手取りのうち返済に回す割合"
+          variant="presets"
+          ariaLabel="手取りのうち返済に回す割合"
+          value={share}
+          onValue={setShare}
+          options={[20, 25, 30, 35].map((v) => [String(v), `${v}%`])}
+        />
 
-        <div className="field">
-          <label className="field__label" htmlFor={rateId}>金利（年）</label>
-          <div className="amount">
-            <input id={rateId} className="amount__input" inputMode="decimal" value={rate} onChange={(e) => { const v = toDecimal(e.target.value); if (v !== null) setRate(v); }} />
-            <span className="amount__unit">%</span>
-          </div>
-          <p className="field__hint">はじめの2%は計算用の仮の値です。検討している銀行の金利に変えてください。</p>
-        </div>
+        <ToolAmountField
+          label="金利（年）"
+          value={rate}
+          onValue={setRate}
+          unit="%"
+          decimal
+          hint="はじめの2%は計算用の仮の値です。検討している銀行の金利に変えてください。"
+        />
 
-        <div className="field">
-          <span className="field__label">返済期間</span>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={new Set([years])}
-            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setYears(String(next)); }}
-            aria-label="返済期間"
-          >
-            {[20, 25, 30, 35, 40, 50].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">{v}年</ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolSegment
+          label="返済期間"
+          variant="presets"
+          ariaLabel="返済期間"
+          value={years}
+          onValue={setYears}
+          options={[20, 25, 30, 35, 40, 50].map((v) => [String(v), `${v}年`])}
+        />
 
-        <div className="field">
-          <label className="field__label" htmlFor={otherId}>ほかの借入れの返済（毎月）</label>
-          <div className="amount">
-            <input id={otherId} className="amount__input" inputMode="decimal" value={otherMan} onChange={(e) => { const v = toDecimal(e.target.value); if (v !== null) setOtherMan(v); }} />
-            <span className="amount__unit">万円</span>
-          </div>
-          <p className="field__hint">車、教育、カードのローンなど</p>
-        </div>
+        <ToolAmountField
+          label="ほかの借入れの返済（毎月）"
+          value={otherMan}
+          onValue={setOtherMan}
+          unit="万円"
+          decimal
+          hint="車、教育、カードのローンなど"
+        />
       </section>
 
       <article className="slip" aria-label="住宅ローンの計算結果">
@@ -259,8 +207,6 @@ export const HomeBudgetTool = () => {
 /* ───────── 10. 不動産取得税 ───────── */
 
 export const RealEstateAcqTool = () => {
-  const landId = useId();
-  const bldgId = useId();
   const [landMan, setLandMan] = useState('1500');
   const [bldgMan, setBldgMan] = useState('1400');
   const [isNew, setIsNew] = useState(true);
@@ -273,42 +219,8 @@ export const RealEstateAcqTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="不動産取得税の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={landId}>
-            土地の固定資産税評価額
-          </label>
-          <div className="amount">
-            <input
-              id={landId}
-              className="amount__input"
-              inputMode="numeric"
-              value={landMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setLandMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-        </div>
-        <div className="field">
-          <label className="field__label" htmlFor={bldgId}>
-            建物の固定資産税評価額
-          </label>
-          <div className="amount">
-            <input
-              id={bldgId}
-              className="amount__input"
-              inputMode="numeric"
-              value={bldgMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setBldgMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-        </div>
+        <ToolAmountField label="土地の固定資産税評価額" value={landMan} onValue={setLandMan} unit="万円" />
+        <ToolAmountField label="建物の固定資産税評価額" value={bldgMan} onValue={setBldgMan} unit="万円" />
         <Toggle
           title="新築住宅の軽減特例を適用"
           note="建物評価額から1,200万円控除・土地軽減"
@@ -355,9 +267,6 @@ export const RealEstateAcqTool = () => {
 /* ───────── 11. 登録免許税 ───────── */
 
 export const RegistrationTaxTool = () => {
-  const landId = useId();
-  const bldgId = useId();
-  const loanId = useId();
   const [landMan, setLandMan] = useState('1500');
   const [bldgMan, setBldgMan] = useState('1200');
   const [loanMan, setLoanMan] = useState('3500');
@@ -377,27 +286,9 @@ export const RegistrationTaxTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="登録免許税の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={landId}>土地の評価額</label>
-          <div className="amount">
-            <input id={landId} className="amount__input" inputMode="numeric" value={landMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setLandMan(v); }} />
-            <span className="amount__unit">万円</span>
-          </div>
-        </div>
-        <div className="field">
-          <label className="field__label" htmlFor={bldgId}>新築建物の評価額</label>
-          <div className="amount">
-            <input id={bldgId} className="amount__input" inputMode="numeric" value={bldgMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setBldgMan(v); }} />
-            <span className="amount__unit">万円</span>
-          </div>
-        </div>
-        <div className="field">
-          <label className="field__label" htmlFor={loanId}>住宅ローン借入額（抵当権）</label>
-          <div className="amount">
-            <input id={loanId} className="amount__input" inputMode="numeric" value={loanMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setLoanMan(v); }} />
-            <span className="amount__unit">万円</span>
-          </div>
-        </div>
+        <ToolAmountField label="土地の評価額" value={landMan} onValue={setLandMan} unit="万円" />
+        <ToolAmountField label="新築建物の評価額" value={bldgMan} onValue={setBldgMan} unit="万円" />
+        <ToolAmountField label="住宅ローン借入額（抵当権）" value={loanMan} onValue={setLoanMan} unit="万円" />
         <Toggle
           title="マイホーム軽減税率を適用"
           note="土地1.5%・新築0.15%・抵当権0.1%"

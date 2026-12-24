@@ -61,14 +61,6 @@ a.masthead__name {
   flex: 1;
 }
 
-.intro__mascot {
-  flex: none;
-  display: block;
-  width: auto;
-  height: 92px;
-  opacity: 0.92;
-}
-
 .intro__title {
   margin: 0 0 0.5rem;
   font-size: clamp(1.35rem, 2.2vw, 1.65rem);
@@ -327,19 +319,6 @@ li .num:only-child {
   color: var(--ai);
 }
 
-.links a.links__primary {
-  border-color: var(--ai);
-  background: var(--ai);
-  color: #fff;
-  font-weight: 700;
-}
-
-.links a.links__primary:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #fff;
-}
-
 .site-footer {
   margin-top: 3.5rem;
   padding-top: 1.5rem;
@@ -419,48 +398,9 @@ li .num:only-child {
   font-size: var(--fs-s);
 }
 
-/* ───────── トップの「日本にあるすべての税金」サマリー帳票 ───────── */
-
-.tax-digest td.tax-digest__names,
 .tax-nonstat td {
   text-align: left;
   white-space: normal;
-}
-
-.tax-digest th {
-  white-space: nowrap;
-}
-
-.tax-digest__cat {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.tax-digest__cat:hover {
-  text-decoration: underline;
-}
-
-.tax-digest__calc {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  margin-left: 0.3rem;
-  padding: 0.05rem 0.35rem;
-  border: 1px solid var(--ai);
-  border-radius: var(--radius);
-  color: var(--ai);
-  font-size: 0.72rem;
-  line-height: 1.4;
-  text-decoration: none;
-  vertical-align: middle;
-}
-
-.tax-digest__calc:hover {
-  background: var(--ai);
-  color: #fff;
 }
 
 /* ───────── 日本のすべての税金一覧（/zeikin/） ───────── */
@@ -647,7 +587,6 @@ li .num:only-child {
   border-color: var(--ink);
 }
 
-.catalog__pill--active,
 .catalog__pill[data-selected] {
   border-color: var(--ai);
   background: var(--ai);
@@ -655,7 +594,6 @@ li .num:only-child {
   font-weight: 700;
 }
 
-.catalog__pill--active:hover,
 .catalog__pill[data-selected]:hover {
   border-color: var(--ai);
 }
@@ -976,67 +914,6 @@ li .num:only-child {
 .tax-tool {
   display: grid;
   gap: 1.5rem;
-}
-
-.tool-nav {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  padding-bottom: 0.25rem;
-}
-
-.tool-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.tool-nav ul {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 760px) {
-  .tool-nav {
-    overflow-x: visible;
-    padding-bottom: 0;
-  }
-  .tool-nav ul {
-    flex-wrap: wrap;
-  }
-}
-
-.tool-nav__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.35rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--fs-xs);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.tool-nav__link:hover {
-  border-color: var(--ink);
-}
-
-.tool-nav__link--active {
-  border-color: var(--ai);
-  background: var(--ai);
-  color: #fff;
-  font-weight: 700;
-}
-
-.tool-nav__link--active:hover {
-  border-color: var(--ai);
 }
 
 .tax-tool__rows {
@@ -1483,11 +1360,6 @@ li .num:only-child {
     margin-bottom: 1.25rem;
   }
 
-  .intro__mascot {
-    width: auto;
-    height: 68px;
-  }
-
   .masthead__mascot {
     width: auto;
     height: 28px;
@@ -1619,11 +1491,6 @@ li .num:only-child {
     padding: 0.45rem 0.7rem;
     font-size: var(--fs-xs);
     line-height: 1.4;
-  }
-
-  .links a.links__primary {
-    grid-column: 1 / -1;
-    justify-content: center;
   }
 
   .tool-pr {

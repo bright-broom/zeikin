@@ -1,10 +1,10 @@
-import { useId, useMemo, useState } from 'react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { useMemo, useState } from 'react';
 import { Car, FileSignature, Home } from 'lucide-react';
 import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculateCarTax, calculatePropertyTax, calculateStampDuty, ENGINE_BAND_LABELS } from '@domain/taxes';
 import type { CarTaxCondition, EngineBand, StampDocType } from '@domain/taxes';
-import { formatYen as yen, toDigits } from '@utils';
+import { formatYen as yen } from '@utils';
+import { ToolAmountField } from './ToolFields';
 
 /* ───────── 4. 印紙税 ───────── */
 
@@ -16,7 +16,6 @@ const STAMP_DOC_OPTIONS: [StampDocType, string][] = [
 ];
 
 export const StampTool = () => {
-  const id = useId();
   const [amount, setAmount] = useState('100000');
   const [docType, setDocType] = useState<StampDocType>('receipt');
   const [isElectronic, setIsElectronic] = useState(false);
@@ -37,40 +36,18 @@ export const StampTool = () => {
           small={false}
         />
 
-        <div className="field">
-          <label className="field__label" htmlFor={id}>
-            記載金額
-          </label>
-          <div className="amount amount--large">
-            <input
-              id={id}
-              className="amount__input"
-              inputMode="numeric"
-              value={amount}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setAmount(v);
-              }}
-            />
-            <span className="amount__unit">円</span>
-          </div>
-          <ToggleButtonGroup
-            className="presets"
-            selectionMode="single"
-            selectedKeys={new Set([amount])}
-            onSelectionChange={(keys) => {
-              const next = [...keys][0];
-              if (next !== undefined) setAmount(String(next));
-            }}
-            aria-label="金額の候補"
-          >
-            {[30000, 100000, 1000000, 5000000, 30000000].map((v) => (
-              <ToggleButton key={v} id={String(v)} className="preset">
-                {v >= 10000 ? `${v / 10000}万` : `${v.toLocaleString('ja-JP')}`}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
+        <ToolAmountField
+          label="記載金額"
+          value={amount}
+          onValue={setAmount}
+          unit="円"
+          large
+          presetsLabel="金額の候補"
+          presets={[30000, 100000, 1000000, 5000000, 30000000].map((v) => [
+            String(v),
+            v >= 10000 ? `${v / 10000}万` : v.toLocaleString('ja-JP'),
+          ])}
+        />
 
         <Toggle
           title="電子契約・PDF発行"
@@ -166,8 +143,6 @@ export const CarTaxTool = () => {
 /* ───────── 6. 固定資産税・都市計画税 ───────── */
 
 export const PropertyTaxTool = () => {
-  const landId = useId();
-  const bldgId = useId();
   const [landMan, setLandMan] = useState('1500');
   const [bldgMan, setBldgMan] = useState('1200');
   const [isResidentialLand, setIsResidentialLand] = useState(true);
@@ -189,44 +164,14 @@ export const PropertyTaxTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="固定資産税の条件">
-        <div className="field">
-          <label className="field__label" htmlFor={landId}>
-            土地の固定資産税評価額
-          </label>
-          <div className="amount">
-            <input
-              id={landId}
-              className="amount__input"
-              inputMode="numeric"
-              value={landMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setLandMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-        </div>
-
-        <div className="field">
-          <label className="field__label" htmlFor={bldgId}>
-            家屋（建物）の固定資産税評価額
-          </label>
-          <div className="amount">
-            <input
-              id={bldgId}
-              className="amount__input"
-              inputMode="numeric"
-              value={bldgMan}
-              onChange={(e) => {
-                const v = toDigits(e.target.value);
-                if (v !== null) setBldgMan(v);
-              }}
-            />
-            <span className="amount__unit">万円</span>
-          </div>
-          <p className="field__hint">評価額は購入価格のおおむね5〜7割が目安です。</p>
-        </div>
+        <ToolAmountField label="土地の固定資産税評価額" value={landMan} onValue={setLandMan} unit="万円" />
+        <ToolAmountField
+          label="家屋（建物）の固定資産税評価額"
+          value={bldgMan}
+          onValue={setBldgMan}
+          unit="万円"
+          hint="評価額は購入価格のおおむね5〜7割が目安です。"
+        />
 
         <Toggle
           title="小規模住宅用地（200㎡以下）"
