@@ -46,7 +46,7 @@ export const SPENDING_SURVEY = {
 const TOTAL = SALARY_CLASSES.reduce((sum, c) => sum + c.people, 0);
 const percent = (people: number) => Math.round((people / TOTAL) * 1000) / 10;
 
-export const classLabel = ({ over, upTo }: { over: number; upTo: number | null }) =>
+const classLabel = ({ over, upTo }: { over: number; upTo: number | null }) =>
   upTo === null
     ? `${over.toLocaleString('ja-JP')}万円超`
     : over === 0

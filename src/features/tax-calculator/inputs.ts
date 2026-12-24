@@ -192,7 +192,3 @@ export const toBaseInput = (inputs: ConditionInputs, annualBonus: number): Omit<
     },
   };
 };
-
-/** 細かい条件のうち、初期値から変えた項目の数（「細かい条件」の見出しに出す） */
-export const changedExtraCount = (x: ExtraInputs) =>
-  (Object.keys(DEFAULT_EXTRA) as (keyof ExtraInputs)[]).filter((k) => k !== 'age' && x[k] !== DEFAULT_EXTRA[k]).length;
