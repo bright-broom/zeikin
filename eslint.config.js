@@ -27,7 +27,7 @@ export default tseslint.config(
   },
   {
     // SSG ビルド専用の静的ページ・レイアウト生成モジュールは Fast Refresh 対象外
-    files: ['src/site/**/*.{ts,tsx}'],
+    files: ['src/site/**/*.{ts,tsx}', 'src/entry-server.tsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },
