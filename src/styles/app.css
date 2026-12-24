@@ -4684,3 +4684,40 @@ li .num:only-child {
     print-color-adjust: exact;
   }
 }
+
+/* ───────── 契約先のサイトに置く計算機（/embed/） ───────── */
+
+.embed {
+  padding: 1rem;
+}
+
+.embed .tax-tool {
+  margin: 0;
+}
+
+.embed__foot {
+  margin-top: 1rem;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+}
+
+.embed__foot p {
+  margin: 0.75rem 0 0;
+}
+
+.embed__foot a {
+  color: inherit;
+}
+
+.embed__foot .embed__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: 0 1.25rem;
+  border-radius: var(--radius);
+  background: var(--ai);
+  color: var(--paper);
+  font-size: var(--fs-m);
+  font-weight: 700;
+  text-decoration: none;
+}

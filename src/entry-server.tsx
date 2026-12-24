@@ -9,6 +9,7 @@ import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
 import { TopicContext } from './site/blocks';
 import { topicFor } from './site/images';
+import { DEMO_CLIENT, EMBED_TOOLS, embedHeaders, embedPath, parseEmbedClients } from './site/embeds';
 import type { PageData } from './pageData';
 
 /*
@@ -92,6 +93,60 @@ const OG_LOCALE: Record<SiteLang, string> = {
   ko: 'ko_KR',
   vi: 'vi_VN',
   pt: 'pt_BR',
+};
+
+export interface RenderedEmbeds {
+  pages: { path: string; head: string; body: string }[];
+  headers: string;
+}
+
+/** 契約先のサイトに置く計算機。広告・解析・サイトの案内を入れず、検索にも出さない */
+export const renderEmbeds = (raw: string | undefined, today: string): RenderedEmbeds => {
+  const clients = [DEMO_CLIENT, ...parseEmbedClients(raw, today)];
+  return {
+    headers: clients.map(embedHeaders).join('\n'),
+    pages: clients.flatMap((client) =>
+      client.tools.map((tool) => {
+        const data: PageData = { kind: 'tax-tool', tool, plain: true };
+        const app = renderToString(
+          <StrictMode>
+            <MultiTaxCalculator tool={tool} plain />
+          </StrictMode>,
+        );
+        const foot = renderToStaticMarkup(
+          <footer className="embed__foot">
+            {client.cta && (
+              <a className="embed__cta" href={client.cta.href} target="_blank" rel="noopener noreferrer">
+                {client.cta.label}
+              </a>
+            )}
+            <p>
+              一般的な条件での目安です。実際の税額は、税務署か税理士に確認してください。
+              {client.credit !== false && (
+                <>
+                  {' '}
+                  提供：
+                  <a href={SITE_URL} target="_blank" rel="noopener noreferrer">
+                    {SITE_NAME}
+                  </a>
+                </>
+              )}
+            </p>
+          </footer>,
+        );
+        return {
+          path: embedPath(client.id, tool),
+          head: [
+            `<title>${EMBED_TOOLS[tool]}の計算</title>`,
+            '<meta name="robots" content="noindex" />',
+            ...(client.color ? [`<style>:root{--ai:${client.color}}</style>`] : []),
+            '<script defer src="/embed-frame.js"></script>',
+          ].join('\n    '),
+          body: `<div class="embed"><div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${app}</div>${foot}</div>`,
+        };
+      }),
+    ),
+  };
 };
 
 export const renderPages = (text: TextSources): RenderedPage[] =>

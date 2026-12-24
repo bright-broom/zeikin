@@ -7,11 +7,11 @@
 
 ## 1. プロジェクト概要・現在の規模（2026-12-24 時点）
 
-- **目標**: ZEIKIN を軸に、ウェブで月100万円以上の売上（2026-12-24 に運営者が変更。以前は月50万円）。柱は、制作・開発の受託、計算機の法人向け月額契約、アフィリエイト、広告、テンプレート・有料note
+- **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 392 ページ**（OGP 画像 369 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 23 テストファイル / 185 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
+- **テスト**: 24 テストファイル / 198 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
 
 ---
 
@@ -60,7 +60,8 @@
 
 0. **受託と月額契約**
    - `/seisaku/`（制作のご相談）：公開済み。相談は Google フォームで受け、回答は運営者にメールで届く。料金は税別で、計算ツール15万円から、業務用Webアプリ30万円から（2026-12-24 に運営者が承認）。ホームページは「紬」の料金（`bright-broom/tsumugi` の `src/content/prices.ts`）と合わせる。
-   - 計算機の設置（月5,000円・10,000円。料金は承認済み）：埋め込みの仕組み、利用条件、請求の方法ができてからページを公開する。
+   - 計算機の設置（契約先のサイトに置く）：仕組みは実装済み（下の「計算機の設置」）。案内ページ・利用条件・請求の方法は準備中。
+   - **計算機の設置の使い方**：Cloudflare Pages の本番の環境変数 `EMBED_CLIENTS` に、契約先の JSON の配列（`src/site/embeds.ts` の `EmbedClient`）を入れて再デプロイする。契約先には `<script async src="https://zeikin.brightbroom.dpdns.org/embed.js" data-calc="番号/計算機"></script>` を渡す。`hosts` に入れたサイトにだけ表示される。広告・解析は入らない。見本は `/embed/demo/housing-loan/`。
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。

@@ -2374,11 +2374,12 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
   gensen: { tag: 'ふるさと納税', text: '上限の目安までなら、自己負担2,000円で返礼品を受け取れる', cta: '楽天ふるさと納税を見る', offer: 'rakutenFurusato' },
 };
 
-export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
+/** plain は、契約先のサイトに置くとき。ほかの計算機への案内と PR を出さない */
+export const MultiTaxCalculator = ({ tool, plain = false }: { tool: TaxToolId; plain?: boolean }) => {
   const pr = { ...TOOL_PR[tool], ...pickOffer(TOOL_PR[tool].offer, TOOL_PR[tool].cta) };
   return (
     <div className="tax-tool">
-      <ToolSwitcher active={tool} />
+      {!plain && <ToolSwitcher active={tool} />}
       {tool === 'shohizei' && <ConsumptionTool />}
       {tool === 'zoyozei' && <GiftTool />}
       {tool === 'sozokuzei' && <InheritanceTool />}
@@ -2399,14 +2400,16 @@ export const MultiTaxCalculator = ({ tool }: { tool: TaxToolId }) => {
       {tool === 'gensen' && <SlipTool />}
       {tool === 'change-2027' && <Change2027Tool />}
       {tool === 'shienkin' && <ShienkinTool />}
-      <aside className="tool-pr" aria-label="関連サービス（PR）">
-        <div className="tool-pr__body">
-          <span className="affiliate__pr">PR</span>
-          <span className="affiliate__tag">{pr.tag}</span>
-          <span className="tool-pr__text">{pr.text}</span>
-        </div>
-        <PrAnchor offer={pr.offer} placement="tool" cta={pr.cta} />
-      </aside>
+      {!plain && (
+        <aside className="tool-pr" aria-label="関連サービス（PR）">
+          <div className="tool-pr__body">
+            <span className="affiliate__pr">PR</span>
+            <span className="affiliate__tag">{pr.tag}</span>
+            <span className="tool-pr__text">{pr.text}</span>
+          </div>
+          <PrAnchor offer={pr.offer} placement="tool" cta={pr.cta} />
+        </aside>
+      )}
     </div>
   );
 };

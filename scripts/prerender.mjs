@@ -5,7 +5,7 @@
  *   3. このスクリプト        → dist/<ページ>/index.html、sitemap.xml、robots.txt
  * 検索エンジンや SNS は JavaScript を動かさずに HTML を読むことが多いので、中身の入った HTML を配る。
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { marked } from 'marked';
@@ -15,7 +15,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const ssrDir = join(root, 'dist-ssr');
 
-const { renderPages, SITE_URL } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
+const { renderPages, renderEmbeds, SITE_URL } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
 const md = (name) => marked.parse(readFileSync(join(root, 'content', `${name}.md`), 'utf8'), { async: false });
 const pages = renderPages({ method: md('keisan-houhou'), privacy: md('privacy'), support: md('support') });
@@ -70,6 +70,21 @@ for (const page of pages) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 }
+
+// 契約先のサイトに置く計算機（/embed/<番号>/<計算機>/）。契約先は環境変数 EMBED_CLIENTS で渡す（公開リポジトリに書かない）
+const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+const embeds = renderEmbeds(process.env.EMBED_CLIENTS, today);
+for (const page of embeds.pages) {
+  // 契約先の色がひな形の <style> に負けないよう、head の最後に入れる
+  const html = template
+    .replace(/\s*<!--head:start-->[\s\S]*?<!--head:end-->/, '')
+    .replace('</head>', () => `  ${[page.head, ...preloadOf['tax-tool']].join('\n    ')}\n  </head>`)
+    .replace('<div id="root"></div>', () => page.body);
+  const file = join(dist, page.path, 'index.html');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+appendFileSync(join(dist, '_headers'), `\n${embeds.headers}`);
 
 // ページ別の OGP 画像（<ページ>/ogp.png）。VITE_SKIP_OG=1 で省ける（手元で急ぐとき）
 if (process.env.VITE_SKIP_OG !== '1') {
