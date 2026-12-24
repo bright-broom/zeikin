@@ -87,7 +87,8 @@ export const embedHeaders = (client: EmbedClient): string =>
     `/embed/${client.id}/*`,
     '  ! X-Frame-Options',
     '  ! Content-Security-Policy',
-    `  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:${client.logo ? ` ${new URL(client.logo.src).origin}` : ''}; font-src 'self'; connect-src 'self'; frame-ancestors ${["'self'", ...client.hosts].join(' ')}; base-uri 'self'; object-src 'none'; form-action 'none'`,
+    '  Cross-Origin-Resource-Policy: cross-origin',
+    `  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:${client.logo ? ` ${new URL(client.logo.src).origin}` : ''}; font-src 'self'; connect-src 'self'; frame-ancestors ${["'self'", ...client.hosts].join(' ')}; base-uri 'self'; object-src 'none'; form-action 'none'; upgrade-insecure-requests`,
     '  X-Robots-Tag: noindex',
     '',
   ].join('\n');

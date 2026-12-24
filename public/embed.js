@@ -7,12 +7,16 @@
   var script = document.currentScript;
   var calc = script && script.getAttribute('data-calc');
   if (!calc || !/^[a-z0-9]+\/[a-z0-9-]+$/.test(calc)) return;
-  var origin = new URL(script.src).origin;
+  var parsed = new URL(script.src);
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+  var origin = parsed.origin;
   var alive = false;
   var frame = document.createElement('iframe');
   frame.src = origin + '/embed/' + calc + '/';
   frame.title = script.getAttribute('data-title') || '税金の計算機';
   frame.loading = 'lazy';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
   frame.style.cssText = 'display:block;width:100%;height:760px;border:0';
   window.addEventListener('message', function (e) {
     if (e.origin !== origin || e.source !== frame.contentWindow) return;
