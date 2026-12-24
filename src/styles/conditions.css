@@ -1,0 +1,939 @@
+/* ───────── 条件（左） ───────── */
+
+.conditions {
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.field__head .field__label {
+  margin-bottom: 0;
+}
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem 0.4rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-bottom: 2px solid var(--ink);
+  border-radius: var(--radius);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.amount:focus-within {
+  border-color: var(--ai);
+  border-bottom-color: var(--ai);
+}
+
+.amount__input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-num);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.amount__input::placeholder {
+  color: var(--rule);
+}
+
+.amount__input:focus-visible {
+  outline: none;
+}
+
+.amount--large {
+  border-bottom-width: 2px;
+}
+
+.amount--large .amount__input {
+  font-size: 2.75rem;
+  line-height: 1.1;
+}
+
+.amount__unit {
+  flex: none;
+  font-weight: 700;
+}
+
+.amount--large .amount__unit {
+  font-size: var(--fs-l);
+}
+
+.field__hint {
+  margin: 0.4rem 0 0;
+}
+
+.field__error {
+  margin: 0.4rem 0 0;
+  color: var(--shu);
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.slider {
+  width: 100%;
+  height: 2rem;
+  margin: 0.75rem 0 0;
+  accent-color: var(--ai);
+}
+
+/*
+ * 押せる部品（月給の候補・月額/年額・リンクのコピーと印刷・書き出し・都道府県）の共通の形。
+ * 高さ・枠・文字の大きさ・ホバー・選択中の見た目を 1か所で決める。
+ */
+.preset,
+.period button,
+.action,
+.export__button,
+.select,
+.ra-select__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--control-h);
+  padding: 0 var(--control-px);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-s);
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.preset:hover,
+.preset[data-hovered],
+.period button:hover,
+.period button[data-hovered],
+.action:hover,
+.action[data-hovered],
+.export__button:hover:not(:disabled),
+.export__button[data-hovered]:not([data-disabled]),
+.select:hover,
+.ra-select__trigger:hover,
+.ra-select__trigger[data-hovered] {
+  border-color: var(--ai);
+  background: var(--ai-tint);
+}
+
+.preset[aria-pressed='true'],
+.preset[data-selected],
+.period button[aria-pressed='true'],
+.period button[data-selected] {
+  border-color: var(--ai);
+  background: var(--ai);
+  color: #fff;
+  font-weight: 700;
+}
+
+.preset[data-focus-visible],
+.period button[data-focus-visible],
+.action[data-focus-visible],
+.export__button[data-focus-visible],
+.ra-select__trigger[data-focus-visible],
+.ra-slider__thumb[data-focus-visible],
+.catalog__pill[data-focus-visible],
+.catalog__reset[data-focus-visible],
+.more__trigger[data-focus-visible],
+.basis__trigger[data-focus-visible] {
+  outline: 3px solid var(--ai);
+  outline-offset: 2px;
+}
+
+/* ページの中の移動。横に並べ、はみ出す分は折り返す */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--ai);
+  font-size: var(--fs-s);
+}
+
+#slip,
+.panel__title,
+.doc__section[id] {
+  scroll-margin-top: 1rem;
+}
+
+/* 前に入れた条件を入れ直すボタン。説明文と同じ場所に出し、画面をずらさない */
+.field__hint--salary {
+  min-height: 2.4rem;
+}
+
+.restore {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ai);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ふるさと納税の上限額（ふるさと納税のページの主役） */
+#furusato-limit {
+  scroll-margin-top: 1rem;
+}
+
+.furusato__body {
+  padding: var(--panel-pad);
+}
+
+.furusato__family {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 1rem 0 0.4rem;
+}
+
+@media (min-width: 720px) {
+  .furusato__family {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.furusato__given {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.furusato__given .amount {
+  width: 10rem;
+  flex: none;
+}
+
+.furusato__go {
+  display: grid;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule-faint);
+}
+
+.furusato__go p {
+  margin: 0 0 0.25rem;
+  font-size: var(--fs-s);
+}
+
+.furusato__go .affiliate__cta {
+  background: var(--shu);
+  color: #fff;
+  font-size: var(--fs-s);
+}
+
+/* 楽天のリンク。a タグに手を加えず、外側の枠全体を押せるようにする */
+.rakuten-link {
+  position: relative;
+}
+
+.rakuten-link > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rakuten-link > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.rakuten-link > a:focus-visible {
+  outline: none;
+}
+
+.rakuten-link > a:focus-visible::after {
+  outline: 2px solid var(--ai);
+  outline-offset: 2px;
+}
+
+.shelf {
+  margin-top: 1rem;
+}
+
+.shelf .shelf__label {
+  margin: 0.75rem 0 0.25rem;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.shelf .shelf__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  column-gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf .shelf__list li {
+  margin: 0;
+  padding: 0;
+}
+
+.shelf__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--rule-faint);
+  color: var(--ai);
+  font-size: var(--fs-s);
+}
+
+.shelf__link:hover > a {
+  text-decoration: underline;
+}
+
+.slip .slip__note {
+  margin: 0;
+  padding: 0.25rem 1rem 1rem;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+}
+
+/* 手取りの使いみち・年収が変わると・年収の位置 */
+.panel {
+  padding: var(--panel-pad);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.panel__title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: var(--fs-l);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.panel__title svg {
+  color: var(--ai);
+  flex: none;
+}
+
+.panel__lead {
+  margin: 0.25rem 0 1rem;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.panel__lead strong {
+  color: var(--ai);
+}
+
+.panel__note {
+  margin: 0.75rem 0 0;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.panel__note a {
+  color: var(--ai);
+}
+
+.panel__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.panel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--control-h);
+  margin-top: 0.35rem;
+  color: var(--ai);
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.budget__bar {
+  display: flex;
+  height: 1rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.budget__rent {
+  background: var(--ink-soft);
+}
+
+.budget__saving {
+  background: var(--ai);
+}
+
+.budget__list,
+.raise__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.raise__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1rem;
+}
+
+.budget__list dt,
+.raise__list dt {
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.budget__item dt::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.budget__item--rent dt::before {
+  border-color: var(--ink-soft);
+  background: var(--ink-soft);
+}
+
+.budget__item--saving dt::before {
+  border-color: var(--ai);
+  background: var(--ai);
+}
+
+.budget__list dd,
+.raise__list dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.raise__list dd {
+  color: var(--ai);
+  font-size: var(--fs-l);
+}
+
+.budget__controls {
+  display: grid;
+  gap: 0.75rem 2rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 720px) {
+  .budget__controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.budget__control {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.budget__result {
+  margin: 1rem 0 0;
+  font-size: var(--fs-s);
+}
+
+.budget__result strong {
+  color: var(--ai);
+}
+
+.rank {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank__row {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.rank__track {
+  height: 0.75rem;
+}
+
+.rank__bar {
+  display: block;
+  height: 100%;
+  background: var(--rule);
+}
+
+.rank__value {
+  text-align: right;
+}
+
+.rank__row--now {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.rank__row--now .rank__bar {
+  background: var(--ai);
+}
+
+/* 紙（明細のあとに続く区画）の共通の形。見出し・説明・注記の大きさと間隔をそろえる */
+.export,
+.curve,
+.employer {
+  padding: var(--panel-pad);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.slip__title,
+.export__title,
+.curve__title,
+.employer__title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: var(--fs-l);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.field__label--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.field__label--icon svg,
+.slip__title svg,
+.export__title svg,
+.employer__title svg {
+  color: var(--ai);
+  flex: none;
+}
+
+.export__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.split__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.split__label svg {
+  color: var(--c);
+  flex: none;
+}
+
+/* React Aria Slider */
+.ra-slider {
+  width: 100%;
+  margin: 0.85rem 0 0.25rem;
+}
+
+.ra-slider__track {
+  position: relative;
+  width: 100%;
+  height: 1.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ra-slider__track::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 6px;
+  background: var(--rule);
+  border-radius: 999px;
+}
+
+.ra-slider__fill {
+  position: absolute;
+  left: 0;
+  height: 6px;
+  background: var(--ai);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.ra-slider__thumb {
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 3px solid var(--ai);
+  border-radius: 50%;
+  background: var(--paper);
+  top: 50%;
+  cursor: grab;
+}
+
+.ra-slider__thumb[data-dragging] {
+  background: var(--ai);
+  cursor: grabbing;
+}
+
+/* React Aria Select & Popover */
+.ra-select {
+  display: grid;
+  /* 長い選択肢でも画面からはみ出さないように */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ra-select__trigger {
+  width: 100%;
+  justify-content: space-between;
+  font-size: var(--fs-m);
+  text-align: left;
+}
+
+.field--small .ra-select__trigger {
+  font-size: var(--fs-s);
+}
+
+.ra-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ra-select__chevron {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.ra-select[data-open] .ra-select__chevron {
+  transform: scaleY(-1);
+}
+
+.ra-popover {
+  width: var(--trigger-width);
+  max-height: 18rem;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  z-index: 40;
+}
+
+.ra-listbox {
+  margin: 0;
+  padding: 0.25rem 0;
+  outline: none;
+}
+
+.ra-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem var(--control-px);
+  font-size: var(--fs-s);
+  cursor: pointer;
+  outline: none;
+}
+
+.ra-option[data-focused],
+.ra-option[data-hovered] {
+  background: var(--ai-tint);
+}
+
+.ra-option[data-selected] {
+  color: var(--ai);
+  font-weight: 700;
+}
+
+.ra-option__check {
+  flex: none;
+  color: var(--ai);
+}
+
+/* React Aria Switch */
+.ra-switch {
+  user-select: none;
+}
+
+.ra-switch__track {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  position: relative;
+  width: 3.1rem;
+  height: 1.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--rule-faint);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ra-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  transition: transform 0.15s ease;
+}
+
+.ra-switch[data-selected] .ra-switch__track {
+  border-color: var(--ai);
+  background: var(--ai);
+}
+
+.ra-switch[data-selected] .ra-switch__thumb {
+  border-color: var(--ai);
+  transform: translateX(1.35rem);
+}
+
+.ra-switch[data-focus-visible] .ra-switch__track {
+  outline: 3px solid var(--ai);
+  outline-offset: 2px;
+}
+
+/* React Aria Disclosure（折りたたみ：More・Basis） */
+.more__heading,
+.basis__trigger-wrap {
+  margin: 0;
+}
+
+.more__trigger,
+.basis__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-s);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.more__trigger:hover,
+.basis__trigger:hover {
+  background: var(--ai-tint);
+}
+
+.more__title,
+.basis__trigger-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.more__title svg,
+.basis__trigger-title svg {
+  color: var(--ai);
+  flex: none;
+}
+
+.more__count {
+  margin-left: auto;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--ocher);
+  border-radius: var(--radius);
+  background: var(--ocher-tint);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.disclosure__chevron {
+  flex: none;
+  color: var(--ink-faint);
+  transition: transform 0.15s ease;
+}
+
+.more[data-expanded] .disclosure__chevron,
+.basis[data-expanded] .disclosure__chevron {
+  transform: scaleY(-1);
+}
+
+.external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.35rem;
+  font-weight: 700;
+}
+
+.export__lead,
+.curve__lead,
+.employer__lead {
+  margin: 0.25rem 0 1rem;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.field__hint,
+.option__note,
+.actions__note,
+.export__status,
+.curve__caption {
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preset {
+  min-width: 3.4rem;
+  padding: 0 0.6rem;
+  font-family: var(--font-num);
+}
+
+.select {
+  width: 100%;
+  padding-right: 2.25rem;
+  font-size: var(--fs-m);
+  background:
+    var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2317202b' stroke-width='1.6'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center;
+  appearance: none;
+}
+
+.options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule-faint);
+  cursor: pointer;
+}
+
+.option:last-child {
+  border-bottom: 0;
+}
+
+.option__title {
+  font-weight: 700;
+}
+
+.option__note {
+  grid-column: 1;
+}
+
+/* チェックボックスをスイッチの形にする（中身は本物の checkbox） */
+.switch {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  appearance: none;
+  position: relative;
+  width: 3.25rem;
+  height: 1.85rem;
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--rule-faint);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.85rem - 6px);
+  height: calc(1.85rem - 6px);
+  border-radius: 50%;
+  background: var(--paper);
+  transition: transform 0.15s ease;
+}
+
+.switch:checked {
+  border-color: var(--ai);
+  background: var(--ai);
+}
+
+.switch:checked::after {
+  transform: translateX(1.4rem);
+}

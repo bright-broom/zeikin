@@ -1,0 +1,251 @@
+/*
+ * ZEIKIN の見た目。題材は会社員が毎月受け取る給与明細。
+ * 机（背景）の上に紙の明細が載っている、という絵だけを強く見せ、ほかは控えめにする。
+ * 書体は BIZ UDPゴシック。日本語は端末の標準（Windows は同書体、Mac はヒラギノ）に任せ、
+ * 英数字だけ同梱して金額の見た目をそろえる。数字は tabular-nums で桁を縦にそろえる。
+ */
+
+:root {
+  /* 生成りの机・帳票用紙・トープ罫線・墨と、3色アクセント（手取り＝常盤ティール、税/行動＝柿朱、社会保険＝山吹）、会社負担＝深藍 */
+  --desk: #faf8f4;
+  --paper: #ffffff;
+  --rule: #dcd6ca;
+  --rule-faint: #ece7dd;
+  --ink: #1c1b18;
+  --ink-soft: #57534a;
+  --ink-faint: #6b665b;
+  --ai: #185a50;
+  --ai-tint: #e4f0ed;
+  --shu: #c84b31;
+  --shu-tint: #fbece8;
+  --ocher: #c4881c;
+  --ocher-tint: #fbf3e0;
+  --aotake: #2b4c7e;
+
+  --font-text: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --font-num: 'ZEIKIN Num', 'BIZ UDPGothic', 'Hiragino Sans', system-ui, sans-serif;
+
+  /* 文字の段階（1.25 倍） */
+  --fs-xs: 0.875rem;
+  --fs-s: 0.9375rem;
+  --fs-m: 1.0625rem;
+  --fs-l: 1.3125rem;
+  --fs-xl: 1.563rem;
+  --fs-hero: clamp(2rem, 8.5vw, 4rem);
+
+  --radius: 8px;
+  --radius-l: 14px; /* 写真・カード・明細 */
+
+  /* 部品の寸法。押せるものは同じ高さ・同じ左右の余白、紙は同じ内側の余白にそろえる */
+  --control-h: 3rem;
+  --control-px: 0.9rem;
+  --panel-pad: 1.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-m);
+  line-height: 1.7;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ai);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--ai);
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────── 全体 ───────── */
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 6rem;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.masthead__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  width: 100%;
+}
+
+.masthead__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.masthead__mascot {
+  flex: none;
+  display: block;
+}
+
+.masthead__name {
+  margin: 0;
+  font-family: var(--font-num);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.masthead__lead {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.masthead__year {
+  margin: 0 0 0 auto;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.masthead__nav {
+  width: 100%;
+  margin-top: 0.65rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.masthead__nav::-webkit-scrollbar {
+  display: none;
+}
+
+.masthead__nav ul {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.masthead__nav li {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 760px) {
+  .masthead__nav {
+    overflow-x: visible;
+  }
+  .masthead__nav ul {
+    flex-wrap: wrap;
+  }
+}
+
+.masthead__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--control-h);
+  padding: 0 var(--control-px);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-s);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.masthead__link:hover {
+  border-color: var(--ai);
+  background: var(--ai-tint);
+  color: var(--ai);
+}
+
+.masthead__link--active {
+  border-color: var(--ai);
+  background: var(--ai);
+  color: #fff;
+  font-weight: 700;
+}
+
+.masthead__link--active:hover {
+  border-color: var(--ai);
+}
+
+.layout {
+  display: grid;
+  gap: 2rem;
+}
+
+.results {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .page {
+    padding: 2.5rem 2rem 4rem;
+  }
+  .layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 3rem;
+  }
+  /* 条件は画面に貼り付けておき、右の明細だけをスクロールして読む */
+  .conditions {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
