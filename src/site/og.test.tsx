@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderPages } from '../entry-server';
 
-const pages = renderPages({ method: '<p>m</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
+const pages = renderPages({ method: '<p>m</p>', policy: '<p>u</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
 
 describe('ページ別の OGP 画像', () => {
   it('日本語・英語・ポルトガル語のページは自分の画像を指し、og:image と twitter:image が同じ', () => {

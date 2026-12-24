@@ -2120,6 +2120,52 @@ li .num:only-child {
   max-width: 48rem;
 }
 
+/* 税目ページの箇条書き・一問一答・最終更新日 */
+.doc__list {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+  line-height: 1.75;
+}
+
+.doc__list li + li {
+  margin-top: 0.375rem;
+}
+
+.qa {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.qa:last-child {
+  border-bottom: 0;
+}
+
+.qa__q {
+  margin: 0 0 0.375rem;
+  font-size: var(--fs-m);
+  line-height: 1.5;
+}
+
+.qa p {
+  margin: 0;
+}
+
+.qa .qa__more {
+  margin-top: 0.375rem;
+  font-size: var(--fs-s);
+}
+
+.page-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin: -1rem 0 1.25rem;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
 .doc__steps {
   margin: 0 0 0.75rem;
   padding-left: 1.5rem;

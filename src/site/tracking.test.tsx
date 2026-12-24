@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderPages } from '../entry-server';
 import { AFF_GENRE, AFF_URLS } from './affiliates';
 
-const pages = renderPages({ method: '<p>m</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
+const pages = renderPages({ method: '<p>m</p>', policy: '<p>u</p>', privacy: '<p>p</p>', support: '<p>{{CONTACT}}</p>' });
 const sponsoredLinks = (html: string) => html.match(/<a\b[^>]*rel="(?:nofollow )?sponsored[^"]*"[^>]*>/g) ?? [];
 const attr = (tag: string, name: string) => tag.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 

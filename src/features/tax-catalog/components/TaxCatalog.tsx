@@ -184,7 +184,7 @@ export const TaxCatalog = () => {
           </div>
         </dl>
         <p className="catalog__summary-note">
-          課税停止中{stats.suspended}種を含む。条例による法定外税（宿泊税など）は表の下に整理。
+          課税停止中{stats.suspended}種と、2026年3月末に廃止された{stats.abolished}種を含む。条例による法定外税（宿泊税など）は表の下に整理。
         </p>
       </section>
 
@@ -329,7 +329,7 @@ export const TaxCatalog = () => {
                     <tr
                       key={item.slug}
                       id={item.slug}
-                      className={item.status === 'suspended' ? 'catalog__row--muted' : undefined}
+                      className={item.status !== 'active' ? 'catalog__row--muted' : undefined}
                     >
                       <th scope="row" className="catalog__name-cell">
                         <a className="catalog__name" href={`/zeikin/${item.slug}/`}>
@@ -343,10 +343,10 @@ export const TaxCatalog = () => {
                               <span>試算</span>
                             </a>
                           )}
-                          {item.status === 'suspended' && (
+                          {item.status !== 'active' && (
                             <span className="catalog__badge">
                               <PauseCircle size={12} strokeWidth={1.75} aria-hidden="true" />
-                              <span>停止中</span>
+                              <span>{item.status === 'suspended' ? '停止中' : '廃止'}</span>
                             </span>
                           )}
                         </span>
