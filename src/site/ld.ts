@@ -21,7 +21,14 @@ const organization = {
   publishingPrinciples: `${SITE_URL}/unei/`,
 };
 
-const decode = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
+/** タグを除く。`<` で区切るので、結果に `<` は残らない */
+const textOf = (html: string) =>
+  html
+    .split('<')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join('');
+
+const decode = (s: string) => textOf(s).replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').trim();
 
 /** 本文の「出典：」に並ぶ外部リンク */
 export const citationsIn = (html: string) => {

@@ -5,6 +5,13 @@
  */
 import { createHash } from 'node:crypto';
 
+/** タグを除いた文字。`<` で区切るので、結果に `<` は残らない */
+const textOf = (html) =>
+  html
+    .split('<')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join(' ');
+
 /** 比べる文字。頭と足、計算機、PR の枠、日付の行は除く（文章と表が変わったときだけ更新にするため） */
 export const contentText = (html) => {
   let s = html.includes('<div class="site">') ? html.slice(html.indexOf('<div class="site">')) : html;
@@ -14,11 +21,10 @@ export const contentText = (html) => {
   s = s.replace(/<p class="page-date">[\s\S]*?<\/p>/g, '');
   s = s.replace(/<section class="(?:doc__section )?affiliate[\s\S]*?<\/section>/g, '');
   s = s.replace(/<a [^>]*sponsored[^>]*>[\s\S]*?<\/a>/g, '');
-  s = s.replace(/<(script|style|svg)[^>]*>[\s\S]*?<\/\1>/g, '');
   s = s.replace(/https:\/\/[a-z0-9.-]*(?:zeikin-tedori\.pages\.dev|zeikin\.brightbroom\.dpdns\.org)/g, '');
   // 提携の設定（環境変数）で出たり消えたりする注記
   s = s.replace(/広告の提携があるサービスを先に表示しています。並び順は優劣や計算結果とは関係ありません。/g, '');
-  return s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return textOf(s).replace(/\s+/g, ' ').trim();
 };
 
 /** 広告の設定で比較カードの並び順が変わるので、順番は見ない */
