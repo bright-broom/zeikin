@@ -39,7 +39,7 @@ export const INCOME_TAX_BRACKETS: readonly { upTo: number; rate: number; deducti
   { upTo: Number.POSITIVE_INFINITY, rate: 0.45, deduction: 4_796_000 },
 ];
 
-/** 復興特別所得税（基準所得税額の 2.1%。2037年分まで） */
+/** 復興特別所得税（基準所得税額の 2.1%。2027年分から 1.1% に下がり、防衛特別所得税 1% と合わせて 2.1%。復興分は 2047年分まで） */
 export const RECONSTRUCTION_TAX_RATE = 0.021;
 
 /**
