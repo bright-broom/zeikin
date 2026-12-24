@@ -73,32 +73,31 @@ export const PayslipMap = () => {
   );
 };
 
-/* ───────── 100円のうち ───────── */
+/* ───────── 給料の内訳の帯 ───────── */
 
-/** 額面100円を、手取り・税金・社会保険の硬貨に分ける */
-export const HundredCoins = ({ result, period = 'annual', subject }: { result: TaxCalculationResult; period?: 'monthly' | 'annual'; subject: string }) => {
+/** 額面を、手取り・税金・社会保険の実際の金額で1本の帯に分ける */
+export const PaySplit = ({ result, period = 'annual', subject }: { result: TaxCalculationResult; period?: 'monthly' | 'annual'; subject: string }) => {
   const e = result.employee;
   const { tax, insurance } = splitDeductions(e, period);
   const gross = e.grossIncome[period];
-  const taxN = Math.round((tax / gross) * 100);
-  const insN = Math.round((insurance / gross) * 100);
-  const net = 100 - taxN - insN;
+  const share = (amount: number) => Math.round((amount / gross) * 100);
   const kinds = [
-    { n: net, k: 'net', label: '手取り' },
-    { n: taxN, k: 'tax', label: '税金' },
-    { n: insN, k: 'ins', label: '社会保険' },
+    { k: 'net', label: '手取り', amount: gross - tax - insurance, pct: 100 - share(tax) - share(insurance) },
+    { k: 'tax', label: '税金', amount: tax, pct: share(tax) },
+    { k: 'ins', label: '社会保険', amount: insurance, pct: share(insurance) },
   ];
   return (
-    <Figure caption={`${subject}の額面を100円に置きかえた場合`}>
-      <div className="coins">
-        <div className="coins__grid" aria-hidden="true">
-          {kinds.flatMap(({ n, k }) => Array.from({ length: n }, (_, i) => <i key={`${k}${i}`} className={`is-${k}`} />))}
+    <Figure caption={`${subject}の${period === 'annual' ? '1年分' : '1か月分'}の内訳`}>
+      <div className="paysplit">
+        <div className="paysplit__bar" aria-hidden="true">
+          {kinds.map(({ k, amount }) => <i key={k} className={`is-${k}`} style={{ flexGrow: amount }} />)}
         </div>
         <ul>
-          {kinds.map(({ n, k, label }) => (
+          {kinds.map(({ k, label, amount, pct }) => (
             <li key={k} className={`is-${k}`}>
               <span>{label}</span>
-              <b className="num">{n}円</b>
+              <b className="num">{yen(amount)}円</b>
+              <small>{pct}%</small>
             </li>
           ))}
         </ul>

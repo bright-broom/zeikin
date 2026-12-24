@@ -385,24 +385,24 @@
   .svgfig .t-b { font-size: 28px; }
 }
 
-.coins { display: grid; gap: 1.5rem; align-items: center; }
-.coins__grid { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 0.3rem; }
-.coins__grid i { aspect-ratio: 1; border-radius: 50%; background: var(--ai); }
-.coins__grid .is-tax { background: var(--shu); }
-.coins__grid .is-ins { background: var(--ocher); }
-.coins ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.coins li { padding-left: 0.75rem; border-left: 4px solid var(--ai); }
-.coins li.is-tax { border-color: var(--shu); }
-.coins li.is-ins { border-color: var(--ocher); }
-.coins li span { display: block; font-size: var(--fs-xs); }
-.coins li b { font-size: 1.6rem; }
+.paysplit { display: grid; gap: 1.25rem; }
+.paysplit__bar { display: flex; height: 2.25rem; overflow: hidden; border-radius: var(--radius); }
+.paysplit__bar i { flex: 1 1 0; background: var(--ai); }
+.paysplit__bar .is-tax { background: var(--shu); }
+.paysplit__bar .is-ins { background: var(--ocher); }
+.paysplit ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.paysplit li { padding-left: 0.75rem; border-left: 4px solid var(--ai); }
+.paysplit li.is-tax { border-color: var(--shu); }
+.paysplit li.is-ins { border-color: var(--ocher); }
+.paysplit li span { display: block; font-size: var(--fs-s); }
+.paysplit li b { margin-right: 0.6rem; font-size: 1.5rem; white-space: nowrap; }
+.paysplit li small { color: var(--ink-soft); font-size: var(--fs-s); }
 
 @media (max-width: 560px) {
-  .coins__grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.35rem; width: 100%; max-width: 17rem; margin: 0 auto; }
-}
-
-@media (min-width: 900px) {
-  .coins { grid-template-columns: 1.5fr 1fr; gap: 2.5rem; }
+  .paysplit ul { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .paysplit li { display: grid; grid-template-columns: 1fr auto 3rem; align-items: baseline; }
+  .paysplit li b { font-size: 1.25rem; }
+  .paysplit li small { text-align: right; }
 }
 
 .tilemap {
