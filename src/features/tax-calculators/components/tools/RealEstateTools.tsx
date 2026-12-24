@@ -5,7 +5,7 @@ import { calculatePay, MAN } from '@domain/tax';
 import { calculateHomeBudget, calculateHousingLoanCredit, calculateRealEstateAcquisitionTax, calculateRegistrationTax } from '@domain/taxes';
 import type { HousingType } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
-import { ToolAmountField, ToolSegment } from './ToolFields';
+import { ToolAmountField, ToolResultSlip, ToolSegment } from './ToolFields';
 
 /* ───────── 9. 住宅ローン控除（13年間） ───────── */
 
@@ -57,41 +57,24 @@ export const HousingLoanTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="住宅ローン控除の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <KeyRound size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>住宅ローン控除（{res.years}年間）</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">{res.years}年間の控除上限の目安</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.estimatedTotalCredit)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              初年度控除上限 <span className="num">{yen(res.firstYearMaxCredit)}円</span>（限度額{' '}
-              <span className="num">{yen(res.capAmount)}円</span>）
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row">
-            <dt>控除対象借入残高（初年度）</dt>
-            <dd className="num">{yen(res.eligibleBalance)}円</dd>
-          </div>
-          <div className="row">
-            <dt>控除率 / 控除期間</dt>
-            <dd className="num">0.7% / {res.years}年間</dd>
-          </div>
-          <div className="row row--total">
-            <dt>累計の控除上限の目安</dt>
-            <dd className="num">{yen(res.estimatedTotalCredit)}円</dd>
-          </div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="住宅ローン控除の計算結果"
+        icon={<KeyRound size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title={`住宅ローン控除（${res.years}年間）`}
+        netLabel={`${res.years}年間の控除上限の目安`}
+        amount={yen(res.estimatedTotalCredit)}
+        rate={
+          <>
+            初年度控除上限 <span className="num">{yen(res.firstYearMaxCredit)}円</span>（限度額{' '}
+            <span className="num">{yen(res.capAmount)}円</span>）
+          </>
+        }
+        rows={[
+          { label: '控除対象借入残高（初年度）', value: `${yen(res.eligibleBalance)}円` },
+          { label: '控除率 / 控除期間', value: `0.7% / ${res.years}年間` },
+          { label: '累計の控除上限の目安', value: `${yen(res.estimatedTotalCredit)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };
@@ -174,32 +157,26 @@ export const HomeBudgetTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="住宅ローンの計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Home size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>手取りの{share}%で返せる借入額</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">借入額の目安</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.principal / MAN)}
-              <span className="net__yen">万円</span>
-            </p>
-            <p className="net__rate">
-              毎月の返済 <span className="num">{yen(res.monthly)}円</span>（毎月の手取り <span className="num">{yen(res.takeHomeMonthly)}円</span>）
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row"><dt>{years}年間に払う利息</dt><dd className="num">{yen(res.totalInterest)}円</dd></div>
-          <div className="row"><dt>金利が1%高いと、毎月の返済は</dt><dd className="num">+{yen(res.risePerMonth)}円</dd></div>
-          <div className="row"><dt>フラット35の基準（年収の{Math.round(res.ceiling.ratio * 100)}%）まで借りると</dt><dd className="num">{yen(res.ceiling.principal / MAN)}万円</dd></div>
-          <div className="row row--total"><dt>そのとき、返済が手取りに占める割合（ほかの借入れも含む）</dt><dd className="num">{Math.round(res.ceiling.shareOfTakeHome * 100)}%</dd></div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="住宅ローンの計算結果"
+        icon={<Home size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title={`手取りの${share}%で返せる借入額`}
+        netLabel="借入額の目安"
+        amount={yen(res.principal / MAN)}
+        unit="万円"
+        rate={
+          <>
+            毎月の返済 <span className="num">{yen(res.monthly)}円</span>（毎月の手取り{' '}
+            <span className="num">{yen(res.takeHomeMonthly)}円</span>）
+          </>
+        }
+        rows={[
+          { label: `${years}年間に払う利息`, value: `${yen(res.totalInterest)}円` },
+          { label: '金利が1%高いと、毎月の返済は', value: `+${yen(res.risePerMonth)}円` },
+          { label: `フラット35の基準（年収の${Math.round(res.ceiling.ratio * 100)}%）まで借りると`, value: `${yen(res.ceiling.principal / MAN)}万円` },
+          { label: 'そのとき、返済が手取りに占める割合（ほかの借入れも含む）', value: `${Math.round(res.ceiling.shareOfTakeHome * 100)}%`, total: true },
+        ]}
+      />
     </div>
   );
 };
@@ -229,37 +206,18 @@ export const RealEstateAcqTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="不動産取得税の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Building size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>不動産取得税の目安</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">不動産取得税 合計</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.totalTax)}
-              <span className="net__yen">円</span>
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row">
-            <dt>土地の不動産取得税（宅地1/2特例×3%）</dt>
-            <dd className="num">{yen(res.landTax)}円</dd>
-          </div>
-          <div className="row">
-            <dt>建物の不動産取得税（3%）</dt>
-            <dd className="num">{yen(res.buildingTax)}円</dd>
-          </div>
-          <div className="row row--total">
-            <dt>合計</dt>
-            <dd className="num">{yen(res.totalTax)}円</dd>
-          </div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="不動産取得税の計算結果"
+        icon={<Building size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="不動産取得税の目安"
+        netLabel="不動産取得税 合計"
+        amount={yen(res.totalTax)}
+        rows={[
+          { label: '土地の不動産取得税（宅地1/2特例×3%）', value: `${yen(res.landTax)}円` },
+          { label: '建物の不動産取得税（3%）', value: `${yen(res.buildingTax)}円` },
+          { label: '合計', value: `${yen(res.totalTax)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };
@@ -297,41 +255,19 @@ export const RegistrationTaxTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="登録免許税の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>登録免許税の合計</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">登記にかかる登録免許税</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.totalTax)}
-              <span className="net__yen">円</span>
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row">
-            <dt>土地の所有権移転登記</dt>
-            <dd className="num">{yen(res.landTransferTax)}円</dd>
-          </div>
-          <div className="row">
-            <dt>新築建物の所有権保存登記</dt>
-            <dd className="num">{yen(res.buildingPreserveTax)}円</dd>
-          </div>
-          <div className="row">
-            <dt>住宅ローンの抵当権設定登記</dt>
-            <dd className="num">{yen(res.mortgageTax)}円</dd>
-          </div>
-          <div className="row row--total">
-            <dt>登録免許税 合計</dt>
-            <dd className="num">{yen(res.totalTax)}円</dd>
-          </div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="登録免許税の計算結果"
+        icon={<FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="登録免許税の合計"
+        netLabel="登記にかかる登録免許税"
+        amount={yen(res.totalTax)}
+        rows={[
+          { label: '土地の所有権移転登記', value: `${yen(res.landTransferTax)}円` },
+          { label: '新築建物の所有権保存登記', value: `${yen(res.buildingPreserveTax)}円` },
+          { label: '住宅ローンの抵当権設定登記', value: `${yen(res.mortgageTax)}円` },
+          { label: '登録免許税 合計', value: `${yen(res.totalTax)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };

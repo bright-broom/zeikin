@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { HandCoins, TrendingUp } from 'lucide-react';
 import { calculateChange2027, calculateShienkin, shienkinLimit } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
-import { ToolAmountField, ToolSegment } from './ToolFields';
+import { ToolAmountField, ToolResultSlip, ToolSegment } from './ToolFields';
 
 /* ───────── 19. 2027年の手取りと食費の変化 ───────── */
 
@@ -60,36 +60,26 @@ export const Change2027Tool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="2027年の変化の結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>2027年の1か月の変化</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">4月からの1か月の差（手取り＋食費）</p>
-            <p className="net__amount" aria-live="polite">
-              {signed(res.monthly.apr)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              1月の給料からは <span className="num">{signed(res.monthly.jan)}円</span>
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row"><dt>天引きの所得税（2026年）</dt><dd className="num">{yen(res.withheld2026)}円</dd></div>
-          <div className="row"><dt>天引きの所得税（2027年1月から）</dt><dd className="num">{yen(res.withheld2027)}円</dd></div>
-          <div className="row"><dt>食費の消費税が下がる分（4月から）</dt><dd className="num">{signed(res.foodSaving)}円</dd></div>
-          <div className="row"><dt>厚生年金の上限の引き上げ（9月分から）</dt><dd className="num">{res.pensionIncrease > 0 ? `−${yen(res.pensionIncrease)}` : '0'}円</dd></div>
-          <div className="row row--total"><dt>9月分からの1か月の差</dt><dd className="num">{signed(res.monthly.sep)}円</dd></div>
-        </dl>
-        <p className="slip__note">
-          東京都・40歳未満の会社員の目安です。食費は、店の値段が税率どおりに下がった場合の額です。天引きが減った分は、年末調整で戻る額がその分少なくなります。
-        </p>
-      </article>
+      <ToolResultSlip
+        ariaLabel="2027年の変化の結果"
+        icon={<TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="2027年の1か月の変化"
+        netLabel="4月からの1か月の差（手取り＋食費）"
+        amount={signed(res.monthly.apr)}
+        rate={
+          <>
+            1月の給料からは <span className="num">{signed(res.monthly.jan)}円</span>
+          </>
+        }
+        rows={[
+          { label: '天引きの所得税（2026年）', value: `${yen(res.withheld2026)}円` },
+          { label: '天引きの所得税（2027年1月から）', value: `${yen(res.withheld2027)}円` },
+          { label: '食費の消費税が下がる分（4月から）', value: `${signed(res.foodSaving)}円` },
+          { label: '厚生年金の上限の引き上げ（9月分から）', value: `${res.pensionIncrease > 0 ? `−${yen(res.pensionIncrease)}` : '0'}円` },
+          { label: '9月分からの1か月の差', value: `${signed(res.monthly.sep)}円`, total: true },
+        ]}
+        note="東京都・40歳未満の会社員の目安です。食費は、店の値段が税率どおりに下がった場合の額です。天引きが減った分は、年末調整で戻る額がその分少なくなります。"
+      />
     </div>
   );
 };
@@ -142,37 +132,29 @@ export const ShienkinTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="支援金の目安">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <HandCoins size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>支援金の目安</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">2027年秋からの支給額（年1回）</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(first)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              2029年度からの案では <span className="num">{yen(full)}円</span>
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row"><dt>2027・2028年度（1年あたり）</dt><dd className="num">{yen(first)}円</dd></div>
-          <div className="row"><dt>0円になる年収（2027・2028年度）</dt><dd className="num">{limit('first')}</dd></div>
-          <div className="row"><dt>2029年度から（1年あたり）</dt><dd className="num">{yen(full)}円</dd></div>
-          <div className="row"><dt>0円になる年収（2029年度から）</dt><dd className="num">{limit('full')}</dd></div>
-        </dl>
-        <p className="slip__note">
-          {insured === 'no'
+      <ToolResultSlip
+        ariaLabel="支援金の目安"
+        icon={<HandCoins size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="支援金の目安"
+        netLabel="2027年秋からの支給額（年1回）"
+        amount={yen(first)}
+        rate={
+          <>
+            2029年度からの案では <span className="num">{yen(full)}円</span>
+          </>
+        }
+        rows={[
+          { label: '2027・2028年度（1年あたり）', value: `${yen(first)}円` },
+          { label: '0円になる年収（2027・2028年度）', value: limit('first') },
+          { label: '2029年度から（1年あたり）', value: `${yen(full)}円` },
+          { label: '0円になる年収（2029年度から）', value: limit('full') },
+        ]}
+        note={
+          insured === 'no'
             ? '配偶者の会社の扶養に入り、自分で保険料を払っていない人（第3号被保険者）は、内閣府の案内では支援金の対象になりません。'
-            : '2026年12月9日の政府案による、給与だけの人の目安です。正式な額と条件は、これから政令で決まります。'}
-        </p>
-      </article>
+            : '2026年12月9日の政府案による、給与だけの人の目安です。正式な額と条件は、これから政令で決まります。'
+        }
+      />
     </div>
   );
 };

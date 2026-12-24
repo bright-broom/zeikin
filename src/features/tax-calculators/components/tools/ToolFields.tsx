@@ -127,3 +127,74 @@ export const ToolAmountField = ({
     </div>
   );
 };
+
+export interface SlipRow {
+  label: ReactNode;
+  value: ReactNode;
+  total?: boolean;
+}
+
+/** 各種税金計算機の共通結果カード（見出し・主役金額・内訳行・注記） */
+export const ToolResultSlip = ({
+  ariaLabel,
+  icon,
+  title,
+  netLabel,
+  amount,
+  unit = '円',
+  rate,
+  sub,
+  rows,
+  note,
+  foot,
+}: {
+  ariaLabel: string;
+  icon: ReactNode;
+  title: ReactNode;
+  netLabel: ReactNode;
+  amount?: ReactNode;
+  unit?: string;
+  rate?: ReactNode;
+  sub?: ReactNode;
+  rows?: readonly SlipRow[];
+  note?: ReactNode;
+  foot?: ReactNode;
+}) => (
+  <article className="slip" aria-label={ariaLabel}>
+    <header className="slip__head">
+      <h2 className="slip__title">
+        {icon}
+        <span>{title}</span>
+      </h2>
+    </header>
+    <div className="net">
+      <div>
+        <p className="net__label">{netLabel}</p>
+        {amount !== undefined && (
+          <p className="net__amount" aria-live="polite">
+            {amount}
+            <span className="net__yen">{unit}</span>
+          </p>
+        )}
+        {rate && (
+          <p className="net__rate" aria-live={amount === undefined ? 'polite' : undefined}>
+            {rate}
+          </p>
+        )}
+        {sub}
+      </div>
+    </div>
+    {rows && rows.length > 0 && (
+      <dl className="ledger__rows tax-tool__rows">
+        {rows.map((row, idx) => (
+          <div key={idx} className={row.total ? 'row row--total' : 'row'}>
+            <dt>{row.label}</dt>
+            <dd className="num">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {note && <p className="slip__note">{note}</p>}
+    {foot}
+  </article>
+);

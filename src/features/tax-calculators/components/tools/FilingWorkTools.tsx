@@ -5,7 +5,7 @@ import { calculatePay, MAN } from '@domain/tax';
 import { calculateMedicalDeduction, calculateTaxCardPay, FILING_QUESTIONS, judgeFiling, readWithholdingSlip } from '@domain/taxes';
 import type { FilingQuestionId } from '@domain/taxes';
 import { formatYen as yen, toDigits } from '@utils';
-import { ToolAmountField, ToolSegment } from './ToolFields';
+import { ToolAmountField, ToolResultSlip, ToolSegment } from './ToolFields';
 
 /* ───────── 13. 医療費控除シミュレーター ───────── */
 
@@ -35,31 +35,23 @@ export const MedicalTool = () => {
         <ToolAmountField label="課税所得の目安（年収500万なら約230万円）" value={taxableMan} onValue={setTaxableMan} unit="万円" />
       </section>
 
-      <article className="slip" aria-label="医療費控除の還付・減額結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>医療費控除で戻る・減る税金</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">所得税還付 ＋ 翌年住民税減額 合計</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.totalBenefit)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              医療費控除額 <span className="num">{yen(res.deductionAmount)}円</span>
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row"><dt>所得税の還付目安</dt><dd className="num">{yen(res.incomeTaxRefund)}円</dd></div>
-          <div className="row"><dt>翌年住民税の減額目安（10%）</dt><dd className="num">{yen(res.residentTaxReduction)}円</dd></div>
-          <div className="row row--total"><dt>トータル節税額</dt><dd className="num">{yen(res.totalBenefit)}円</dd></div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="医療費控除の還付・減額結果"
+        icon={<FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="医療費控除で戻る・減る税金"
+        netLabel="所得税還付 ＋ 翌年住民税減額 合計"
+        amount={yen(res.totalBenefit)}
+        rate={
+          <>
+            医療費控除額 <span className="num">{yen(res.deductionAmount)}円</span>
+          </>
+        }
+        rows={[
+          { label: '所得税の還付目安', value: `${yen(res.incomeTaxRefund)}円` },
+          { label: '翌年住民税の減額目安（10%）', value: `${yen(res.residentTaxReduction)}円` },
+          { label: 'トータル節税額', value: `${yen(res.totalBenefit)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };
@@ -105,30 +97,25 @@ export const TaxFilingCheckerTool = () => {
         ))}
       </section>
 
-      <article className="slip" aria-label="確定申告の判定結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Check size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>判定結果</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">あなたの状況</p>
-            <p className="net__rate" aria-live="polite">
-              <strong>{title}</strong>
-            </p>
+      <ToolResultSlip
+        ariaLabel="確定申告の判定結果"
+        icon={<Check size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="判定結果"
+        netLabel="あなたの状況"
+        rate={<strong>{title}</strong>}
+        sub={
+          <>
             <p className="net__sub">{detail}</p>
             {cautions.map((c) => (
               <p key={c} className="net__sub">{c}</p>
             ))}
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row"><dt>申告義務に該当した項目</dt><dd className="num">{mustCount}件</dd></div>
-          <div className="row"><dt>還付・節税に該当した項目</dt><dd className="num">{refundCount}件</dd></div>
-        </dl>
-      </article>
+          </>
+        }
+        rows={[
+          { label: '申告義務に該当した項目', value: `${mustCount}件` },
+          { label: '還付・節税に該当した項目', value: `${refundCount}件` },
+        ]}
+      />
     </div>
   );
 };
@@ -180,32 +167,24 @@ export const TenshokuTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="転職後の手取り増加シミュレーション">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Briefcase size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>年収 {res.cur}万 → {res.next}万円の手取り差</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">10年間で増える手取り累計</p>
-            <p className="net__amount" aria-live="polite">
-              +{yen(res.tenYearGain)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              年間 <span className="num">+{yen(res.annualGain)}円</span>（毎月{' '}
-              <span className="num">+{yen(res.monthlyGain)}円</span> アップ）
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row"><dt>現在（年収{res.cur}万円）の年間手取り</dt><dd className="num">{yen(res.before.takeHome.annual)}円</dd></div>
-          <div className="row"><dt>転職後（年収{res.next}万円）の年間手取り</dt><dd className="num">{yen(res.after.takeHome.annual)}円</dd></div>
-          <div className="row row--total"><dt>年間の手取り増加額</dt><dd className="num">+{yen(res.annualGain)}円</dd></div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="転職後の手取り増加シミュレーション"
+        icon={<Briefcase size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title={`年収 ${res.cur}万 → ${res.next}万円の手取り差`}
+        netLabel="10年間で増える手取り累計"
+        amount={`+${yen(res.tenYearGain)}`}
+        rate={
+          <>
+            年間 <span className="num">+{yen(res.annualGain)}円</span>（毎月{' '}
+            <span className="num">+{yen(res.monthlyGain)}円</span> アップ）
+          </>
+        }
+        rows={[
+          { label: `現在（年収${res.cur}万円）の年間手取り`, value: `${yen(res.before.takeHome.annual)}円` },
+          { label: `転職後（年収${res.next}万円）の年間手取り`, value: `${yen(res.after.takeHome.annual)}円` },
+          { label: '年間の手取り増加額', value: `+${yen(res.annualGain)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };
@@ -245,31 +224,23 @@ export const CardPayTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="税金クレカ納付の損益結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Coins size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{res.isProfitable ? 'クレカ納付でお得' : '手数料が上回ります'}</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">ポイント − 決済手数料（純損益）</p>
-            <p className="net__amount" aria-live="polite">
-              {res.netGain >= 0 ? `+${yen(res.netGain)}` : yen(res.netGain)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              損益分岐の還元率 <span className="num">{res.breakEvenRatePct.toFixed(2)}%</span>
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row"><dt>獲得ポイント目安（{rateStr}%）</dt><dd className="num">+{yen(res.pointsEarned)}円</dd></div>
-          <div className="row"><dt>国税クレカ決済手数料</dt><dd className="num">−{yen(res.fee)}円</dd></div>
-          <div className="row row--total"><dt>差引メリット</dt><dd className="num">{res.netGain >= 0 ? `+${yen(res.netGain)}` : yen(res.netGain)}円</dd></div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="税金クレカ納付の損益結果"
+        icon={<Coins size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title={res.isProfitable ? 'クレカ納付でお得' : '手数料が上回ります'}
+        netLabel="ポイント − 決済手数料（純損益）"
+        amount={res.netGain >= 0 ? `+${yen(res.netGain)}` : yen(res.netGain)}
+        rate={
+          <>
+            損益分岐の還元率 <span className="num">{res.breakEvenRatePct.toFixed(2)}%</span>
+          </>
+        }
+        rows={[
+          { label: `獲得ポイント目安（${rateStr}%）`, value: `+${yen(res.pointsEarned)}円` },
+          { label: '国税クレカ決済手数料', value: `−${yen(res.fee)}円` },
+          { label: '差引メリット', value: `${res.netGain >= 0 ? `+${yen(res.netGain)}` : yen(res.netGain)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };
@@ -342,32 +313,22 @@ export const SlipTool = () => {
         ))}
       </section>
 
-      <article className="slip" aria-label="源泉徴収票の読み取り結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>源泉徴収票から分かること</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">1年間の手取りの目安</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.takeHome)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate"><strong>{verdict.title}</strong></p>
-            <p className="net__sub">{verdict.detail}</p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row"><dt>給与所得控除後の金額</dt><dd className="num">{yen(res.income)}円</dd></div>
-          <div className="row"><dt>課税される所得</dt><dd className="num">{yen(res.taxable)}円</dd></div>
-          <div className="row"><dt>計算した所得税（税率{Math.round(res.marginalRate * 100)}%）</dt><dd className="num">{yen(res.expectedTax)}円</dd></div>
-          <div className="row"><dt>翌年6月からの住民税の目安</dt><dd className="num">{yen(res.residentTax)}円</dd></div>
-          <div className="row row--total"><dt>ふるさと納税の上限の目安</dt><dd className="num">{yen(res.furusatoLimit)}円</dd></div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="源泉徴収票の読み取り結果"
+        icon={<FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="源泉徴収票から分かること"
+        netLabel="1年間の手取りの目安"
+        amount={yen(res.takeHome)}
+        rate={<strong>{verdict.title}</strong>}
+        sub={<p className="net__sub">{verdict.detail}</p>}
+        rows={[
+          { label: '給与所得控除後の金額', value: `${yen(res.income)}円` },
+          { label: '課税される所得', value: `${yen(res.taxable)}円` },
+          { label: `計算した所得税（税率${Math.round(res.marginalRate * 100)}%）`, value: `${yen(res.expectedTax)}円` },
+          { label: '翌年6月からの住民税の目安', value: `${yen(res.residentTax)}円` },
+          { label: 'ふるさと納税の上限の目安', value: `${yen(res.furusatoLimit)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };

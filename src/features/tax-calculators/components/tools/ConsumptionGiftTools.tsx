@@ -4,7 +4,7 @@ import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculateConsumptionTax, calculateGiftTax, calculateInheritanceTax } from '@domain/taxes';
 import type { ConsumptionMode, ConsumptionRate, GiftTaxType } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
-import { ToolAmountField, ToolSegment } from './ToolFields';
+import { ToolAmountField, ToolResultSlip, ToolSegment } from './ToolFields';
 
 /* ───────── 1. 消費税 ───────── */
 
@@ -55,48 +55,25 @@ export const ConsumptionTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="消費税の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>消費税の計算結果</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">{mode === 'exclusive' ? '税込金額' : '税抜金額'}</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(mode === 'exclusive' ? res.taxIncluded : res.taxExcluded)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              消費税額 <span className="num">{yen(res.taxAmount)}円</span>（{Math.round(rate * 100)}%）
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row">
-            <dt>本体価格（税抜）</dt>
-            <dd className="num">{yen(res.taxExcluded)}円</dd>
-          </div>
-          <div className="row">
-            <dt>消費税額（国税 {rate === 0.1 ? '7.8%' : rate === 0.08 ? '6.24%' : '0.78%'}）</dt>
-            <dd className="num">{yen(res.nationalTax)}円</dd>
-          </div>
-          <div className="row">
-            <dt>地方消費税額（地方 {rate === 0.1 ? '2.2%' : rate === 0.08 ? '1.76%' : '0.22%'}）</dt>
-            <dd className="num">{yen(res.localTax)}円</dd>
-          </div>
-          <div className="row row--total">
-            <dt>税込合計</dt>
-            <dd className="num">{yen(res.taxIncluded)}円</dd>
-          </div>
-          <div className="row">
-            <dt>インボイス2割特例の納税目安</dt>
-            <dd className="num">{yen(res.invoiceSpecialPay)}円</dd>
-          </div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="消費税の計算結果"
+        icon={<ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="消費税の計算結果"
+        netLabel={mode === 'exclusive' ? '税込金額' : '税抜金額'}
+        amount={yen(mode === 'exclusive' ? res.taxIncluded : res.taxExcluded)}
+        rate={
+          <>
+            消費税額 <span className="num">{yen(res.taxAmount)}円</span>（{Math.round(rate * 100)}%）
+          </>
+        }
+        rows={[
+          { label: '本体価格（税抜）', value: `${yen(res.taxExcluded)}円` },
+          { label: `消費税額（国税 ${rate === 0.1 ? '7.8%' : rate === 0.08 ? '6.24%' : '0.78%'}）`, value: `${yen(res.nationalTax)}円` },
+          { label: `地方消費税額（地方 ${rate === 0.1 ? '2.2%' : rate === 0.08 ? '1.76%' : '0.22%'}）`, value: `${yen(res.localTax)}円` },
+          { label: '税込合計', value: `${yen(res.taxIncluded)}円`, total: true },
+          { label: 'インボイス2割特例の納税目安', value: `${yen(res.invoiceSpecialPay)}円` },
+        ]}
+      />
     </div>
   );
 };
@@ -134,51 +111,26 @@ export const GiftTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="贈与税の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Gift size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>贈与税の試算（暦年課税）</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">贈与税額</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.taxAmount)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              実効税率 <span className="num">{res.effectiveRate.toFixed(1)}%</span>（税引後{' '}
-              <span className="num">{yen(res.netReceived)}円</span>）
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row">
-            <dt>贈与額</dt>
-            <dd className="num">{yen(res.giftAmount)}円</dd>
-          </div>
-          <div className="row">
-            <dt>基礎控除</dt>
-            <dd className="num">−{yen(res.basicDeduction)}円</dd>
-          </div>
-          <div className="row">
-            <dt>課税価格</dt>
-            <dd className="num">{yen(res.taxableAmount)}円</dd>
-          </div>
-          <div className="row">
-            <dt>適用税率 / 速算控除額</dt>
-            <dd className="num">
-              {Math.round(res.rate * 100)}% / {yen(res.deduction)}円
-            </dd>
-          </div>
-          <div className="row row--total">
-            <dt>手元に残る額</dt>
-            <dd className="num">{yen(res.netReceived)}円</dd>
-          </div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="贈与税の計算結果"
+        icon={<Gift size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="贈与税の試算（暦年課税）"
+        netLabel="贈与税額"
+        amount={yen(res.taxAmount)}
+        rate={
+          <>
+            実効税率 <span className="num">{res.effectiveRate.toFixed(1)}%</span>（税引後{' '}
+            <span className="num">{yen(res.netReceived)}円</span>）
+          </>
+        }
+        rows={[
+          { label: '贈与額', value: `${yen(res.giftAmount)}円` },
+          { label: '基礎控除', value: `−${yen(res.basicDeduction)}円` },
+          { label: '課税価格', value: `${yen(res.taxableAmount)}円` },
+          { label: '適用税率 / 速算控除額', value: `${Math.round(res.rate * 100)}% / ${yen(res.deduction)}円` },
+          { label: '手元に残る額', value: `${yen(res.netReceived)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };
@@ -227,54 +179,26 @@ export const InheritanceTool = () => {
         />
       </section>
 
-      <article className="slip" aria-label="相続税の計算結果">
-        <header className="slip__head">
-          <h2 className="slip__title">
-            <Scale size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>相続税の試算（法定相続分）</span>
-          </h2>
-        </header>
-        <div className="net">
-          <div>
-            <p className="net__label">納税額の目安（配偶者軽減後）</p>
-            <p className="net__amount" aria-live="polite">
-              {yen(res.estimatedTotalTax)}
-              <span className="net__yen">円</span>
-            </p>
-            <p className="net__rate">
-              基礎控除 <span className="num">{yen(res.basicDeduction)}円</span>（法定相続人 {res.heirCount}人）
-            </p>
-          </div>
-        </div>
-        <dl className="ledger__rows tax-tool__rows">
-          <div className="row">
-            <dt>遺産総額</dt>
-            <dd className="num">{yen(res.estateAmount)}円</dd>
-          </div>
-          <div className="row">
-            <dt>基礎控除（3,000万円＋600万円×{res.heirCount}人）</dt>
-            <dd className="num">−{yen(res.basicDeduction)}円</dd>
-          </div>
-          <div className="row">
-            <dt>課税遺産総額</dt>
-            <dd className="num">{yen(res.taxableEstate)}円</dd>
-          </div>
-          <div className="row">
-            <dt>相続税の総額（軽減前）</dt>
-            <dd className="num">{yen(res.totalTaxBeforeSpouseRelief)}円</dd>
-          </div>
-          {hasSpouse && (
-            <div className="row">
-              <dt>配偶者の税額軽減</dt>
-              <dd className="num">−{yen(res.spouseTaxRelief)}円</dd>
-            </div>
-          )}
-          <div className="row row--total">
-            <dt>納付見込額</dt>
-            <dd className="num">{yen(res.estimatedTotalTax)}円</dd>
-          </div>
-        </dl>
-      </article>
+      <ToolResultSlip
+        ariaLabel="相続税の計算結果"
+        icon={<Scale size={18} strokeWidth={1.75} aria-hidden="true" />}
+        title="相続税の試算（法定相続分）"
+        netLabel="納税額の目安（配偶者軽減後）"
+        amount={yen(res.estimatedTotalTax)}
+        rate={
+          <>
+            基礎控除 <span className="num">{yen(res.basicDeduction)}円</span>（法定相続人 {res.heirCount}人）
+          </>
+        }
+        rows={[
+          { label: '遺産総額', value: `${yen(res.estateAmount)}円` },
+          { label: `基礎控除（3,000万円＋600万円×${res.heirCount}人）`, value: `−${yen(res.basicDeduction)}円` },
+          { label: '課税遺産総額', value: `${yen(res.taxableEstate)}円` },
+          { label: '相続税の総額（軽減前）', value: `${yen(res.totalTaxBeforeSpouseRelief)}円` },
+          ...(hasSpouse ? [{ label: '配偶者の税額軽減', value: `−${yen(res.spouseTaxRelief)}円` }] : []),
+          { label: '納付見込額', value: `${yen(res.estimatedTotalTax)}円`, total: true },
+        ]}
+      />
     </div>
   );
 };
