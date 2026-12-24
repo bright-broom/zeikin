@@ -4330,11 +4330,11 @@ li .num:only-child {
     overflow: visible;
   }
 
-  /* 5つの入り口を、横に送らずに並べる */
+  /* 6つの入り口を、横に送らずに並べる */
   .masthead__nav ul {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.35rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.15rem;
   }
 
   .masthead__lang-item {
@@ -4350,7 +4350,7 @@ li .num:only-child {
     padding: 0.35rem 0;
     border: 0;
     background: transparent;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
   }
 
   .masthead__link svg {
@@ -4730,4 +4730,23 @@ li .num:only-child {
   font-size: var(--fs-m);
   font-weight: 700;
   text-decoration: none;
+}
+
+/* 銀行の一覧。銀行名の下に、都道府県・時点・条件を小さく添える */
+.bank-table__meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-soft, inherit);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.bank-table th[scope='row'] {
+  white-space: normal;
+}
+
+.bank-table .bank-none {
+  font-size: 0.8125rem;
+  text-align: right;
 }

@@ -14,6 +14,7 @@ export type TaxToolId =
   | 'toushi'
   | 'housing-loan'
   | 'home-budget'
+  | 'deposit-interest'
   | 'fudosan-shutokuzei'
   | 'toroku-menkyozei'
   | 'crypto'

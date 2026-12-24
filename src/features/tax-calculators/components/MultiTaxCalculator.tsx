@@ -24,6 +24,7 @@ import {
   HandCoins,
   Home,
   KeyRound,
+  PiggyBank,
   Scale,
   ShoppingBag,
   TrendingUp,
@@ -70,6 +71,7 @@ import type {
   StampDocType,
   TaxToolId,
 } from '@domain/taxes';
+import { depositInterest } from '@domain/banks';
 import { formatYen as yen } from '@utils';
 
 const toDigits = (raw: string) => {
@@ -94,6 +96,7 @@ const TOOL_LINKS: { id: TaxToolId; label: string; href: string; Icon: typeof Sho
   { id: 'koteishisanzei', label: '固定資産税', href: '/zeikin/koteishisanzei/', Icon: Home },
   { id: 'housing-loan', label: '住宅ローン控除', href: '/tedori/housing-loan/', Icon: KeyRound },
   { id: 'home-budget', label: '住宅ローンの目安', href: '/tedori/jutaku-yosan/', Icon: Home },
+  { id: 'deposit-interest', label: '預金の利息', href: '/kinri/risoku/', Icon: PiggyBank },
   { id: 'fudosan-shutokuzei', label: '不動産取得税', href: '/zeikin/fudosan-shutokuzei/', Icon: Building },
   { id: 'toroku-menkyozei', label: '登録免許税', href: '/zeikin/toroku-menkyozei/', Icon: FileSignature },
   { id: 'taishokukin', label: '退職金', href: '/tedori/taishokukin/', Icon: Briefcase },
@@ -1363,6 +1366,112 @@ const HomeBudgetTool = () => {
   );
 };
 
+/* ───────── 預金の利息 ───────── */
+
+const DepositInterestTool = () => {
+  const amountId = useId();
+  const rateId = useId();
+  const [amountMan, setAmountMan] = useState('100');
+  const [rate, setRate] = useState('0.5');
+  const [years, setYears] = useState('1');
+  const [compound, setCompound] = useState('no');
+
+  const principal = Math.min(100_000, Number(amountMan) || 0) * MAN;
+  const res = useMemo(
+    () => depositInterest(principal, Math.min(20, Number(rate) || 0), Number(years), compound === 'yes'),
+    [principal, rate, years, compound],
+  );
+
+  return (
+    <div className="layout tax-tool__layout">
+      <section className="conditions" aria-label="預金の条件">
+        <div className="field">
+          <label className="field__label" htmlFor={amountId}>預ける金額</label>
+          <div className="amount amount--large">
+            <input id={amountId} className="amount__input" inputMode="numeric" value={amountMan} onChange={(e) => { const v = toDigits(e.target.value); if (v !== null) setAmountMan(v); }} />
+            <span className="amount__unit">万円</span>
+          </div>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            selectedKeys={new Set([amountMan])}
+            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setAmountMan(String(next)); }}
+            aria-label="金額の候補"
+          >
+            {[10, 50, 100, 300, 500, 1000].map((v) => (
+              <ToggleButton key={v} id={String(v)} className="preset">{v}万</ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+
+        <div className="field">
+          <label className="field__label" htmlFor={rateId}>金利（年・税引前）</label>
+          <div className="amount">
+            <input id={rateId} className="amount__input" inputMode="decimal" value={rate} onChange={(e) => { const v = toDecimal(e.target.value); if (v !== null) setRate(v); }} />
+            <span className="amount__unit">%</span>
+          </div>
+          <p className="field__hint">0.5%は、多くの銀行の普通預金の金利（2026年12月）</p>
+        </div>
+
+        <div className="field">
+          <span className="field__label">期間</span>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={new Set([years])}
+            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setYears(String(next)); }}
+            aria-label="期間"
+          >
+            {[['0.5', '半年'], ['1', '1年'], ['2', '2年'], ['3', '3年'], ['5', '5年'], ['10', '10年']].map(([id, label]) => (
+              <ToggleButton key={id} id={id} className="preset">{label}</ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        </div>
+
+        <div className="field">
+          <span className="field__label">利息の付き方</span>
+          <ToggleButtonGroup
+            className="presets"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={new Set([compound])}
+            onSelectionChange={(keys) => { const next = [...keys][0]; if (next !== undefined) setCompound(String(next)); }}
+            aria-label="利息の付き方"
+          >
+            <ToggleButton id="no" className="preset">単利</ToggleButton>
+            <ToggleButton id="yes" className="preset">半年複利</ToggleButton>
+          </ToggleButtonGroup>
+        </div>
+      </section>
+
+      <article className="slip" aria-label="利息の計算結果">
+        <header className="slip__head">
+          <h2 className="slip__title">
+            <PiggyBank size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>受け取る利息</span>
+          </h2>
+        </header>
+        <div className="net">
+          <div>
+            <p className="net__label">税引後</p>
+            <p className="net__amount" aria-live="polite">
+              {yen(res.net)}
+              <span className="net__yen">円</span>
+            </p>
+            <p className="net__rate">元本と合わせて <span className="num">{yen(principal + res.net)}円</span></p>
+          </div>
+        </div>
+        <dl className="ledger__rows tax-tool__rows">
+          <div className="row"><dt>税引前の利息</dt><dd className="num">{yen(res.gross)}円</dd></div>
+          <div className="row"><dt>国税（15.315%）</dt><dd className="num">−{yen(res.nationalTax)}円</dd></div>
+          <div className="row row--total"><dt>地方税（5%）</dt><dd className="num">−{yen(res.localTax)}円</dd></div>
+        </dl>
+      </article>
+    </div>
+  );
+};
+
 /* ───────── 10. 不動産取得税 ───────── */
 
 const RealEstateAcqTool = () => {
@@ -2502,6 +2611,7 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
   koteishisanzei: { tag: '不動産の相場確認', text: '所有する土地・マンションの売却・活用相場を一括査定', cta: '無料で一括査定', offer: 'realEstate' },
   'housing-loan': { tag: '住宅ローンの比較', text: '銀行ごとの金利を無料で比べる（新規の借入れ・借り換え）', cta: '金利を比較する', offer: 'housingLoan' },
   'home-budget': { tag: '住宅ローンの比較', text: '銀行ごとの金利を無料で比べる（新規の借入れ・借り換え）', cta: '金利を比較する', offer: 'housingLoan' },
+  'deposit-interest': { tag: 'ふるさと納税', text: '上限の目安までなら、自己負担2,000円で返礼品を受け取れる', cta: '楽天ふるさと納税を見る', offer: 'rakutenFurusato' },
   'fudosan-shutokuzei': { tag: '住宅ローン・不動産', text: '銀行ごとの住宅ローンの金利を無料で比べる', cta: 'ローン金利を比較', offer: 'housingLoan' },
   'toroku-menkyozei': { tag: '住宅ローン・不動産', text: '銀行ごとの住宅ローンの金利を無料で比べる', cta: 'ローン金利を比較', offer: 'housingLoan' },
   taishokukin: { tag: '退職金の資産運用', text: '退職金の一部を新NISAで運用する（元本割れの可能性があります）', cta: 'SBI証券を見る', offer: 'sbiSec' },
@@ -2531,6 +2641,7 @@ export const MultiTaxCalculator = ({ tool, plain = false }: { tool: TaxToolId; p
       {tool === 'koteishisanzei' && <PropertyTaxTool />}
       {tool === 'housing-loan' && <HousingLoanTool />}
       {tool === 'home-budget' && <HomeBudgetTool />}
+      {tool === 'deposit-interest' && <DepositInterestTool />}
       {tool === 'fudosan-shutokuzei' && <RealEstateAcqTool />}
       {tool === 'toroku-menkyozei' && <RegistrationTaxTool />}
       {tool === 'taishokukin' && <RetirementTool />}
