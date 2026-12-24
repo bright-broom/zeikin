@@ -17,7 +17,7 @@ export type {
 } from './tax';
 export { calculatePay, furusatoLimitFor } from './calculate';
 export { incomeTaxFor, marginalIncomeTaxRate } from './income-tax';
-export { INCOME_TAX_BRACKETS, PREFECTURES, TAX_YEAR_LABEL, CARE_INSURANCE_RATE, CHILD_SUPPORT_RATE, HEALTH_INSURANCE_RATES, NATIONAL_PENSION_MONTHLY } from './rates';
+export { INCOME_TAX_BRACKETS, PREFECTURES, TAX_YEAR, TAX_YEAR_LABEL, CARE_INSURANCE_RATE, CHILD_SUPPORT_RATE, HEALTH_INSURANCE_RATES, NATIONAL_PENSION_MONTHLY } from './rates';
 export type { Prefecture, Industry } from './rates';
 export { monthlyWithholding } from './withholding';
 export { MAN, splitDeductions, takeHomeRate } from './summary';

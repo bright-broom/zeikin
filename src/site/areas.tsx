@@ -3,7 +3,8 @@
  */
 import { Calculator, Clock, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { furusatoLimitFor, MAN, PREFECTURES } from '@domain/tax';
+import { furusatoLimitFor, MAN, PREFECTURES, TAX_YEAR } from '@domain/tax';
+import { formatYen as yen } from '@utils';
 import { getTaxCatalogStats, JAPAN_TAXES } from '@domain/taxes';
 import type { TaxCategory } from '@domain/taxes';
 import { Breadcrumb, FaqList, Intro, LinkList, RowLinks, Section, TopicCards } from './blocks';
@@ -17,8 +18,7 @@ import { areaOf, AREAS, CATEGORY_PATH } from './tree';
 import type { Area } from './tree';
 import { topicFor } from './images';
 
-const yen = (n: number) => n.toLocaleString('ja-JP');
-const YEAR = '2026年';
+const YEAR = `${TAX_YEAR}年`;
 
 /** 短いページの共通の形 */
 const simplePage = (o: { path: string; title: string; h1: string; description: string; lead: ReactNode; body: ReactNode; priority?: number; jsonLd?: object[] }): PageSpec => ({

@@ -120,26 +120,16 @@ if (process.env.VITE_SKIP_OG !== '1') {
 const origin = SITE_URL;
 // lastmod は、本文が変わった日（page-dates.json）。ビルドした日ではない
 const changefreqFor = (priority) => (priority >= 0.9 ? 'weekly' : 'monthly');
+const HREFLANGS = ['ja', 'en', 'zh-Hans', 'ko', 'vi', 'pt'];
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ...pages.map((p) => {
     const alts = p.alternates
       ? [
-          `    <xhtml:link rel="alternate" hreflang="ja" href="${origin}${p.alternates.ja}" />`,
-          `    <xhtml:link rel="alternate" hreflang="en" href="${origin}${p.alternates.en}" />`,
-          ...(p.alternates['zh-Hans']
-            ? [`    <xhtml:link rel="alternate" hreflang="zh-Hans" href="${origin}${p.alternates['zh-Hans']}" />`]
-            : []),
-          ...(p.alternates.ko
-            ? [`    <xhtml:link rel="alternate" hreflang="ko" href="${origin}${p.alternates.ko}" />`]
-            : []),
-          ...(p.alternates.vi
-            ? [`    <xhtml:link rel="alternate" hreflang="vi" href="${origin}${p.alternates.vi}" />`]
-            : []),
-          ...(p.alternates.pt
-            ? [`    <xhtml:link rel="alternate" hreflang="pt" href="${origin}${p.alternates.pt}" />`]
-            : []),
+          ...HREFLANGS.filter((lang) => p.alternates[lang]).map(
+            (lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${origin}${p.alternates[lang]}" />`,
+          ),
           `    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${p.alternates.en}" />`,
         ].join('\n')
       : '';

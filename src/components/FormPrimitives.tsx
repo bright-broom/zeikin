@@ -14,7 +14,7 @@ import {
   Switch,
 } from 'react-aria-components';
 import { Check, ChevronDown } from 'lucide-react';
-import { toDecimal, toDigits } from './inputParse';
+import { toDigits, toRateDecimal } from '@utils';
 
 /** 小さな金額の入力欄（円・万円・%） */
 export const SmallAmount = ({
@@ -47,7 +47,7 @@ export const SmallAmount = ({
           placeholder="0"
           value={value}
           onChange={(e) => {
-            const v = decimal ? toDecimal(e.target.value) : toDigits(e.target.value);
+            const v = decimal ? toRateDecimal(e.target.value) : toDigits(e.target.value);
             if (v !== null) onValue(v);
           }}
           aria-describedby={hint ? `${id}-hint` : undefined}
@@ -72,6 +72,7 @@ export const Choice = <T extends string>({
   onValue,
   hint,
   small = true,
+  isDisabled = false,
 }: {
   label: string;
   icon?: ReactNode;
@@ -80,39 +81,50 @@ export const Choice = <T extends string>({
   onValue: (v: T) => void;
   hint?: string;
   small?: boolean;
-}) => (
-  <Select
-    className={small ? 'field field--small ra-select' : 'field ra-select'}
-    selectedKey={value}
-    onSelectionChange={(key) => {
-      if (key !== null) onValue(String(key) as T);
-    }}
-  >
-    <Label className={small ? 'field__label field__label--small field__label--icon' : 'field__label field__label--icon'}>
-      {icon}
-      <span>{label}</span>
-    </Label>
-    <Button className="ra-select__trigger">
-      <SelectValue className="ra-select__value" />
-      <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
-    </Button>
-    <Popover className="ra-popover" offset={4}>
-      <ListBox className="ra-listbox">
-        {options.map(([v, text]) => (
-          <ListBoxItem key={v} id={v} textValue={text} className="ra-option">
-            {({ isSelected }) => (
-              <>
-                <span>{text}</span>
-                {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
-              </>
-            )}
-          </ListBoxItem>
-        ))}
-      </ListBox>
-    </Popover>
-    {hint && <p className="field__hint">{hint}</p>}
-  </Select>
-);
+  isDisabled?: boolean;
+}) => {
+  const labelClass = [
+    'field__label',
+    small && 'field__label--small',
+    icon && 'field__label--icon',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <Select
+      className={small ? 'field field--small ra-select' : 'field ra-select'}
+      selectedKey={value}
+      isDisabled={isDisabled}
+      onSelectionChange={(key) => {
+        if (key !== null) onValue(String(key) as T);
+      }}
+    >
+      <Label className={labelClass}>
+        {icon}
+        {icon ? <span>{label}</span> : label}
+      </Label>
+      <Button className="ra-select__trigger">
+        <SelectValue className="ra-select__value" />
+        <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
+      </Button>
+      <Popover className="ra-popover" offset={4}>
+        <ListBox className="ra-listbox">
+          {options.map(([v, text]) => (
+            <ListBoxItem key={v} id={v} textValue={text} className="ra-option">
+              {({ isSelected }) => (
+                <>
+                  <span>{text}</span>
+                  {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
+                </>
+              )}
+            </ListBoxItem>
+          ))}
+        </ListBox>
+      </Popover>
+      {hint && <p className="field__hint">{hint}</p>}
+    </Select>
+  );
+};
 
 /** React Aria Switch によるオン・オフ */
 export const Toggle = ({

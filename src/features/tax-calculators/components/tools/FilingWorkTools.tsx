@@ -1,11 +1,11 @@
 import { useId, useMemo, useState } from 'react';
-import { Switch, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Briefcase, Check, Coins, FileSignature } from 'lucide-react';
+import { Toggle } from '@/components/FormPrimitives';
 import { calculatePay, MAN } from '@domain/tax';
 import { calculateMedicalDeduction, calculateTaxCardPay, FILING_QUESTIONS, judgeFiling, readWithholdingSlip } from '@domain/taxes';
 import type { FilingQuestionId } from '@domain/taxes';
-import { formatYen as yen } from '@utils';
-import { toDigits } from './inputUtils';
+import { formatYen as yen, toDigits } from '@utils';
 
 /* ───────── 13. 医療費控除シミュレーター ───────── */
 
@@ -119,13 +119,13 @@ export const TaxFilingCheckerTool = () => {
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="当てはまる項目を選択">
         {FILING_QUESTIONS.map((q) => (
-          <Switch key={q.id} className="option ra-switch" isSelected={Boolean(checked[q.id])} onChange={(v) => toggle(q.id, v)}>
-            <span className="option__title">{q.label}</span>
-            <span className="ra-switch__track" aria-hidden="true">
-              <span className="ra-switch__thumb" />
-            </span>
-            <span className="option__note">{FILING_KIND_NOTES[q.kind]}</span>
-          </Switch>
+          <Toggle
+            key={q.id}
+            title={q.label}
+            note={FILING_KIND_NOTES[q.kind]}
+            checked={Boolean(checked[q.id])}
+            onValue={(v) => toggle(q.id, v)}
+          />
         ))}
       </section>
 

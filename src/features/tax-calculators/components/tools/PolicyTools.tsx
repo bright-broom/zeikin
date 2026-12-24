@@ -2,8 +2,7 @@ import { useId, useMemo, useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { HandCoins, TrendingUp } from 'lucide-react';
 import { calculateChange2027, calculateShienkin, shienkinLimit } from '@domain/taxes';
-import { formatYen as yen } from '@utils';
-import { toDigits } from './inputUtils';
+import { formatYen as yen, toDigits } from '@utils';
 
 /* ───────── 19. 2027年の手取りと食費の変化 ───────── */
 
