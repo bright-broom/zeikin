@@ -99,13 +99,13 @@ const buildRecommendations = (work: WorkType, income: IncomeBand, goal: GoalType
     list.unshift({
       priority: 1,
       tag: '住宅ローン比較',
-      title: '低金利住宅ローンの一括診断と13年間控除の最大化',
+      title: '住宅ローンの金利の比較と、13年間の控除',
       impact: '控除は年末残高の0.7%・最大13年',
       reason: '住宅ローン控除（最大13年間・0.7%）は、入居した年の翌年に確定申告をして受けます。金利・手数料・団信は銀行ごとに違います。',
-      cta: 'モゲチェックで無料診断',
+      cta: 'モゲチェックを見る',
       offer: 'housingLoan',
       toolHref: '/hikaku/housing-loan/',
-      toolLabel: '住宅ローン3社を比較',
+      toolLabel: '金利と手数料の見方、3社の違い',
     });
   } else if (goal === 'invest') {
     list.unshift({

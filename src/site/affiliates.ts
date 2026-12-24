@@ -46,7 +46,6 @@ const AFF_SERVICES = {
   realEstate: { env: ['VITE_AFF_REALESTATE_URL'], official: 'https://www.home4u.jp/' },
   housingLoan: { env: ['VITE_AFF_HOUSING_LOAN_URL'], official: 'https://mogecheck.jp/' },
   cryptoTax: { env: ['VITE_AFF_CRYPTO_TAX_URL'], official: 'https://www.cryptact.com/' },
-  gtax: { env: ['VITE_AFF_GTAX_URL'], official: 'https://crypto-city.net/' },
   cryptoExchange: { env: ['VITE_AFF_CRYPTO_EXCHANGE_URL'], official: 'https://coin.z.com/jp/' },
   carInsurance: { env: ['VITE_AFF_CAR_INSURANCE_URL'], official: 'https://www.insweb.co.jp/' },
   bizCard: { env: ['VITE_AFF_BIZ_CARD_URL'], official: 'https://www.smbc-card.com/hojin/' },
@@ -194,10 +193,6 @@ const SUBSTITUTES: readonly (readonly { key: AffKey; name: string }[])[] = [
     { key: 'furusatoChoice', name: 'ふるさとチョイス' },
   ],
   [
-    { key: 'cryptoTax', name: 'クリプタクト' },
-    { key: 'gtax', name: 'Gtax' },
-  ],
-  [
     { key: 'bizreach', name: 'ビズリーチ' },
     { key: 'adecco', name: 'アデコ転職エージェント' },
     { key: 'recruitDirect', name: 'リクルートダイレクトスカウト' },
@@ -256,7 +251,6 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
   realEstate: 'real-estate',
   housingLoan: 'housing-loan',
   cryptoTax: 'crypto',
-  gtax: 'crypto',
   cryptoExchange: 'crypto',
   carInsurance: 'insurance',
   bizCard: 'card',
@@ -386,8 +380,8 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
     {
       id: 'housing-loan-compare',
       tag: '住宅ローン比較',
-      title: '住宅ローンの低金利ランキングを一括診断',
-      summary: '主要銀行の変動・固定金利と審査通過確率を無料で比較できる住宅ローン診断。',
+      title: '住宅ローンの金利を銀行ごとに比べる',
+      summary: '新規の借入れと借り換えのどちらにも対応した、無料の住宅ローン比較サービス。金利は毎月変わり、適用される金利は審査で決まります。',
       cta: '金利を比較する',
       offer: 'housingLoan',
     },
@@ -412,8 +406,8 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
     {
       id: 'crypto-exchange',
       tag: '暗号資産取引所',
-      title: '各種手数料無料の国内暗号資産取引所',
-      summary: '入出金・送金手数料を抑えて取引できる金融庁登録済みの主要取引所。',
+      title: '国内の暗号資産取引所（GMOコイン）',
+      summary: '関東財務局に登録された暗号資産交換業者。価格の変動で損をすることがあります。',
       cta: '口座の詳細を見る',
       offer: 'cryptoExchange',
     },

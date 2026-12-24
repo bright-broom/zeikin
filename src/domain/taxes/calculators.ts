@@ -13,6 +13,7 @@ export type TaxToolId =
   | 'taishokukin'
   | 'toushi'
   | 'housing-loan'
+  | 'home-budget'
   | 'fudosan-shutokuzei'
   | 'toroku-menkyozei'
   | 'crypto'

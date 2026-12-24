@@ -13,7 +13,7 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 | `/freelance/*`・`/tedori/fukugyo/` | クラウド会計（freee・MF） | A8.net / アクセストレード | 1,000〜5,000円 / 無料登録・有料契約 | `VITE_AFF_FREEE_URL` / `VITE_AFF_MF_URL` / `VITE_AFF_TAXNAP_URL`（A8.net） |
 | `/freelance/*`・`/zeikin/sozokuzei/` | 税理士紹介（顧問・相続） | A8.net / afb | 5,000〜30,000円 / 相談完了 | `VITE_AFF_ZEIRISHI_URL` / `VITE_AFF_INHERITANCE_URL` |
 | `/zeikin/koteishisanzei/`・`/tedori/housing-loan/` | 住宅ローン比較・不動産一括査定 | A8.net / バリューコマース | 5,000〜20,000円 / 診断・査定 | `VITE_AFF_HOUSING_LOAN_URL` / `VITE_AFF_REALESTATE_URL` |
-| `/tedori/crypto-tax/`・`/hikaku/crypto/` | 暗号資産損益計算・取引所 | アクセストレード / A8.net | 3,000〜15,000円 / 口座・登録 | `VITE_AFF_CRYPTO_TAX_URL` / `VITE_AFF_GTAX_URL` / `VITE_AFF_CRYPTO_EXCHANGE_URL` |
+| `/tedori/crypto-tax/`・`/hikaku/crypto/` | 暗号資産損益計算・取引所 | アクセストレード / A8.net | 3,000〜15,000円 / 口座・登録 | `VITE_AFF_CRYPTO_TAX_URL` / `VITE_AFF_CRYPTO_EXCHANGE_URL` |
 | `/hikaku/tenshoku/`・`/tedori/tenshoku/` | ハイクラス転職・スカウト | バリューコマース / A8.net | 5,000〜20,000円 / 登録・面談 | `VITE_AFF_CAREER_URL` / `VITE_AFF_RECRUIT_DIRECT_URL` / `VITE_AFF_DODA_URL` / `VITE_AFF_ADECCO_URL`（A8.net・アデコ転職エージェント） |
 | `/hikaku/housing-loan/`・`/tedori/housing-loan/` | 住宅ローン比較・銀行 | A8.net / バリューコマース | 5,000〜20,000円 / 診断・実行 | `VITE_AFF_HOUSING_LOAN_URL` / `VITE_AFF_SBI_SHINSEI_URL` / `VITE_AFF_AU_JIBUN_URL` |
 | `/hikaku/card/`・`/tedori/tax-card-pay/` | ビジネスカード・高還元カード | A8.net / アクセストレード | 5,000〜15,000円 / 発行 | `VITE_AFF_BIZ_CARD_URL` / `VITE_AFF_HIGH_REWARD_CARD_URL`（旧名 `VITE_AFF_REWARD_CARD_URL` も可） |

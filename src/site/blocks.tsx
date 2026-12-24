@@ -177,7 +177,6 @@ const OFFER_ICON: Partial<Record<AffKey, LucideIcon>> = {
   sbiShinsei: Landmark,
   auJibun: ShieldCheck,
   cryptoTax: Calculator,
-  gtax: FileText,
   cryptoExchange: Coins,
 };
 
