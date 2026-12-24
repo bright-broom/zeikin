@@ -90,7 +90,7 @@
 
 6. **金利の更新（毎月）**
    - 毎月はじめ：各行の公式ページで `banks.ts` の値・`asOf`・`BANKS_CHECKED` を直し、`rates.ts` の国債・フラット35・住宅ローン・日銀の平均とプライムレートを直す。`pages.ts` の `KINRI_MONTH` と、金利のページの文中の数字も見直す。
-   - **金利のページは、2026-12-24 に4ページから分かれた**。定期の作業の指示に「金利の4ページ」「`content.tsx` の `KINRI_MONTH`」とあるときは、`/kinri/` で始まる全ページと `pages.ts` の `KINRI_MONTH` に読み替える。表の数字は `banks.ts` と `rates.ts` から全ページに出る。文に直接書いた数字と日付は、`content.tsx` のほか、`split.tsx` の `/kinri/` の各ページ（`seisaku/`・`yotei/`・`nozei/` など）の `title`・`description`・`lead` と、`figures.tsx` の `PolicyChart` の説明にもある。`content.tsx` の見出しの言葉を変えたら `split.tsx` の `sections` も合わせる（合わないとビルドが止まる）。公開後は `sitemap.xml` にある `/kinri/` の全ページが200で開くことを確かめる。
+   - **金利のページは、2026-12-24 に4ページから分かれた**。定期の作業の指示に「金利の4ページ」「`content.tsx` の `KINRI_MONTH`」とあるときは、`/kinri/` で始まる全ページと `pages.ts` の `KINRI_MONTH` に読み替える。表の数字は `banks.ts` と `rates.ts` から全ページに出る。文に直接書いた数字と日付は、`src/site/content/kinri.tsx`（以前の `content.tsx` から分かれた）と計算機のヒント（`src/features/tax-calculators/components/tools/AssetInvestTools.tsx`）のほか、`split.tsx` の `/kinri/` の各ページ（`seisaku/`・`yotei/`・`nozei/` など）の `title`・`description`・`lead` と、`figures.tsx` の `PolicyChart` の説明にもある。`content/kinri.tsx` の見出しの言葉を変えたら `split.tsx` の `sections` も合わせる（合わないとビルドが止まる）。公開後は `sitemap.xml` にある `/kinri/` の全ページが200で開くことを確かめる。
    - 2027年1月〜2月は多くの銀行が普通預金を0.60%に上げる（`next` に発表済みの日付がある。その日以後にサイトを書き出すと、自動で新しい金利に切り替わる。mainへのマージがないと書き出されないので、1月1日・4日・8日、2月1日・8日の後に一度公開し直す）。日本銀行の次の会合は1月21・22日。
    - 公式ページの数字を確かめられなかった銀行は `null`（画面では「公式で確認」）。比較サイトの数字で埋めない。モゲチェックの広告は、特定の銀行の金利と並べない。
 
