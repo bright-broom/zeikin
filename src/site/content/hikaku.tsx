@@ -658,7 +658,7 @@ export const hikakuHousingPage = (): PageSpec => {
       type: '比較サービス',
       fee: '利用は無料。融資の手数料は銀行ごと',
       rule: '銀行ごとに違う',
-      strength: '新規の借入れと借り換えのどちらでも、銀行ごとの金利を比べられる。株式会社MFSが運営。',
+      strength: 'これから家を買う人が、条件を入れて銀行ごとの金利を比べられる。株式会社MFSが運営。',
       offer: 'housingLoan' as AffKey,
     },
     {
@@ -674,7 +674,7 @@ export const hikakuHousingPage = (): PageSpec => {
       type: 'ネット銀行',
       fee: '借入額の2.2%（税込）',
       rule: '5年ルール・125%ルールあり（元利均等返済）',
-      strength: 'auの携帯や電気などと組み合わせると、条件に応じて最大で年0.15%金利が下がる。団信の種類でも金利が変わる。',
+      strength: 'auの携帯や電気などと組み合わせると、条件に応じて金利が下がる。団信の種類でも金利が変わる。',
       offer: 'auJibun' as AffKey,
     },
   ];
