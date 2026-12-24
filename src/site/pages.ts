@@ -57,6 +57,11 @@ export const TAXES_PATH = '/zeikin/';
 export const taxDetailPath = (slug: string) => `/zeikin/${slug}/`;
 /** 住民税（道府県民税・市町村民税・森林環境税）のまとめ */
 export const JUMINZEI_PATH = '/zeikin/juminzei/';
+/** 金利（政策金利・預金・住宅ローン・延滞税） */
+export const KINRI_PATH = '/kinri/';
+export const KINRI_BANK_PATH = '/kinri/ginko/';
+export const KINRI_RISOKU_PATH = '/kinri/risoku/';
+export const KINRI_LOAN_PATH = '/kinri/jutaku-loan/';
 export const EN_HOME_PATH = '/en/';
 export const EN_TAXES_PATH = '/en/taxes/';
 export const ZH_HOME_PATH = '/zh/';

@@ -13,6 +13,7 @@ export const EMBED_TOOLS = {
   tenshoku: '転職後の手取り',
   gensen: '源泉徴収票の読み取り',
   'home-budget': '手取りから考える住宅ローン',
+  'deposit-interest': '預金の利息',
   'housing-loan': '住宅ローン控除',
   'fudosan-shutokuzei': '不動産取得税',
   'toroku-menkyozei': '登録免許税',

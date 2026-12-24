@@ -41,6 +41,8 @@ export const offerImages = (offers: readonly AffKey[]): TopicImage[] => {
 /** URL から分野を決める。上から順に見て、最初に合ったもの */
 const TOPICS: readonly [RegExp, TopicImage][] = [
   [/furusato/, 'furusato'],
+  [/kinri\/jutaku-loan/, 'house'],
+  [/kinri/, 'coin'],
   [/jutaku-loan|jutaku-yosan|housing-loan|koteishisan|fudosan|toroku-menkyo|toshikeikaku/, 'house'],
   [/ideco|toushi|shoken/, 'invest'],
   [/tenshoku|shinsotsu/, 'career'],
