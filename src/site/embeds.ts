@@ -12,6 +12,7 @@ export const EMBED_TOOLS = {
   'change-2027': '2027年の手取りの変化',
   tenshoku: '転職後の手取り',
   gensen: '源泉徴収票の読み取り',
+  'home-budget': '手取りから考える住宅ローン',
   'housing-loan': '住宅ローン控除',
   'fudosan-shutokuzei': '不動産取得税',
   'toroku-menkyozei': '登録免許税',

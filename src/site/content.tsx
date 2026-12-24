@@ -34,7 +34,9 @@ import {
   calculateConsumptionTax,
   calculateCryptoTax,
   calculateGiftTax,
+  calculateHomeBudget,
   calculateHousingLoanCredit,
+  monthlyRepayment,
   calculateInheritanceTax,
   calculateMedicalDeduction,
   calculatePropertyTax,
@@ -118,6 +120,7 @@ import {
   HIKAKU_SHOKEN_PATH,
   HIKAKU_TENSHOKU_PATH,
   HOUJINKA_PATH,
+  HOME_BUDGET_PATH,
   HOUSING_LOAN_PATH,
   HUB_PATH,
   IDECO_PATH,
@@ -687,6 +690,11 @@ const gekkyuPage = (man: number): PageSpec => {
 
 /* ───────── 年収のページ ───────── */
 
+/** 住宅ローンの表で使う仮の金利（%）。銀行の金利ではなく、比べやすいように置いた値 */
+const HOME_BUDGET_RATE = 2;
+const homeBudgetAt = (man: number, rate = HOME_BUDGET_RATE, share = 0.25) =>
+  calculateHomeBudget({ grossAnnual: man * MAN, takeHomeAnnual: calcNenshu(man).employee.takeHome.annual, share, rate, years: 35, otherMonthly: 0 });
+
 const nenshuPage = (man: number): PageSpec => {
   const r = calcNenshu(man);
   const e = r.employee;
@@ -695,6 +703,7 @@ const nenshuPage = (man: number): PageSpec => {
   const { tax, insurance } = splitDeductions(e, 'annual');
   const rate = takeHomeRate(e.takeHome.annual, e.grossIncome.annual);
   const rank = salaryRank(man * MAN);
+  const home = homeBudgetAt(man);
   const title = `年収${man}万円の手取りは約${manLabel(e.takeHome.annual)}`;
 
   const faqs: Faq[] = [
@@ -828,6 +837,13 @@ const nenshuPage = (man: number): PageSpec => {
             <LinkList items={[{ href: SHIENKIN_PATH, label: '支援金の条件と、受け取るまでにすること' }]} />
           </Section>
         )}
+        <Section title={`年収${man}万円の住宅ローンの目安`}>
+          <p>
+            手取りの25%を返済に回すと、毎月{yen(home.monthly)}円、借入額は約{yen(home.principal / MAN)}万円です（35年・金利{HOME_BUDGET_RATE}%で計算した場合）。フラット35の基準いっぱいまで借りると約
+            {yen(home.ceiling.principal / MAN)}万円になり、返済は手取りの{Math.round(home.ceiling.shareOfTakeHome * 100)}%を占めます。
+          </p>
+          <LinkList items={[{ href: HOME_BUDGET_PATH, label: '金利と返済期間を変えて計算する' }]} />
+        </Section>
         <Section title="都道府県による違い">
           <PrefectureNote monthlySalary={e.salary.monthly} annualBonus={0} />
         </Section>
@@ -1975,13 +1991,14 @@ const embedPage = (): PageSpec => {
               <tbody>
                 <tr><th scope="row">税理士・会計事務所</th><td>確定申告の要否、相続税、贈与税、消費税</td><td>相談の前に、目安を自分で確かめてもらう</td></tr>
                 <tr><th scope="row">社労士・給与の代行</th><td>2027年の手取りの変化、源泉徴収票の読み取り、退職金の税金</td><td>昇給や制度の変更を説明する</td></tr>
-                <tr><th scope="row">住宅会社・不動産会社</th><td>住宅ローン控除、不動産取得税、登録免許税、固定資産税</td><td>購入後に戻る税金を、商談の場で見せる</td></tr>
+                <tr><th scope="row">住宅会社・不動産会社</th><td>手取りから考える住宅ローン、住宅ローン控除、不動産取得税、登録免許税、固定資産税</td><td>無理のない借入額と、購入後に戻る税金を、商談の場で見せる</td></tr>
                 <tr><th scope="row">人材会社・求人サイト</th><td>転職後の手取り、2027年の手取りの変化</td><td>求人の年収を、手取りに直して見せる</td></tr>
               </tbody>
             </table>
           </div>
           <LinkList
             items={[
+              { href: HOME_BUDGET_PATH, label: '手取りから考える住宅ローンの計算機を試す' },
               { href: HOUSING_LOAN_PATH, label: '住宅ローン控除の計算機を試す' },
               { href: TENSHOKU_PATH, label: '転職後の手取りの計算機を試す' },
               { href: embedPath('demo', 'housing-loan'), label: '設置したときの見え方を見る' },
@@ -3203,6 +3220,17 @@ const NTA_SOURCES = {
   ideco: { href: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html', label: '厚生労働省「2025年の制度改正」' },
   idecoFee: { href: 'https://info.monex.co.jp/news/2026/20260605_04.html', label: 'マネックス証券「国民年金基金連合会の手数料改定について」（2026年6月）' },
   selfMedication: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm', label: '国税庁 No.1129 セルフメディケーション税制' },
+  flat35: { href: 'https://www.flat35.com/loan/lineup/flat35/conditions/index.html', label: '住宅金融支援機構「フラット35 ご利用条件」' },
+  hendou: { href: 'https://www.bk.mufg.jp/kariru/jutaku/column/008/', label: '三菱UFJ銀行「住宅ローンの5年ルール・125%ルールとは」' },
+  shinseiLoan: { href: 'https://www.sbishinseibank.co.jp/retail/housing/', label: 'SBI新生銀行「住宅ローン」' },
+  shinseiRule: { href: 'https://www.sbishinseibank.co.jp/retail/housing/column/vol72.html', label: 'SBI新生銀行「変動金利の5年ルール・125%ルール」' },
+  auLoan: { href: 'https://www.jibunbank.co.jp/products/homeloan/', label: 'auじぶん銀行「住宅ローン」' },
+  mogecheck: { href: 'https://mogecheck.jp/', label: 'モゲチェック' },
+  cryptoFaq: { href: 'https://www.nta.go.jp/publication/pamph/01.htm', label: '国税庁「暗号資産等に関する税務上の取扱いについて（FAQ）」（2025年12月）' },
+  cryptoLaw: { href: 'https://www.ht-tax.or.jp/topics/kasotsuka_reiwa8kaisei/', label: '辻・本郷 税理士法人「分離課税の開始時期と適用要件」' },
+  cryptact: { href: 'https://www.cryptact.com/', label: 'クリプタクト' },
+  gtaxMerged: { href: 'https://www.cryptact.com/gtax', label: 'クリプタクト「Gtaxはクリプタクトに統合しました」' },
+  gmoCoin: { href: 'https://coin.z.com/jp/', label: 'GMOコイン' },
   housingNew: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm', label: '国税庁 No.1211-1（新築）' },
   housingUsed: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-3.htm', label: '国税庁 No.1211-3（中古）' },
   housingChosho: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1230.htm', label: '国税庁 No.1230 調書方式' },
@@ -3664,6 +3692,7 @@ const kakuteiHousingPage = (): PageSpec => {
             items={[
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
               { href: HOUSING_LOAN_PATH, label: '住宅ローン控除の13年間シミュレーター' },
+              { href: HOME_BUDGET_PATH, label: '手取りから考える住宅ローンの借入額' },
               { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
               { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
             ]}
@@ -4369,6 +4398,7 @@ const homePage = (): PageSpec => {
               { href: KAKUTEI_HUB_PATH, title: '確定申告', text: '必要な人と期限、やり方', image: 'filing' },
               { href: IRYOUHI_PATH, title: '医療費控除', text: '戻ってくる税金を計算する' },
               { href: HOUSING_LOAN_PATH, title: '住宅ローン控除', text: '13年間で減る税金を計算する' },
+              { href: HOME_BUDGET_PATH, title: '住宅ローンの目安', text: '手取りから、返せる借入額を計算する' },
               { href: IDECO_PATH, title: 'iDeCo', text: '60歳までに減る税金を計算する' },
               { href: TENSHOKU_PATH, title: '転職後の手取り', text: '年収が上がると増える額' },
               { href: KABE_PATH, title: '年収の壁', text: '106万・130万・178万円の違い' },
@@ -5950,12 +5980,172 @@ const housingLoanPage = (): PageSpec => {
           </div>
           <LinkList
             items={[
+              { href: HOME_BUDGET_PATH, label: '手取りから、返せる借入額を計算する' },
               { href: KAKUTEI_HOUSING_PATH, label: '住宅ローン控除1年目の確定申告（必要書類と流れ）' },
               { href: taxDetailPath('fudosan-shutokuzei'), label: '不動産取得税を計算する' },
               { href: taxDetailPath('toroku-menkyozei'), label: '登録免許税を計算する' },
               { href: taxDetailPath('koteishisanzei'), label: '固定資産税・都市計画税を計算する' },
             ]}
           />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+        <AffiliateSection context="housing" />
+      </article>
+    ),
+  };
+};
+
+const homeBudgetPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '手取り計算', path: '/' },
+    { name: '手取りから考える住宅ローン', path: HOME_BUDGET_PATH },
+  ];
+  const at500 = homeBudgetAt(500);
+  const pay4000 = monthlyRepayment(4000 * MAN, HOME_BUDGET_RATE, 35);
+  const pay4000Up = monthlyRepayment(4000 * MAN, HOME_BUDGET_RATE + 1, 35);
+  const faqs: Faq[] = [
+    {
+      q: '年収500万円だと住宅ローンはいくらまで借りられますか',
+      a: `35年・金利${HOME_BUDGET_RATE}%で計算すると、フラット35の基準（年収の35%）では約${yen(at500.ceiling.principal / MAN)}万円です。ただし返済は手取りの${Math.round(at500.ceiling.shareOfTakeHome * 100)}%を占めます。手取りの25%に収めるなら約${yen(at500.principal / MAN)}万円です。実際に借りられる額は、金融機関の審査で決まります。`,
+    },
+    {
+      q: '返済は手取りの何%までなら無理がないですか',
+      a: '決まった基準はありません。教育費、車、固定資産税、マンションなら管理費と修繕積立金が、返済とは別にかかります。いまの家賃と毎月の貯金を足した額を上限の目安にして、25%の前後で割合を変えて比べてください。',
+    },
+    {
+      q: '変動金利が上がると返済はいくら増えますか',
+      a: `4,000万円を35年で借りた場合、金利${HOME_BUDGET_RATE}%なら毎月${yen(pay4000)}円、${HOME_BUDGET_RATE + 1}%なら${yen(pay4000Up)}円で、差は毎月${yen(pay4000Up - pay4000)}円です（最初からその金利だった場合の比較です）。`,
+    },
+    {
+      q: '共働きの場合はどう計算しますか',
+      a: '手取りは1人ずつ計算してから足します。2人分の年収を1人分として入れると、税率が高く計算され、手取りが少なく出ます。育休や時短で収入が減る時期の手取りでも返せるかを確かめておくと安心です。',
+    },
+  ];
+  return {
+    path: HOME_BUDGET_PATH,
+    title: `手取りから考える住宅ローンの借入額｜年収別の早見表と返済額の計算（${YEAR}）｜${SITE_NAME}`,
+    description: `年収から手取りを出し、無理なく返せる住宅ローンの借入額と毎月の返済額を計算。年収300万〜1,000万円の早見表、フラット35の基準まで借りた場合との差、金利が1%上がったときの返済額も比べられます。`,
+    og: { kicker: '手取りから考える住宅ローン', title: '年収500万円で返せる借入額', figureLabel: '手取りの25%で返す場合', figure: `約${yen(at500.principal / MAN)}万円`, note: `毎月 ${yen(at500.monthly)}円・35年・金利${HOME_BUDGET_RATE}%で計算` },
+    jsonLd: [breadcrumbLd(crumbs), toolAppLd('ZEIKIN 手取りから考える住宅ローン', HOME_BUDGET_PATH, '年収から手取りを計算し、返せる住宅ローンの借入額と毎月の返済額を出します。'), faqLd(faqs)],
+    priority: 0.9,
+    tool: 'home-budget',
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
+        <Intro title={`手取りから考える住宅ローンの借入額（${YEAR}）`}>
+          <p className="intro__lead">
+            審査の基準は額面の年収で決まりますが、返済は手取りから払います。年収を入れると、手取りに合わせた借入額と、基準いっぱいまで借りた場合を並べて計算します。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="年収別の早見表">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>借入額の目安（35年・金利{HOME_BUDGET_RATE}%）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">年収</th>
+                  <th scope="col">手取りの25%</th>
+                  <th scope="col">基準いっぱい</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[300, 400, 500, 600, 700, 800, 900, 1000].map((m) => {
+                  const r = homeBudgetAt(m);
+                  return (
+                    <tr key={m}>
+                      <th scope="row"><a href={nenshuPath(m)}>{m.toLocaleString('ja-JP')}万円</a></th>
+                      <td className="num">{yen(r.principal / MAN)}万円</td>
+                      <td className="num">{yen(r.ceiling.principal / MAN)}万円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            「基準いっぱい」は、フラット35の総返済負担率（年収400万円未満は30%、400万円以上は35%）まで借りた場合です。返済は、年収500万円なら手取りの{Math.round(at500.ceiling.shareOfTakeHome * 100)}%になります。車やカードのローンの返済も、この割合に含まれます。民間の銀行の基準は、銀行ごとに違います。
+          </p>
+          <p className="doc__note">東京都・40歳未満・扶養なし・賞与なしの会社員で、ほかの借入れがない場合。金利{HOME_BUDGET_RATE}%は計算用の仮の値です。</p>
+          <Sources keys={['flat35']} />
+        </Section>
+        <Section title="借入額と金利ごとの毎月の返済額">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>35年・元利均等返済・賞与返済なし</caption>
+              <thead>
+                <tr>
+                  <th scope="col">借入額</th>
+                  {[1, 1.5, 2, 3, 4].map((r) => <th scope="col" key={r}>金利{r}%</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {[2000, 3000, 4000, 5000, 6000, 7000].map((m) => (
+                  <tr key={m}>
+                    <th scope="row">{m.toLocaleString('ja-JP')}万円</th>
+                    {[1, 1.5, 2, 3, 4].map((r) => <td className="num" key={r}>{yen(monthlyRepayment(m * MAN, r, 35))}円</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+        <Section title="返済期間を延ばすと、利息はいくら増えるか">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>4,000万円を金利{HOME_BUDGET_RATE}%で借りた場合</caption>
+              <thead>
+                <tr>
+                  <th scope="col">返済期間</th>
+                  <th scope="col">毎月の返済</th>
+                  <th scope="col">利息の合計</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[25, 30, 35, 40, 50].map((y) => {
+                  const m = monthlyRepayment(4000 * MAN, HOME_BUDGET_RATE, y);
+                  return (
+                    <tr key={y}>
+                      <th scope="row">{y}年</th>
+                      <td className="num">{yen(m)}円</td>
+                      <td className="num">約{yen(Math.round((m * y * 12 - 4000 * MAN) / MAN))}万円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>期間を延ばすと毎月の返済は減りますが、利息は増えます。35年を超える期間では、金利が上乗せされる銀行もあります。</p>
+        </Section>
+        <Section title="返済のほかに、毎年・毎月かかるお金">
+          <ul>
+            <li>固定資産税・都市計画税：毎年。土地と建物の評価額で決まる。</li>
+            <li>管理費・修繕積立金・駐車場代：マンションの場合、毎月。</li>
+            <li>火災保険・地震保険：契約の更新ごと。</li>
+            <li>修理の費用：一戸建ては、外壁や給湯器などの交換を自分で積み立てる。</li>
+          </ul>
+          <p>買うときには、不動産取得税と登録免許税、仲介手数料、ローンの事務手数料もかかります。</p>
+          <LinkList
+            items={[
+              { href: taxDetailPath('koteishisanzei'), label: '固定資産税・都市計画税を計算する' },
+              { href: taxDetailPath('fudosan-shutokuzei'), label: '不動産取得税を計算する' },
+              { href: HOUSING_LOAN_PATH, label: '住宅ローン控除で減る税金を計算する' },
+              { href: HIKAKU_HOUSING_PATH, label: '住宅ローンの金利と手数料の見方（PR）' },
+            ]}
+          />
+        </Section>
+        <Section title="変動金利を選ぶ前に確かめること">
+          <p>
+            変動金利では、返済額の見直しを5年ごとにし（5年ルール）、増えても前の返済額の125%までに抑える（125%ルール）銀行が多くあります。返済額が抑えられても、上がった分の利息がなくなるわけではありません。
+          </p>
+          <p>この2つのルールがない銀行もあります。金利が上がったときに返済額がいつ変わるかを、申し込む前に確かめてください。</p>
+          <Sources keys={['hendou', 'shinseiRule']} />
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
@@ -5980,6 +6170,10 @@ const cryptoTaxPage = (): PageSpec => {
     {
       q: '会社員が暗号資産で確定申告が必要になるラインはいくらですか',
       a: '給与以外の雑所得（暗号資産の利益など）の合計が年間20万円を超えると所得税の確定申告が必要です（20万円以下でも住民税の申告が必要）。',
+    },
+    {
+      q: '暗号資産の税率が約20%になるのはいつからですか',
+      a: '金融商品取引法の改正法が施行された年の、翌年1月1日以後の売却からです。2027年中に施行されれば、2028年1月からになります（2026年12月時点の見込み）。国内の登録業者での、特定暗号資産の売却などが対象です。',
     },
   ];
   return {
@@ -6033,9 +6227,42 @@ const cryptoTaxPage = (): PageSpec => {
             </table>
           </div>
         </Section>
+        <Section title="分離課税に変わると、税額はいくら違うか">
+          <p>
+            2026年に成立した税制改正で、国内の登録業者での特定暗号資産の売却などは、ほかの所得と分けて20.315%で課税されるようになります。始まるのは、金融商品取引法の改正法が施行された年の翌年1月1日です。2027年中に施行されれば、2028年1月からです。
+          </p>
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>本業の課税所得が300万円の場合の、暗号資産の利益にかかる税金</caption>
+              <thead>
+                <tr>
+                  <th scope="col">利益</th>
+                  <th scope="col">いまの総合課税</th>
+                  <th scope="col">20.315%の分離課税</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[50, 100, 200, 500, 1000, 3000].map((m) => (
+                  <tr key={m}>
+                    <th scope="row" className="num">{m.toLocaleString('ja-JP')}万円</th>
+                    <td className="num">{yen(calculateCryptoTax(3_000_000, m * MAN).totalAdditionalTax)}円</td>
+                    <td className="num">{yen(Math.floor((m * MAN * 20_315) / 100_000))}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>損失は、一定の条件で翌年から3年間繰り越せるようになります。</li>
+            <li>海外の取引所や個人間の取引など、対象にならない売却は、総合課税のままです。</li>
+            <li>始まる前の売却は、いまの総合課税で申告します。</li>
+          </ul>
+          <Sources keys={['housingReform', 'cryptoLaw']} />
+        </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
+        <LinkList items={[{ href: HIKAKU_CRYPTO_PATH, label: '損益の計算方法と、計算ツールの選び方（PR）' }]} />
         <AffiliateSection context="crypto" />
       </article>
     ),
@@ -6487,10 +6714,10 @@ const hikakuHubPage = (): PageSpec => {
               { href: HIKAKU_KAIKEI_PATH, title: 'クラウド会計ソフト', text: '青色申告65万円控除に対応する4社' },
               { href: HIKAKU_SHOKEN_PATH, title: 'iDeCo・新NISAの証券会社', text: '手数料と商品で比べる4社' },
               { href: HIKAKU_TENSHOKU_PATH, title: '転職・年収査定', text: 'スカウト型とエージェント型の4社' },
-              { href: HIKAKU_HOUSING_PATH, title: '住宅ローン', text: '診断サービスとネット銀行の3社' },
+              { href: HIKAKU_HOUSING_PATH, title: '住宅ローン', text: '金利と手数料の見方、比較サービスと銀行' },
               { href: HIKAKU_FP_PATH, title: '家計・保険の相談', text: '無料の理由と、相談前の確認' },
               { href: HIKAKU_CARD_PATH, title: '税金・経費の支払いカード', text: '納付の手数料と還元を比べる' },
-              { href: HIKAKU_CRYPTO_PATH, title: '暗号資産の損益計算', text: '確定申告向けのツールと取引所' },
+              { href: HIKAKU_CRYPTO_PATH, title: '暗号資産の損益計算', text: '計算の方法と、ツール・取引所' },
             ]}
           />
           <LinkList items={[{ href: SHINDAN_PATH, label: 'どれが自分に合うか、3つの質問で調べる' }]} />
@@ -7531,114 +7758,243 @@ const hikakuHousingPage = (): PageSpec => {
   const rows = [
     {
       name: 'モゲチェック',
-      type: '一括比較・無料診断',
-      merit: '複数銀行の金利と審査通過確率を一括提案',
-      strength: '新規借入・借り換えの両方に対応。オンライン完結で最適な住宅ローンを絞り込める。',
+      type: '比較サービス',
+      fee: '利用は無料。融資の手数料は銀行ごと',
+      rule: '銀行ごとに違う',
+      strength: '新規の借入れと借り換えのどちらでも、銀行ごとの金利を比べられる。株式会社MFSが運営。',
       offer: 'housingLoan' as AffKey,
     },
     {
       name: 'SBI新生銀行 住宅ローン',
-      type: 'ネット銀行',
-      merit: '事務手数料定額型・低金利プラン',
-      strength: '初期費用を抑えやすい定額手数料プランや安心パックなど選択肢が明確。',
+      type: '銀行',
+      fee: '借入額の2.2%（税込）',
+      rule: '5年ルール・125%ルールなし',
+      strength: '一部繰上返済の手数料は無料。変動金利の新規購入なら、返済期間を50年まで選べる。',
       offer: 'sbiShinsei' as AffKey,
     },
     {
       name: 'auじぶん銀行 住宅ローン',
       type: 'ネット銀行',
-      merit: '変動金利のプランと団信の保障',
-      strength: 'がん50%保障団信などが標準付帯し、通信セット割による金利引き下げにも対応。',
+      fee: '借入額の2.2%（税込）',
+      rule: '5年ルール・125%ルールあり（元利均等返済）',
+      strength: 'auの携帯や電気などと組み合わせると、条件に応じて最大で年0.15%金利が下がる。団信の種類でも金利が変わる。',
       offer: 'auJibun' as AffKey,
     },
   ];
   const crumbs = [
     { name: SITE_NAME, path: '/' },
     { name: 'サービス比較まとめ', path: HIKAKU_HUB_PATH },
-    { name: '住宅ローン3社比較', path: HIKAKU_HOUSING_PATH },
+    { name: '住宅ローンの選び方', path: HIKAKU_HOUSING_PATH },
+  ];
+  const total = (rate: number) => monthlyRepayment(4000 * MAN, rate, 35) * 420;
+  const step = Math.round((total(HOME_BUDGET_RATE + 0.1) - total(HOME_BUDGET_RATE)) / MAN);
+  const faqs: Faq[] = [
+    {
+      q: '金利が低い銀行を選べばよいですか',
+      a: `金利だけでは決まりません。4,000万円を35年で借りる場合、金利0.1%の差は総返済額で約${step}万円、2.2%の事務手数料は88万円です。手数料の型が違う銀行を比べるときは、両方を足した額で比べます。`,
+    },
+    {
+      q: '表示されている金利で必ず借りられますか',
+      a: '借りられるとは限りません。最も低い金利には、物件価格に対する借入額の割合、年齢、団信の種類、ほかのサービスの利用などの条件が付いていることがあります。また、多くの銀行では申し込んだ月ではなく、借りた月の金利が使われます。',
+    },
+    {
+      q: '借り換えはどんなときに検討しますか',
+      a: '借り換え先の事務手数料、登記の費用、いまのローンの全額繰上返済の手数料を足した額より、減る利息のほうが大きいときです。残りの期間と残高が少ないほど、減る利息も小さくなります。',
+    },
   ];
   return {
     path: HIKAKU_HOUSING_PATH,
-    title: `住宅ローンおすすめ3社比較（${YEAR}）｜低金利診断と13年間控除の活用｜${SITE_NAME}`,
-    description: `モゲチェック・SBI新生銀行・auじぶん銀行の3社を比較（${YEAR}・PR）。住宅ローン控除（0.7%・最大13年間）と低金利選びで総返済額を抑えるポイントを整理。`,
-    jsonLd: [breadcrumbLd(crumbs)],
+    title: `住宅ローンの選び方（${YEAR}）｜金利と事務手数料を合わせた総額の比べ方・3社の違い｜${SITE_NAME}`,
+    description: `金利0.1%の差と2.2%の事務手数料は、どちらが大きいか。借入額別の総額、5年ルール・125%ルールの有無、団信の見方と、モゲチェック・SBI新生銀行・auじぶん銀行の違いを整理（${YEAR}・PR）。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`住宅ローンおすすめ3社比較（${YEAR}・PR）`}>
+        <Intro title={`住宅ローンの選び方と3社の違い（${YEAR}・PR）`}>
           <p className="intro__lead">
-            住宅ローン控除（年末残高の0.7%・最大13年間）の額は、借入残高・住宅の種類・納めている税額で決まります。金利だけでなく、手数料や団信も含めた総支払額で比べるのが基本です。
+            住宅ローンは、金利・事務手数料・団信を合わせた総額で比べます。先に自分の手取りで返せる額を決めておくと、借りすぎを防げます。
           </p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
-        <Section title="住宅ローン診断・ネット銀行3社の比較（PR）">
-          <CompareCards rows={rows} specs={[{ label: '区分', key: 'type' }, { label: '強み', key: 'merit' }]} />
-          <PrOrderNote />
-          <p className="doc__note">
-            控除額のシミュレーションは<a href={HOUSING_LOAN_PATH}>住宅ローン控除シミュレーター</a>、1年目の手続きは<a href={KAKUTEI_HOUSING_PATH}>住宅ローン控除1年目の確定申告</a>で確かめられます。
+        <Section title="金利の差と手数料、どちらが大きいか">
+          <div className="doc__scroll">
+            <table className="doc__table">
+              <caption>35年で増える総返済額と、手数料</caption>
+              <thead>
+                <tr>
+                  <th scope="col">借入額</th>
+                  <th scope="col">金利+0.1%</th>
+                  <th scope="col">金利+0.3%</th>
+                  <th scope="col">手数料2.2%</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[3000, 4000, 5000, 6000].map((m) => {
+                  const sum = (rate: number) => monthlyRepayment(m * MAN, rate, 35) * 420;
+                  const diff = (d: number) => Math.round((sum(HOME_BUDGET_RATE + d) - sum(HOME_BUDGET_RATE)) / MAN);
+                  return (
+                    <tr key={m}>
+                      <th scope="row">{m.toLocaleString('ja-JP')}万円</th>
+                      <td className="num">約{yen(diff(0.1))}万円</td>
+                      <td className="num">約{yen(diff(0.3))}万円</td>
+                      <td className="num">{yen(m * 0.022)}万円</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            金利{HOME_BUDGET_RATE}%と比べた場合の差です。2.2%の手数料は、金利にすると約0.1%分です。手数料の少ない銀行と比べるときは、この分を金利に足して考えます。手数料は借りるときに払い、早く返し終えても戻りません。
           </p>
+        </Section>
+        <Section title="申し込む前に比べるところ">
+          <ul>
+            <li>事務手数料と保証料：借入額に対する割合か、決まった額か。</li>
+            <li>金利の条件：頭金の割合、年齢、団信の種類、携帯や電気の契約で変わらないか。</li>
+            <li>変動金利の見直し：返済額が5年ごとに変わるのか、金利が変わるたびに変わるのか。</li>
+            <li>団信：がんや病気の保障を付けると、金利がいくら上がるか。</li>
+            <li>繰上返済：一部と全額で、手数料がかかるか。</li>
+          </ul>
+          <LinkList
+            items={[
+              { href: HOME_BUDGET_PATH, label: '手取りから、返せる借入額を計算する' },
+              { href: HOUSING_LOAN_PATH, label: '住宅ローン控除で減る税金を計算する' },
+              { href: KAKUTEI_HOUSING_PATH, label: '住宅ローン控除1年目の確定申告' },
+            ]}
+          />
+        </Section>
+        <Section title="比較サービスと銀行の違い（PR）">
+          <CompareCards rows={rows} specs={[{ label: '区分', key: 'type' }, { label: '事務手数料', key: 'fee' }, { label: '変動金利の返済額の見直し', key: 'rule' }]} />
+          <PrOrderNote />
+          <p className="doc__note">各社の公式サイトの内容です（2026年12月24日に確認）。金利は毎月変わるため、ここには載せていません。</p>
+          <Sources keys={['mogecheck', 'shinseiLoan', 'shinseiRule', 'auLoan']} />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
         </Section>
       </article>
     ),
   };
 };
 
+/** 総平均法と移動平均法の計算例。1月に1枚を100万円で買い、3月に0.5枚を90万円で売り、6月に0.5枚を100万円で買う */
+const CRYPTO_EXAMPLE = {
+  moving: 900_000 - 1_000_000 * 0.5,
+  average: Math.round(900_000 - (2_000_000 / 1.5) * 0.5),
+};
+
 const hikakuCryptoPage = (): PageSpec => {
   const rows = [
     {
-      name: 'クリプタクト（cryptact）',
+      name: 'クリプタクト',
       type: '損益計算ツール',
-      support: '国内外130以上の取引所・DeFi対応',
-      strength: '取引履歴をアップロードするだけで総平均法・移動平均法の確定申告用損益を自動算出。',
+      support: '196の取引所・ブロックチェーン（DeFi・NFTを含む）',
+      cost: '無料プランあり（結果の表示は年50取引まで）。有料は年6,600円から',
+      strength: '取引履歴を取り込み、総平均法と移動平均法のどちらでも損益を計算する。Gtaxは2026年10月に統合された。',
       offer: 'cryptoTax' as AffKey,
-    },
-    {
-      name: 'Gtax（ジータックス）',
-      type: '損益計算ツール',
-      support: '国内主要取引所・海外・NFT対応',
-      strength: '税理士監修のシンプルな画面で、確定申告が初めての個人投資家でも操作しやすい。',
-      offer: 'gtax' as AffKey,
     },
     {
       name: 'GMOコイン',
       type: '暗号資産取引所',
-      support: '入出金・送金手数料無料（条件あり）',
-      strength: '年間取引報告書が分かりやすく、現物・積立・ステーキングまで幅広く対応。',
+      support: '現物、積立、ステーキング、暗号資産FX',
+      cost: '取引の方法で変わる。公式サイトの手数料のページで確認',
+      strength: '関東財務局に登録された国内の交換業者。積立は500円から。',
       offer: 'cryptoExchange' as AffKey,
     },
   ];
   const crumbs = [
     { name: SITE_NAME, path: '/' },
     { name: 'サービス比較まとめ', path: HIKAKU_HUB_PATH },
-    { name: '仮想通貨の損益計算ツール・取引所比較', path: HIKAKU_CRYPTO_PATH },
+    { name: '暗号資産の損益計算とツール', path: HIKAKU_CRYPTO_PATH },
+  ];
+  const faqs: Faq[] = [
+    {
+      q: '損益計算ツールを使わなくても申告できますか',
+      a: '国内の取引所だけで売買していて取引が少なければ、取引所から届く年間取引報告書と、国税庁の「暗号資産の計算書」で計算できます。複数の取引所や海外の取引所、DeFi を使っている場合は、すべての取引を合わせて計算するため、手作業では難しくなります。',
+    },
+    {
+      q: 'Gtaxはまだ使えますか',
+      a: 'Gtaxは2026年10月にクリプタクトへ統合されました。取引データと契約中のプランは引き継がれ、Gtaxのメールアドレスとパスワードでクリプタクトにログインできます。',
+    },
+    {
+      q: '暗号資産どうしの交換でも税金がかかりますか',
+      a: 'かかります。日本円に換えていなくても、別の暗号資産に交換したときや、買い物の支払いに使ったときに、その時点の時価で利益を計算します。',
+    },
   ];
   return {
     path: HIKAKU_CRYPTO_PATH,
-    title: `仮想通貨（暗号資産）の損益計算ツール・取引所比較（${YEAR}）｜確定申告対応｜${SITE_NAME}`,
-    description: `クリプタクト・Gtax・GMOコインの3社を比較（${YEAR}・PR）。雑所得の確定申告に向けた損益計算の自動化と取引所選びのポイントを整理。`,
-    jsonLd: [breadcrumbLd(crumbs)],
+    title: `暗号資産（仮想通貨）の損益計算のやり方とツールの選び方（${YEAR}）｜総平均法・移動平均法｜${SITE_NAME}`,
+    description: `総平均法と移動平均法で利益がどう変わるかを例で計算。ツールが必要な人・要らない人、クリプタクトの料金と対応範囲、約20%の分離課税が始まる時期も整理（${YEAR}・PR）。`,
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`仮想通貨（暗号資産）損益計算・取引所比較（${YEAR}・PR）`}>
+        <Intro title={`暗号資産の損益計算のやり方とツールの選び方（${YEAR}・PR）`}>
           <p className="intro__lead">
-            暗号資産の利益は原則「雑所得（総合課税）」となり、複数の取引所やコイン交換の損益を正確に集計して確定申告する必要があります。
+            暗号資産の利益は、1年分の取引をすべて集め、同じ計算方法で出します。取引の数と使っている取引所の数で、ツールが必要かどうかが決まります。
           </p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
-        <Section title="主要ツール・取引所3社の比較（PR）">
-          <CompareCards rows={rows} specs={[{ label: '区分', key: 'type' }, { label: '対応範囲', key: 'support' }]} />
-          <PrOrderNote />
-          <p className="doc__note">
-            税額と実効税率の目安は<a href={CRYPTO_TAX_PATH}>仮想通貨（暗号資産）の税金計算機</a>で確認できます。
+        <Section title="総平均法と移動平均法の違い">
+          <p>例：1月に1枚を100万円で買い、3月に0.5枚を90万円で売り、6月に0.5枚を100万円で買い足した場合</p>
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>同じ取引でも、計算の方法でその年の利益が変わる</caption>
+              <thead>
+                <tr>
+                  <th scope="col">方法</th>
+                  <th scope="col">買った値段の出し方</th>
+                  <th scope="col">この例の利益</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">総平均法</th><td>1年間に買った額の合計を、買った数量で割る（200万円 ÷ 1.5枚）</td><td className="num">{yen(CRYPTO_EXAMPLE.average)}円</td></tr>
+                <tr><th scope="row">移動平均法</th><td>買うたびに平均を出し直す。3月の時点では1枚100万円</td><td className="num">{yen(CRYPTO_EXAMPLE.moving)}円</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            届け出をしていない個人は、総平均法で計算します。移動平均法を使うには、初めて暗号資産を手に入れた年の確定申告の期限までに、税務署へ届け出ます。毎年好きなほうを選ぶことはできません。
           </p>
+          <Sources keys={['cryptoFaq']} />
+        </Section>
+        <Section title="ツールが必要な人・要らない人">
+          <ul>
+            <li>要らないことが多い人：国内の取引所を1つだけ使い、売買が年に数回。年間取引報告書の数字で計算できる。</li>
+            <li>あると助かる人：取引所が複数ある、海外の取引所や DeFi・NFT を使っている、暗号資産どうしの交換が多い。</li>
+            <li>どちらでも必要なこと：取引履歴を毎年ダウンロードして残す。サービスが終わると、後から取れなくなることがある。</li>
+          </ul>
+          <LinkList
+            items={[
+              { href: CRYPTO_TAX_PATH, label: '利益にかかる税金と、分離課税になった場合の差を計算する' },
+              { href: KAKUTEI_PATH, label: '確定申告が必要かを30秒で判定する' },
+              { href: KAKUTEI_HUB_PATH, label: '確定申告の期限とやり方' },
+            ]}
+          />
+        </Section>
+        <Section title="損益計算ツールと取引所（PR）">
+          <CompareCards rows={rows} specs={[{ label: '区分', key: 'type' }, { label: '対応範囲', key: 'support' }, { label: '費用', key: 'cost' }]} />
+          <PrOrderNote />
+          <p className="doc__note">各社の公式サイトの内容です（2026年12月24日に確認）。暗号資産は価格が変動し、損をすることがあります。</p>
+          <Sources keys={['cryptact', 'gtaxMerged', 'gmoCoin']} />
+        </Section>
+        <Section title="約20%の分離課税はいつからか">
+          <p>
+            金融商品取引法の改正法が施行された年の、翌年1月1日以後の売却からです。2027年中に施行されれば、2028年1月からになります。それまでの売却は、給与などと合わせる総合課税で申告します。
+          </p>
+          <Sources keys={['housingReform', 'cryptoLaw']} />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
         </Section>
       </article>
     ),
@@ -7702,6 +8058,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   taishokukinPage(),
   toushiPage(),
   housingLoanPage(),
+  homeBudgetPage(),
   cryptoTaxPage(),
   iryouhiPage(),
   kakuteiPage(),
@@ -7873,6 +8230,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
             <li><a href={FURUSATO_PATH}>ふるさと納税 控除上限額</a></li>
             <li><a href={ONESTOP_PATH}>ワンストップ特例の期限と書類</a></li>
             <li><a href={IDECO_PATH}>iDeCo 累計節税シミュレーター</a></li>
+            <li><a href={HOME_BUDGET_PATH}>手取りから考える住宅ローン</a></li>
             <li><a href={HOUSING_LOAN_PATH}>住宅ローン控除 13年間計算</a></li>
             <li><a href={CRYPTO_TAX_PATH}>仮想通貨（暗号資産）税金</a></li>
             <li><a href={IRYOUHI_PATH}>医療費控除 還付金計算</a></li>
@@ -7888,7 +8246,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
             <li><a href={HIKAKU_FURUSATO_PATH}>ふるさと納税サイト比較</a></li>
             <li><a href={HIKAKU_SHOKEN_PATH}>iDeCo・新NISA証券比較</a></li>
             <li><a href={HIKAKU_TENSHOKU_PATH}>転職・年収査定比較</a></li>
-            <li><a href={HIKAKU_HOUSING_PATH}>住宅ローン3社比較</a></li>
+            <li><a href={HIKAKU_HOUSING_PATH}>住宅ローンの選び方・比較</a></li>
             <li><a href={HIKAKU_CRYPTO_PATH}>仮想通貨損益ツール比較</a></li>
           </ul>
         </div>
