@@ -7899,6 +7899,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
             <li><a href={PRIVACY_PATH}>プライバシー</a></li>
             <li><a href={SUPPORT_PATH}>サポート・お問い合わせ</a></li>
             <li><a href={SEISAKU_PATH}>計算ツール・Webアプリの制作</a></li>
+            <li><a href={EMBED_PATH}>計算機を自社サイトに設置</a></li>
             {APP_STORE_URL && <li><a href={APP_STORE_URL}>iPhone アプリ</a></li>}
             <li><a href={EN_HOME_PATH}>English</a></li>
             <li><a href={ZH_HOME_PATH}>中文</a></li>

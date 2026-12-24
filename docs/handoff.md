@@ -10,7 +10,7 @@
 - **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
-- **ページ数**: **全 392 ページ**（OGP 画像 369 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
+- **ページ数**: **全 393 ページ**（OGP 画像 370 枚、`sitemap.xml`、`robots.txt`、`llms.txt`、`ads.txt`、`404.html` をビルド時に自動生成）
 - **テスト**: 24 テストファイル / 201 テスト（`npm test && npm run lint && npm run build` が常に全通過すること）
 
 ---
@@ -39,7 +39,7 @@
 
 ---
 
-## 3. 主要機能・コンテンツ構成（392 ページ）
+## 3. 主要機能・コンテンツ構成（393 ページ）
 
 - **給与・フリーランス手取り計算機**: 月給54・年収27・手取り逆算33・47都道府県別・家族構成別10・時給別15・ボーナス別18・副業/確定申告/青色申告21・ふるさと納税年収別28・法人化・新卒・年収の壁
 - **日本のすべての税金一覧**: `/zeikin/`（全52法定税目の絞り込み検索）＋ 個別 52 税目詳細ページ `/zeikin/{slug}/`
@@ -60,7 +60,7 @@
 
 0. **受託と月額契約**
    - `/seisaku/`（制作のご相談）：公開済み。相談は Google フォームで受け、回答は運営者にメールで届く。料金は税別で、計算ツール15万円から、業務用Webアプリ30万円から（2026-12-24 に運営者が承認）。ホームページは「紬」の料金（`bright-broom/tsumugi` の `src/content/prices.ts`）と合わせる。
-   - 計算機の設置（契約先のサイトに置く）：仕組みは実装済み（下の「計算機の設置」）。案内ページ・利用条件・請求の方法は準備中。
+   - 計算機の設置（契約先のサイトに置く）：`/keisanki-setchi/` で公開済み（2026-12-24 に運営者が料金と利用条件を承認）。申し込みは `/seisaku/` と同じフォームで受ける。請求書の送付と入金の確認は運営者が行う。料金や利用条件を変えるときは、運営者の承認を取り、契約中の相手に2か月前までに知らせる。
    - **計算機の設置の使い方**：Cloudflare Pages の本番の環境変数 `EMBED_CLIENTS` に、契約先の JSON の配列（`src/site/embeds.ts` の `EmbedClient`）を入れて再デプロイする。契約先には `<script async src="https://zeikin.brightbroom.dpdns.org/embed.js" data-calc="番号/計算機"></script>` を渡す。`hosts` に入れたサイトにだけ表示される。広告・解析は入らない。`until`（試用の最終日）の翌日から自動で消える。契約が終わったら配列から外して再デプロイする（契約先のページに枠は残らない）。見本は `/embed/demo/housing-loan/`。
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
