@@ -51,9 +51,25 @@ flowchart LR
 
 JSON-LD は実行されない `<script type="application/ld+json">` なので、CSP（`script-src 'self'`）には引っかかりません。
 
+## 検索の対象にするページ
+
+金額別・都道府県別のページは、数字のほかがほぼ同じ。2026-12-24 の時点で Google の登録は0件、読みに来た17ページは「クロール済み - インデックス未登録」だった。そこで、よく探される代表だけを登録の対象にし、残り（220ページ）は `noindex,follow` にしてサイトマップから外した。ページは残るので、サイトの中からは開ける。
+
+- 決める場所は `src/site/indexing.ts`。金額のページを足しただけでは、検索の対象にはならない
+- 広げる条件：代表のページが登録され、表示回数が出てきたら、近い金額から少しずつ足す。まとめて全部は戻さない
+- 外国語の金額別ページは、計算機の表示が日本語のままなので外している。計算機を訳したら戻す
+
 ## 独自ドメインに移るとき
 
-Cloudflare Pages の環境変数 `VITE_SITE_URL` に新しい URL（例 `https://example.jp`）を入れてビルドし直すと、canonical・OGP・サイトマップ・構造化データがすべて新しい URL になります。古い `zeikin-tedori.pages.dev` からは、Cloudflare の一括リダイレクトで 301 を返してください。
+いまの `dpdns.org` は無料で配られるドメインで、スパムが多い環境にあるため、Google に良いサイトと見分けてもらいにくい（Google の John Mueller が2026年1月に、同じサービスの利用者へ回答）。有料のドメインを取ったら、次の順で移す。
+
+1. Cloudflare Pages の `zeikin-tedori` に、新しいドメインをカスタムドメインとして足す
+2. 本番の環境変数 `VITE_SITE_URL` を新しい URL にして再デプロイする（canonical・OGP・サイトマップ・構造化データが変わる）
+3. `zeikin.brightbroom.dpdns.org` から、同じパスへ 301 を返す（Cloudflare のリダイレクトルール）。`public/_redirects` の行き先も直す
+4. `brightbroom.dpdns.org` は AdSense の審査が終わるまで200のまま残す（canonical は新しい URL を指す）。新しいドメインは AdSense にもサイトとして足す
+5. Search Console と Bing に新しいサイトを登録し、サイトマップを送る。Search Console の「アドレス変更」も行う。IndexNow は `npm run seo:indexnow -- --all`
+6. A8.net・楽天アフィリエイトの登録サイトに新しい URL を足す（足すまでは旧 URL の登録を消さない）
+7. `public/embed.js` の説明、契約先に渡すコード、GitHub・note・Zenn・Qiita のリンクを直す。契約先の埋め込みが301の後も動くか確かめる
 
 ## Bing などへの通知（IndexNow）
 

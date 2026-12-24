@@ -10,8 +10,8 @@
 - **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
-- **ページ数**: **全 459 ページ**（OGP 画像 436 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 30 テストファイル / 249 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
+- **ページ数**: **全 459 ページ**（検索の対象は239。OGP 画像 436 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
+- **テスト**: 30 テストファイル / 250 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
 
@@ -81,6 +81,8 @@
 2. **AdSense 審査通過後の対応**
    - `brightbroom.dpdns.org` が `準備完了` になったら、管理画面で `zeikin.brightbroom.dpdns.org` をサブドメイン追加し、必要に応じてディスプレイ広告ユニットを作成して `VITE_ADSENSE_SLOT` に設定。
 3. **検索流入・CVR データ分析と改善サイクル**
+   - 2026-12-24 の確認：Google の登録0件（17ページが「クロール済み - インデックス未登録」）、検索の表示0回。似た金額別・県別のページを検索の対象から外し、459ページ中239ページに絞った（`src/site/indexing.ts`。考え方は `docs/seo.md`「検索の対象にするページ」）。
+   - **有料ドメインへの移転が最優先**（運営者のドメイン購入待ち）。手順は `docs/seo.md`「独自ドメインに移るとき」。
    - 1〜2週間後に Google Search Console・Bing Webmaster Tools・GA4・Cloudflare Web Analytics の実データを確認し、表示回数が伸びているクエリのタイトル/ディスクリプション改善・新規ロングテールページ追加・PR 導線の AB 改善を実施。
 4. **継続的な UI/UX・コンテンツ強化**
    - 計算機の使いやすさ改善、需要の高い追加シミュレーター・解説記事の拡充（`docs/design.md` と `src/design-lint.test.ts` の基準を厳守）。

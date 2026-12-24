@@ -127,7 +127,7 @@ const HREFLANGS = ['ja', 'en', 'zh-Hans', 'ko', 'vi', 'pt'];
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-  ...pages.map((p) => {
+  ...pages.filter((p) => p.listed).map((p) => {
     const alts = p.alternates
       ? [
           ...HREFLANGS.filter((lang) => p.alternates[lang]).map(
@@ -187,4 +187,4 @@ const notFoundHtml = template
 writeFileSync(join(dist, '404.html'), notFoundHtml);
 
 rmSync(ssrDir, { recursive: true, force: true });
-console.log(`prerender: ${pages.length} ページ、sitemap.xml、robots.txt、llms.txt、CSV、404.html を書き出しました（${origin}）`);
+console.log(`prerender: ${pages.length} ページ（検索の対象は ${pages.filter((p) => p.listed).length}）、sitemap.xml、robots.txt、llms.txt、CSV、404.html を書き出しました（${origin}）`);
