@@ -10,7 +10,9 @@ import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICAT
 import { PathContext, ReadNext, TopicContext } from './site/blocks';
 import { topicOf } from './site/areas';
 import { PAGE_DATE, PAGE_DATE_JA, pageLd } from './site/ld';
-import { POLICY_PATH } from './site/pages';
+import { NENSHU_LIST, POLICY_PATH } from './site/pages';
+import { buildUnlisted, listedAlternates } from './site/indexing';
+import { PREFECTURES } from '@domain/tax';
 import { DEMO_CLIENT, EMBED_TOOLS, embedHeaders, embedPath, parseEmbedClients } from './site/embeds';
 import type { PageData } from './pageData';
 
@@ -62,6 +64,8 @@ export interface RenderedPage {
   path: string;
   lang: SiteLang;
   alternates?: PageAlternates;
+  /** 検索エンジンに登録してもらうページか（src/site/indexing.ts）。false はサイトマップに載せない */
+  listed: boolean;
   priority: number;
   head: string;
   body: string;
@@ -172,29 +176,33 @@ const pageDate = (lang: SiteLang) => (
   </p>
 );
 
+const UNLISTED = buildUnlisted(NENSHU_LIST, PREFECTURES);
+
 export const renderPages = (text: TextSources): RenderedPage[] =>
   buildPages(text).map((page) => {
     const lang: SiteLang = page.lang ?? 'ja';
     const url = absoluteUrl(page.path);
+    const listed = !UNLISTED.has(page.path);
+    const alternates = listedAlternates(page.alternates, UNLISTED);
     const og = OG_LANGS.includes(lang) ? (page.og ?? defaultOg(page.title, page.description, lang)) : null;
     const ogImage = og ? `${page.path}ogp.png` : '/og.png';
-    const altLinks = page.alternates
+    const altLinks = alternates
       ? [
-          `<link rel="alternate" hreflang="ja" href="${absoluteUrl(page.alternates.ja)}" />`,
-          `<link rel="alternate" hreflang="en" href="${absoluteUrl(page.alternates.en)}" />`,
-          ...(page.alternates['zh-Hans']
-            ? [`<link rel="alternate" hreflang="zh-Hans" href="${absoluteUrl(page.alternates['zh-Hans'])}" />`]
+          `<link rel="alternate" hreflang="ja" href="${absoluteUrl(alternates.ja)}" />`,
+          `<link rel="alternate" hreflang="en" href="${absoluteUrl(alternates.en)}" />`,
+          ...(alternates['zh-Hans']
+            ? [`<link rel="alternate" hreflang="zh-Hans" href="${absoluteUrl(alternates['zh-Hans'])}" />`]
             : []),
-          ...(page.alternates.ko
-            ? [`<link rel="alternate" hreflang="ko" href="${absoluteUrl(page.alternates.ko)}" />`]
+          ...(alternates.ko
+            ? [`<link rel="alternate" hreflang="ko" href="${absoluteUrl(alternates.ko)}" />`]
             : []),
-          ...(page.alternates.vi
-            ? [`<link rel="alternate" hreflang="vi" href="${absoluteUrl(page.alternates.vi)}" />`]
+          ...(alternates.vi
+            ? [`<link rel="alternate" hreflang="vi" href="${absoluteUrl(alternates.vi)}" />`]
             : []),
-          ...(page.alternates.pt
-            ? [`<link rel="alternate" hreflang="pt" href="${absoluteUrl(page.alternates.pt)}" />`]
+          ...(alternates.pt
+            ? [`<link rel="alternate" hreflang="pt" href="${absoluteUrl(alternates.pt)}" />`]
             : []),
-          `<link rel="alternate" hreflang="x-default" href="${absoluteUrl(page.alternates.en)}" />`,
+          `<link rel="alternate" hreflang="x-default" href="${absoluteUrl(alternates.en)}" />`,
         ]
       : [
           `<link rel="alternate" hreflang="${lang}" href="${url}" />`,
@@ -210,7 +218,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
     const head = [
       `<title>${escapeAttr(page.title)}</title>`,
       `<meta name="description" content="${escapeAttr(page.description)}" />`,
-      `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />`,
+      `<meta name="robots" content="${listed ? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' : 'noindex,follow'}" />`,
       `<link rel="canonical" href="${url}" />`,
       // 以前はトップが計算機だった。条件の付いた古いリンクは、計算機のページへ送る
       ...(page.path === '/' ? ['<script src="/home.js"></script>'] : []),
@@ -306,7 +314,8 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
     return {
       path: page.path,
       lang,
-      alternates: page.alternates,
+      alternates,
+      listed,
       priority: page.priority,
       head,
       body: `<div class="site">${top}${app}${labelCells(bottom)}</div>`,

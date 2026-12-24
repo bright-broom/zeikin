@@ -7,6 +7,7 @@ import { renderDataFiles, renderLlms } from './data-files';
 import { pageLd } from './ld';
 import { calcNenshu } from './pages';
 import { qaGroups } from './qa';
+import { buildUnlisted, listedAlternates } from './indexing';
 import { AREAS, CHAPTERS, neighborsOf, parentOf, trailFor, treePaths } from './tree';
 import { PREFECTURES } from '@domain/tax';
 import { formatYen } from '@utils';
@@ -122,6 +123,21 @@ describe('検索から来る人のためのページ', () => {
     const homeBottomHtml = renderToStaticMarkup(<>{home.bottom}</>);
     for (const a of AREAS) expect(homeBottomHtml).toContain(`href="${a.path}"`);
     expect(homeBottomHtml).toContain(TAXES_PATH);
+  });
+
+  it('検索の対象から外すページは実在し、分野の入口や単独のページを含まない', () => {
+    const unlisted = buildUnlisted(NENSHU_LIST, PREFECTURES);
+    const paths = new Set(pages.map((p) => p.path));
+    for (const path of unlisted) {
+      expect(paths.has(path), path).toBe(true);
+      expect(path).toMatch(/\d|\/prefecture\//);
+    }
+    expect(unlisted.has('/tedori/nenshu-500man/')).toBe(false);
+    expect(unlisted.has('/tedori/prefecture/')).toBe(false);
+    // 対象のページから、対象でないページを言語の対応として示さない
+    for (const p of pages) {
+      for (const path of Object.values(listedAlternates(p.alternates, unlisted) ?? {})) expect(unlisted.has(path as string)).toBe(false);
+    }
   });
 
   it('URL は / で終わる（Cloudflare Pages の index.html と canonical をそろえる）', () => {

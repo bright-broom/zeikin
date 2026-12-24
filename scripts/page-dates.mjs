@@ -24,6 +24,8 @@ export const contentText = (html) => {
   s = s.replace(/<section class="(?:doc__section )?affiliate[\s\S]*?<\/section>/g, '');
   s = s.replace(/<a [^>]*sponsored[^>]*>[\s\S]*?<\/a>/g, '');
   s = s.replace(/https:\/\/[a-z0-9.-]*(?:zeikin-tedori\.pages\.dev|zeikin\.brightbroom\.dpdns\.org)/g, '');
+  // ドメインを移しても、本文が同じなら日付を動かさない
+  if (process.env.VITE_SITE_URL) s = s.replaceAll(process.env.VITE_SITE_URL.replace(/\/$/, ''), '');
   // 提携の設定（環境変数）で出たり消えたりする注記
   s = s.replace(/広告の提携があるサービスを先に表示しています。並び順は優劣や計算結果とは関係ありません。/g, '');
   return textOf(s).replace(/\s+/g, ' ').trim();
