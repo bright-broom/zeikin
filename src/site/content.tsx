@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- ビルドのときだけ使う。部品と組み立ての関数を 1か所に置く */
+import { embedPath } from './embeds';
 import type { ReactNode } from 'react';
 import {
   ArrowRight,
@@ -102,6 +103,7 @@ import {
   CHANGE_2027_PATH,
   SHIENKIN_PATH,
   SEISAKU_PATH,
+  EMBED_PATH,
   GENSEN_PATH,
   ONESTOP_PATH,
   GEKKYU_LIST,
@@ -1918,6 +1920,121 @@ const seisakuPage = (): PageSpec => {
             </a>
           </p>
           <p>Googleフォームが開きます。書いた内容は、返信と見積もりのためだけに使います。</p>
+          <LinkList items={[{ href: EMBED_PATH, label: 'ZEIKINの計算機をそのまま自社サイトに置く' }]} />
+        </Section>
+        <Section title="よくある質問">
+          <FaqList faqs={faqs} />
+        </Section>
+      </article>
+    ),
+  };
+};
+
+/* ───────── 計算機の設置（月額契約） ───────── */
+
+const embedPage = (): PageSpec => {
+  const crumbs = [
+    { name: SITE_NAME, path: '/' },
+    { name: '計算機をあなたのサイトに', path: EMBED_PATH },
+  ];
+  const faqs: Faq[] = [
+    { q: '税率が変わったらどうなりますか', a: 'こちらで直します。貼り付けたコードを変える必要はありません。' },
+    { q: '計算結果に責任を持ってもらえますか', a: '結果は一般的な条件での目安で、個別の税額を保証するものではありません。計算機の下に、その旨を表示します。誤りが見つかったときは、直してお知らせします。' },
+    { q: '入力された年収などは保存されますか', a: '保存しません。計算は見ている人の端末の中で行い、入力した金額をこちらに送りません。' },
+    { q: '途中でやめられますか', a: '月末までに連絡をもらえれば、翌月から止まります。最低の契約期間はありません。' },
+  ];
+  return {
+    path: EMBED_PATH,
+    title: `手取り・税金の計算機を自社サイトに設置（月額5,000円から・税制改正の更新込み）｜${SITE_NAME}`,
+    description: '住宅ローン控除、相続税、確定申告の要否、転職後の手取りなどの計算機を、税理士・社労士事務所、住宅会社、人材会社のサイトに設置できます。税率や保険料率の改正はこちらで更新します。',
+    jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+    priority: 0.6,
+    top: (
+      <>
+        <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
+        <Intro title="手取り・税金の計算機を、あなたのサイトに">
+          <p className="intro__lead">
+            1行のコードを貼るだけで、ZEIKINの計算機を自社サイトに置けます。毎年変わる税率や保険料率は、こちらで更新します。月額<strong className="num">5,000円</strong>からです。
+          </p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="どんなサイトに向いているか">
+          <div className="doc__scroll">
+            <table className="doc__table tax-nonstat">
+              <caption>業種と、置くとよい計算機</caption>
+              <thead>
+                <tr>
+                  <th scope="col">業種</th>
+                  <th scope="col">計算機</th>
+                  <th scope="col">使いどころ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">税理士・会計事務所</th><td>確定申告の要否、相続税、贈与税、消費税</td><td>相談の前に、目安を自分で確かめてもらう</td></tr>
+                <tr><th scope="row">社労士・給与の代行</th><td>2027年の手取りの変化、源泉徴収票の読み取り、退職金の税金</td><td>昇給や制度の変更を説明する</td></tr>
+                <tr><th scope="row">住宅会社・不動産会社</th><td>住宅ローン控除、不動産取得税、登録免許税、固定資産税</td><td>購入後に戻る税金を、商談の場で見せる</td></tr>
+                <tr><th scope="row">人材会社・求人サイト</th><td>転職後の手取り、2027年の手取りの変化</td><td>求人の年収を、手取りに直して見せる</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <LinkList
+            items={[
+              { href: HOUSING_LOAN_PATH, label: '住宅ローン控除の計算機を試す' },
+              { href: TENSHOKU_PATH, label: '転職後の手取りの計算機を試す' },
+              { href: embedPath('demo', 'housing-loan'), label: '設置したときの見え方を見る' },
+            ]}
+          />
+        </Section>
+        <Section title="料金">
+          <PriceTable
+            caption="月額（税別）。初期費用はなし"
+            rows={[
+              { name: '基本', price: '月5,000円', body: '計算機1つ、1サイト。計算機の下に「提供：ZEIKIN」と表示' },
+              { name: '自社の見た目', price: '月10,000円', body: '計算機3つまで、1サイト。色とロゴを合わせ、提供の表示なし。相談フォームへのボタン付き' },
+              { name: '自社専用の計算機', price: '15万円から＋月額', body: '自社の料金や商品に合わせて新しく作る' },
+            ]}
+          />
+          <p>どのプランでも、広告は表示しません。税率・保険料率の改正と、不具合の修正を含みます。</p>
+        </Section>
+        <Section title="始めるまで">
+          <ol>
+            <li>置きたい計算機とサイトの URL を、フォームで送ってください。</li>
+            <li>試し用のコードを送ります。2週間は無料です。</li>
+            <li>続けるときは連絡をください。月額の契約に切り替えます。連絡がなければ、試用は自動で終わり、計算機は表示されなくなります。</li>
+          </ol>
+          <p>
+            <a href={SEISAKU_FORM_URL} target="_blank" rel="noopener noreferrer" className="affiliate__cta">設置を相談する</a>
+          </p>
+        </Section>
+        <Section title="利用条件" id="joken">
+          <h3>料金と支払い</h3>
+          <ul>
+            <li>毎月1日に、その月の請求書をメールで送ります。その月の末日までに、銀行振込で支払ってください。振込手数料は負担をお願いします。</li>
+            <li>月の途中で始めるときは、翌月分から請求します。</li>
+            <li>支払いが1か月遅れたら、連絡したうえで計算機の表示を止めます。支払いを確認したら、表示を戻します。</li>
+            <li>料金を変えるときは、2か月前までにメールで知らせます。</li>
+          </ul>
+          <h3>使える範囲</h3>
+          <ul>
+            <li>申し込みのときに決めた1つのサイトで使えます。ほかのサイトには表示されません。</li>
+            <li>計算機のプログラムを写して使うこと、ほかの人に貸したり売ったりすることはできません。</li>
+            <li>計算機の下に出る「目安です」という注意書きは、消したり隠したりしないでください。</li>
+          </ul>
+          <h3>計算結果と責任</h3>
+          <ul>
+            <li>計算結果は一般的な条件での目安で、税額を保証しません。個別の税務の相談には答えられません。</li>
+            <li>制度の改正への対応と不具合の修正は、月額料金に含みます。</li>
+            <li>点検や、配信に使っている外部サービスの障害で、表示が止まることがあります。</li>
+            <li>計算機の利用で損害が出たときの賠償は、直前の12か月に受け取った料金の合計を上限とします。故意または重い過失による場合は除きます。</li>
+          </ul>
+          <h3>やめるとき</h3>
+          <ul>
+            <li>月末までにメールで連絡をもらえれば、翌月から止まります。解約金はありません。</li>
+            <li>ZEIKIN がこのサービスを終えるときは、2か月前までにメールで知らせます。</li>
+          </ul>
         </Section>
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
@@ -7606,6 +7723,7 @@ export const buildPages = (text: TextSources): PageSpec[] => [
   change2027Page(),
   shienkinPage(),
   seisakuPage(),
+  embedPage(),
   gensenPage(),
   ...NENSHU_LIST.map(furusatoNenshuPage),
   hikakuHubPage(),
