@@ -22,11 +22,10 @@ import {
 import { texts } from '@constants';
 import { PREFECTURES } from '@domain/tax';
 import type { AgeGroup, BlueReturnDeduction, BusinessTaxRate, Industry, Prefecture, ResidentTaxPayment, WorkStyle } from '@domain/tax';
-import { formatYen as yen } from '@utils';
+import { formatYen as yen, toDigits } from '@utils';
 import { DEFAULT_EXTRA } from '../inputs';
 import type { ConditionInputs, ExtraInputs, SalaryInputMode } from '../inputs';
-import { Choice, More, SmallAmount, Toggle } from './FormFields';
-import { toDigits } from './inputParse';
+import { Choice, More, SmallAmount, Toggle } from '@/components/FormPrimitives';
 
 export type { ConditionInputs } from '../inputs';
 

@@ -7,8 +7,7 @@ import type { IdecoOccupation } from '@domain/taxes';
 import { depositInterest } from '@domain/banks';
 import { pickOffer } from '../../../../site/affiliates';
 import { PrAnchor } from '../../../../site/PrAnchor';
-import { formatYen as yen } from '@utils';
-import { toDigits, toDecimal } from './inputUtils';
+import { formatYen as yen, toDigits, toDecimal } from '@utils';
 
 /* ───────── 7. 退職金 ───────── */
 

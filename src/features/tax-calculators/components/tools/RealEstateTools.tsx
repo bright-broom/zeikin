@@ -1,11 +1,11 @@
 import { useId, useMemo, useState } from 'react';
-import { Button, Label, ListBox, ListBoxItem, Popover, Select, SelectValue, Switch, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { Building, Check, ChevronDown, FileSignature, Home, KeyRound } from 'lucide-react';
+import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { Building, FileSignature, Home, KeyRound } from 'lucide-react';
+import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculatePay, MAN } from '@domain/tax';
 import { calculateHomeBudget, calculateHousingLoanCredit, calculateRealEstateAcquisitionTax, calculateRegistrationTax } from '@domain/taxes';
 import type { HousingType } from '@domain/taxes';
-import { formatYen as yen } from '@utils';
-import { toDigits, toDecimal } from './inputUtils';
+import { formatYen as yen, toDigits, toDecimal } from '@utils';
 
 /* ───────── 9. 住宅ローン控除（13年間） ───────── */
 
@@ -67,41 +67,20 @@ export const HousingLoanTool = () => {
           </ToggleButtonGroup>
         </div>
 
-        <Select
-          className="field ra-select"
-          selectedKey={housingType}
-          onSelectionChange={(key) => {
-            if (key !== null) setHousingType(String(key) as HousingType);
-          }}
-        >
-          <Label className="field__label">住宅の省エネ区分</Label>
-          <Button className="ra-select__trigger">
-            <SelectValue className="ra-select__value" />
-            <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
-          </Button>
-          <Popover className="ra-popover" offset={4}>
-            <ListBox className="ra-listbox">
-              {HOUSING_TYPE_OPTIONS.map(([v, label]) => (
-                <ListBoxItem key={v} id={v} textValue={label} className="ra-option">
-                  {({ isSelected }) => (
-                    <>
-                      <span>{label}</span>
-                      {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
-                    </>
-                  )}
-                </ListBoxItem>
-              ))}
-            </ListBox>
-          </Popover>
-        </Select>
+        <Choice
+          label="住宅の省エネ区分"
+          value={housingType}
+          options={HOUSING_TYPE_OPTIONS}
+          onValue={setHousingType}
+          small={false}
+        />
 
-        <Switch className="option ra-switch" isSelected={isChildRaising} onChange={setIsChildRaising}>
-          <span className="option__title">子育て世帯・若者夫婦世帯</span>
-          <span className="ra-switch__track" aria-hidden="true">
-            <span className="ra-switch__thumb" />
-          </span>
-          <span className="option__note">19歳未満の扶養親族がいる、または夫婦のどちらかが40歳未満（床面積50㎡以上）</span>
-        </Switch>
+        <Toggle
+          title="子育て世帯・若者夫婦世帯"
+          note="19歳未満の扶養親族がいる、または夫婦のどちらかが40歳未満（床面積50㎡以上）"
+          checked={isChildRaising}
+          onValue={setIsChildRaising}
+        />
       </section>
 
       <article className="slip" aria-label="住宅ローン控除の計算結果">
@@ -330,13 +309,12 @@ export const RealEstateAcqTool = () => {
             <span className="amount__unit">万円</span>
           </div>
         </div>
-        <Switch className="option ra-switch" isSelected={isNew} onChange={setIsNew}>
-          <span className="option__title">新築住宅の軽減特例を適用</span>
-          <span className="ra-switch__track" aria-hidden="true">
-            <span className="ra-switch__thumb" />
-          </span>
-          <span className="option__note">建物評価額から1,200万円控除・土地軽減</span>
-        </Switch>
+        <Toggle
+          title="新築住宅の軽減特例を適用"
+          note="建物評価額から1,200万円控除・土地軽減"
+          checked={isNew}
+          onValue={setIsNew}
+        />
       </section>
 
       <article className="slip" aria-label="不動産取得税の計算結果">
@@ -420,13 +398,12 @@ export const RegistrationTaxTool = () => {
             <span className="amount__unit">万円</span>
           </div>
         </div>
-        <Switch className="option ra-switch" isSelected={useReduction} onChange={setUseReduction}>
-          <span className="option__title">マイホーム軽減税率を適用</span>
-          <span className="ra-switch__track" aria-hidden="true">
-            <span className="ra-switch__thumb" />
-          </span>
-          <span className="option__note">土地1.5%・新築0.15%・抵当権0.1%</span>
-        </Switch>
+        <Toggle
+          title="マイホーム軽減税率を適用"
+          note="土地1.5%・新築0.15%・抵当権0.1%"
+          checked={useReduction}
+          onValue={setUseReduction}
+        />
       </section>
 
       <article className="slip" aria-label="登録免許税の計算結果">

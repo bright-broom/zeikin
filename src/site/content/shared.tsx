@@ -1,4 +1,4 @@
-import { calculatePay, MAN, PREFECTURES, TAX_YEAR_LABEL } from '@domain/tax';
+import { calculatePay, MAN, PREFECTURES, TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationResult } from '@domain/tax';
 import { calculateHomeBudget, calculateShienkin, JAPAN_TAXES } from '@domain/taxes';
 import type { ShienkinPhase } from '@domain/taxes';
@@ -16,10 +16,10 @@ import type { AffiliateContext, AffKey } from '../affiliates';
 import { BASE_PREFECTURE, calcNenshu, METHOD_PATH, neighbors, taxDetailPath, POLICY_PATH, CALC_PATH, CATALOG_PATH } from '../pages';
 import { ORG_ID, PAGE_DATE, WEBSITE_ID } from '../ld';
 
-export const YEAR = '2026年';
+export const YEAR = `${TAX_YEAR}年`;
 
 /** 日本語・中国語以外のページで使う年（「年」の字を付けない） */
-export const YEAR_NUM = '2026';
+export const YEAR_NUM = String(TAX_YEAR);
 
 /** 23万4,567円 → 「23.5万円」 */
 export const manLabel = (amount: number) => `${(Math.round(amount / 1000) / 10).toLocaleString('ja-JP')}万円`;
@@ -257,6 +257,20 @@ export const BreakdownTable = ({ result, caption }: { result: TaxCalculationResu
     </div>
   );
 };
+
+export const freelanceInputs = (nenshoMan: number, expensesMan = 0): ConditionInputs => ({
+  salary: String(nenshoMan),
+  bonus: '',
+  prefecture: BASE_PREFECTURE,
+  hasSocialInsurance: true,
+  isCareInsured: false,
+  extra: {
+    ...DEFAULT_EXTRA,
+    workStyle: 'freelance',
+    inputMode: 'annual',
+    annualExpenses: expensesMan ? String(expensesMan) : '',
+  },
+});
 
 /** 47都道府県で手取りがいちばん多いところと少ないところ（健康保険料率の違い） */
 const prefectureSpread = (monthlySalary: number, annualBonus: number) => {

@@ -1,10 +1,10 @@
 import { useId, useMemo, useState } from 'react';
-import { Button, Label, ListBox, ListBoxItem, Popover, Select, SelectValue, Switch, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { Car, Check, ChevronDown, FileSignature, Home } from 'lucide-react';
+import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { Car, FileSignature, Home } from 'lucide-react';
+import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculateCarTax, calculatePropertyTax, calculateStampDuty, ENGINE_BAND_LABELS } from '@domain/taxes';
 import type { CarTaxCondition, EngineBand, StampDocType } from '@domain/taxes';
-import { formatYen as yen } from '@utils';
-import { toDigits } from './inputUtils';
+import { formatYen as yen, toDigits } from '@utils';
 
 /* ───────── 4. 印紙税 ───────── */
 
@@ -29,33 +29,13 @@ export const StampTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="印紙税の条件">
-        <Select
-          className="field ra-select"
-          selectedKey={docType}
-          onSelectionChange={(key) => {
-            if (key !== null) setDocType(String(key) as StampDocType);
-          }}
-        >
-          <Label className="field__label">文書の種類</Label>
-          <Button className="ra-select__trigger">
-            <SelectValue className="ra-select__value" />
-            <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
-          </Button>
-          <Popover className="ra-popover" offset={4}>
-            <ListBox className="ra-listbox">
-              {STAMP_DOC_OPTIONS.map(([v, label]) => (
-                <ListBoxItem key={v} id={v} textValue={label} className="ra-option">
-                  {({ isSelected }) => (
-                    <>
-                      <span>{label}</span>
-                      {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
-                    </>
-                  )}
-                </ListBoxItem>
-              ))}
-            </ListBox>
-          </Popover>
-        </Select>
+        <Choice
+          label="文書の種類"
+          value={docType}
+          options={STAMP_DOC_OPTIONS}
+          onValue={setDocType}
+          small={false}
+        />
 
         <div className="field">
           <label className="field__label" htmlFor={id}>
@@ -92,13 +72,12 @@ export const StampTool = () => {
           </ToggleButtonGroup>
         </div>
 
-        <Switch className="option ra-switch" isSelected={isElectronic} onChange={setIsElectronic}>
-          <span className="option__title">電子契約・PDF発行</span>
-          <span className="ra-switch__track" aria-hidden="true">
-            <span className="ra-switch__thumb" />
-          </span>
-          <span className="option__note">紙の原本を作らない場合</span>
-        </Switch>
+        <Toggle
+          title="電子契約・PDF発行"
+          note="紙の原本を作らない場合"
+          checked={isElectronic}
+          onValue={setIsElectronic}
+        />
       </section>
 
       <article className="slip" aria-label="印紙税の計算結果">
@@ -141,62 +120,22 @@ export const CarTaxTool = () => {
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="自動車税の条件">
-        <Select
-          className="field ra-select"
-          selectedKey={band}
-          onSelectionChange={(key) => {
-            if (key !== null) setBand(String(key) as EngineBand);
-          }}
+        <Choice
+          label="総排気量（自家用乗用車）"
+          value={band}
+          options={(Object.keys(ENGINE_BAND_LABELS) as EngineBand[]).map((k) => [k, ENGINE_BAND_LABELS[k]] as const)}
+          onValue={setBand}
           isDisabled={condition === 'ev-green'}
-        >
-          <Label className="field__label">総排気量（自家用乗用車）</Label>
-          <Button className="ra-select__trigger">
-            <SelectValue className="ra-select__value" />
-            <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
-          </Button>
-          <Popover className="ra-popover" offset={4}>
-            <ListBox className="ra-listbox">
-              {(Object.keys(ENGINE_BAND_LABELS) as EngineBand[]).map((k) => (
-                <ListBoxItem key={k} id={k} textValue={ENGINE_BAND_LABELS[k]} className="ra-option">
-                  {({ isSelected }) => (
-                    <>
-                      <span>{ENGINE_BAND_LABELS[k]}</span>
-                      {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
-                    </>
-                  )}
-                </ListBoxItem>
-              ))}
-            </ListBox>
-          </Popover>
-        </Select>
+          small={false}
+        />
 
-        <Select
-          className="field ra-select"
-          selectedKey={condition}
-          onSelectionChange={(key) => {
-            if (key !== null) setCondition(String(key) as CarTaxCondition);
-          }}
-        >
-          <Label className="field__label">登録時期・特例</Label>
-          <Button className="ra-select__trigger">
-            <SelectValue className="ra-select__value" />
-            <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
-          </Button>
-          <Popover className="ra-popover" offset={4}>
-            <ListBox className="ra-listbox">
-              {CAR_CONDITIONS.map(([v, label]) => (
-                <ListBoxItem key={v} id={v} textValue={label} className="ra-option">
-                  {({ isSelected }) => (
-                    <>
-                      <span>{label}</span>
-                      {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
-                    </>
-                  )}
-                </ListBoxItem>
-              ))}
-            </ListBox>
-          </Popover>
-        </Select>
+        <Choice
+          label="登録時期・特例"
+          value={condition}
+          options={CAR_CONDITIONS}
+          onValue={setCondition}
+          small={false}
+        />
       </section>
 
       <article className="slip" aria-label="自動車税の計算結果">
@@ -289,29 +228,26 @@ export const PropertyTaxTool = () => {
           <p className="field__hint">評価額は購入価格のおおむね5〜7割が目安です。</p>
         </div>
 
-        <Switch className="option ra-switch" isSelected={isResidentialLand} onChange={setIsResidentialLand}>
-          <span className="option__title">小規模住宅用地（200㎡以下）</span>
-          <span className="ra-switch__track" aria-hidden="true">
-            <span className="ra-switch__thumb" />
-          </span>
-          <span className="option__note">土地の評価額を1/6（都市計画税は1/3）に軽減</span>
-        </Switch>
+        <Toggle
+          title="小規模住宅用地（200㎡以下）"
+          note="土地の評価額を1/6（都市計画税は1/3）に軽減"
+          checked={isResidentialLand}
+          onValue={setIsResidentialLand}
+        />
 
-        <Switch className="option ra-switch" isSelected={isNewBuilding} onChange={setIsNewBuilding}>
-          <span className="option__title">新築住宅の軽減措置</span>
-          <span className="ra-switch__track" aria-hidden="true">
-            <span className="ra-switch__thumb" />
-          </span>
-          <span className="option__note">建物の固定資産税を1/2に軽減（3〜5年間）</span>
-        </Switch>
+        <Toggle
+          title="新築住宅の軽減措置"
+          note="建物の固定資産税を1/2に軽減（3〜5年間）"
+          checked={isNewBuilding}
+          onValue={setIsNewBuilding}
+        />
 
-        <Switch className="option ra-switch" isSelected={inUrbanizationArea} onChange={setInUrbanizationArea}>
-          <span className="option__title">市街化区域（都市計画税あり）</span>
-          <span className="ra-switch__track" aria-hidden="true">
-            <span className="ra-switch__thumb" />
-          </span>
-          <span className="option__note">上限税率 0.3% で試算</span>
-        </Switch>
+        <Toggle
+          title="市街化区域（都市計画税あり）"
+          note="上限税率 0.3% で試算"
+          checked={inUrbanizationArea}
+          onValue={setInUrbanizationArea}
+        />
       </section>
 
       <article className="slip" aria-label="固定資産税の計算結果">

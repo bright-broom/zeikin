@@ -152,11 +152,11 @@ describe('保守性・アーキテクチャのガードレール', () => {
     expect(orphans).toEqual([]);
   });
 
-  it('1ファイルが 2,200 行を超えない（モノリス再発防止）', () => {
+  it('1ファイルが 1,800 行を超えない（モノリス再発防止）', () => {
     const allFiles = walk(srcRoot, (n) => /\.(ts|tsx|css)$/.test(n) && !/\.test\.(ts|tsx)$/.test(n));
     const oversized = allFiles
       .map((f) => ({ file: rel(f), lines: readFileSync(f, 'utf8').split('\n').length }))
-      .filter(({ lines }) => lines > 2200);
+      .filter(({ lines }) => lines > 1800);
     expect(oversized).toEqual([]);
   });
 

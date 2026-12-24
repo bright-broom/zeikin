@@ -1,5 +1,5 @@
 import { BookOpen, Calculator, Globe, Table2 } from 'lucide-react';
-import { TAX_YEAR_LABEL } from '@domain/tax';
+import { TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
 import { ZeikinMascot } from '../../components/ZeikinMascot';
 import { APP_STORE_URL, SITE_NAME } from '../config';
 import { EN_HOME_PATH, EN_TAXES_PATH, enSalaryPath, SEISAKU_PATH, EMBED_PATH, KO_HOME_PATH, METHOD_PATH, PRIVACY_PATH, PT_HOME_PATH, SUPPORT_PATH, VI_HOME_PATH, ZH_HOME_PATH, POLICY_PATH, QA_PATH, CALC_PATH } from '../pages';
@@ -38,7 +38,7 @@ export const SiteHeader = ({
         <p className="masthead__lead">
           {isEn ? 'Japan Salary Calculator & Complete Tax Directory' : '手取り計算と、税金・金利の一覧'}
         </p>
-        <p className="masthead__year">{isEn ? '2026 Japan Tax Rates' : TAX_YEAR_LABEL}</p>
+        <p className="masthead__year">{isEn ? `${TAX_YEAR} Japan Tax Rates` : TAX_YEAR_LABEL}</p>
       </div>
       <nav className="masthead__nav" aria-label={isEn ? 'Main navigation' : '主なページ'}>
         <ul>

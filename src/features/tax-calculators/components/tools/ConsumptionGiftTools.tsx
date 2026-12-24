@@ -1,10 +1,10 @@
 import { useId, useMemo, useState } from 'react';
-import { Button, Label, ListBox, ListBoxItem, Popover, Select, SelectValue, Switch, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { Check, ChevronDown, Gift, Scale, ShoppingBag } from 'lucide-react';
+import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { Gift, Scale, ShoppingBag } from 'lucide-react';
+import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculateConsumptionTax, calculateGiftTax, calculateInheritanceTax } from '@domain/taxes';
 import type { ConsumptionMode, ConsumptionRate, GiftTaxType } from '@domain/taxes';
-import { formatYen as yen } from '@utils';
-import { toDigits } from './inputUtils';
+import { formatYen as yen, toDigits } from '@utils';
 
 /* ───────── 1. 消費税 ───────── */
 
@@ -303,41 +303,20 @@ export const InheritanceTool = () => {
           </ToggleButtonGroup>
         </div>
 
-        <Switch className="option ra-switch" isSelected={hasSpouse} onChange={setHasSpouse}>
-          <span className="option__title">配偶者がいる</span>
-          <span className="ra-switch__track" aria-hidden="true">
-            <span className="ra-switch__thumb" />
-          </span>
-          <span className="option__note">法定相続分どおりの配偶者軽減を反映</span>
-        </Switch>
+        <Toggle
+          title="配偶者がいる"
+          note="法定相続分どおりの配偶者軽減を反映"
+          checked={hasSpouse}
+          onValue={setHasSpouse}
+        />
 
-        <Select
-          className="field ra-select"
-          selectedKey={children}
-          onSelectionChange={(key) => {
-            if (key !== null) setChildren(String(key));
-          }}
-        >
-          <Label className="field__label">子どもの人数</Label>
-          <Button className="ra-select__trigger">
-            <SelectValue className="ra-select__value" />
-            <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
-          </Button>
-          <Popover className="ra-popover" offset={4}>
-            <ListBox className="ra-listbox">
-              {['0', '1', '2', '3', '4', '5'].map((c) => (
-                <ListBoxItem key={c} id={c} textValue={`${c}人`} className="ra-option">
-                  {({ isSelected }) => (
-                    <>
-                      <span>{c}人</span>
-                      {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
-                    </>
-                  )}
-                </ListBoxItem>
-              ))}
-            </ListBox>
-          </Popover>
-        </Select>
+        <Choice
+          label="子どもの人数"
+          value={children}
+          options={['0', '1', '2', '3', '4', '5'].map((c) => [c, `${c}人`] as const)}
+          onValue={setChildren}
+          small={false}
+        />
       </section>
 
       <article className="slip" aria-label="相続税の計算結果">
