@@ -24,7 +24,7 @@ const loadView = async (page: PageData | null): Promise<ReactElement> => {
   }
   if (page?.kind === 'tax-tool') {
     const { MultiTaxCalculator } = await import('@features/tax-calculators');
-    return <MultiTaxCalculator tool={page.tool} />;
+    return <MultiTaxCalculator tool={page.tool} plain={page.plain} />;
   }
   if (page?.kind === 'tax-diagnosis') {
     const { TaxDiagnosis } = await import('@features/tax-diagnosis');

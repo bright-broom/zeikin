@@ -16,6 +16,8 @@ export type PageData =
   | {
       kind: 'tax-tool';
       tool: TaxToolId;
+      /** 契約先のサイトに置く計算機。案内と PR を出さない */
+      plain?: boolean;
     }
   | {
       kind: 'tax-diagnosis';
