@@ -80,7 +80,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '5%〜45%（7段階の超過累進税率）',
     scenes: ['給与', '年収', '手取り', '確定申告', '年末調整', '副業', '株'],
     status: 'active',
-    calculatorPath: '/',
+    calculatorPath: '/keisan/',
   },
   {
     slug: 'fukko-tokubetsu-shotokuzei',
@@ -95,7 +95,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     scenes: ['給与', '手取り', '確定申告', '源泉徴収'],
     status: 'active',
     note: '2047年分まで続きます。2027年からは防衛特別所得税1%が加わり、合計は2.1%のままです。',
-    calculatorPath: '/',
+    calculatorPath: '/keisan/',
   },
   {
     slug: 'hojinzei',
@@ -162,7 +162,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '年額1,000円（定額）',
     scenes: ['給与', '住民税', '手取り'],
     status: 'active',
-    calculatorPath: '/',
+    calculatorPath: '/keisan/',
     note: '国税だが、市町村が個人住民税の均等割と併せて徴収する。',
   },
 
@@ -451,7 +451,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '個人は所得割4%＋均等割1,000円（指定都市は所得割2%）、法人は法人税割＋均等割',
     scenes: ['給与', '住民税', '手取り', '会社'],
     status: 'active',
-    calculatorPath: '/',
+    calculatorPath: '/keisan/',
   },
   {
     slug: 'jigyozei',
@@ -615,7 +615,7 @@ export const JAPAN_TAXES: readonly TaxItem[] = [
     rateSummary: '個人は所得割6%＋均等割3,000円（指定都市は所得割8%）、法人は法人税割＋均等割',
     scenes: ['給与', '住民税', '手取り', 'ふるさと納税', '会社'],
     status: 'active',
-    calculatorPath: '/',
+    calculatorPath: '/keisan/',
   },
   {
     slug: 'koteishisanzei',

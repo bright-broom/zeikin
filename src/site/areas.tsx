@@ -1,0 +1,386 @@
+/*
+ * 入口のページ。トップ → 分野 → テーマ の順に進む。中身の並びは tree.ts から出す。
+ */
+import { Calculator, Clock, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { furusatoLimitFor, MAN, PREFECTURES } from '@domain/tax';
+import { getTaxCatalogStats, JAPAN_TAXES } from '@domain/taxes';
+import type { TaxCategory } from '@domain/taxes';
+import { Breadcrumb, FaqList, Intro, LinkList, RowLinks, Section, TopicCards } from './blocks';
+import type { Faq } from './blocks';
+import type { PageSpec } from './content';
+import { SITE_NAME } from './config';
+import { Bars, BankMap, DEADLINES, FurusatoFlow, HealthRateMap, healthRateOf, HouseTimeline, HundredCoins, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
+import * as P from './pages';
+import { TAX_ICON } from './taxIcons';
+import { areaOf, AREAS, CATEGORY_PATH } from './tree';
+import type { Area } from './tree';
+import { topicFor } from './images';
+
+const yen = (n: number) => n.toLocaleString('ja-JP');
+const YEAR = '2026年';
+
+/** 短いページの共通の形 */
+const simplePage = (o: { path: string; title: string; h1: string; description: string; lead: ReactNode; body: ReactNode; priority?: number; jsonLd?: object[] }): PageSpec => ({
+  path: o.path,
+  title: `${o.title}｜${SITE_NAME}`,
+  description: o.description,
+  jsonLd: o.jsonLd ?? [],
+  priority: o.priority ?? 0.8,
+  top: (
+    <>
+      <Breadcrumb items={[{ name: o.h1 }]} />
+      <Intro title={o.h1}><p className="intro__lead">{o.lead}</p></Intro>
+    </>
+  ),
+  bottom: <article className="doc">{o.body}</article>,
+});
+
+/* ───────── トップ ───────── */
+
+export const homePage = (websiteLd: object): PageSpec => ({
+  path: '/',
+  title: `${SITE_NAME}｜手取り計算と、税金・金利のしくみが分かるサイト（${YEAR}）`,
+  description: '給料から引かれる税金と社会保険料、確定申告、住宅ローン、銀行の金利。知りたいことから順にたどれて、自分の金額で計算できます。2026年の制度に対応。',
+  og: { kicker: '2026年（令和8年）の制度', title: '手取りと税金と金利', note: '知りたいことから順にたどれて、自分の金額で計算できます' },
+  jsonLd: [websiteLd],
+  priority: 1,
+  top: (
+    <div className="welcome">
+      <div className="welcome__body">
+        <h1><span>給料から何が引かれて、</span><span>いくら残る？</span></h1>
+        <p>明細の気になる行を押すと、その説明に進みます。自分の金額での計算は、登録なしで使えます。</p>
+        <p className="welcome__go">
+          <a href={P.CALC_PATH} className="button button--primary"><Calculator size={20} strokeWidth={1.75} aria-hidden="true" /><span>自分の手取りを計算する</span></a>
+          <a href={P.KAKUTEI_PATH} className="button"><ClipboardCheck size={20} strokeWidth={1.75} aria-hidden="true" /><span>確定申告が必要か調べる</span></a>
+        </p>
+      </div>
+      <PayslipMap />
+    </div>
+  ),
+  bottom: (
+    <article className="doc doc--home">
+      <Section title="知りたいことから選ぶ">
+        <TopicCards items={AREAS.map((a) => ({ href: a.path, title: a.name, text: a.text, image: a.image }))} />
+      </Section>
+      <Section title="これから近い期限と変更">
+        <Timeline items={DEADLINES} caption="2026年の年末から、2027年4月まで" />
+      </Section>
+      <Section title="迷ったときは">
+        <RowLinks
+          items={[
+            { path: P.SHINDAN_PATH, label: '3つの質問で診断', text: '働き方と年収から、先に見るページを出す', Icon: ClipboardCheck },
+            { path: P.QA_PATH, label: 'よくある質問', text: '手取り、税率、期限、金利の一問一答', Icon: CircleHelp },
+          ]}
+        />
+      </Section>
+    </article>
+  ),
+});
+
+/* ───────── 給与明細の計算機 ───────── */
+
+export const calcPage = (base: Pick<PageSpec, 'app' | 'jsonLd' | 'alternates'>, faqs: Faq[]): PageSpec => ({
+  path: P.CALC_PATH,
+  ...base,
+  title: `給与計算・手取り計算（${YEAR}）｜月給・年収から税金と社会保険料の内訳｜${SITE_NAME}`,
+  description: '月給・年収・賞与やフリーランスの売上から、所得税・住民税・社会保険料と手取りを給与明細の形で計算します。47都道府県、扶養、各種控除に対応。',
+  priority: 1,
+  top: (
+    <>
+      <Breadcrumb items={[{ name: '給与明細の計算' }]} />
+      <div className="intro intro--slim">
+        <div className="intro__body">
+          <h1 className="intro__title">給与計算・手取り計算</h1>
+          <p className="intro__lead">月給か年収を入れると、すぐに明細が出ます。入れた金額は送信されません。</p>
+        </div>
+      </div>
+    </>
+  ),
+  bottom: (
+    <article className="doc">
+      <Section title="よくある質問"><FaqList faqs={faqs} /></Section>
+    </article>
+  ),
+});
+
+/* ───────── 分野のページ ───────── */
+
+const AREA_COPY: Record<string, { title: string; description: string; lead: string; figure: () => ReactNode }> = {
+  '/kyuyo/': {
+    title: `給料と手取りのしくみ（${YEAR}）｜計算・早見表・年収の壁`,
+    description: '給料から引かれるものと、残る額。月給・年収・ボーナス・退職金の手取り計算、早見表、年収の壁、源泉徴収票の見方へ進めます。',
+    lead: '給料は、税金と社会保険料を引いた残りが振り込まれます。年収500万円の会社員なら、だいたい2割が引かれます。',
+    figure: () => <HundredCoins result={P.calcNenshu(500)} subject="年収500万円の会社員（東京都・40歳未満・扶養なし）" />,
+  },
+  '/shinkoku/': {
+    title: '確定申告と控除のまとめ｜必要な人・期限・減らせる税金',
+    description: '確定申告が必要な人、期限、やり方と、ふるさと納税・医療費控除・住宅ローン控除・iDeCoで減る税金。知りたい手続きへ進めます。',
+    lead: '多くの会社員は年末調整で終わりますが、申告すると税金が戻る人もいます。期限の近いものから確かめられます。',
+    figure: () => <Timeline items={DEADLINES.slice(0, 3)} caption="2026年分の手続きの期限" />,
+  },
+  '/jigyo/': {
+    title: 'フリーランスと副業の税金のまとめ｜手取り・申告・法人化',
+    description: 'フリーランスの手取り計算、副業の20万円ルール、個人事業主の確定申告、個人事業税、法人化の目安。売上から残る額と必要な手続きが分かります。',
+    lead: '会社員と違い、税金と保険料は自分で計算して納めます。売上のうち、いくらが残るかを先に見ておくと安心です。',
+    figure: () => {
+      const e = P.calcFreelanceNensho(600, 120).employee;
+      const g = 6_000_000;
+      const net = e.takeHome.annual;
+      return <Remainder caption="年商600万円・経費20%の例。税金と保険料は、国民健康保険・国民年金・所得税・住民税・個人事業税の合計です" rows={[{ label: '売上', value: g, kind: 'gross' }, { label: '経費', value: g * 0.2, kind: 'cost' }, { label: '税金と保険料', value: g * 0.8 - net, kind: 'tax' }, { label: '残る額', value: net, kind: 'net' }]} />;
+    },
+  },
+  '/sumai/': {
+    title: '家と住宅ローンのまとめ｜借入額・金利・税金・控除',
+    description: '手取りから考える住宅ローンの借入額、いまの金利、家を買ったときの税金、住宅ローン控除、固定資産税。買う前から住んだ後まで順番に確かめられます。',
+    lead: '家を買うと、契約のときから毎年まで、時期ごとに違う税金がかかります。順番に見ておくと、必要なお金が分かります。',
+    figure: () => <HouseTimeline />,
+  },
+  '/tameru/': {
+    title: '貯める・増やすときの税金のまとめ｜iDeCo・NISA・暗号資産',
+    description: 'iDeCoで減る税金、株と投資信託の利益にかかる税金とNISA、暗号資産、預金の利息。同じ利益でも、口座や商品で残る額が変わります。',
+    lead: '利益が同じ10万円でも、どこで増やしたかで残る額が変わります。元本が減る可能性も、商品ごとに違います。',
+    figure: () => (
+      <Bars
+        caption="利益が10万円出たときに残る額。暗号資産は、ほかの所得と合わせた税率（15〜55%ほど）で変わるため、所得税と住民税を合わせて30%の人の例です"
+        rows={[
+          { label: 'NISA口座', value: 100_000, show: '100,000円' },
+          { label: '株・投資信託', value: 79_685, show: '79,685円' },
+          { label: '暗号資産', value: 70_000, show: '約70,000円' },
+        ]}
+      />
+    ),
+  },
+};
+
+const areaPage = (area: Area): PageSpec => {
+  const c = AREA_COPY[area.path];
+  return simplePage({
+    path: area.path,
+    title: c.title,
+    h1: area.name,
+    description: c.description,
+    lead: c.lead,
+    priority: 0.9,
+    body: (
+      <>
+        <section className="doc__section">{c.figure()}</section>
+        {area.groups.map((g) => (
+          <Section key={g.title} title={g.title}><RowLinks items={g.items} /></Section>
+        ))}
+      </>
+    ),
+  });
+};
+
+/* ───────── 税金：入口と、かかるもの別 ───────── */
+
+const zeikinHub = (): PageSpec => {
+  const area = AREAS.find((a) => a.path === P.TAXES_PATH)!;
+  const s = getTaxCatalogStats();
+  return simplePage({
+    path: P.TAXES_PATH,
+    title: `日本の税金は全部で${s.total}種（${YEAR}）｜国税・地方税の種類と分け方`,
+    h1: '税金の種類',
+    description: `日本の法定税目は国税${s.byAuthority.national}種・地方税${s.byAuthority.prefectural + s.byAuthority.municipal}種の計${s.total}種。所得・財産・買い物・契約のどれにかかるかで分け、それぞれの税率と計算へ進めます。`,
+    lead: `日本の税金は、法律で決まっているものだけで${s.total}種あります。何にかかるかで分けると、探しやすくなります。`,
+    priority: 0.9,
+    body: (
+      <>
+        <section className="doc__section"><TaxTree /></section>
+        {area.groups.map((g) => <Section key={g.title} title={g.title}><RowLinks items={g.items} /></Section>)}
+        <Section title="よく調べられる税金">
+          <RowLinks
+            items={['shotokuzei', 'shohizei', 'sozokuzei', 'zoyozei', 'koteishisanzei', 'jidoshazei-shubetsuwari'].map((slug) => {
+              const t = JAPAN_TAXES.find((x) => x.slug === slug)!;
+              return { path: P.taxDetailPath(slug), label: t.name, text: `${t.scenes.slice(0, 3).join('、')}に`, Icon: TAX_ICON[slug] };
+            })}
+          />
+        </Section>
+      </>
+    ),
+  });
+};
+
+const CATEGORY_COPY: Record<TaxCategory, { h1: string; lead: string; description: string }> = {
+  income: { h1: '所得にかかる税金', lead: '給料や事業のもうけにかかる税金です。個人は所得税と住民税、会社は法人税が中心です。', description: '所得税、住民税、法人税、事業税など、もうけにかかる税金の一覧。税率の目安と、それぞれの計算ページへ進めます。' },
+  asset: { h1: '財産にかかる税金', lead: '家や車を持っているとき、相続や贈与で財産を受け取ったときにかかる税金です。', description: '相続税、贈与税、固定資産税、自動車税、不動産取得税など、財産を持つ・受け取るとかかる税金の一覧。税率の目安と計算ページへ進めます。' },
+  consumption: { h1: '買い物や利用にかかる税金', lead: '買い物、ガソリン、お酒、旅行、温泉など、使ったときにかかる税金です。値段に含まれているものが多くあります。', description: '消費税、酒税、たばこ税、ガソリン税、出国税、入湯税など、買い物や利用にかかる税金の一覧。税率の目安と説明へ進めます。' },
+  other: { h1: '契約や輸入などにかかる税金', lead: '契約書を作る、登記をする、品物を輸入するといった場面でかかる税金です。', description: '印紙税、登録免許税、関税、とん税、事業所税など、契約・登記・輸入などの場面でかかる税金の一覧。税率の目安と説明へ進めます。' },
+};
+
+const categoryPages = (): PageSpec[] =>
+  (Object.keys(CATEGORY_COPY) as TaxCategory[]).map((c) => {
+    const taxes = JAPAN_TAXES.filter((t) => t.category === c);
+    const row = (t: (typeof taxes)[number]) => ({
+      path: P.taxDetailPath(t.slug),
+      label: t.name,
+      text: t.rateSummary.replace(/（.*$/, '').slice(0, 34),
+      Icon: TAX_ICON[t.slug],
+    });
+    const active = taxes.filter((t) => t.status === 'active');
+    const ended = taxes.filter((t) => t.status !== 'active');
+    const levels = [
+      { title: '国に納める税金', items: active.filter((t) => t.authority === 'national') },
+      { title: '都道府県に納める税金', items: active.filter((t) => t.authority === 'prefectural') },
+      { title: '市区町村に納める税金', items: active.filter((t) => t.authority === 'municipal') },
+    ].filter((l) => l.items.length > 0);
+    const copy = CATEGORY_COPY[c];
+    return simplePage({
+      path: CATEGORY_PATH[c],
+      title: `${copy.h1}の一覧（${taxes.length}種・${YEAR}）`,
+      h1: copy.h1,
+      description: copy.description,
+      lead: copy.lead,
+      body: (
+        <>
+          {c === 'income' && (
+            <Section title="給料から引かれる2つの税金">
+              <RowLinks
+                items={[
+                  { path: P.taxDetailPath('shotokuzei'), label: '所得税', text: '5%から45%の7段階', Icon: TAX_ICON.shotokuzei },
+                  { path: P.JUMINZEI_PATH, label: '住民税', text: '所得の10%と年5,000円', Icon: TAX_ICON.shichosonminzei },
+                ]}
+              />
+            </Section>
+          )}
+          {levels.map((l) => <Section key={l.title} title={l.title}><RowLinks items={l.items.map(row)} /></Section>)}
+          {ended.length > 0 && <Section title="いまはかかっていない税金"><RowLinks items={ended.map(row)} /></Section>}
+        </>
+      ),
+    });
+  });
+
+/* ───────── 早見表の入口 ───────── */
+
+const pill = (path: string, label: string) => ({ href: path, label });
+const amounts = (title: string, list: readonly number[], to: (m: number) => string, name: (m: number) => string) => (
+  <Section title={title}><LinkList items={list.map((m) => pill(to(m), name(m)))} /></Section>
+);
+
+const listPages = (): PageSpec[] => {
+  const familyList = P.FAMILY_NENSHU_LIST;
+  const health = PREFECTURES.map((p) => ({ p, rate: healthRateOf(p) })).sort((a, b) => a.rate - b.rate);
+  const REGIONS: [string, number, number][] = [['北海道・東北', 0, 7], ['関東', 7, 14], ['中部', 14, 24], ['近畿', 24, 30], ['中国・四国', 30, 39], ['九州・沖縄', 39, 47]];
+  return [
+    simplePage({
+      path: '/tedori/jikyu/',
+      title: `時給別の月収と手取り（${YEAR}）｜時給1,000円から3,000円`,
+      h1: '時給から月収と手取りを探す',
+      description: '時給1,000円から3,000円までの、働き方別の月収と手取り、年収の壁に収まる月の時間。時給を選ぶとくわしい表が出ます。',
+      lead: 'いまの時給を選ぶと、週の働き方ごとの月収と手取り、扶養に入ったまま働ける時間が分かります。',
+      body: (
+        <>
+          {amounts('時給を選ぶ', P.JIKYU_LIST, P.jikyuPath, (w) => `${yen(w)}円`)}
+          <Section title="働く時間を決める前に"><RowLinks items={[{ path: P.KABE_PATH, label: '年収の壁', text: '週20時間と、130万円・178万円', Icon: Clock }]} /></Section>
+        </>
+      ),
+    }),
+    simplePage({
+      path: '/tedori/kazoku/',
+      title: `家族構成別の手取り比較（${YEAR}）｜独身・夫婦・子あり`,
+      h1: '家族の人数で手取りを比べる',
+      description: '同じ年収でも、配偶者や子どもを扶養していると手取りが増えます。年収300万〜1,500万円の、独身・夫婦・子ありの差を比べます。',
+      lead: '扶養している家族がいると、控除が増えて税金が減ります。年収500万円なら、次のくらい変わります。',
+      body: (
+        <>
+          <section className="doc__section">
+            <Bars
+              caption="年収500万円の年間の手取り（東京都・40歳未満・賞与なし）"
+              rows={[
+                { label: '独身', o: {} },
+                { label: '配偶者を扶養', o: { spouse: { income: 0, elderly: false } } },
+                { label: '配偶者と高校生', o: { spouse: { income: 0, elderly: false }, dependents: { general: 1 } } },
+              ].map(({ label, o }) => {
+                const v = P.calcNenshu(500, o).employee.takeHome.annual;
+                return { label, value: v, show: `${yen(v)}円` };
+              })}
+            />
+          </section>
+          {amounts('年収を選んで比べる', familyList, P.familyNenshuPath, (m) => `${yen(m)}万円`)}
+        </>
+      ),
+    }),
+    simplePage({
+      path: '/tedori/prefecture/',
+      title: `都道府県別の手取りと健康保険料率（${YEAR}）｜47都道府県の地図`,
+      h1: '都道府県で手取りを比べる',
+      description: `協会けんぽの健康保険料率は都道府県で違います。いちばん低い${health[0].p}は${health[0].rate.toFixed(2)}%、いちばん高い${health[46].p}は${health[46].rate.toFixed(2)}%。地図から、月給別の手取りへ進めます。`,
+      lead: '給料が同じでも、会社のある都道府県で健康保険料が変わります。色が濃いほど、保険料率が高い県です。',
+      body: (
+        <>
+          <section className="doc__section"><HealthRateMap /></section>
+          {REGIONS.map(([name, from, to]) => (
+            <Section key={name} title={name}><LinkList items={PREFECTURES.slice(from, to).map((p) => pill(P.prefecturePath(p), p))} /></Section>
+          ))}
+        </>
+      ),
+    }),
+  ];
+};
+
+/* ───────── 社会保険料のしくみ ───────── */
+
+const shakaihokenPage = (sources: ReactNode): PageSpec => {
+  const e = P.calcGekkyu(30).employee;
+  const faqs: Faq[] = [
+    { q: '会社はどのくらい払っていますか', a: '健康保険、介護保険、厚生年金は、会社と本人が半分ずつ払います。雇用保険は会社のほうが多く、労災保険は会社だけが払います。' },
+    { q: '社会保険料は、いつ変わりますか', a: '毎年4月から6月の給料の平均をもとに、9月分から決め直すのが基本です。昇給などで給料が大きく変わると、途中で見直されることもあります。健康保険の料率は、例年3月分から変わります。' },
+    { q: '年収が上がると、厚生年金もずっと上がりますか', a: '標準報酬月額が65万円で頭打ちになります。2027年9月からは、上限が68万円に上がります。' },
+  ];
+  const parts = [
+    { label: '厚生年金', value: e.pensionInsurance?.monthly ?? 0 },
+    { label: '健康保険', value: e.healthInsurance.monthly },
+    { label: '雇用保険', value: e.employmentInsurance.monthly },
+    { label: '子育て支援金', value: e.childSupport?.monthly ?? 0 },
+  ];
+  return simplePage({
+    path: P.SHAKAIHOKEN_PATH,
+    title: `社会保険料のしくみ（${YEAR}）｜健康保険・厚生年金・雇用保険の料率`,
+    h1: '社会保険料のしくみ',
+    description: '給料から引かれる健康保険、厚生年金、雇用保険、介護保険、子ども・子育て支援金の料率と、何のための保険か。月給30万円の例で説明します。',
+    lead: `月給30万円の会社員は、社会保険料として毎月${yen(parts.reduce((a, p) => a + p.value, 0))}円を払っています。いちばん大きいのは厚生年金です。`,
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }],
+    body: (
+      <>
+        <section className="doc__section">
+          <Bars caption="月給30万円の人が毎月払う額（東京都・40歳未満）" rows={parts.map((p) => ({ ...p, show: `${yen(p.value)}円` }))} />
+        </section>
+        <Section title="それぞれ、何のための保険か">
+          <ul className="cards">
+            {[
+              { Icon: HeartPulse, name: '健康保険', rate: '東京都は9.85%を会社と半分ずつ', text: '病院の窓口で払うのが、かかった医療費の3割などで済む。病気で休んだときの手当もある。' },
+              { Icon: Umbrella, name: '厚生年金', rate: '18.3%を会社と半分ずつ', text: '老後の年金に上乗せされる。障害を負ったときや、亡くなったときの家族への年金もある。' },
+              { Icon: Hammer, name: '雇用保険', rate: '本人は0.5%', text: '仕事を失ったとき、育児や介護で休むときに給付を受けられる。' },
+              { Icon: HandHeart, name: '介護保険', rate: '1.62%を会社と半分ずつ', text: '40歳から64歳までの人が、健康保険と一緒に払う。' },
+              { Icon: Baby, name: '子ども・子育て支援金', rate: '0.23%を会社と半分ずつ', text: '2026年4月に始まった。児童手当などの費用にあてられる。' },
+            ].map((c) => (
+              <li key={c.name}><c.Icon size={34} strokeWidth={1.5} aria-hidden="true" /><strong>{c.name}</strong><b>{c.rate}</b><p>{c.text}</p></li>
+            ))}
+          </ul>
+          {sources}
+        </Section>
+        <Section title="よくある質問"><FaqList faqs={faqs} /></Section>
+      </>
+    ),
+  });
+};
+
+export const areaPages = (healthSources: ReactNode): PageSpec[] => [
+  ...AREAS.filter((a) => AREA_COPY[a.path]).map(areaPage),
+  zeikinHub(),
+  ...categoryPages(),
+  ...listPages(),
+  shakaihokenPage(healthSources),
+];
+
+/** 既にあるページの本文の先頭に置く図 */
+export const LEAD_FIGURES: Record<string, () => ReactNode> = {
+  [P.KINRI_BANK_PATH]: () => <BankMap />,
+  [`${P.KINRI_PATH}seisaku/`]: () => <PolicyChart />,
+  [P.FURUSATO_PATH]: () => <FurusatoFlow limit={furusatoLimitFor(P.baseInput(Math.floor((500 * MAN) / 12)))} />,
+};
+export const topicOf = (path: string) => {
+  const area = areaOf(path);
+  return area && area.path === path ? area.image : topicFor(path);
+};

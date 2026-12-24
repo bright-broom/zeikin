@@ -6,11 +6,30 @@ import {
   PiggyBank,
   ScanLine,
   Briefcase,
+  ArrowLeft,
+  ArrowRight,
+  BadgePercent,
+  BookOpen,
   BookOpenCheck,
+  CirclePause,
+  Cog,
+  FilePen,
+  HandCoins,
+  House,
+  Info,
+  KeyRound,
+  MapPinned,
+  Signpost,
+  Star,
+  Store,
+  TrendingDown,
+  LayoutGrid,
+  LayoutList,
   Building2,
   Calculator,
   CalendarClock,
   Check,
+  ChevronDown,
   ChevronRight,
   CircleHelp,
   ClipboardList,
@@ -44,6 +63,13 @@ import { offerImage, topicFor } from './images';
 import type { TopicImage } from './images';
 import { PrAnchor } from './PrAnchor';
 import { TopicPhoto } from './TopicPhoto';
+import { TAX_ICON } from './taxIcons';
+import { CHAPTERS, chaptersOf, neighborsOf, parentOf, trailFor } from './tree';
+
+export interface Faq {
+  q: string;
+  a: string;
+}
 
 /*
  * 文章のページで使う、絵とアイコンの部品。見出しとリンクのアイコンは、言葉と URL から自動で決める。
@@ -70,6 +96,28 @@ const TOPIC_ICON: Record<TopicImage, LucideIcon> = {
 
 /** 見出しの言葉とアイコン。上から順に見て、最初に合ったもの */
 const HEADING_ICONS: readonly [RegExp, LucideIcon][] = [
+  [/近い期限|時期/, CalendarClock],
+  [/^迷ったとき/, Signpost],
+  [/^テーマを|^もっとくわしく/, BookOpen],
+  [/^知りたいこと|かで選ぶ$|^探し方/, Compass],
+  [/^いまはかかっていない|いまの扱い/, CirclePause],
+  [/^よく調べられる/, Star],
+  [/^国に納める/, Landmark],
+  [/^都道府県に納める/, MapPinned],
+  [/^市区町村に納める/, Store],
+  [/北海道|関東|中部|近畿|四国|九州/, MapPinned],
+  [/何のための/, ShieldCheck],
+  [/しくみ/, Cog],
+  [/税金を減らす/, TrendingDown],
+  [/^借りる前/, HandCoins],
+  [/^買ったとき/, KeyRound],
+  [/^住み始めて/, House],
+  [/^口座と|^申告と納める|^申告が必要か/, FilePen],
+  [/基本情報/, Info],
+  [/決まりと金額/, BookOpenCheck],
+  [/支援金/, HandCoins],
+  [/住宅ローン|フラット35|変動金利/, House],
+  [/金利|利息/, BadgePercent],
   [/^(目的|分野)から/, Compass],
   [/から計算/, Calculator],
   [/すべての税金|分類/, Landmark],
@@ -88,8 +136,10 @@ const HEADING_ICONS: readonly [RegExp, LucideIcon][] = [
   [/早見表|内訳|ごとの|別の|別に|別 |一覧|Table|조견표|速查/, Table2],
 ];
 
+export const headingIcon = (title: string): LucideIcon => HEADING_ICONS.find(([re]) => re.test(title))?.[1] ?? ClipboardList;
+
 export const HeadingIcon = ({ title }: { title: string }) => {
-  const Icon = HEADING_ICONS.find(([re]) => re.test(title))?.[1] ?? ClipboardList;
+  const Icon = headingIcon(title);
   return (
     <span className="doc__icon">
       <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -154,6 +204,57 @@ export const TopicCards = ({ items }: { items: TopicCard[] }) => (
     ))}
   </ul>
 );
+
+/** アイコンと短い説明の付いた入口の並び。分野のページと、章のあるページで使う */
+export const RowLinks = ({ items }: { items: { path: string; label: string; text: string; Icon: LucideIcon }[] }) => (
+  <ul className="rows">
+    {items.map(({ path, label, text, Icon }) => (
+      <li key={path}>
+        <a href={path}>
+          <span className="rows__icon"><Icon size={26} strokeWidth={1.5} aria-hidden="true" /></span>
+          <span className="rows__body"><strong>{label}</strong><span>{text}</span></span>
+          <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="rows__arrow" />
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
+/** 章のあいだを行き来する並び。最初は親のページ */
+export const ChapterNav = ({ path }: { path: string }) => {
+  const parent = CHAPTERS.find((c) => c.path === path)?.parent ?? path;
+  const list = chaptersOf(parent);
+  if (list.length === 0) return null;
+  return (
+    <nav className={list.length > 5 ? 'chapters chapters--many' : 'chapters'} aria-label="このテーマのページ">
+      <a href={parent} aria-current={path === parent ? 'page' : undefined}><LayoutList size={18} strokeWidth={1.75} aria-hidden="true" /><span>まとめ</span></a>
+      {list.map((c) => (
+        <a key={c.path} href={c.path} aria-current={path === c.path ? 'page' : undefined}><c.Icon size={18} strokeWidth={1.75} aria-hidden="true" /><span>{c.label}</span></a>
+      ))}
+    </nav>
+  );
+};
+
+/** ページの終わり。同じ分野の前と次、分野の入口へ */
+export const ReadNext = ({ path }: { path: string }) => {
+  const n = neighborsOf(path);
+  if (!n) return null;
+  const up = parentOf(path);
+  const parent = up && up !== '/' ? up : null;
+  if (!parent && !n.next) return null;
+  const upLabel = parent ? trailFor(parent, '')?.at(-1)?.name : null;
+  return (
+    <nav className="readnext" aria-label="次に読むページ">
+      {n.prev ? (
+        <a href={n.prev.path} className="readnext__prev"><ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" /><span><small>前のページ</small><strong>{n.prev.label}</strong></span></a>
+      ) : <span />}
+      {parent && <a href={parent} className="readnext__up"><LayoutGrid size={20} strokeWidth={1.75} aria-hidden="true" /><span><small>1つ上のページ</small><strong>{upLabel}</strong></span></a>}
+      {n.next ? (
+        <a href={n.next.path} className="readnext__next"><n.next.Icon size={24} strokeWidth={1.5} aria-hidden="true" /><span><small>次のページ</small><strong>{n.next.label}</strong></span><ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></a>
+      ) : <span />}
+    </nav>
+  );
+};
 
 /** 比較カードの印。ロゴは使わず、特徴が思い浮かぶアイコンを1件ずつ変える */
 const OFFER_ICON: Partial<Record<AffKey, LucideIcon>> = {
@@ -230,4 +331,68 @@ export const CompareCards = <T extends CompareRow>({
       </li>
     ))}
   </ul>
+);
+
+/** いま書き出しているページの URL。entry-server.tsx が渡し、パンくずを地図（tree.ts）から出す */
+export const PathContext = createContext<string | null>(null);
+
+export const Breadcrumb = ({ items: own }: { items: { name: string; path?: string }[] }) => {
+  const path = useContext(PathContext);
+  const trail = path ? trailFor(path, own[own.length - 1].name) : null;
+  const items: { name: string; path?: string }[] = trail ? trail.map((t, i) => (i === trail.length - 1 ? { name: t.name } : t)) : own;
+  return (
+  <nav className="crumbs" aria-label="現在の位置">
+    <ol>
+      {items.map((item) => (
+        <li key={item.name}>{item.path ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}</li>
+      ))}
+    </ol>
+  </nav>
+  );
+};
+
+/** 税目のページは、写真の代わりに税目の絵を置く */
+const IntroVisual = () => {
+  const path = useContext(PathContext);
+  const topic = useTopic();
+  const Icon = TAX_ICON[/^\/zeikin\/([^/]+)\/$/.exec(path ?? '')?.[1] ?? ''];
+  return Icon ? (
+    <span className="intro__icon"><Icon size={64} strokeWidth={1.25} aria-hidden="true" /></span>
+  ) : (
+    <TopicPhoto name={topic} className="intro__photo" eager />
+  );
+};
+
+export const Intro = ({ title, children }: { title: string; children?: ReactNode }) => (
+  <div className="intro">
+    <IntroVisual />
+    <div className="intro__body">
+      <h1 className="intro__title">{title}</h1>
+      {children}
+    </div>
+  </div>
+);
+
+export const Section = ({ title, children, id }: { title: string; children: ReactNode; id?: string }) => (
+  <section className="doc__section" id={id}>
+    <h2 className="doc__title">
+      <HeadingIcon title={title} />
+      <span>{title}</span>
+    </h2>
+    {children}
+  </section>
+);
+
+export const FaqList = ({ faqs }: { faqs: Faq[] }) => (
+  <div className="faq">
+    {faqs.map((f, i) => (
+      <details key={f.q} className="faq__item" open={i === 0}>
+        <summary>
+          <span>{f.q}</span>
+          <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
+        </summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
 );
