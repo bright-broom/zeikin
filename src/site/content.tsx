@@ -17,7 +17,9 @@ import { gensenPage, kakuteiHubPage, kakuteiHousingPage, kakuteiFukugyoPage, aoi
 import { taxesCatalogPage, juminzeiPage, taxDetailPage } from './content/taxes-catalog';
 import { change2027Page, shienkinPage, IDECO_JOBS, idecoJobPage, taishokukinPage, toushiPage, housingLoanPage, cryptoTaxPage, idecoPage, tenshokuPage, taxCardPayPage } from './content/taxes-simulators';
 import { kinriPage, kinriBankPage, kinriRisokuPage, kinriLoanPage } from './content/kinri';
-import { hikakuHubPage, hikakuCardPage, hikakuFpPage, hikakuKaikeiPage, hikakuFurusatoPage, hikakuShokenPage, shindanPage, hikakuTenshokuPage, hikakuHousingPage, hikakuCryptoPage } from './content/hikaku';
+import { hikakuHubPage, hikakuCardPage, hikakuFpPage, hikakuKaikeiPage, hikakuFurusatoPage, hikakuShokenPage, shindanPage, hikakuTenshokuPage, hikakuHousingPage, hikakuCryptoPage, hikakuFudosanPage } from './content/hikaku';
+import { chigaiPages } from './content/freelance-diff';
+import { sumaiPages } from './content/sumai';
 import { enHomePage, enTaxesPage, enSalaryPage, zhHomePage, koHomePage, zhSalaryPage, koSalaryPage, viHomePage, ptHomePage } from './content/i18n';
 import { seisakuPage, embedPage, qaPage, textPage } from './content/info';
 
@@ -82,6 +84,8 @@ export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
   houjinkaPage(),
   freelanceHubPage(),
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
+  ...chigaiPages(),
+  ...sumaiPages(),
   futsuchoshuPage(),
   furusatoPage(),
   onestopPage(),
@@ -100,6 +104,7 @@ export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
   hikakuTenshokuPage(),
   hikakuHousingPage(),
   hikakuCryptoPage(),
+  hikakuFudosanPage(),
   shindanPage(),
   qaPage(),
   textPage(

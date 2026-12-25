@@ -10,8 +10,8 @@
 - **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
-- **ページ数**: **全 459 ページ**（検索の対象は239。OGP 画像 436 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 30 テストファイル / 250 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
+- **ページ数**: **全 480 ページ**（検索の対象は260。OGP 画像 457 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
+- **テスト**: 30 テストファイル / 252 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
 
@@ -28,7 +28,7 @@
 | **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
 | **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
-| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：弥生シリーズ・モゲチェック（借り入れ）・松井証券 iDeCo（2件は2026-12-24に承認・掲載。マネーフォワードは2026-12-31 18:00でプログラム終了のため、12-23に広告コードを外した）。審査中：税理士ドットコム・さとふる・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・三菱UFJ eスマート証券・アデコ転職エージェント・タックスナップ（2026-12-23 申請） |
+| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：弥生シリーズ・モゲチェック（借り入れ）・松井証券 iDeCo（2件は2026-12-24に承認・掲載。マネーフォワードは2026-12-31 18:00でプログラム終了のため、12-23に広告コードを外した）。審査中：税理士ドットコム・さとふる・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・三菱UFJ eスマート証券・アデコ転職エージェント・タックスナップ（2026-12-23 申請）、ノムコム・ズバット引越し比較・SUUMO購入者アンケート・スマララ マイホーム（旧 持ち家計画）・スマララ 不動産売却（旧 持ち家売却）・レオパレス21・ビレッジハウス・インズウェブ火災保険・Terass Offer・FREENANCE・弥生の起業・開業ナビ・FASIOビジネスカード・エポスカード・GMOあおぞらネット銀行・クラウドワークス テック（2026-12-25 申請） |
 | **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
 
 ### AdSense 審査通過までの厳守事項（重要）
@@ -39,7 +39,7 @@
 
 ---
 
-## 3. 主要機能・コンテンツ構成（459 ページ）
+## 3. 主要機能・コンテンツ構成（480 ページ）
 
 - **ページの組み立て**: トップ（入口）→ 8つの分野 → テーマ → くわしいページ。地図は `src/site/tree.ts`、分野のページは `areas.tsx`、長いページを分ける処理は `split.tsx`、図は `figures.tsx`、各ページの本文は `src/site/content/` 配下にドメイン別分割（`content.tsx` がファサード）。決まりは `docs/design.md`「入口から順にたどる作り」
 - **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 11 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`、フッターは `footer.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
@@ -49,6 +49,9 @@
 - **日本のすべての税金一覧**: `/zeikin/`（入口）、`/zeikin/ichiran/`（全52法定税目の絞り込み検索）、かかるもの別4ページ＋ 個別 52 税目詳細ページ `/zeikin/{slug}/`。所得税・法人税・酒税・たばこ税は税率表と計算例つき（`content.tsx` の `TAX_GUIDES`）。住民税のまとめは `/zeikin/juminzei/`
 - **18 種の個別税金シミュレーター**: 消費税・贈与税・相続税・印紙税・自動車税・固定資産税・退職金・株/新NISA・住宅ローン控除・不動産取得税・登録免許税・仮想通貨・医療費控除・確定申告30秒判定・iDeCo累計節税（職業別5ページ含む）・転職手取りアップ・税金クレカ納付損益
 - **手取りから考える住宅ローン**: `/tedori/jutaku-yosan/`（`src/domain/taxes/homeBudget.ts`。金利は仮の2%。契約先のサイトにも `home-budget` で置ける）
+- **フリーランスと会社員の違い**: `/jigyo/chigai/`（9ページ。`src/site/content/freelance-diff.tsx`）。税金・保険・給付・経費・契約・信用・必要な売上・手続き。金額は計算の関数から出す
+- **家を買う・売る・借りる**: `/sumai/nagare/`・`/sumai/hiyo/`・`/sumai/iji/`・`/sumai/uru/`・`/sumai/chintai/`（11ページ。`src/site/content/sumai.tsx`）。家探し・査定サイトの比較は `/hikaku/fudosan/`
+- **短いページへの説明の追加**: `src/site/extra.tsx`（分野の入口や手続き）と `src/site/extra-taxes.tsx`（税目ごとの「使う量ごとの額」）。パスを書くと、よくある質問の前に入る。税率を変えたら `details.ts` と `extra-taxes.tsx` を一緒に直す
 - **金利**: `/kinri/`・`/kinri/ginko/`（全国の銀行の預金金利）・`/kinri/risoku/`（利息の計算機）・`/kinri/jutaku-loan/`。数字は `src/domain/banks/` の `banks.ts`（銀行ごとの値・時点・出典）と `rates.ts`（政策金利・国債・フラット35・延滞税など）
 - **AI の検索への対応**：一問一答 `/shitsumon/`、運営と編集の方針 `/unei/`、最終更新日、構造化データ、CSV、llms.txt。仕組みと守ることは `docs/seo.md`「AI の検索」。`npm run build` が書き直す `scripts/page-dates.json` は、変更と一緒にコミットする
 - **条件別節税診断**: `/shindan/`（働き方・年収帯・目的の3問で優先項目とPR・計算機へ誘導）
@@ -73,6 +76,8 @@
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
    - A8.net：審査中の8件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_SATOFULL_URL`・`VITE_AFF_CRYPTO_TAX_URL`・`VITE_AFF_ADECCO_URL`・`VITE_AFF_TAXNAP_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する（`/hikaku/kaikei/`・`/hikaku/housing-loan/`・`/hikaku/shoken/` は登録済み）。
+   - 2026-12-25 に申請した15件が承認されたら、`docs/monetization.md` の「家・独立・カードの広告」の環境変数に広告コードを入れる。
+   - 独自の掲載基準がある広告（LIFULL HOME'S 住まいの窓口、レバテックフリーランス、ITプロパートナーズ、リクルートカード）は未申請。基準を運営者が読んで承認してから申請する。
    - マネーフォワード：A8.net の4プログラム（会計・確定申告・会社設立・開業届）は2026-12-31に終了。再開や他の ASP での提携が決まったら `VITE_AFF_MF_URL` を入れ直す。
    - freee：A8.net にあるのは代理店（Wiz）の案件だけで、問い合わせフォームに送る形のため見送り。freee 本体の案件は「もしもアフィリエイト」にある可能性がある（未確認・未登録）。
    - 広告主ごとの掲載ルール（アデコ・松井証券・三菱UFJ eスマート証券・タックスナップ・モゲチェックなど）は `docs/monetization.md` の3にある。広告枠や比較ページを直す前に読む。

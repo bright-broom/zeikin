@@ -5,8 +5,9 @@ import { SITE_NAME } from '../config';
 import { RakutenShelf } from '../RakutenShelf';
 import { Breadcrumb, FaqList, Intro, Section, CompareCards, LinkList, TopicCards } from '../blocks';
 import type { Faq } from '../blocks';
+import { isShown } from '../affiliates';
 import type { AffKey } from '../affiliates';
-import { baseInput, CRYPTO_TAX_PATH, FREELANCE_PATH, FURUSATO_PATH, KAKUTEI_HOUSING_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HUB_PATH, furusatoNenshuPath, ONESTOP_PATH, HIKAKU_CARD_PATH, HIKAKU_CRYPTO_PATH, HIKAKU_FP_PATH, HIKAKU_FURUSATO_PATH, HIKAKU_HOUSING_PATH, HIKAKU_HUB_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, IDECO_PATH, KAKUTEI_PATH, SHINDAN_PATH, TAX_CARD_PAY_PATH, TENSHOKU_PATH, CALC_PATH } from '../pages';
+import { baseInput, CRYPTO_TAX_PATH, FREELANCE_PATH, FURUSATO_PATH, KAKUTEI_HOUSING_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HUB_PATH, furusatoNenshuPath, ONESTOP_PATH, HIKAKU_CARD_PATH, HIKAKU_CRYPTO_PATH, HIKAKU_FUDOSAN_PATH, NAGARE_PATH, SHOHIYO_PATH, URU_PATH, CHINTAI_PATH, HIKAKU_FP_PATH, HIKAKU_FURUSATO_PATH, HIKAKU_HOUSING_PATH, HIKAKU_HUB_PATH, HIKAKU_KAIKEI_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, IDECO_PATH, KAKUTEI_PATH, SHINDAN_PATH, TAX_CARD_PAY_PATH, TENSHOKU_PATH, CALC_PATH } from '../pages';
 import type { PageSpec } from './types';
 import { YEAR, breadcrumbLd, faqLd, toolAppLd, PrOrderNote, AffiliateSection, HOME_BUDGET_RATE, FURUSATO_PORTALS, ONESTOP_FAQ, Sources } from './shared';
 
@@ -39,6 +40,7 @@ export const hikakuHubPage = (): PageSpec => {
               { href: HIKAKU_SHOKEN_PATH, title: 'iDeCo・新NISAの証券会社', text: '手数料と商品で比べる4社' },
               { href: HIKAKU_TENSHOKU_PATH, title: '転職・年収査定', text: 'スカウト型とエージェント型の4社' },
               { href: HIKAKU_HOUSING_PATH, title: '住宅ローン', text: '金利と手数料の見方、比較サービスと銀行' },
+              { href: HIKAKU_FUDOSAN_PATH, title: '家探し・査定サイト', text: '買う・建てる・借りる・売る' },
               { href: HIKAKU_FP_PATH, title: '家計・保険の相談', text: '無料の理由と、相談前の確認' },
               { href: HIKAKU_CARD_PATH, title: '税金・経費の支払いカード', text: '納付の手数料と還元を比べる' },
               { href: HIKAKU_CRYPTO_PATH, title: '暗号資産の損益計算', text: '計算の方法と、ツール・取引所' },
@@ -873,6 +875,83 @@ export const hikakuCryptoPage = (): PageSpec => {
         <Section title="よくある質問">
           <FaqList faqs={faqs} />
         </Section>
+      </article>
+    ),
+  };
+};
+
+export const hikakuFudosanPage = (): PageSpec => {
+  type Row = { name: string; type: string; fee: string; strength: string; offer: AffKey };
+  const buy: Row[] = [
+    { name: 'SUUMO', type: '物件の検索サイト', fee: '無料', strength: '新築・中古のマンションと戸建て、土地、注文住宅、賃貸を1つで探せる。リクルートが運営。', offer: 'suumo' },
+    { name: 'LIFULL HOME\'S', type: '物件の検索サイト', fee: '無料', strength: '売買と賃貸の両方を探せる。家づくりを相談できる窓口も、同じ会社が開いている。', offer: 'lifullHomes' },
+    { name: 'アットホーム', type: '物件の検索サイト', fee: '無料', strength: '街の不動産会社が載せた物件を、売買と賃貸で探せる。家の値段や修繕の調査も公開している。', offer: 'athome' },
+    { name: 'ノムコム', type: '仲介会社のサイト', fee: '検索は無料。買うと仲介手数料', strength: '野村不動産ソリューションズの物件を探せる。見学の予約から契約まで、同じ会社に頼みたい人向け。', offer: 'nomu' },
+    { name: 'Terass Offer', type: '担当者から提案を受けるサイト', fee: '登録は無料。買うと仲介手数料', strength: '希望の条件を登録すると、不動産の担当者から提案が届く。担当者を選んでから家を探したい人向け。', offer: 'terassOffer' },
+  ];
+  const build: Row[] = [
+    { name: 'LIFULL HOME\'S 住まいの窓口', type: '相談の窓口', fee: '無料', strength: '予算や会社選びを、店舗かビデオ通話で相談できる。何から始めるか決まっていない人向け。', offer: 'sumaiMado' },
+    { name: 'スマララ マイホーム（旧 持ち家計画）', type: 'カタログの一括請求', fee: '無料', strength: '建てたい地域などを入れ、合う会社のカタログをまとめて取り寄せる。電話番号の入力が要り、会社から連絡が来る。', offer: 'sumalala' },
+  ];
+  const rent: Row[] = [
+    { name: 'OHEYAGO（オヘヤゴー）', type: 'スマホで完結する賃貸サイト', fee: '仲介手数料は部屋ごと', strength: '担当者なしで部屋を見て、申し込みから契約までオンラインで進める。イタンジが運営。その場で質問したい人には向かない。', offer: 'oheyago' },
+    { name: 'レオパレス21', type: '貸主の会社のサイト', fee: '仲介手数料なし（直接の契約）', strength: '家具・家電つきの単身向けの部屋が中心。荷物を減らして早く入りたい人向け。', offer: 'leopalace' },
+    { name: 'ビレッジハウス', type: '貸主の会社のサイト', fee: '敷金・礼金・手数料・更新料なし', strength: '全国にある団地型の部屋。審査の結果で敷金を預けることや、早く出ると違約金がかかることがある。', offer: 'villageHouse' },
+  ];
+  const sell: Row[] = [
+    { name: 'HOME4U', type: '一括査定', fee: '無料', strength: '最大6社にまとめて査定を頼める。マンション、戸建て、土地のほか、店舗なども対象。NTTデータ・ウィズが運営。', offer: 'realEstate' },
+    { name: 'SUUMO 売却査定', type: '一括査定', fee: '無料', strength: '売りたい地域の会社を見て選び、まとめて査定を頼める。売り出し中の家の値段も同じサイトで調べられる。', offer: 'suumoSell' },
+    { name: 'スマララ 不動産売却（旧 持ち家売却）', type: '一括査定', fee: '無料', strength: '家の場所や広さを入れて、複数の会社に査定を頼める。', offer: 'sumalalaSell' },
+  ];
+  const specs: { label: string; key: 'type' | 'fee' }[] = [{ label: '区分', key: 'type' }, { label: '費用', key: 'fee' }];
+  const shown = (rows: Row[]) => rows.filter((r) => isShown(r.offer));
+  const faqs: Faq[] = [
+    { q: 'どのサイトにも同じ物件が載っているのはなぜですか', a: '不動産会社が、同じ物件を複数のサイトに載せるためです。値段は同じでも、載せている会社が違うことがあります。会社によって、仲介手数料や説明のくわしさが変わります。' },
+    { q: '登録すると電話が来ますか', a: '検索するだけなら来ません。資料請求、見学の予約、査定を申し込むと、会社から電話かメールが来ます。連絡の方法と時間の希望を書き、断るときははっきり伝えます。' },
+    { q: '無料で使えるのはなぜですか', a: '物件を載せる会社や、紹介を受ける会社がお金を払っているためです。相談の窓口では、紹介できる会社が提携先に限られることがあります。' },
+  ];
+  return {
+    path: HIKAKU_FUDOSAN_PATH,
+    title: `家探し・部屋探し・査定サイトの選び方（${YEAR}）｜買う・建てる・借りる・売る｜${SITE_NAME}`,
+    description: `SUUMO、LIFULL HOME'S、アットホーム、OHEYAGO、HOME4Uなどを、買う・建てる・借りる・売るの目的ごとに比べます。無料で使える理由、申し込むと来る連絡、使う順番も（${YEAR}・PR）。`,
+    jsonLd: [faqLd(faqs)],
+    priority: 0.8,
+    top: (
+      <>
+        <Breadcrumb items={[{ name: '家探し・査定サイト' }]} />
+        <Intro title={`家探し・査定サイトの選び方（${YEAR}・PR）`}>
+          <p className="intro__lead">検索サイトは2つ見れば足ります。大事なのは、申し込む前に予算を決めておくことです。</p>
+        </Intro>
+      </>
+    ),
+    bottom: (
+      <article className="doc">
+        <Section title="使う順番">
+          <ul>
+            <li>買う：<a href={HOME_BUDGET_PATH}>手取りから予算を決め</a>、検索サイトで値段の相場を見てから、見学を申し込む</li>
+            <li>建てる：土地の相場を調べ、相談の窓口かカタログで会社を2〜3社に絞る</li>
+            <li>借りる：<a href={CHINTAI_PATH}>初期費用の合計</a>を出し、同じ部屋を載せている会社の見積もりを比べる</li>
+            <li>売る：近くの取引の値段を調べてから、2〜3社に査定を頼む</li>
+          </ul>
+        </Section>
+        <Section title="買う人向けのサイト（PR）"><CompareCards rows={shown(buy)} specs={specs} /></Section>
+        <Section title="建てる人向けの相談と資料請求（PR）"><CompareCards rows={shown(build)} specs={specs} /></Section>
+        <Section title="借りる人向けのサイト（PR）"><CompareCards rows={shown(rent)} specs={specs} /></Section>
+        <Section title="売る人向けの査定サイト（PR）">
+          <CompareCards rows={shown(sell)} specs={specs} />
+          <PrOrderNote />
+          <p className="doc__note">2026年12月25日に、各社のサイトや発表などで確かめた内容です。費用と条件は変わることがあるため、申し込む前に公式サイトで確かめてください。提携していないサービスも載せています。</p>
+        </Section>
+        <Section title="申し込む前に確かめること">
+          <ul>
+            <li>広告の値段に含まれないもの：管理費、積立金、外まわりの工事、税金</li>
+            <li>載せた日：古い広告は、もう売れていることがある</li>
+            <li>取引の形：売主、貸主なら仲介手数料がかからない。媒介や仲介ならかかる</li>
+            <li>写真：家具を合成した画像や、別の部屋の写真ではないか</li>
+          </ul>
+          <LinkList items={[{ href: NAGARE_PATH, label: '家を買う流れ' }, { href: SHOHIYO_PATH, label: '買うときの諸費用' }, { href: URU_PATH, label: '家を売るとき' }]} />
+        </Section>
+        <Section title="よくある質問"><FaqList faqs={faqs} /></Section>
       </article>
     ),
   };

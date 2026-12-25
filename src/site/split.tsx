@@ -11,6 +11,8 @@ import { Breadcrumb, ChapterNav, Fold, headingIcon, Intro, RowLinks, Section } f
 import type { PageSpec } from './content/types';
 import { SITE_NAME } from './config';
 import { LEAD_FIGURES } from './areas';
+import { EXTRA } from './extra';
+import { AffiliateSection } from './content/shared';
 import { Bars, Remainder, TaxStairs, Timeline, WallFigure } from './figures';
 import { qaGroups } from './qa';
 import * as P from './pages';
@@ -288,6 +290,17 @@ const tidy = (page: PageSpec): PageSpec => {
   };
 };
 
+/** extra.tsx の説明を、よくある質問と PR 枠の前に差し込む */
+const addExtra = (page: PageSpec): PageSpec => {
+  const extra = EXTRA[page.path];
+  const article = articleOf(page);
+  if (!extra || !article) return page;
+  const kids = sectionsIn(article.props.children);
+  const at = kids.findIndex((k) => /質問|もっとくわしく|（PR）$/.test(titleOf(k) ?? '') || (isValidElement(k) && k.type === AffiliateSection));
+  const index = at < 0 ? kids.length : at;
+  return { ...page, bottom: cloneElement(article, {}, [...kids.slice(0, index), <Fragment key="extra">{extra()}</Fragment>, ...kids.slice(index)]) };
+};
+
 /* ───────── 分ける ───────── */
 
 const breadcrumb = (path: string, label: string) => {
@@ -345,7 +358,7 @@ export const arrangePages = (pages: PageSpec[]): PageSpec[] => {
     if (page.lang && page.lang !== 'ja') return page;
     const ld = breadcrumb(page.path, page.title.split(/[｜（]/)[0]);
     const others = page.jsonLd.filter((l) => (l as { '@type'?: string })['@type'] !== 'BreadcrumbList');
-    return tidy({ ...page, jsonLd: ld && page.path !== '/' ? [ld, ...others] : page.jsonLd });
+    return addExtra(tidy({ ...page, jsonLd: ld && page.path !== '/' ? [ld, ...others] : page.jsonLd }));
   });
 };
 

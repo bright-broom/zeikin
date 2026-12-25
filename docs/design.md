@@ -177,3 +177,9 @@
 - 分野は絵と名前（スマホは短い名前）。いまいる分野は金色にする
 - 計算のページでは、計算への入口を出さない（`SiteFooter` の `currentPath`）
 - 見た目は `src/styles/footer.css` だけに書く。`<footer class="site-footer` で始まる形は変えない（`page-dates.mjs` が、更新日の判定から足を外すのに使う）
+
+## 説明のページの部品（2026-12-25）
+
+- くわしい説明のページは `src/site/guide.tsx` の `guidePage` で作る。部品は、文章の表 `TextTable`（スマホではカードになる）、数字の表 `NumTable`、2つの比べ `Versus`、番号つきの手順 `Steps`。見た目は `src/styles/guide.css`。
+- 詳しくするときも、段落を長くせず、表・手順・図で足す。1つの段落は3文まで。
+- 既存の短いページには `extra.tsx` で足す。ほかのページにある話は書き直さず、リンクにする。
