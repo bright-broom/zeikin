@@ -32,7 +32,7 @@ const BANDS = [
   },
   {
     key: 'insurance',
-    color: 'var(--ocher)',
+    color: 'var(--mizu)',
     low: (p: CurvePoint) => Math.max(0, p.takeHome) + p.tax,
     high: (p: CurvePoint) => Math.max(0, p.takeHome) + p.tax + p.insurance,
   },
@@ -182,7 +182,7 @@ export const Curve = memo(({ salary, base, onSelect }: CurveProps) => {
                 <dt>{texts.slip.split.tax}</dt>
                 <dd className="num">{yen(shown.tax)}</dd>
               </div>
-              <div style={{ '--c': 'var(--ocher)' } as CSSProperties}>
+              <div style={{ '--c': 'var(--mizu)' } as CSSProperties}>
                 <dt>{texts.slip.split.insurance}</dt>
                 <dd className="num">{yen(shown.insurance)}</dd>
               </div>

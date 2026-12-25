@@ -1,20 +1,11 @@
-/* ───────── 配色（2026-12-25） ─────────
- * 事務机の深緑のデスクマットに、白い給与明細を置いた色合わせ。
- *   大きな面：深緑（トップの頭・フッター・手取りの欄）と、分野ごとの淡い帯
+/* ───────── 配色（2026-12-25 青に変更） ─────────
+ * 水色の地に、白い給与明細を置いた色合わせ。色相は青ひとつにしぼる。
+ *   大きな面：水色の帯（全ページの頭）、青（手取りの欄）、紺（フッター）
  *   中くらい：白い紙
  *   小さな面：金。押してほしいボタンだけに使う
- * 図の色の意味は変えない（手取り＝緑、税金＝朱、社会保険＝山吹、会社の負担＝藍）。
+ * 図の色の意味：手取り＝青、社会保険＝水色、税金＝珊瑚、会社の負担＝鈍色。
+ * 分野ごとに色を変えない。分野は絵と写真で見分ける。
  */
-
-/* 分野の色。濃い色は絵と見出しの印、淡い色はその地、帯はページの頭に使う */
-[data-area='kyuyo'] { --tone: #0d6250; --tone-tint: #d5ecdf; --tone-band: #e0f1e5; }
-[data-area='zeikin'] { --tone: #ad3323; --tone-tint: #fbdcd5; --tone-band: #fce9e4; }
-[data-area='shinkoku'] { --tone: #835200; --tone-tint: #fbe3a9; --tone-band: #fdf0cb; }
-[data-area='jigyo'] { --tone: #7b3f6b; --tone-tint: #f0d9e8; --tone-band: #f6e8f1; }
-[data-area='sumai'] { --tone: #1f5f93; --tone-tint: #cfe4f4; --tone-band: #e1eff9; }
-[data-area='kinri'] { --tone: #3d5b6c; --tone-tint: #d3e0e6; --tone-band: #e5eef1; }
-[data-area='tameru'] { --tone: #3f6d1c; --tone-tint: #dcedc6; --tone-band: #eaf5dc; }
-[data-area='hikaku'] { --tone: #374d94; --tone-tint: #d9e0f5; --tone-band: #e8ecf9; }
 
 /* 画面の端まで色を敷く。横にはみ出さないように、上下だけを切り取る */
 .masthead,
@@ -40,7 +31,7 @@
 }
 
 .lede {
-  --band: var(--tone-band);
+  --band: var(--band-tint);
 
   margin-bottom: 2.5rem;
   padding: 1.75rem 0 1.5rem;
@@ -66,20 +57,17 @@
 
 .intro__icon {
   background: var(--paper);
-  color: var(--tone);
+  color: var(--ai);
 }
 
 .lede + .doc {
   margin-top: 0;
 }
 
-/* トップ：デスクマットの上に明細を置く */
+/* トップ：水色の地に明細を置く */
 .lede--home {
-  --band: var(--mat);
-
   margin-bottom: 0;
   padding: 1.5rem 0 3rem;
-  color: #fff;
 }
 
 .lede--home .slipmap {
@@ -101,23 +89,19 @@
 
 .lede--home .welcome__slip > p,
 .lede--home .quick__examples span {
-  color: var(--mat-soft);
-}
-
-.lede--home .quick__examples a {
-  color: #fff;
+  color: var(--ink-soft);
 }
 
 .lede--home .quick__unit span {
-  border-color: var(--mat-soft);
+  border-color: var(--ai);
   background: transparent;
-  color: #fff;
+  color: var(--ai);
 }
 
 .lede--home .quick__unit input:checked + span {
-  border-color: var(--paper);
-  background: var(--paper);
-  color: var(--mat);
+  border-color: var(--ai);
+  background: var(--ai);
+  color: #fff;
 }
 
 .lede--home .amount {
@@ -126,12 +110,13 @@
 }
 
 .lede--home .amount__input::placeholder {
-  color: #9aa8a2;
+  color: #7d95a5;
 }
+
 .lede--home :focus-visible,
 .lede--home .quick__unit input:focus-visible + span,
 .lede--home .amount:focus-within {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--ai);
   outline-offset: 2px;
 }
 
@@ -139,7 +124,7 @@
   outline: none;
 }
 
-/* 押してほしいボタンは金の地に墨の文字。朱は税金の色なので、ボタンには使わない */
+/* 押してほしいボタンは金の地に墨の文字。珊瑚は税金の色なので、ボタンには使わない */
 .quick .button--primary,
 .affiliate__cta,
 .next-action__item:first-child .affiliate__cta,
@@ -177,28 +162,28 @@
   margin-top: 3.5rem;
 }
 
-/* 分野の色を、見出しの印と入口の絵に使う */
+/* 見出しの印と入口の絵 */
 .doc__icon,
 .rows__icon {
-  background: var(--tone-tint);
-  color: var(--tone);
+  background: var(--ai-tint);
+  color: var(--ai);
 }
 
 .rows a:hover {
-  border-color: var(--tone);
-  color: var(--tone);
+  border-color: var(--ai);
+  color: var(--ai);
 }
 
 .compare__icon {
-  background: var(--tone-tint);
-  color: var(--tone);
+  background: var(--ai-tint);
+  color: var(--ai);
 }
 
 .cards svg {
-  color: var(--tone);
+  color: var(--ai);
 }
 
-/* 計算の結果。いちばん見たい数字を深緑の面に白く出す */
+/* 計算の結果。いちばん見たい数字を青の面に白く出す */
 .slip .net {
   background: var(--mat);
   color: #fff;
@@ -249,7 +234,7 @@
 /* 表の頭 */
 .doc__table thead th,
 .doc--text thead th {
-  background: var(--tone-tint);
+  background: var(--ai-tint);
 }
 
 .doc__table caption {
@@ -274,7 +259,7 @@
   }
 
   .doc__table:not(.tax-nonstat) thead th:first-child {
-    background: var(--tone-tint);
+    background: var(--ai-tint);
   }
 }
 

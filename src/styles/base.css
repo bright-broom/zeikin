@@ -6,34 +6,32 @@
  */
 
 :root {
-  /* 机の上の白い紙と、深緑のデスクマット。手取り＝緑、税金＝朱、社会保険＝山吹、会社負担＝藍。押すボタンは金（色の決まりは color.css と docs/design.md） */
-  --desk: #f4f7f4;
+  /* 水色の地に白い紙。青はひとつの色相で、濃さだけを変える。手取り＝青、社会保険＝水色、税金＝珊瑚、会社負担＝鈍色（色の決まりは color.css と docs/design.md） */
+  --desk: #f5fafc;
   --paper: #ffffff;
-  --rule: #cfd9d2;
-  --rule-faint: #e4eae6;
-  --ink: #14231f;
-  --ink-soft: #465650;
-  --ink-faint: #5b6a64;
-  --ai: #0d6250;
-  --ai-tint: #dff0e8;
-  --shu: #c93a2b;
-  --shu-tint: #fbe6e1;
-  --ocher: #dc9a1e;
-  --ocher-tint: #fcefcd;
-  --aotake: #2a5298;
+  --rule: #c6dae6;
+  --rule-faint: #e0ecf3;
+  --ink: #10283a;
+  --ink-soft: #456072;
+  --ink-faint: #567083;
+  --ai: #0b639f;
+  --ai-tint: #dff1f9;
+  --shu: #c8452f;
+  --shu-tint: #fbe8e4;
+  --mizu: #52aed6;
+  --mizu-tint: #e6f5fb;
+  --nibi: #5a7184;
 
-  /* 深緑のデスクマットと、その上に置く色。金は「押すところ」にだけ使う */
-  --mat: #0b3f35;
-  --mat-deep: #072e27;
-  --mat-soft: #bfd8cd;
-  --mat-rule: #2a5f53;
-  --gold: #f4bd45;
-  --gold-deep: #e5a620;
+  /* 大きな面。帯の水色、結果の欄の青、フッターの紺 */
+  --band-tint: #d3ecf7;
+  --mat: #0b5c93;
+  --mat-deep: #0a3d66;
+  --mat-soft: #c5e3f3;
+  --mat-rule: #3479a8;
 
-  /* 分野の色。color.css が data-area で差し替える */
-  --tone: var(--ai);
-  --tone-tint: var(--ai-tint);
-  --tone-band: #e3f1e6;
+  /* 金は「押すところ」にだけ使う */
+  --gold: #ffc940;
+  --gold-deep: #f2b41c;
 
   --font-text: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
   --font-num: 'ZEIKIN Num', 'BIZ UDPGothic', 'Hiragino Sans', system-ui, sans-serif;
