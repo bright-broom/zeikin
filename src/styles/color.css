@@ -19,7 +19,6 @@
 /* 画面の端まで色を敷く。横にはみ出さないように、上下だけを切り取る */
 .masthead,
 .lede,
-.site-footer,
 .doc--home > .doc__section:nth-of-type(2) {
   box-shadow: 0 0 0 100vmax var(--band);
   background: var(--band);
@@ -129,11 +128,9 @@
 .lede--home .amount__input::placeholder {
   color: #9aa8a2;
 }
-
 .lede--home :focus-visible,
 .lede--home .quick__unit input:focus-visible + span,
-.lede--home .amount:focus-within,
-.site-footer :focus-visible {
+.lede--home .amount:focus-within {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
@@ -259,47 +256,9 @@
   background: var(--paper);
 }
 
-/* フッター */
-.site-footer {
-  --band: var(--mat-deep);
-
-  padding: 3rem 0 calc(3rem + env(safe-area-inset-bottom));
-  border: 0;
-  color: var(--mat-soft);
-}
-
-.site-footer .site-footer__heading,
-.site-footer .site-footer__heading a {
-  color: #fff;
-}
-
-.site-footer__heading,
-.site-footer__note {
-  border-color: var(--mat-rule);
-}
-
-.site-footer a,
-.site-footer__col a {
-  color: var(--mat-soft);
-}
-
-.site-footer__col a:hover,
-.site-footer a:hover {
-  color: var(--gold);
-}
-
-.site-footer__mascot {
-  filter: invert(1);
-}
-
 @media (max-width: 959px) {
   .site > .masthead {
     padding: 0.7rem 0;
-  }
-
-  /* 下に固定した手取りの帯の分を空ける */
-  .site:has(.dock) .site-footer {
-    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
 }
 

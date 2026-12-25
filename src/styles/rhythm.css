@@ -77,10 +77,6 @@ h3,
   overflow-x: auto;
 }
 
-.site-footer__area .site-footer__heading a {
-  padding: 0;
-}
-
 /* 目次 */
 .toc {
   max-width: 48rem;
@@ -290,39 +286,5 @@ h3,
   .quick .button {
     justify-content: center;
     min-height: 3.5rem;
-  }
-
-  /* フッター：分野の名前を2列に、サイトの案内をその下に2列で並べる */
-  .site-footer__grid {
-    gap: 0 1rem;
-  }
-
-  .site-footer__col:not(:last-child) {
-    display: contents;
-  }
-
-  .site-footer__area + .site-footer__area {
-    margin-top: 0;
-  }
-
-  .site-footer__area .site-footer__heading {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .site-footer__area .site-footer__heading a {
-    padding: 0.6rem 0;
-    color: var(--ink);
-  }
-
-  .site-footer__col:last-child {
-    grid-column: 1 / -1;
-    margin-top: 1.5rem;
-  }
-
-  .site-footer__col:last-child ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 1rem;
   }
 }

@@ -42,7 +42,7 @@
 ## 3. 主要機能・コンテンツ構成（459 ページ）
 
 - **ページの組み立て**: トップ（入口）→ 8つの分野 → テーマ → くわしいページ。地図は `src/site/tree.ts`、分野のページは `areas.tsx`、長いページを分ける処理は `split.tsx`、図は `figures.tsx`、各ページの本文は `src/site/content/` 配下にドメイン別分割（`content.tsx` がファサード）。決まりは `docs/design.md`「入口から順にたどる作り」
-- **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 10 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
+- **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 11 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`、フッターは `footer.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
 - **給与明細の計算機**: `/keisan/`（以前はトップ）
 
 - **給与・フリーランス手取り計算機**: 月給54・年収27・手取り逆算33・47都道府県別・家族構成別10・時給別15・ボーナス別18・副業/確定申告/青色申告21・ふるさと納税年収別28・法人化・新卒・年収の壁

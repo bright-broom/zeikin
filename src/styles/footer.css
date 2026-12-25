@@ -1,0 +1,267 @@
+/* ───────── 足（2026-12-25） ─────────
+ * 深緑のデスクマットの端に、たぬきが座っている。
+ * 上から、計算への入口と8つの分野 → 案内 → 言語と注意書き。
+ * 分野の中のページは並べない。
+ */
+.site-footer {
+  margin-top: 1.5rem;
+  color: var(--mat-soft);
+  font-size: var(--fs-s);
+}
+
+/* おしりがマットの端にのる高さに合わせる */
+.site-footer__mascot {
+  display: block;
+  margin: 0 1.5rem -0.35rem auto;
+}
+
+.site-footer__mat {
+  position: relative;
+  padding: 3.25rem 0 calc(2rem + env(safe-area-inset-bottom));
+  box-shadow: 0 0 0 100vmax var(--mat-deep);
+  background: var(--mat-deep);
+  clip-path: inset(0 -100vmax);
+}
+
+.site-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--gold);
+}
+
+.site-footer :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.site-footer__top {
+  display: grid;
+  gap: 2.5rem 4rem;
+}
+
+.site-footer__lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.site-footer .site-footer__brand {
+  color: #fff;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.site-footer .site-footer__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.site-footer .site-footer__cta:hover {
+  background: var(--gold-deep);
+  color: var(--ink);
+}
+
+/* 分野。1枚の板を細い線で8つに区切る */
+.site-footer__areas ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: var(--mat-rule);
+}
+
+.site-footer .site-footer__areas a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.6rem;
+  height: 100%;
+  min-height: 6.5rem;
+  padding: 1rem 0.5rem;
+  background: var(--mat);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.site-footer__areas svg {
+  color: var(--mat-soft);
+}
+
+.site-footer .site-footer__areas a:hover,
+.site-footer .site-footer__areas .site-footer__here,
+.site-footer__areas a:hover svg,
+.site-footer__areas .site-footer__here svg {
+  color: var(--gold);
+}
+
+.site-footer__areas a:focus-visible {
+  outline-offset: -4px;
+}
+
+.site-footer__short {
+  display: none;
+}
+
+.site-footer__links,
+.site-footer__links ul,
+.site-footer__langs,
+.site-footer__langs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.site-footer__links {
+  margin-top: 2.25rem;
+}
+
+.site-footer__links a,
+.site-footer__langs a {
+  display: inline-block;
+  padding: 0.5rem 0;
+}
+
+.site-footer__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--mat-rule);
+  font-size: var(--fs-xs);
+}
+
+.site-footer__langs {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.site-footer__langs svg {
+  flex: none;
+}
+
+.site-footer__langs ul {
+  gap: 0 1.25rem;
+}
+
+.site-footer__note {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .site-footer__top:has(.site-footer__areas) {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.6fr);
+  }
+
+  .site-footer__top:has(.site-footer__areas) .site-footer__lead {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.75rem;
+  }
+
+  .site-footer .site-footer__brand {
+    font-size: 3.25rem;
+  }
+}
+
+@media (max-width: 959px) {
+  /* 下に固定した手取りの帯の分を空ける */
+  .site:has(.dock) .site-footer__mat {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    margin-top: 1rem;
+  }
+
+  .site-footer__mascot {
+    width: auto;
+    height: 84px;
+    margin-right: 1rem;
+    margin-bottom: -0.3rem;
+  }
+
+  .site-footer__mat {
+    padding-top: 2rem;
+  }
+
+  .site-footer__top {
+    gap: 1.5rem;
+  }
+
+  .site-footer .site-footer__brand {
+    font-size: 2rem;
+  }
+
+  .site-footer .site-footer__areas a {
+    min-height: 5.25rem;
+    padding: 0.75rem 0.25rem;
+    font-size: var(--fs-xs);
+  }
+
+  .site-footer__full {
+    display: none;
+  }
+
+  .site-footer__short {
+    display: inline;
+  }
+
+  .site-footer__links {
+    margin-top: 1.25rem;
+  }
+
+  .site-footer__links ul {
+    gap: 0 1.25rem;
+  }
+
+  .site-footer__links a,
+  .site-footer__langs a {
+    padding: 0.55rem 0;
+  }
+
+  .site-footer__langs ul {
+    gap: 0 1rem;
+  }
+
+  .site-footer__end {
+    gap: 0.25rem 2rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+  }
+}
+
+@media print {
+  .site-footer {
+    display: none !important;
+  }
+}
