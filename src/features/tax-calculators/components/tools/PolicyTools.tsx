@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { HandCoins, TrendingUp } from 'lucide-react';
+import { HandCoins, TrendingUp } from '@icons';
 import { calculateChange2027, calculateShienkin, shienkinLimit } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import { ToolAmountField, ToolResultSlip, ToolSegment } from './ToolFields';
@@ -62,7 +62,7 @@ export const Change2027Tool = () => {
 
       <ToolResultSlip
         ariaLabel="2027年の変化の結果"
-        icon={<TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<TrendingUp size={18} aria-hidden="true" />}
         title="2027年の1か月の変化"
         netLabel="4月からの1か月の差（手取り＋食費）"
         amount={signed(res.monthly.apr)}
@@ -134,7 +134,7 @@ export const ShienkinTool = () => {
 
       <ToolResultSlip
         ariaLabel="支援金の目安"
-        icon={<HandCoins size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<HandCoins size={18} aria-hidden="true" />}
         title="支援金の目安"
         netLabel="2027年秋からの支給額（年1回）"
         amount={yen(first)}

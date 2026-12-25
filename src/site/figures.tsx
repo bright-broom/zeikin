@@ -3,8 +3,8 @@
  * 数字は計算の関数と、金利・税率のデータから出す。色は手取り＝緑、税金＝朱、社会保険＝山吹（docs/design.md）。
  */
 import type { ReactNode } from 'react';
-import { ArrowRight, Banknote, Building2, Gift, HeartPulse, House, Landmark, Mailbox, FilePen, ReceiptText, ShoppingBag, Umbrella, Users, Wallet, Hammer, PiggyBank } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowRight, Banknote, Building2, Gift, HeartPulse, House, Landmark, Mailbox, FilePen, ReceiptText, ShoppingBag, Umbrella, Users, Wallet, Hammer, PiggyBank } from '@icons';
+import type { IconType } from '@icons';
 import { INCOME_TAX_BRACKETS, MAN, PREFECTURES, splitDeductions } from '@domain/tax';
 import type { Prefecture, TaxCalculationResult } from '@domain/tax';
 import { BANKS, POLICY_RATES } from '@domain/banks';
@@ -28,7 +28,7 @@ const Figure = ({ caption, children, className = '' }: { caption: ReactNode; chi
 export const PayslipMap = () => {
   const e = P.calcGekkyu(30).employee;
   const { tax, insurance } = splitDeductions(e, 'monthly');
-  const rows: { href: string; label: string; amount: number; kind: 'tax' | 'ins'; Icon: LucideIcon }[] = [
+  const rows: { href: string; label: string; amount: number; kind: 'tax' | 'ins'; Icon: IconType }[] = [
     { href: P.taxDetailPath('shotokuzei'), label: '所得税', amount: e.incomeTax.monthly, kind: 'tax', Icon: Landmark },
     { href: P.JUMINZEI_PATH, label: '住民税', amount: e.residentTax.monthly, kind: 'tax', Icon: House },
     { href: P.SHAKAIHOKEN_PATH, label: '健康保険', amount: e.healthInsurance.monthly + (e.childSupport?.monthly ?? 0), kind: 'ins', Icon: HeartPulse },
@@ -39,12 +39,12 @@ export const PayslipMap = () => {
   return (
     <div className="slipmap">
       <p className="slipmap__head">
-        <ReceiptText size={20} strokeWidth={1.75} aria-hidden="true" />
+        <ReceiptText size={20} aria-hidden="true" />
         <span>給与明細</span>
         <small>月給30万円の例</small>
       </p>
       <a href={P.gekkyuPath(30)} className="slipmap__row">
-        <Banknote size={20} strokeWidth={1.75} aria-hidden="true" />
+        <Banknote size={20} aria-hidden="true" />
         <span>総支給額</span>
         <b className="num">{yen(e.grossIncome.monthly)}</b>
       </a>
@@ -57,7 +57,7 @@ export const PayslipMap = () => {
         {rows.map((r) => (
           <li key={r.label}>
             <a href={r.href} className={`slipmap__row is-${r.kind}`}>
-              <r.Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+              <r.Icon size={20} aria-hidden="true" />
               <span>{r.label}</span>
               <b className="num">−{yen(r.amount)}</b>
             </a>
@@ -65,7 +65,7 @@ export const PayslipMap = () => {
         ))}
       </ul>
       <a href={P.CALC_PATH} className="slipmap__row slipmap__net">
-        <Wallet size={22} strokeWidth={1.75} aria-hidden="true" />
+        <Wallet size={22} aria-hidden="true" />
         <span>手取り</span>
         <b className="num">{yen(e.takeHome.monthly)}円</b>
       </a>
@@ -189,14 +189,14 @@ export interface TimelineItem {
   when: string;
   title: string;
   href?: string;
-  Icon: LucideIcon;
+  Icon: IconType;
 }
 export const Timeline = ({ items, caption }: { items: TimelineItem[]; caption: string }) => (
   <Figure caption={caption}>
     <ol className="timeline">
       {items.map((i) => (
         <li key={i.when + i.title}>
-          <span className="timeline__dot"><i.Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+          <span className="timeline__dot"><i.Icon size={22} aria-hidden="true" /></span>
           <b className="num">{i.when}</b>
           {i.href ? <a href={i.href}>{i.title}</a> : <span>{i.title}</span>}
         </li>
@@ -252,7 +252,7 @@ export const TaxStairs = () => {
   const n = INCOME_TAX_BRACKETS.length;
   const w = 660 / n;
   return (
-    <Figure caption="課税所得が増えると、増えた分だけに上の段の税率がかかります。全部の所得に高い率がかかるわけではありません。">
+    <Figure caption="高い税率がかかるのは、段を超えた分だけです。">
       <svg viewBox="0 -18 700 312" className="svgfig" role="img" aria-label="所得税の税率は5%から45%までの7段階">
         {INCOME_TAX_BRACKETS.map((b, i) => {
           const h = 24 + b.rate * 400;
@@ -324,7 +324,7 @@ export const TaxTree = () => {
           <p className="taxtree__q">どこに納めるか</p>
           <ul className="taxtree__to">
             {to.map((t) => (
-              <li key={t.name}><t.Icon size={34} strokeWidth={1.5} aria-hidden="true" /><b>{t.name}</b><span className="num">{t.n}種</span><small>{t.eg}</small></li>
+              <li key={t.name}><t.Icon size={34} aria-hidden="true" /><b>{t.name}</b><span className="num">{t.n}種</span><small>{t.eg}</small></li>
             ))}
           </ul>
         </div>
@@ -385,11 +385,11 @@ export const HouseTimeline = () => (
 export const FurusatoFlow = ({ limit }: { limit: number }) => (
   <Figure caption={`年収500万円・独身の人が、上限の${yen(limit)}円を寄附した場合`}>
     <ol className="flow">
-      <li><Wallet size={36} strokeWidth={1.5} aria-hidden="true" /><b className="num">{yen(limit)}円</b><span>自治体に寄附する</span></li>
-      <li aria-hidden="true" className="flow__arrow"><ArrowRight size={24} strokeWidth={1.75} /></li>
-      <li><Gift size={36} strokeWidth={1.5} aria-hidden="true" /><b className="num">約{yen(Math.floor((limit * 0.3) / 100) * 100)}円分まで</b><span>返礼品を受け取る</span></li>
-      <li aria-hidden="true" className="flow__arrow"><ArrowRight size={24} strokeWidth={1.75} /></li>
-      <li><PiggyBank size={36} strokeWidth={1.5} aria-hidden="true" /><b className="num">{yen(limit - 2000)}円</b><span>税金が減る。負担は2,000円</span></li>
+      <li><Wallet size={36} aria-hidden="true" /><b className="num">{yen(limit)}円</b><span>自治体に寄附する</span></li>
+      <li aria-hidden="true" className="flow__arrow"><ArrowRight size={24} /></li>
+      <li><Gift size={36} aria-hidden="true" /><b className="num">約{yen(Math.floor((limit * 0.3) / 100) * 100)}円分まで</b><span>返礼品を受け取る</span></li>
+      <li aria-hidden="true" className="flow__arrow"><ArrowRight size={24} /></li>
+      <li><PiggyBank size={36} aria-hidden="true" /><b className="num">{yen(limit - 2000)}円</b><span>税金が減る。負担は2,000円</span></li>
     </ol>
   </Figure>
 );

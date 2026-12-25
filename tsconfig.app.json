@@ -30,7 +30,8 @@
       "@features/*": ["src/features/*"],
       "@domain/*": ["src/domain/*"],
       "@utils": ["src/utils"],
-      "@constants": ["src/constants"]
+      "@constants": ["src/constants"],
+      "@icons": ["src/icons"]
     }
   },
   "include": ["src"]

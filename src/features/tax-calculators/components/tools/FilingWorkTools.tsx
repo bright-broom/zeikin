@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react';
-import { Briefcase, Check, Coins, FileSignature } from 'lucide-react';
+import { Briefcase, Check, Coins, FileSignature } from '@icons';
 import { Toggle } from '@/components/FormPrimitives';
 import { calculatePay, MAN } from '@domain/tax';
 import { calculateMedicalDeduction, calculateTaxCardPay, FILING_QUESTIONS, judgeFiling, readWithholdingSlip } from '@domain/taxes';
@@ -37,7 +37,7 @@ export const MedicalTool = () => {
 
       <ToolResultSlip
         ariaLabel="医療費控除の還付・減額結果"
-        icon={<FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<FileSignature size={18} aria-hidden="true" />}
         title="医療費控除で戻る・減る税金"
         netLabel="所得税還付 ＋ 翌年住民税減額 合計"
         amount={yen(res.totalBenefit)}
@@ -99,7 +99,7 @@ export const TaxFilingCheckerTool = () => {
 
       <ToolResultSlip
         ariaLabel="確定申告の判定結果"
-        icon={<Check size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Check size={18} aria-hidden="true" />}
         title="判定結果"
         netLabel="あなたの状況"
         rate={<strong>{title}</strong>}
@@ -169,7 +169,7 @@ export const TenshokuTool = () => {
 
       <ToolResultSlip
         ariaLabel="転職後の手取り増加シミュレーション"
-        icon={<Briefcase size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Briefcase size={18} aria-hidden="true" />}
         title={`年収 ${res.cur}万 → ${res.next}万円の手取り差`}
         netLabel="10年間で増える手取り累計"
         amount={`+${yen(res.tenYearGain)}`}
@@ -226,7 +226,7 @@ export const CardPayTool = () => {
 
       <ToolResultSlip
         ariaLabel="税金クレカ納付の損益結果"
-        icon={<Coins size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Coins size={18} aria-hidden="true" />}
         title={res.isProfitable ? 'クレカ納付でお得' : '手数料が上回ります'}
         netLabel="ポイント − 決済手数料（純損益）"
         amount={res.netGain >= 0 ? `+${yen(res.netGain)}` : yen(res.netGain)}
@@ -315,7 +315,7 @@ export const SlipTool = () => {
 
       <ToolResultSlip
         ariaLabel="源泉徴収票の読み取り結果"
-        icon={<FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<FileSignature size={18} aria-hidden="true" />}
         title="源泉徴収票から分かること"
         netLabel="1年間の手取りの目安"
         amount={yen(res.takeHome)}

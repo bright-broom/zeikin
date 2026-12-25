@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Building2, ChartArea, ChartNoAxesColumn, Download, House, TrendingUp } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Building2, ChartArea, ChartNoAxesColumn, Download, House, TrendingUp } from '@icons';
+import type { IconType } from '@icons';
 import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { calculatePay, furusatoLimitFor, MAN, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
@@ -118,18 +118,18 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
   const curveBase = useMemo(() => toBaseInput(inputs, bonusMan * MAN), [inputs, bonusMan]);
 
   // 明細の次に読む区画。縦に積まず、見たいものを選ぶ
-  const tabs: { id: string; label: string; Icon: LucideIcon; panel: ReactNode }[] =
+  const tabs: { id: string; label: string; Icon: IconType; panel: ReactNode }[] =
     calc && result
       ? [
-          ...(isFurusato ? [] : [{ id: 'budget', label: '家賃と貯金', Icon: House, panel: <BudgetPanel monthly={result.employee.takeHome.monthly} embedded={embedded} /> }]),
+          ...(isFurusato ? [] : [{ id: 'budget', label: '家計', Icon: House, panel: <BudgetPanel monthly={result.employee.takeHome.monthly} embedded={embedded} /> }]),
           ...(isFreelance || isFurusato
             ? []
             : [
-                { id: 'raise', label: '年収が変わると', Icon: TrendingUp, panel: <RaisePanel input={calc.input} embedded={embedded} /> },
-                { id: 'rank', label: '全体での位置', Icon: ChartNoAxesColumn, panel: <RankPanel result={result} /> },
+                { id: 'raise', label: '昇給', Icon: TrendingUp, panel: <RaisePanel input={calc.input} embedded={embedded} /> },
+                { id: 'rank', label: '順位', Icon: ChartNoAxesColumn, panel: <RankPanel result={result} /> },
               ]),
-          ...(isFurusato ? [] : [{ id: 'curve', label: '月給と手取り', Icon: ChartArea, panel: <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} /> }]),
-          ...(isFreelance || isFurusato ? [] : [{ id: 'employer', label: '会社の負担', Icon: Building2, panel: <EmployerCost result={result} period={period} /> }]),
+          ...(isFurusato ? [] : [{ id: 'curve', label: 'グラフ', Icon: ChartArea, panel: <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} /> }]),
+          ...(isFreelance || isFurusato ? [] : [{ id: 'employer', label: '会社負担', Icon: Building2, panel: <EmployerCost result={result} period={period} /> }]),
           { id: 'export', label: '保存', Icon: Download, panel: <ExportPanel input={calc.input} result={result} /> },
         ]
       : [];
@@ -181,7 +181,7 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
                   <TabList aria-label="結果をくわしく見る" className="tabs__list">
                     {tabs.map(({ id, label, Icon }) => (
                       <Tab key={id} id={id} className="tabs__tab">
-                        <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
+                        <Icon size={28} aria-hidden="true" />
                         <span>{label}</span>
                       </Tab>
                     ))}

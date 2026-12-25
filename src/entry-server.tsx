@@ -15,6 +15,7 @@ import { NENSHU_LIST, POLICY_PATH } from './site/pages';
 import { buildUnlisted, listedAlternates } from './site/indexing';
 import { PREFECTURES } from '@domain/tax';
 import { DEMO_CLIENT, EMBED_TOOLS, embedHeaders, embedPath, parseEmbedClients } from './site/embeds';
+import { CalendarClock, ShieldCheck } from '@icons';
 import type { PageData } from './pageData';
 
 /*
@@ -192,10 +193,11 @@ const DATE_LABEL: Record<SiteLang, string> = {
 const pageDate = (lang: SiteLang) => (
   <p className="page-date">
     <span>
-      {DATE_LABEL[lang]}
+      <CalendarClock size={18} aria-hidden="true" />
+      <span className="sr-only">{DATE_LABEL[lang]}</span>
       <time dateTime={PAGE_DATE}>{lang === 'ja' ? PAGE_DATE_JA : PAGE_DATE}</time>
     </span>
-    {lang === 'ja' && <a href={POLICY_PATH}>数字の確かめ方と訂正</a>}
+    {lang === 'ja' && <a href={POLICY_PATH}><ShieldCheck size={18} aria-hidden="true" /><span>数字の確かめ方</span></a>}
   </p>
 );
 

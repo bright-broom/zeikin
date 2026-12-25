@@ -55,9 +55,7 @@ export const seisakuPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title="計算ツールと業務用Webアプリの制作">
-          <p className="intro__lead">
-            料金の見積もり、シミュレーション、表計算で続けている作業を、ブラウザで使える道具にします。このサイトを作ったエンジニアが、設計から公開まで1人で担当します。
-          </p>
+          <p className="intro__lead">見積もり、シミュレーション、表計算の作業を、ブラウザの道具にします。このサイトを作ったエンジニアが、設計から公開まで担当します。</p>
         </Intro>
       </>
     ),
@@ -144,9 +142,7 @@ export const embedPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title="手取り・税金の計算機を、あなたのサイトに">
-          <p className="intro__lead">
-            1行のコードを貼るだけで、ZEIKINの計算機を自社サイトに置けます。毎年変わる税率や保険料率は、こちらで更新します。月額<strong className="num">5,000円</strong>からです。
-          </p>
+          <p className="intro__lead">1行のコードで、計算機を自社サイトに置けます。税率や保険料率の更新はこちらで行います。月額<strong className="num">5,000円</strong>から。</p>
         </Intro>
       </>
     ),
@@ -253,9 +249,7 @@ export const qaPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title="税金・手取り・金利のよくある質問">
-          <p className="intro__lead">
-            よく聞かれる{items.length}の質問に、結論と条件を短く答えます。金額は2026年の制度で計算しています。くわしい内訳と出典は、それぞれのリンク先にあります。
-          </p>
+          <p className="intro__lead">{items.length}の質問に、結論から短く答えます。2026年の制度の金額です。</p>
         </Intro>
       </>
     ),

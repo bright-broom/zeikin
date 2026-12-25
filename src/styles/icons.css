@@ -1,0 +1,269 @@
+/* ───────── アイコンと、文字を減らす部品（2026-12-25） ─────────
+ * 絵は src/icons（Phosphor の2色調）。丸や四角の地に載せず、絵だけを大きめに置く。
+ */
+
+.doc__icon {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+}
+
+.doc__title {
+  gap: 0.6rem;
+}
+
+.rows__icon,
+.compare__icon {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+}
+
+.rows a {
+  min-height: 4.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.cards svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* 項目名の横の小さな絵は、文字より一段だけ大きくする */
+.field__label--icon svg,
+.more__title svg,
+.period button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.split__label svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.slip__title svg,
+.panel__title svg,
+.employer__title svg,
+.export__title svg,
+.next-action__title svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* 補足の「？」。項目名の行の右端に置く */
+.field,
+.options {
+  position: relative;
+}
+
+.hint {
+  display: inline-flex;
+}
+
+.field > .hint {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+}
+
+.field > .field__label {
+  padding-right: 2rem;
+}
+
+.field__head > .hint {
+  margin: -0.5rem auto -0.5rem -0.4rem;
+}
+
+.hint__button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.hint__button[data-hovered],
+.hint__button[aria-expanded='true'] {
+  color: var(--ai);
+}
+
+.hint__button[data-focus-visible] {
+  outline: 3px solid var(--ai);
+  outline-offset: -2px;
+}
+
+.hint__popover {
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+}
+
+.hint__body {
+  padding: 0.85rem 1rem;
+  outline: none;
+  font-size: var(--fs-s);
+  line-height: 1.7;
+}
+
+.restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  font-size: var(--fs-s);
+}
+
+/* 絵だけのボタン。パソコンでは、指すと名前が出る */
+.action {
+  position: relative;
+  width: 3rem;
+  padding: 0;
+}
+
+.actions__note:empty {
+  display: none;
+}
+
+[data-tip] {
+  position: relative;
+}
+
+@media (hover: hover) {
+  [data-tip]:hover::after,
+  [data-tip]:focus-visible::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    left: 50%;
+    z-index: 5;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+}
+
+.export__button {
+  justify-items: center;
+  padding: 0.85rem 0.5rem;
+  text-align: center;
+}
+
+.export__label {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+}
+
+/* 結果の2行を1行にまとめる */
+.net__sub,
+.net__rate {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+/* ページの頭の、更新日と確かめ方 */
+.page-date span,
+.page-date a,
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.page-date span span {
+  display: inline;
+}
+
+/* 前と次 */
+.readnext a {
+  min-height: 4rem;
+}
+
+.readnext .readnext__up {
+  justify-content: center;
+  padding: 0 1.25rem;
+}
+
+.welcome__slip > p {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.toc p {
+  font-size: var(--fs-s);
+}
+
+@media (max-width: 640px) {
+  .actions .action {
+    flex: 0 0 auto;
+    width: 3.25rem;
+  }
+
+  /* 入口は2列に並べ、絵と名前だけで選べるようにする */
+  .doc--home .rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .doc--home .rows a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 1rem 0.5rem;
+    text-align: center;
+  }
+
+  .doc--home .rows__body {
+    flex: none;
+  }
+
+  .doc--home .rows__body > span,
+  .doc--home .rows__arrow {
+    display: none;
+  }
+
+  .readnext {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .readnext .readnext__next {
+    grid-column: 1 / -1;
+  }
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.export__title {
+  margin-bottom: 0.9rem;
+}
+
+/* 税金の一覧。文字と同じ意味の小さな絵は出さない */
+.catalog__auth svg,
+.catalog__meta-inline svg {
+  display: none;
+}
+
+.catalog__pill svg,
+.catalog__counts dt svg,
+.catalog__calc-link svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}

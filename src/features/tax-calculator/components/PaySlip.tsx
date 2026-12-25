@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { CSSProperties } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { FileText, Landmark, Receipt, Shield, Wallet } from 'lucide-react';
+import { FileText, Landmark, Receipt, Shield, Wallet } from '@icons';
 import { splitDeductions, takeHomeRate } from '@domain/tax';
 import type { MonthlyAnnual, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
@@ -68,7 +68,7 @@ export const PaySlip = memo(({ result, input, period: p, onPeriodChange }: PaySl
     <article className="slip" id="slip" aria-labelledby="slip-title">
       <header className="slip__head">
         <h2 className="slip__title" id="slip-title">
-          <FileText size={18} strokeWidth={1.75} aria-hidden="true" />
+          <FileText size={18} aria-hidden="true" />
           <span>{isFreelance ? texts.slip.freelanceTitle : texts.slip.title}</span>
         </h2>
         <ToggleButtonGroup
@@ -122,7 +122,7 @@ export const PaySlip = memo(({ result, input, period: p, onPeriodChange }: PaySl
           {segments.map(({ key, label, value, color, Icon }) => (
             <li key={key} style={{ '--c': color } as CSSProperties}>
               <span className="split__label">
-                <Icon size={13} strokeWidth={2} aria-hidden="true" />
+                <Icon size={13} aria-hidden="true" />
                 <span>{label}</span>
               </span>
               <span className="num">{yen(value)}円</span>

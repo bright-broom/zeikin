@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Car, FileSignature, Home } from 'lucide-react';
+import { Car, FileSignature, Home } from '@icons';
 import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculateCarTax, calculatePropertyTax, calculateStampDuty, ENGINE_BAND_LABELS } from '@domain/taxes';
 import type { CarTaxCondition, EngineBand, StampDocType } from '@domain/taxes';
@@ -59,7 +59,7 @@ export const StampTool = () => {
 
       <ToolResultSlip
         ariaLabel="印紙税の計算結果"
-        icon={<FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<FileSignature size={18} aria-hidden="true" />}
         title="必要な収入印紙額"
         netLabel={res.isExempt ? '非課税' : '印紙税額'}
         amount={yen(res.stampTax)}
@@ -107,7 +107,7 @@ export const CarTaxTool = () => {
 
       <ToolResultSlip
         ariaLabel="自動車税の計算結果"
-        icon={<Car size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Car size={18} aria-hidden="true" />}
         title="自動車税の年額"
         netLabel="年額（毎年4月1日時点）"
         amount={yen(res.annualTax)}
@@ -179,7 +179,7 @@ export const PropertyTaxTool = () => {
 
       <ToolResultSlip
         ariaLabel="固定資産税の計算結果"
-        icon={<Home size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Home size={18} aria-hidden="true" />}
         title="固定資産税・都市計画税の年額"
         netLabel="年間合計目安"
         amount={yen(res.totalAnnualTax)}

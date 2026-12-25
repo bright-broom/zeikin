@@ -9,7 +9,7 @@
 
 - **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
-- **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `lucide-react` + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
+- **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 459 ページ**（検索の対象は239。OGP 画像 436 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
 - **テスト**: 30 テストファイル / 250 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
@@ -42,7 +42,7 @@
 ## 3. 主要機能・コンテンツ構成（459 ページ）
 
 - **ページの組み立て**: トップ（入口）→ 8つの分野 → テーマ → くわしいページ。地図は `src/site/tree.ts`、分野のページは `areas.tsx`、長いページを分ける処理は `split.tsx`、図は `figures.tsx`、各ページの本文は `src/site/content/` 配下にドメイン別分割（`content.tsx` がファサード）。決まりは `docs/design.md`「入口から順にたどる作り」
-- **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 9 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
+- **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 10 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
 - **給与明細の計算機**: `/keisan/`（以前はトップ）
 
 - **給与・フリーランス手取り計算機**: 月給54・年収27・手取り逆算33・47都道府県別・家族構成別10・時給別15・ボーナス別18・副業/確定申告/青色申告21・ふるさと納税年収別28・法人化・新卒・年収の壁

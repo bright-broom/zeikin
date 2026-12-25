@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Landmark } from 'lucide-react';
+import { Landmark } from '@icons';
 import { MAN } from '@domain/tax';
 import { monthlyRepayment } from '@domain/taxes';
 import { BANK_GROUPS, BANKS, BANKS_CHECKED, BANKS_NAME_ONLY, bankStats, DEPOSIT_AVERAGE, depositInterest, FLAT35, JGB_RETAIL, MORTGAGE_VARIABLE, POLICY_RATES, PRIME_RATES, TAX_INTEREST } from '@domain/banks';
@@ -109,9 +109,7 @@ export const kinriPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`金利の一覧（${KINRI_MONTH}）`}>
-          <p className="intro__lead">
-            日本銀行は2026年12月18日に、政策金利を1.5%程度へ引き上げました。預金、住宅ローン、国債から、税金の延滞税まで、くらしにかかわる金利をまとめています。
-          </p>
+          <p className="intro__lead">政策金利は、2026年12月18日に1.5%程度へ上がりました。</p>
         </Intro>
       </>
     ),
@@ -216,9 +214,7 @@ export const kinriBankPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`全国の銀行一覧と預金金利（${KINRI_MONTH}）`}>
-          <p className="intro__lead">
-            免許を持つ{s.total}の銀行を、業態と地域で分けて並べました。普通預金は、確かめられた{s.withOrdinary}行のうち{s.atHalf}行が0.50%です。差が出るのは、1年の定期預金です。
-          </p>
+          <p className="intro__lead">{s.total}の銀行を、業態と地域で分けました。普通預金は{s.withOrdinary}行のうち{s.atHalf}行が0.50%。差が出るのは1年の定期預金です。</p>
         </Intro>
       </>
     ),
@@ -294,7 +290,7 @@ export const kinriRisokuPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title="預金の利息の計算（税引後）">
-          <p className="intro__lead">預金の利息からは、税金が20.315%引かれます。金額・金利・期間を入れると、口座に入る利息を計算します。</p>
+          <p className="intro__lead">利息からは税金が20.315%引かれます。口座に入る額を計算します。</p>
         </Intro>
       </>
     ),
@@ -376,7 +372,7 @@ export const kinriLoanPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`住宅ローンの金利（${KINRI_MONTH}）`}>
-          <p className="intro__lead">新しく借りる人の変動金利は、主な銀行で1%台です。全期間固定のフラット35は、21〜35年の借入れで{ratePct(FLAT35.to35)}になりました。</p>
+          <p className="intro__lead">変動金利は主な銀行で1%台、フラット35（21〜35年）は{ratePct(FLAT35.to35)}です。</p>
         </Intro>
       </>
     ),

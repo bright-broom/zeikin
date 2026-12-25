@@ -13,6 +13,7 @@
     "security:audit": "npm audit",
     "security:fix": "npm audit fix",
     "test": "vitest run",
+    "icons": "node scripts/icons.mjs",
     "seo:indexnow": "node scripts/submit-indexnow.mjs",
     "build:spa": "tsc -b && vite build",
     "build:app": "tsc -b && vite build --outDir dist-app && npm run cap -- sync ios",
@@ -27,7 +28,6 @@
     "@capacitor/share": "^9.0.2",
     "@fontsource/biz-udpgothic": "5.3.0",
     "fflate": "0.8.3",
-    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1"
@@ -35,6 +35,7 @@
   "devDependencies": {
     "@capacitor/cli": "^9.2.0",
     "@eslint/js": "^9.19.0",
+    "@phosphor-icons/core": "^2.1.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.13.8",
     "@types/react": "^19.3.4",

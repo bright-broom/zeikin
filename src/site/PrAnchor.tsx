@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink } from '@icons';
 import { a8Ad, isRakutenUrl, prLink } from './affiliates';
 import type { AffKey, PrPlacement } from './affiliates';
 
@@ -20,7 +20,7 @@ export const RakutenLink = ({ offer, url, text, placement, className, iconSize =
       <a href={url} target="_blank" rel="nofollow sponsored noopener" style={{ wordWrap: 'break-word' }}>
         {text}
       </a>
-      <ExternalLink size={iconSize} strokeWidth={1.75} aria-hidden="true" />
+      <ExternalLink size={iconSize} aria-hidden="true" />
     </span>
   );
 };
@@ -50,7 +50,7 @@ export const PrAnchor = ({ offer, placement, cta, iconSize = 13 }: { offer: AffK
   return (
     <a {...link} className="affiliate__cta">
       <span>{cta}</span>
-      <ExternalLink size={iconSize} strokeWidth={1.75} aria-hidden="true" />
+      <ExternalLink size={iconSize} aria-hidden="true" />
     </a>
   );
 };

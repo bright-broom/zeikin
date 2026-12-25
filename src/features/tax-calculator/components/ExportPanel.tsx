@@ -1,9 +1,10 @@
 import { memo, useEffect, useState } from 'react';
 import { Button } from 'react-aria-components';
-import { Braces, Download, FileCode, FileSpreadsheet, Table } from 'lucide-react';
+import { Braces, Download, FileCode, FileCsv, FileXls } from '@icons';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { texts } from '@constants';
 import { buildExportDocument, FORMATS, fileNameFor, saveFile } from '../export';
+import type { IconType } from '@icons';
 import { copyText, shareableUrl } from '../../../platform';
 import type { ExportFormat } from '../export';
 
@@ -20,9 +21,9 @@ type Status =
 
 const ORDER: ExportFormat[] = ['csv', 'xlsx', 'json', 'markdown'];
 
-const FORMAT_ICON: Record<ExportFormat, typeof Table> = {
-  csv: Table,
-  xlsx: FileSpreadsheet,
+const FORMAT_ICON: Record<ExportFormat, IconType> = {
+  csv: FileCsv,
+  xlsx: FileXls,
   json: Braces,
   markdown: FileCode,
 };
@@ -77,10 +78,9 @@ export const ExportPanel = memo(({ input, result }: ExportPanelProps) => {
     <section className="export" aria-labelledby="export-title">
       <div className="panel__head">
         <h2 className="export__title" id="export-title">
-          <Download size={18} strokeWidth={1.75} aria-hidden="true" />
+          <Download size={18} aria-hidden="true" />
           <span>{texts.exporting.heading}</span>
         </h2>
-        <p className="export__lead">{texts.exporting.lead}</p>
       </div>
       <ul className="export__list">
         {ORDER.map((format) => {
@@ -95,10 +95,9 @@ export const ExportPanel = memo(({ input, result }: ExportPanelProps) => {
                 aria-busy={status.kind === 'working' && status.format === format}
               >
                 <span className="export__label">
-                  <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon size={26} aria-hidden="true" />
                   <span>{f.label}</span>
                 </span>
-                <span className="export__note">{f.note}</span>
               </Button>
             </li>
           );

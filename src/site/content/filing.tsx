@@ -63,9 +63,7 @@ export const gensenPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`源泉徴収票の見方と検算（${YEAR}分）`}>
-          <p className="intro__lead">
-            源泉徴収票の4つの金額を書き写すと、所得税が合っているか、1年の手取り、翌年の住民税、ふるさと納税の上限が分かります。入れた金額は端末の外に送りません。
-          </p>
+          <p className="intro__lead">源泉徴収票の4つの金額を写すと、所得税の検算と、翌年の住民税・ふるさと納税の上限が出ます。金額は送信されません。</p>
         </Intro>
       </>
     ),
@@ -230,10 +228,7 @@ export const kakuteiHubPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`確定申告（${YEAR}分）の期限と必要な人・やり方`}>
-          <p className="intro__lead">
-            {YEAR}分の所得税の確定申告は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>
-            です。副業の所得が年20万円を超える会社員やフリーランスは申告が必要で、医療費控除やふるさと納税は申告すると税金が戻ります。
-          </p>
+          <p className="intro__lead">{YEAR}分は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>です。副業の所得が年20万円を超える会社員とフリーランスは申告が必要です。</p>
         </Intro>
       </>
     ),
@@ -450,10 +445,7 @@ export const kakuteiHousingPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`住宅ローン控除1年目の確定申告（${YEAR}入居）`}>
-          <p className="intro__lead">
-            住宅ローン控除は、会社員でも<strong>1年目は確定申告が必要</strong>です。{YEAR}に入居した人は
-            <strong className="num">2027年1月1日</strong>から申告できます。ふるさと納税をした人は、ワンストップ特例が無効になる点に注意してください。
-          </p>
+          <p className="intro__lead">会社員でも<strong>1年目は確定申告が必要</strong>です。{YEAR}に入居した人は<strong className="num">2027年1月1日</strong>から申告できます。ふるさと納税のワンストップ特例は無効になります。</p>
         </Intro>
       </>
     ),
@@ -661,12 +653,7 @@ export const kakuteiFukugyoPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`副業で年${man}万円稼いだときの税金と確定申告（${YEAR}）`}>
-          <p className="intro__lead">
-            本業の年収{SIDE_MAIN_BASE}万円の会社員が副業で年{man}万円の所得を得ると、税金は
-            <strong className="num">{yen(white.total)}円</strong>
-            増え、手元に残るのは{yen(keep)}円です。所得税の確定申告は
-            {white.filingRequired ? '必要です（期限は2027年3月15日）。' : '不要ですが、住民税の申告は必要です。'}
-          </p>
+          <p className="intro__lead">年収{SIDE_MAIN_BASE}万円の会社員なら、税金は<strong className="num">{yen(white.total)}円</strong>増え、残るのは{yen(keep)}円。{white.filingRequired ? '所得税の申告が必要です（2027年3月15日まで）。' : '所得税の申告は不要、住民税の申告は必要です。'}</p>
         </Intro>
       </>
     ),
@@ -812,11 +799,7 @@ export const aoiroPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`年商${label}万円の青色申告と白色申告の差（${YEAR}）`}>
-          <p className="intro__lead">
-            年商{label}万円・経費{exp}万円のフリーランスが青色申告で65万円の控除を受けると、白色申告より年間の手取りが
-            <strong className="num">{yen(gain)}円</strong>
-            多くなります。差の内訳は所得税・住民税・国民健康保険料です。
-          </p>
+          <p className="intro__lead">年商{label}万円・経費{exp}万円なら、65万円控除で手取りが白色より年<strong className="num">{yen(gain)}円</strong>多くなります。</p>
         </Intro>
       </>
     ),
@@ -939,10 +922,7 @@ export const kakuteiKojinPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`個人事業主・フリーランスのはじめての確定申告（${YEAR}分）`}>
-          <p className="intro__lead">
-            {YEAR}分の申告と納付は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>
-            です。青色申告で申告できるかは、「青色申告承認申請書」を期限までに出したかどうかで決まります。
-          </p>
+          <p className="intro__lead">{YEAR}分は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>です。青色申告には、期限までに出した承認申請書が必要です。</p>
         </Intro>
       </>
     ),
@@ -1127,9 +1107,7 @@ export const iryouhiPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`医療費控除の還付金シミュレーター（${YEAR}）`}>
-          <p className="intro__lead">
-            家族全員の医療費・通院交通費・出産費用などが年10万円を超えたら、確定申告で所得税が還付され翌年の住民税も下がります。
-          </p>
+          <p className="intro__lead">家族の医療費が年10万円を超えたら、申告で税金が戻ることがあります。通院の交通費や出産費用も含みます。</p>
         </Intro>
       </>
     ),
@@ -1278,9 +1256,7 @@ export const kakuteiPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`確定申告は必要？30秒セルフ判定（${YEAR}）`}>
-          <p className="intro__lead">
-            当てはまる項目をオンにするだけで、確定申告の義務があるか、あるいは申告すると税金が戻るかを即判定します。ワンストップ特例や20万円以下の副業など、申告するときに見落としやすい点も表示します。
-          </p>
+          <p className="intro__lead">当てはまるものを選ぶと、申告が必要か、税金が戻る見込みがあるかが分かります。</p>
         </Intro>
       </>
     ),

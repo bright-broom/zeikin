@@ -28,6 +28,7 @@ const rules: { what: string; test: (text: string) => boolean }[] = [
   { what: '金額が数え上がる動き（useTween）', test: (t) => /\buseTween\b/.test(t) },
   { what: '絵文字', test: (t) => /\p{Extended_Pictographic}/u.test(t) },
   { what: 'AI風のキラキラアイコン（Sparkles）', test: (t) => /\bSparkles\b/.test(t) },
+  { what: 'Lucide のアイコン（@icons を使う）', test: (t) => /lucide-react/.test(t) },
   { what: '呼びかけの決まり文句（「しましょう」「！」）', test: (t) => /しましょう|！/.test(t) },
 ];
 

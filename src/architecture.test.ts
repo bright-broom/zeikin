@@ -13,6 +13,7 @@ const ALIASES: [string, string][] = [
   ['@domain/', path.join(srcRoot, 'domain') + path.sep],
   ['@utils', path.join(srcRoot, 'utils')],
   ['@constants', path.join(srcRoot, 'constants')],
+  ['@icons', path.join(srcRoot, 'icons')],
   ['@/', srcRoot + path.sep],
 ];
 
@@ -74,7 +75,7 @@ describe('保守性・アーキテクチャのガードレール', () => {
         if (
           spec === 'react' ||
           spec.startsWith('react-') ||
-          spec === 'lucide-react' ||
+          spec === '@icons' ||
           spec.startsWith('@features') ||
           spec.includes('/features/') ||
           spec.includes('/site/')

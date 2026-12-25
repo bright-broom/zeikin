@@ -2,6 +2,8 @@ import { useId } from 'react';
 import type { ReactNode } from 'react';
 import {
   Button,
+  Dialog,
+  DialogTrigger,
   Disclosure,
   DisclosurePanel,
   Heading,
@@ -13,8 +15,27 @@ import {
   SelectValue,
   Switch,
 } from 'react-aria-components';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, CircleHelp } from '@icons';
 import { toDigits, toRateDecimal } from '@utils';
+
+/** 補足。ふだんは「？」だけを見せ、押すと文を出す。読み上げと検索には、文をそのまま残す */
+export const Hint = ({ label, id, children }: { label: string; id?: string; children: ReactNode }) => (
+  <span className="hint">
+    <DialogTrigger>
+      <Button className="hint__button" aria-label={`${label}の説明`}>
+        <CircleHelp size={20} aria-hidden="true" />
+      </Button>
+      <Popover className="ra-popover hint__popover" placement="bottom end" offset={2}>
+        <Dialog className="hint__body" aria-label={`${label}の説明`}>
+          {children}
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+    <span className="sr-only" id={id}>
+      {children}
+    </span>
+  </span>
+);
 
 /** 小さな金額の入力欄（円・万円・%） */
 export const SmallAmount = ({
@@ -55,9 +76,9 @@ export const SmallAmount = ({
         <span className="amount__unit">{unit}</span>
       </div>
       {hint && (
-        <p className="field__hint" id={`${id}-hint`}>
+        <Hint label={label} id={`${id}-hint`}>
           {hint}
-        </p>
+        </Hint>
       )}
     </div>
   );
@@ -90,7 +111,7 @@ export const Choice = <T extends string>({
   ]
     .filter(Boolean)
     .join(' ');
-  return (
+  const select = (
     <Select
       className={small ? 'field field--small ra-select' : 'field ra-select'}
       selectedKey={value}
@@ -105,7 +126,7 @@ export const Choice = <T extends string>({
       </Label>
       <Button className="ra-select__trigger">
         <SelectValue className="ra-select__value" />
-        <ChevronDown size={16} strokeWidth={1.75} className="ra-select__chevron" aria-hidden="true" />
+        <ChevronDown size={16} className="ra-select__chevron" aria-hidden="true" />
       </Button>
       <Popover className="ra-popover" offset={4}>
         <ListBox className="ra-listbox">
@@ -114,15 +135,23 @@ export const Choice = <T extends string>({
               {({ isSelected }) => (
                 <>
                   <span>{text}</span>
-                  {isSelected && <Check size={14} strokeWidth={2.25} className="ra-option__check" aria-hidden="true" />}
+                  {isSelected && <Check size={14} className="ra-option__check" aria-hidden="true" />}
                 </>
               )}
             </ListBoxItem>
           ))}
         </ListBox>
       </Popover>
-      {hint && <p className="field__hint">{hint}</p>}
     </Select>
+  );
+  // 「？」のボタンは Select の外に置く（中に置くと、選択肢を開くボタンとして扱われる）
+  return hint ? (
+    <div className="field">
+      {select}
+      <Hint label={label}>{hint}</Hint>
+    </div>
+  ) : (
+    select
   );
 };
 
@@ -167,7 +196,7 @@ export const More = ({
           <span>{title}</span>
         </span>
         {count > 0 && <small className="more__count">{count}項目</small>}
-        <ChevronDown size={16} strokeWidth={1.75} className="disclosure__chevron" aria-hidden="true" />
+        <ChevronDown size={16} className="disclosure__chevron" aria-hidden="true" />
       </Button>
     </Heading>
     <DisclosurePanel className="more__body">{children}</DisclosurePanel>

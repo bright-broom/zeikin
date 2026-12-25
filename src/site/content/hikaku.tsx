@@ -25,9 +25,7 @@ export const hikakuHubPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`節税・確定申告・資産運用サービス比較（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            計算結果に合わせて手取りを増やすためのサービスをジャンル別に比較しています。
-          </p>
+          <p className="intro__lead">計算結果に合わせて使えるサービスを、分野ごとに比べます。</p>
         </Intro>
       </>
     ),
@@ -82,9 +80,7 @@ export const hikakuCardPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`税金をカードで払うと得か損か（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            国税のカード払いには、約0.99%の手数料がかかります。税金の支払いでの還元率がこれを下回るカードでは、払うほど損になります。
-          </p>
+          <p className="intro__lead">国税のカード払いは手数料が約0.99%。還元率がこれより低いカードでは損になります。</p>
         </Intro>
       </>
     ),
@@ -166,9 +162,7 @@ export const hikakuFpPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`節税・資産形成の無料FP相談比較（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            家計・保険・老後資金・住宅ローンを、ファイナンシャルプランナー（FP）に無料で相談できるサービスです。無料の理由と、相談する前に確かめておくことをまとめました。
-          </p>
+          <p className="intro__lead">家計・保険・老後・住宅ローンを、FPに無料で相談できます。無料の理由と、先に確かめることをまとめました。</p>
         </Intro>
       </>
     ),
@@ -250,9 +244,7 @@ export const hikakuKaikeiPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`クラウド会計ソフト比較（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            青色申告特別控除65万円を受けるには、複式簿記と e-Tax（電子申告）または電子帳簿保存が必要です。4社を機能と向き・不向きで比較します。
-          </p>
+          <p className="intro__lead">65万円控除には、複式簿記と、e-Taxか電子帳簿保存が必要です。4社の向き・不向きを比べます。</p>
         </Intro>
       </>
     ),
@@ -332,9 +324,7 @@ export const hikakuFurusatoPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`ふるさと納税サイト比較（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            どのサイトから寄附しても税金の控除額（自己負担2,000円）は同じです。返礼品の探しやすさやワンストップ特例の手軽さで選べます。
-          </p>
+          <p className="intro__lead">控除額はどのサイトでも同じです。返礼品の探しやすさと、ワンストップ特例の手軽さで選べます。</p>
         </Intro>
       </>
     ),
@@ -484,9 +474,7 @@ export const hikakuShokenPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`iDeCo・新NISA ネット証券比較（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            iDeCoは掛金全額が所得控除となり所得税・住民税が直接減ります。ネット証券4社の手数料と特徴を比べます。どちらの制度も、選ぶ商品によっては元本割れの可能性があります。
-          </p>
+          <p className="intro__lead">ネット証券4社の手数料と特徴です。iDeCoは掛金の全額が所得控除になります。どちらの制度も、商品によっては元本割れの可能性があります。</p>
         </Intro>
       </>
     ),
@@ -548,9 +536,7 @@ export const shindanPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`節税・手取りの条件診断（${YEAR}）`}>
-          <p className="intro__lead">
-            働き方・年収帯・気になる項目の3つを選ぶと、税金と手取りへの影響が大きい手続きを優先順に整理します。
-          </p>
+          <p className="intro__lead">3つ選ぶだけで、影響の大きい手続きから順に出ます。</p>
         </Intro>
       </>
     ),
@@ -621,9 +607,7 @@ export const hikakuTenshokuPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`転職・年収査定サービス4社比較（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            手取りを増やすうえで最もインパクトが大きいのは額面年収の引き上げです。スカウト型・エージェント型の4社を比較します。
-          </p>
+          <p className="intro__lead">年収を上げる方法として、スカウト型とエージェント型の4社を比べます。</p>
         </Intro>
       </>
     ),
@@ -709,9 +693,7 @@ export const hikakuHousingPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`住宅ローンの選び方と3社の違い（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            住宅ローンは、金利・事務手数料・団信を合わせた総額で比べます。先に自分の手取りで返せる額を決めておくと、借りすぎを防げます。
-          </p>
+          <p className="intro__lead">金利・手数料・団信の総額で比べます。先に、手取りで返せる額を決めておくと安心です。</p>
         </Intro>
       </>
     ),
@@ -833,9 +815,7 @@ export const hikakuCryptoPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`暗号資産の損益計算のやり方とツールの選び方（${YEAR}・PR）`}>
-          <p className="intro__lead">
-            暗号資産の利益は、1年分の取引をすべて集め、同じ計算方法で出します。取引の数と使っている取引所の数で、ツールが必要かどうかが決まります。
-          </p>
+          <p className="intro__lead">1年分の取引をすべて集めて計算します。ツールが必要かは、取引と取引所の数で決まります。</p>
         </Intro>
       </>
     ),

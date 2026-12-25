@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Briefcase, Coins, PiggyBank, TrendingUp } from 'lucide-react';
+import { Briefcase, Coins, PiggyBank, TrendingUp } from '@icons';
 import { MAN } from '@domain/tax';
 import { calculateCryptoTax, calculateIdecoTaxSaving, calculateInvestmentTax, calculateRetirementTax, IDECO_MAX_MONTHLY } from '@domain/taxes';
 import type { IdecoOccupation } from '@domain/taxes';
@@ -45,7 +45,7 @@ export const RetirementTool = () => {
 
       <ToolResultSlip
         ariaLabel="退職金の計算結果"
-        icon={<Briefcase size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Briefcase size={18} aria-hidden="true" />}
         title="退職金の手取り試算"
         netLabel="退職金の手取り"
         amount={yen(res.takeHome)}
@@ -91,7 +91,7 @@ export const InvestmentTool = () => {
 
       <ToolResultSlip
         ariaLabel="投資の税金と新NISA節税額"
-        icon={<TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<TrendingUp size={18} aria-hidden="true" />}
         title="新NISA なら浮く税金"
         netLabel="新NISA 非課税メリット（節税額）"
         amount={yen(res.nisaTaxSaved)}
@@ -184,7 +184,7 @@ export const DepositInterestTool = () => {
 
       <ToolResultSlip
         ariaLabel="利息の計算結果"
-        icon={<PiggyBank size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<PiggyBank size={18} aria-hidden="true" />}
         title="受け取る利息"
         netLabel="税引後"
         amount={yen(res.net)}
@@ -237,7 +237,7 @@ export const CryptoTaxTool = () => {
 
       <ToolResultSlip
         ariaLabel="暗号資産の税金計算結果"
-        icon={<Coins size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Coins size={18} aria-hidden="true" />}
         title="暗号資産（仮想通貨）の税金目安"
         netLabel="暗号資産の利益にかかる追加税額"
         amount={yen(res.totalAdditionalTax)}
@@ -313,7 +313,7 @@ export const IdecoTool = () => {
 
       <ToolResultSlip
         ariaLabel="iDeCo節税額の計算結果"
-        icon={<TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<TrendingUp size={18} aria-hidden="true" />}
         title="iDeCo 60歳までの累計節税額"
         netLabel={`60歳までに減る税金の目安（${res.yearsUntil60}年間）`}
         amount={yen(res.totalTaxSaving)}

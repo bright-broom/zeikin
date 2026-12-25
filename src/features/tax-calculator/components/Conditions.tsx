@@ -16,16 +16,17 @@ import {
   Laptop,
   MapPin,
   Receipt,
+  RotateCcw,
   ShieldCheck,
   Users,
-} from 'lucide-react';
+} from '@icons';
 import { texts } from '@constants';
 import { PREFECTURES } from '@domain/tax';
 import type { AgeGroup, BlueReturnDeduction, BusinessTaxRate, Industry, Prefecture, ResidentTaxPayment, WorkStyle } from '@domain/tax';
 import { formatYen as yen, toDigits } from '@utils';
 import { DEFAULT_EXTRA } from '../inputs';
 import type { ConditionInputs, ExtraInputs, SalaryInputMode } from '../inputs';
-import { Choice, More, SmallAmount, Toggle } from '@/components/FormPrimitives';
+import { Choice, Hint, More, SmallAmount, Toggle } from '@/components/FormPrimitives';
 
 export type { ConditionInputs } from '../inputs';
 
@@ -144,7 +145,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
         <>
           <div className="field">
             <label className="field__label field__label--icon" htmlFor={expensesId}>
-              <Receipt size={15} strokeWidth={1.75} aria-hidden="true" />
+              <Receipt size={15} aria-hidden="true" />
               <span>{texts.form.expenses.label}</span>
             </label>
             <div className="amount">
@@ -163,9 +164,9 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
               />
               <span className="amount__unit">{texts.form.expenses.unit}</span>
             </div>
-            <p className="field__hint" id={`${expensesId}-hint`}>
+            <Hint label={texts.form.expenses.label} id={`${expensesId}-hint`}>
               {texts.form.expenses.hint}
-            </p>
+            </Hint>
           </div>
 
           <Choice
@@ -190,7 +191,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
         <>
           <div className="field">
             <label className="field__label field__label--icon" htmlFor={bonusId}>
-              <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
+              <Coins size={15} aria-hidden="true" />
               <span>{texts.form.bonus.label}</span>
             </label>
             <div className="amount">
@@ -206,14 +207,14 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
               />
               <span className="amount__unit">{texts.form.bonus.unit}</span>
             </div>
-            <p className="field__hint" id={`${bonusId}-hint`}>
+            <Hint label={texts.form.bonus.label} id={`${bonusId}-hint`}>
               {texts.form.bonus.hint}
-            </p>
+            </Hint>
           </div>
 
           <Choice
             label={texts.form.prefecture.label}
-            icon={<MapPin size={15} strokeWidth={1.75} aria-hidden="true" />}
+            icon={<MapPin size={15} aria-hidden="true" />}
             value={inputs.prefecture}
             options={PREFECTURES.map((p) => [p, p] as const)}
             onValue={(p) => onChange('prefecture', p as Prefecture)}
@@ -225,7 +226,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
 
       <Choice
         label={texts.form.age.label}
-        icon={<Calendar size={15} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Calendar size={15} aria-hidden="true" />}
         value={x.age}
         options={AGES.map((a) => [a, texts.form.age.options[a]] as const)}
         onValue={(age) => {
@@ -241,7 +242,6 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
   return (
     <section className="conditions" aria-label="条件">
       <div className="field">
-        <span className="field__label">{texts.form.workStyle.label}</span>
         <ToggleButtonGroup
           className="period period--full"
           selectionMode="single"
@@ -254,11 +254,11 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
           aria-label={texts.form.workStyle.label}
         >
           <ToggleButton id="employee">
-            <Briefcase size={15} strokeWidth={1.75} aria-hidden="true" />
+            <Briefcase size={15} aria-hidden="true" />
             <span>{texts.form.workStyle.employee}</span>
           </ToggleButton>
           <ToggleButton id="freelance">
-            <Laptop size={15} strokeWidth={1.75} aria-hidden="true" />
+            <Laptop size={15} aria-hidden="true" />
             <span>{texts.form.workStyle.freelance}</span>
           </ToggleButton>
         </ToggleButtonGroup>
@@ -267,9 +267,12 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
       <div className="field">
         <div className="field__head">
           <label className="field__label field__label--icon" htmlFor={salaryId}>
-            <Coins size={15} strokeWidth={1.75} aria-hidden="true" />
+            <Coins size={15} aria-hidden="true" />
             <span>{salaryLabel}</span>
           </label>
+          <Hint label={salaryLabel} id={`${salaryId}-hint`}>
+            {salaryHint}
+          </Hint>
           <ToggleButtonGroup
             className="period period--compact"
             selectionMode="single"
@@ -302,15 +305,12 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
           />
           <span className="amount__unit">{texts.form.salary.unit}</span>
         </div>
-        <p className="field__hint field__hint--salary" id={`${salaryId}-hint`}>
-          {restoreLabel ? (
-            <Button className="restore" onPress={onRestore}>
-              前回の条件（{restoreLabel}）で計算する
-            </Button>
-          ) : (
-            salaryHint
-          )}
-        </p>
+        {restoreLabel && (
+          <Button className="restore" onPress={onRestore}>
+            <RotateCcw size={16} aria-hidden="true" />
+            <span>前回の条件（{restoreLabel}）</span>
+          </Button>
+        )}
         {salaryError && (
           <p className="field__error" id={`${salaryId}-error`} role="alert">
             {salaryError}
@@ -357,7 +357,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
       {compact && !isFreelance ? (
         <More
           title="賞与・都道府県・年齢"
-          icon={<Coins size={15} strokeWidth={1.75} aria-hidden="true" />}
+          icon={<Coins size={15} aria-hidden="true" />}
           count={(inputs.bonus ? 1 : 0) + (inputs.prefecture !== '東京都' ? 1 : 0) + (x.age !== DEFAULT_EXTRA.age ? 1 : 0)}
         >
           {basics}
@@ -369,12 +369,12 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
       {(!compact || enrollmentCount > 0) && (
       <More
         title={texts.form.more.enrollment}
-        icon={<Landmark size={15} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Landmark size={15} aria-hidden="true" />}
         count={enrollmentCount}
       >
         <Choice
           label={texts.form.residentTaxPayment.label}
-          icon={<Landmark size={15} strokeWidth={1.75} aria-hidden="true" />}
+          icon={<Landmark size={15} aria-hidden="true" />}
           value={x.residentTaxPayment}
           options={
             isFreelance
@@ -391,7 +391,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
 
         <fieldset className="options">
           <legend className="field__label field__label--icon">
-            <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />
+            <ShieldCheck size={15} aria-hidden="true" />
             <span>{texts.form.options.legend}</span>
           </legend>
           {isFreelance ? (
@@ -440,7 +440,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
 
       <More
         title={texts.form.more.family}
-        icon={<Users size={15} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Users size={15} aria-hidden="true" />}
         count={countIn(x, FAMILY_KEYS)}
       >
         <Toggle title={texts.form.spouse.title} note={texts.form.spouse.note} checked={x.spouse} onValue={(v) => setExtra('spouse', v)} />
@@ -483,7 +483,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
       {!isFreelance && (!compact || countIn(x, INSURANCE_KEYS) > 0) && (
         <More
           title={texts.form.more.insurance}
-          icon={<ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />}
+          icon={<ShieldCheck size={15} aria-hidden="true" />}
           count={countIn(x, INSURANCE_KEYS)}
         >
           <SmallAmount label={texts.form.commuting.label} unit={texts.form.commuting.unit} value={x.commuting} onValue={(v) => setExtra('commuting', v)} hint={texts.form.commuting.hint} />
@@ -515,7 +515,7 @@ export const Conditions = memo(({ inputs, salaryError, furusatoLimit, onChange, 
 
       <More
         title={texts.form.more.deductions}
-        icon={<Receipt size={15} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Receipt size={15} aria-hidden="true" />}
         count={countIn(x, DEDUCTION_KEYS)}
       >
         <SmallAmount label={texts.form.deductions.ideco} unit="円" value={x.ideco} onValue={(v) => setExtra('ideco', v)} hint={texts.form.deductions.idecoHint} />
