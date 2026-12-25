@@ -63,7 +63,7 @@ import type { TopicImage } from './images';
 import { PrAnchor } from './PrAnchor';
 import { TopicPhoto } from './TopicPhoto';
 import { TAX_ICON } from './taxIcons';
-import { CHAPTERS, chaptersOf, neighborsOf, parentOf, trailFor } from './tree';
+import { areaOf, CHAPTERS, chaptersOf, neighborsOf, parentOf, trailFor } from './tree';
 
 export interface Faq {
   q: string;
@@ -206,11 +206,14 @@ export const TopicCards = ({ items }: { items: TopicCard[] }) => (
   </ul>
 );
 
+/** 分野の色を決める名前（color.css の data-area） */
+export const areaKey = (path: string) => areaOf(path)?.path.split('/')[1];
+
 /** アイコンと短い説明の付いた入口の並び。分野のページと、章のあるページで使う */
 export const RowLinks = ({ items }: { items: { path: string; label: string; text: string; Icon: LucideIcon }[] }) => (
   <ul className="rows">
     {items.map(({ path, label, text, Icon }) => (
-      <li key={path}>
+      <li key={path} data-area={areaKey(path)}>
         <a href={path}>
           <span className="rows__icon"><Icon size={26} strokeWidth={1.5} aria-hidden="true" /></span>
           <span className="rows__body"><strong>{label}</strong><span>{text}</span></span>

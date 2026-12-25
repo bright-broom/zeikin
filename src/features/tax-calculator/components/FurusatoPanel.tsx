@@ -43,22 +43,25 @@ export const FurusatoPanel = memo(({ limit, extra, onExtra }: FurusatoPanelProps
           <span>寄附できる上限の目安</span>
         </h2>
       </header>
+      <div className="net">
+        <div>
+          <p className="net__label">{given > 0 ? '今年あと寄附できる額' : '自己負担2,000円で寄附できる額'}</p>
+          <p className="net__amount" aria-live="polite">
+            {yen(Math.max(0, left))}
+            <span className="net__yen">円</span>
+          </p>
+          <p className="net__sub">
+            {limit <= 0
+              ? 'この条件では、税金から引ける額がありません。'
+              : left < 0
+                ? `上限の目安${yen(limit)}円を${yen(-left)}円超えています。超えた分は自己負担になります。`
+                : given > 0
+                  ? `上限の目安は${yen(limit)}円で、${yen(given)}円を寄附済みです。`
+                  : `年収が下がるときに備えるなら、${yen(safe)}円まで（上限の9割）にすると安心です。`}
+          </p>
+        </div>
+      </div>
       <div className="furusato__body">
-        <p className="net__label">{given > 0 ? '今年あと寄附できる額' : '自己負担2,000円で寄附できる額'}</p>
-        <p className="net__amount" aria-live="polite">
-          {yen(Math.max(0, left))}
-          <span className="net__yen">円</span>
-        </p>
-        <p className="net__sub">
-          {limit <= 0
-            ? 'この条件では、税金から引ける額がありません。'
-            : left < 0
-              ? `上限の目安${yen(limit)}円を${yen(-left)}円超えています。超えた分は自己負担になります。`
-              : given > 0
-                ? `上限の目安は${yen(limit)}円で、${yen(given)}円を寄附済みです。`
-                : `年収が下がるときに備えるなら、${yen(safe)}円まで（上限の9割）にすると安心です。`}
-        </p>
-
         <ToggleButtonGroup
           className="furusato__family"
           selectionMode="single"

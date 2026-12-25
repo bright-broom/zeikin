@@ -11,14 +11,14 @@ import { Resvg } from '@resvg/resvg-js';
 const W = 1200;
 const H = 630;
 const C = {
-  bg: '#e6ecf1',
+  bg: '#0b3f35',
   paper: '#ffffff',
-  ink: '#1b2430',
-  muted: '#566170',
-  rule: '#1b2430',
-  takeHome: '#1f3d6e',
-  tax: '#c0432e',
-  insurance: '#a87717',
+  ink: '#14231f',
+  muted: '#465650',
+  rule: '#14231f',
+  takeHome: '#0d6250',
+  tax: '#c93a2b',
+  insurance: '#dc9a1e',
 };
 
 /**

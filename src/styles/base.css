@@ -6,21 +6,34 @@
  */
 
 :root {
-  /* 生成りの机・帳票用紙・トープ罫線・墨と、3色アクセント（手取り＝常盤ティール、税/行動＝柿朱、社会保険＝山吹）、会社負担＝深藍 */
-  --desk: #faf8f4;
+  /* 机の上の白い紙と、深緑のデスクマット。手取り＝緑、税金＝朱、社会保険＝山吹、会社負担＝藍。押すボタンは金（色の決まりは color.css と docs/design.md） */
+  --desk: #f4f7f4;
   --paper: #ffffff;
-  --rule: #dcd6ca;
-  --rule-faint: #ece7dd;
-  --ink: #1c1b18;
-  --ink-soft: #57534a;
-  --ink-faint: #6b665b;
-  --ai: #185a50;
-  --ai-tint: #e4f0ed;
-  --shu: #c84b31;
-  --shu-tint: #fbece8;
-  --ocher: #c4881c;
-  --ocher-tint: #fbf3e0;
-  --aotake: #2b4c7e;
+  --rule: #cfd9d2;
+  --rule-faint: #e4eae6;
+  --ink: #14231f;
+  --ink-soft: #465650;
+  --ink-faint: #5b6a64;
+  --ai: #0d6250;
+  --ai-tint: #dff0e8;
+  --shu: #c93a2b;
+  --shu-tint: #fbe6e1;
+  --ocher: #dc9a1e;
+  --ocher-tint: #fcefcd;
+  --aotake: #2a5298;
+
+  /* 深緑のデスクマットと、その上に置く色。金は「押すところ」にだけ使う */
+  --mat: #0b3f35;
+  --mat-deep: #072e27;
+  --mat-soft: #bfd8cd;
+  --mat-rule: #2a5f53;
+  --gold: #f4bd45;
+  --gold-deep: #e5a620;
+
+  /* 分野の色。color.css が data-area で差し替える */
+  --tone: var(--ai);
+  --tone-tint: var(--ai-tint);
+  --tone-band: #e3f1e6;
 
   --font-text: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
   --font-num: 'ZEIKIN Num', 'BIZ UDPGothic', 'Hiragino Sans', system-ui, sans-serif;
