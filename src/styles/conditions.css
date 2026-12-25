@@ -795,9 +795,9 @@
 .more__count {
   margin-left: auto;
   padding: 0.1rem 0.45rem;
-  border: 1px solid var(--ocher);
+  border: 1px solid var(--mizu);
   border-radius: var(--radius);
-  background: var(--ocher-tint);
+  background: var(--mizu-tint);
   color: var(--ink);
   font-size: var(--fs-xs);
   font-weight: 700;

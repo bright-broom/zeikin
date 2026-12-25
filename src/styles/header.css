@@ -199,7 +199,7 @@
     }
 
     .masthead__nav::backdrop {
-      background: rgba(7, 46, 39, 0.55);
+      background: rgba(10, 61, 102, 0.55);
     }
   }
 }

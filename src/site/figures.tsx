@@ -1,6 +1,6 @@
 /*
  * 図。文章や表の代わりに、割合・時期・場所・段の高さを形で見せる。
- * 数字は計算の関数と、金利・税率のデータから出す。色は手取り＝緑、税金＝朱、社会保険＝山吹（docs/design.md）。
+ * 数字は計算の関数と、金利・税率のデータから出す。色は手取り＝青、社会保険＝水色、税金＝珊瑚（docs/design.md）。
  */
 import type { ReactNode } from 'react';
 import { ArrowRight, Banknote, Building2, Gift, HeartPulse, House, Landmark, Mailbox, FilePen, ReceiptText, ShoppingBag, Umbrella, Users, Wallet, Hammer, PiggyBank } from '@icons';

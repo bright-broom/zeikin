@@ -16,11 +16,11 @@ interface PaySlipProps {
   onPeriodChange: (period: Period) => void;
 }
 
-// 内訳の色。CSS の --ai / --shu / --ocher / --ink-faint と同じ
+// 内訳の色。CSS の --ai / --shu / --mizu / --ink-faint と同じ
 const COLOR = {
   takeHome: 'var(--ai)',
   tax: 'var(--shu)',
-  insurance: 'var(--ocher)',
+  insurance: 'var(--mizu)',
   expenses: 'var(--ink-faint)',
 } as const;
 

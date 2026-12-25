@@ -4,7 +4,8 @@ import type { AffKey, OfferGenre } from './affiliates';
 /** 分野ごとの写真（public/img/*.webp、448×384）。Gemini で作った素材で、文字・ロゴ・人物は入っていない */
 export type TopicImage = 'salary' | 'furusato' | 'house' | 'filing' | 'invest' | 'career' | 'medical' | 'card' | 'coin' | 'family' | 'papers' | 'scale';
 
-export const imageSrc = (name: TopicImage) => `/img/${name}.webp`;
+/** 写真を差し替えたら v を上げる（端末に7日残るため） */
+export const imageSrc = (name: TopicImage) => `/img/${name}.webp?v=2`;
 
 const GENRE_IMAGE: Record<OfferGenre, TopicImage> = {
   furusato: 'furusato',

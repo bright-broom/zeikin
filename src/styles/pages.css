@@ -364,7 +364,7 @@ li .num:only-child {
 }
 
 .catalog__counts > div:nth-child(4) {
-  border-left-color: var(--aotake);
+  border-left-color: var(--nibi);
 }
 
 .catalog__counts dt {
@@ -756,7 +756,7 @@ li .num:only-child {
 }
 
 .catalog__auth--municipal {
-  color: var(--aotake);
+  color: var(--nibi);
 }
 
 .catalog__purpose {
@@ -891,9 +891,9 @@ li .num:only-child {
 .affiliate__tag {
   align-self: flex-start;
   padding: 0.05rem 0.45rem;
-  border: 1px solid var(--ocher);
+  border: 1px solid var(--mizu);
   border-radius: var(--radius);
-  background: var(--ocher-tint);
+  background: var(--mizu-tint);
   color: var(--ink);
   font-size: var(--fs-xs);
 }

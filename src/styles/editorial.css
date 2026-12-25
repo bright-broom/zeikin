@@ -477,8 +477,8 @@
 
 .affiliate__cta:hover,
 .next-action__item:first-child .affiliate__cta:hover {
-  border-color: #a63a23;
-  background: #a63a23;
+  border-color: var(--shu);
+  background: var(--shu);
 }
 
 .affiliate__head {
