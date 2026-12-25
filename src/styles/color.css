@@ -1,0 +1,342 @@
+/* ───────── 配色（2026-12-25） ─────────
+ * 事務机の深緑のデスクマットに、白い給与明細を置いた色合わせ。
+ *   大きな面：深緑（トップの頭・フッター・手取りの欄）と、分野ごとの淡い帯
+ *   中くらい：白い紙
+ *   小さな面：金。押してほしいボタンだけに使う
+ * 図の色の意味は変えない（手取り＝緑、税金＝朱、社会保険＝山吹、会社の負担＝藍）。
+ */
+
+/* 分野の色。濃い色は絵と見出しの印、淡い色はその地、帯はページの頭に使う */
+[data-area='kyuyo'] { --tone: #0d6250; --tone-tint: #d5ecdf; --tone-band: #e0f1e5; }
+[data-area='zeikin'] { --tone: #ad3323; --tone-tint: #fbdcd5; --tone-band: #fce9e4; }
+[data-area='shinkoku'] { --tone: #835200; --tone-tint: #fbe3a9; --tone-band: #fdf0cb; }
+[data-area='jigyo'] { --tone: #7b3f6b; --tone-tint: #f0d9e8; --tone-band: #f6e8f1; }
+[data-area='sumai'] { --tone: #1f5f93; --tone-tint: #cfe4f4; --tone-band: #e1eff9; }
+[data-area='kinri'] { --tone: #3d5b6c; --tone-tint: #d3e0e6; --tone-band: #e5eef1; }
+[data-area='tameru'] { --tone: #3f6d1c; --tone-tint: #dcedc6; --tone-band: #eaf5dc; }
+[data-area='hikaku'] { --tone: #374d94; --tone-tint: #d9e0f5; --tone-band: #e8ecf9; }
+
+/* 画面の端まで色を敷く。横にはみ出さないように、上下だけを切り取る */
+.masthead,
+.lede,
+.site-footer,
+.doc--home > .doc__section:nth-of-type(2) {
+  box-shadow: 0 0 0 100vmax var(--band);
+  background: var(--band);
+  clip-path: inset(0 -100vmax);
+}
+
+.site {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* ページの頭 */
+.site > .masthead {
+  --band: var(--paper);
+
+  margin-bottom: 0;
+  padding: 0.9rem 0;
+  border: 0;
+}
+
+.lede {
+  --band: var(--tone-band);
+
+  margin-bottom: 2.5rem;
+  padding: 1.75rem 0 1.5rem;
+}
+
+.lede .crumbs ol {
+  margin-top: 0;
+}
+
+.lede .intro {
+  margin-bottom: 1rem;
+}
+
+.lede .page-date {
+  margin: 0;
+}
+
+.lede .page-date,
+.lede .crumbs ol,
+.lede .intro__note {
+  color: var(--ink-soft);
+}
+
+.intro__icon {
+  background: var(--paper);
+  color: var(--tone);
+}
+
+.lede + .doc {
+  margin-top: 0;
+}
+
+/* トップ：デスクマットの上に明細を置く */
+.lede--home {
+  --band: var(--mat);
+
+  margin-bottom: 0;
+  padding: 1.5rem 0 3rem;
+  color: #fff;
+}
+
+.lede--home .slipmap {
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.lede--home .slipmap__head {
+  border-color: var(--rule);
+}
+
+.lede--home .slipmap__net {
+  background: var(--ai);
+}
+
+.lede--home .slipmap__net:hover {
+  background: var(--mat-deep);
+}
+
+.lede--home .welcome__slip > p,
+.lede--home .quick__examples span {
+  color: var(--mat-soft);
+}
+
+.lede--home .quick__examples a {
+  color: #fff;
+}
+
+.lede--home .quick__unit span {
+  border-color: var(--mat-soft);
+  background: transparent;
+  color: #fff;
+}
+
+.lede--home .quick__unit input:checked + span {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--mat);
+}
+
+.lede--home .amount {
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.lede--home .amount__input::placeholder {
+  color: #9aa8a2;
+}
+
+.lede--home :focus-visible,
+.lede--home .quick__unit input:focus-visible + span,
+.lede--home .amount:focus-within,
+.site-footer :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.lede--home .amount__input:focus-visible {
+  outline: none;
+}
+
+/* 押してほしいボタンは金の地に墨の文字。朱は税金の色なので、ボタンには使わない */
+.quick .button--primary,
+.affiliate__cta,
+.next-action__item:first-child .affiliate__cta,
+.furusato__go .affiliate__cta {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.quick .button--primary:hover,
+.affiliate__cta:hover,
+.next-action__item:first-child .affiliate__cta:hover,
+.furusato__go .affiliate__cta:hover {
+  border-color: var(--gold-deep);
+  background: var(--gold-deep);
+  color: var(--ink);
+}
+
+.next-action__fp-link {
+  color: var(--ai);
+}
+
+/* トップの区画。写真の並びだけ白い帯に載せる */
+.doc--home {
+  margin-top: 3.5rem;
+}
+
+.doc--home > .doc__section:nth-of-type(2) {
+  --band: var(--paper);
+
+  padding: 3.5rem 0;
+}
+
+.doc--home > .doc__section:nth-of-type(3) {
+  margin-top: 3.5rem;
+}
+
+/* 分野の色を、見出しの印と入口の絵に使う */
+.doc__icon,
+.rows__icon {
+  background: var(--tone-tint);
+  color: var(--tone);
+}
+
+.rows a:hover {
+  border-color: var(--tone);
+  color: var(--tone);
+}
+
+.compare__icon {
+  background: var(--tone-tint);
+  color: var(--tone);
+}
+
+.cards svg {
+  color: var(--tone);
+}
+
+/* 計算の結果。いちばん見たい数字を深緑の面に白く出す */
+.slip .net {
+  background: var(--mat);
+  color: #fff;
+}
+
+.slip .net__amount {
+  color: #fff;
+}
+
+.slip .net__sub,
+.slip .net__rate,
+.slip .net__separate {
+  color: var(--mat-soft);
+}
+
+.slip .net__separate {
+  border-color: var(--mat-rule);
+}
+
+.slip .net a {
+  color: #fff;
+}
+
+.furusato__family {
+  margin-top: 0;
+}
+
+.slip .net + .split {
+  padding-top: 1.25rem;
+}
+
+.slip,
+.catalog__paper,
+.slip__foot,
+.ledger {
+  border-color: var(--mat);
+}
+
+.slip__head {
+  background: var(--paper);
+}
+
+.dock {
+  border-color: var(--mat);
+  background: var(--mat);
+}
+
+/* 表の頭 */
+.doc__table thead th,
+.doc--text thead th {
+  background: var(--tone-tint);
+}
+
+.doc__table caption {
+  background: var(--paper);
+}
+
+/* フッター */
+.site-footer {
+  --band: var(--mat-deep);
+
+  padding: 3rem 0 calc(3rem + env(safe-area-inset-bottom));
+  border: 0;
+  color: var(--mat-soft);
+}
+
+.site-footer .site-footer__heading,
+.site-footer .site-footer__heading a {
+  color: #fff;
+}
+
+.site-footer__heading,
+.site-footer__note {
+  border-color: var(--mat-rule);
+}
+
+.site-footer a,
+.site-footer__col a {
+  color: var(--mat-soft);
+}
+
+.site-footer__col a:hover,
+.site-footer a:hover {
+  color: var(--gold);
+}
+
+.site-footer__mascot {
+  filter: invert(1);
+}
+
+@media (max-width: 959px) {
+  .site > .masthead {
+    padding: 0.7rem 0;
+  }
+
+  /* 下に固定した手取りの帯の分を空ける */
+  .site:has(.dock) .site-footer {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 640px) {
+  .lede {
+    margin-bottom: 2rem;
+    padding: 1.1rem 0 1.25rem;
+  }
+
+  .lede--home {
+    margin-bottom: 0;
+    padding: 0.75rem 0 2.25rem;
+  }
+
+  .doc__table:not(.tax-nonstat) thead th:first-child {
+    background: var(--tone-tint);
+  }
+}
+
+/* 契約先のサイトに置く計算機では、契約先の色に合わせる */
+.embed {
+  --mat: var(--ai);
+  --mat-soft: #fff;
+  --mat-rule: #fff;
+}
+
+@media print {
+  .slip .net,
+  .slip .net__amount,
+  .slip .net__sub,
+  .slip .net__rate,
+  .slip .net__separate {
+    background: none;
+    color: #000;
+  }
+
+  .masthead {
+    box-shadow: none;
+  }
+}

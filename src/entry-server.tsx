@@ -7,7 +7,7 @@ import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
-import { PathContext, ReadNext, TopicContext } from './site/blocks';
+import { areaKey, PathContext, ReadNext, TopicContext } from './site/blocks';
 import { topicOf } from './site/areas';
 import { AREAS } from './site/tree';
 import { PAGE_DATE, PAGE_DATE_JA, pageLd } from './site/ld';
@@ -64,6 +64,12 @@ const addToc = (html: string, path: string): string => {
   if (items.length < 4) return html;
   const toc = `<nav class="toc" aria-label="このページの内容"><p>このページの内容</p><ol>${items.map((i) => `<li><a href="#${i.id}">${i.label}</a></li>`).join('')}</ol></nav>`;
   return body.replace(/<article class="doc[^"]*">/, (tag) => tag + toc);
+};
+
+/** 分野ごとの色（color.css）。どの分野にも入らないページは、既定の緑 */
+const toneOf = (path: string) => {
+  const key = areaKey(path);
+  return key ? ` data-area="${key}"` : '';
 };
 
 export type SiteLang = 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
@@ -286,10 +292,12 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
           lang={lang}
           alternateHref={page.alternates ? (lang === 'ja' ? page.alternates.en : page.alternates.ja) : undefined}
         />
-        <PathContext.Provider value={lang === 'ja' ? page.path : null}>
-          <TopicContext.Provider value={topicOf(page.path)}>{page.top}</TopicContext.Provider>
-        </PathContext.Provider>
-        {page.path !== '/' && pageDate(lang)}
+        <div className={page.path === '/' ? 'lede lede--home' : 'lede'}>
+          <PathContext.Provider value={lang === 'ja' ? page.path : null}>
+            <TopicContext.Provider value={topicOf(page.path)}>{page.top}</TopicContext.Provider>
+          </PathContext.Provider>
+          {page.path !== '/' && pageDate(lang)}
+        </div>
       </>,
     );
 
@@ -335,7 +343,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       listed,
       priority: page.priority,
       head,
-      body: `<div class="site">${top}${app}${labelCells(lang === 'ja' ? addToc(bottom, page.path) : bottom)}</div>`,
+      body: `<div class="tone"${toneOf(page.path)}><div class="site">${top}${app}${labelCells(lang === 'ja' ? addToc(bottom, page.path) : bottom)}</div></div>`,
       hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis),
       og,
       ogImage,

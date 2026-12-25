@@ -224,7 +224,7 @@ li .num:only-child {
 }
 
 .doc__table tbody tr:nth-child(even) {
-  background: rgba(244, 239, 230, 0.45);
+  background: var(--desk);
 }
 
 .doc__table tbody tr:hover {

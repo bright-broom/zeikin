@@ -408,17 +408,17 @@
 }
 
 .tilemap a:hover { outline: 3px solid var(--ink); }
-.tone-0 { background: #e4f0ed; color: var(--ink); }
-.tone-1 { background: #b9d8d1; color: var(--ink); }
-.tone-2 { background: #82b5aa; color: var(--ink); }
-.tone-3 { background: #3f8073; color: #fff; }
-.tone-4 { background: #123f38; color: #fff; }
-.tone-r-hokkaido-tohoku { background: #2b4c7e; color: #fff; }
-.tone-r-kanto { background: #185a50; color: #fff; }
-.tone-r-chubu { background: #f0d9a4; color: var(--ink); }
-.tone-r-kinki { background: #c84b31; color: #fff; }
-.tone-r-chugoku-shikoku { background: #b9d8d1; color: var(--ink); }
-.tone-r-kyushu { background: #7a5a12; color: #fff; }
+.tone-0 { background: #dff0e8; color: var(--ink); }
+.tone-1 { background: #b0d8c8; color: var(--ink); }
+.tone-2 { background: #74b39f; color: var(--ink); }
+.tone-3 { background: #2f8069; color: #fff; }
+.tone-4 { background: #0b3f35; color: #fff; }
+.tone-r-hokkaido-tohoku { background: #2a5298; color: #fff; }
+.tone-r-kanto { background: #0d6250; color: #fff; }
+.tone-r-chubu { background: #f6cf7a; color: var(--ink); }
+.tone-r-kinki { background: #c93a2b; color: #fff; }
+.tone-r-chugoku-shikoku { background: #a9d3e6; color: var(--ink); }
+.tone-r-kyushu { background: #7b3f6b; color: #fff; }
 
 .tilemap__legend { display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin: 1rem 0 0; font-size: var(--fs-xs); }
 .tilemap__legend i { width: 2rem; height: 0.9rem; border-radius: 2px; }
