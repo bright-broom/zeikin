@@ -1,7 +1,7 @@
 /*
  * 入口のページ。トップ → 分野 → テーマ の順に進む。中身の並びは tree.ts から出す。
  */
-import { Calculator, Clock, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from 'lucide-react';
+import { Building, Calculator, Clock, Fence, Gift, House, Laptop, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { furusatoLimitFor, MAN, PREFECTURES, TAX_YEAR } from '@domain/tax';
 import { formatYen as yen } from '@utils';
@@ -38,6 +38,28 @@ const simplePage = (o: { path: string; title: string; h1: string; description: s
 
 /* ───────── トップ ───────── */
 
+/** 金額を入れて計算機へ進む欄。条件は home.js が URL の # より後ろに付ける（サーバーに送らないため、金額の欄に name を付けない） */
+const QuickForm = () => (
+  <form className="quick" action={P.CALC_PATH} data-quick>
+    <fieldset className="quick__unit">
+      <legend>額面（引かれる前の金額）</legend>
+      <label><input type="radio" name="unit" value="a" defaultChecked /><span>年収</span></label>
+      <label><input type="radio" name="unit" value="m" /><span>月給</span></label>
+    </fieldset>
+    <div className="quick__row">
+      <label className="amount">
+        <input className="amount__input" data-amount inputMode="numeric" autoComplete="off" placeholder="500" aria-label="金額（万円）" />
+        <span className="amount__unit">万円</span>
+      </label>
+      <button type="submit" className="button button--primary"><Calculator size={20} strokeWidth={1.75} aria-hidden="true" /><span>手取りを計算</span></button>
+    </div>
+    <p className="quick__examples">
+      <span>年収の例</span>
+      {[300, 400, 500, 600, 800, 1000].map((n) => <a key={n} href={P.nenshuPath(n)}>{yen(n)}万</a>)}
+    </p>
+  </form>
+);
+
 export const homePage = (websiteLd: object): PageSpec => ({
   path: '/',
   title: `${SITE_NAME}｜手取り計算と、税金・金利のしくみが分かるサイト（${YEAR}）`,
@@ -49,17 +71,29 @@ export const homePage = (websiteLd: object): PageSpec => ({
     <div className="welcome">
       <div className="welcome__body">
         <h1><span>給料から何が引かれて、</span><span>いくら残る？</span></h1>
-        <p>明細の気になる行を押すと、その説明に進みます。自分の金額での計算は、登録なしで使えます。</p>
-        <p className="welcome__go">
-          <a href={P.CALC_PATH} className="button button--primary"><Calculator size={20} strokeWidth={1.75} aria-hidden="true" /><span>自分の手取りを計算する</span></a>
-          <a href={P.KAKUTEI_PATH} className="button"><ClipboardCheck size={20} strokeWidth={1.75} aria-hidden="true" /><span>確定申告が必要か調べる</span></a>
-        </p>
+        <p>年収か月給を入れると、給与明細の形で内訳が出ます。登録はいりません。入れた金額は送信されません。</p>
+        <QuickForm />
       </div>
-      <PayslipMap />
+      <div className="welcome__slip">
+        <PayslipMap />
+        <p>気になる行を押すと、その説明に進みます。</p>
+      </div>
     </div>
   ),
   bottom: (
     <article className="doc doc--home">
+      <Section title="目的に合わせて計算する">
+        <RowLinks
+          items={[
+            { path: P.FURUSATO_PATH, label: 'ふるさと納税の上限', text: '年収と家族から、寄附できる額', Icon: Gift },
+            { path: P.KAKUTEI_PATH, label: '確定申告の判定', text: '申告が必要か、戻る見込みがあるか', Icon: ClipboardCheck },
+            { path: P.KABE_PATH, label: '年収の壁', text: 'パートと扶養の境目になる金額', Icon: Fence },
+            { path: P.HOME_BUDGET_PATH, label: '住宅ローンの借入額', text: '手取りから、無理のない額を考える', Icon: House },
+            { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '売上から税金と保険料を引いた額', Icon: Laptop },
+            { path: P.HOUJINKA_PATH, label: '会社にすると変わる税金', text: '個人のままと、法人にした場合', Icon: Building },
+          ]}
+        />
+      </Section>
       <Section title="知りたいことから選ぶ">
         <TopicCards items={AREAS.map((a) => ({ href: a.path, title: a.name, text: a.text, image: a.image }))} />
       </Section>

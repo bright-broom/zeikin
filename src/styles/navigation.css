@@ -3,21 +3,6 @@
  */
 
 /* 上のメニュー。スマホでは2段に並べ、隠れるものをなくす */
-@media (max-width: 759px) {
-  .masthead__nav ul {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.25rem;
-  }
-  .masthead__nav .masthead__lang-item {
-    display: block;
-    margin: 0;
-  }
-  .masthead__nav .masthead__link {
-    min-height: 3rem;
-    padding: 0.3rem 0;
-  }
-}
 
 /* トップ：左に問い、右に給与明細の地図 */
 .welcome {
@@ -516,7 +501,4 @@
 .site-footer__area + .site-footer__area { margin-top: 1.5rem; }
 .site-footer__heading a { color: inherit; }
 
-@media (max-width: 640px) {
-  .doc--text table { display: block; overflow-x: auto; }
-  .doc--text { overflow-wrap: anywhere; }
-}
+.doc--text { overflow-wrap: anywhere; }

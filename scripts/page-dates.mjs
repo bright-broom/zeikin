@@ -19,7 +19,7 @@ export const contentText = (html) => {
   // 計算機は、置いた場所から本文（article）の始まりまで
   s = s.replace(/<div id="root"[\s\S]*?(?=<article class="doc|$)/, '');
   // ページの間の案内（章の並び、前と次）
-  s = s.replace(/<nav class="(?:chapters|readnext)[\s\S]*?<\/nav>/g, '');
+  s = s.replace(/<nav class="(?:chapters|readnext|toc)[\s\S]*?<\/nav>/g, '');
   s = s.replace(/<p class="page-date">[\s\S]*?<\/p>/g, '');
   s = s.replace(/<section class="(?:doc__section )?affiliate[\s\S]*?<\/section>/g, '');
   s = s.replace(/<a [^>]*sponsored[^>]*>[\s\S]*?<\/a>/g, '');

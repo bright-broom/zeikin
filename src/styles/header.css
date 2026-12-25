@@ -1,0 +1,206 @@
+/* ───────── ページの頭（2026-12-25） ─────────
+ * パソコンはロゴとメニューを1行に収める。スマホはロゴ・計算・メニューだけにし、本文をすぐ見せる。
+ * メニューは HTML の popover。JavaScript は使わない。
+ */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 2rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.masthead__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.masthead__mascot {
+  flex: none;
+  display: block;
+}
+
+.masthead__name {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-num);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* 説明と年は、アプリの頭でだけ使う */
+.masthead__lead,
+.masthead__year {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.masthead__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.masthead__link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  color: var(--ink);
+  font-size: var(--fs-s);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.masthead__link:hover {
+  color: var(--ai);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+.masthead__link--active {
+  color: var(--ai);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+
+@media print {
+  .masthead__nav,
+  .masthead__buttons,
+  .toc {
+    display: none !important;
+  }
+}
+
+.masthead__buttons {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .masthead__nav[popover] {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0 -0.85rem 0 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .masthead__link svg,
+  .masthead__full {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .masthead {
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .masthead__name {
+    font-size: 1.35rem;
+  }
+
+  .masthead__short {
+    display: none;
+  }
+
+  .masthead__nav ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.5rem;
+  }
+
+  .masthead__link {
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0 0.25rem;
+    letter-spacing: 0;
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  .masthead__link svg {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--ai);
+  }
+
+  /* popover が使えない古いブラウザでは、メニューを開いたまま出す */
+  @supports selector(:popover-open) {
+    .masthead__buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .masthead__button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 2.75rem;
+      padding: 0 0.85rem;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: var(--fs-s);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .masthead__button:hover {
+      border-color: var(--ai);
+      color: var(--ai);
+    }
+
+    .masthead__button svg {
+      flex: none;
+      color: var(--ai);
+    }
+
+    .masthead__nav[popover] {
+      position: absolute;
+      inset: 4.25rem 0.85rem auto;
+      width: auto;
+      max-width: 34rem;
+      margin: 0 0 0 auto;
+      padding: 0.75rem;
+      border: 1px solid var(--ink);
+      border-radius: var(--radius-l);
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .masthead__nav::backdrop {
+      background: rgba(28, 27, 24, 0.4);
+    }
+  }
+}

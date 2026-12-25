@@ -118,7 +118,7 @@ const HEADING_ICONS: readonly [RegExp, LucideIcon][] = [
   [/住宅ローン|フラット35|変動金利/, House],
   [/金利|利息/, BadgePercent],
   [/^(目的|分野)から/, Compass],
-  [/から計算/, Calculator],
+  [/から計算|合わせて計算/, Calculator],
   [/すべての税金|分類/, Landmark],
   [/を探す/, Search],
   [/関連サービス|カード一覧|サービス（PR）|向け（PR）/, Zap],
@@ -150,8 +150,10 @@ export const HeadingIcon = ({ title }: { title: string }) => {
 export const LinkList = ({ items }: { items: { href: string; label: string; Icon?: LucideIcon }[] }) => {
   const plain = items.every((item) => !item.Icon && item.label.length <= 9);
   const tiles = !plain && items.length >= 6 && items.every((item) => item.label.length <= 16);
+  // 6文字を超える名前は、スマホで3列にすると途中で折れるので2列にする
+  const wide = items.some((item) => item.label.length > 6);
   return (
-    <ul className={plain ? 'links links--plain' : tiles ? 'links links--tiles' : 'links'}>
+    <ul className={plain ? `links links--plain${wide ? ' links--wide' : ''}` : tiles ? 'links links--tiles' : 'links'}>
       {items.map((item) => {
         const Icon = item.Icon ?? TOPIC_ICON[topicFor(item.href)];
         return (

@@ -253,7 +253,7 @@ export const TaxStairs = () => {
   const w = 660 / n;
   return (
     <Figure caption="課税所得が増えると、増えた分だけに上の段の税率がかかります。全部の所得に高い率がかかるわけではありません。">
-      <svg viewBox="0 0 700 270" className="svgfig" role="img" aria-label="所得税の税率は5%から45%までの7段階">
+      <svg viewBox="0 -18 700 312" className="svgfig" role="img" aria-label="所得税の税率は5%から45%までの7段階">
         {INCOME_TAX_BRACKETS.map((b, i) => {
           const h = 24 + b.rate * 400;
           const from = i === 0 ? 0 : INCOME_TAX_BRACKETS[i - 1].upTo;
@@ -266,7 +266,7 @@ export const TaxStairs = () => {
           );
         })}
         <line x1="16" x2="690" y1="229" y2="229" className="ln" />
-        <text x="690" y="268" textAnchor="end" className="t-s">課税所得（円）</text>
+        <text x="690" y="284" textAnchor="end" className="t-s">課税所得（円）</text>
       </svg>
     </Figure>
   );
