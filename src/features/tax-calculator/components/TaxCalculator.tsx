@@ -63,7 +63,7 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
     if (touched) saveLast(inputs);
   }, [inputs, touched]);
   const canRestore = last !== null && !touched && JSON.stringify(toLast(inputs)) !== JSON.stringify(last);
-  const [period, setPeriod] = useState<Period>(initial.extra.inputMode === 'annual' ? 'annual' : 'monthly');
+  const [period, setPeriod] = useState<Period>(inputs.extra.inputMode === 'annual' ? 'annual' : 'monthly');
   // 入力の途中（空欄など）のあいだは、直前の結果を出したままにして画面が跳ねないようにする。
   // 書き出しで条件と結果が食い違わないよう、計算に使った条件と結果は必ず 1 組で持つ
   const lastCalc = useRef<Calculation | null>(null);

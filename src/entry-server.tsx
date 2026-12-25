@@ -9,6 +9,7 @@ import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
 import { PathContext, ReadNext, TopicContext } from './site/blocks';
 import { topicOf } from './site/areas';
+import { AREAS } from './site/tree';
 import { PAGE_DATE, PAGE_DATE_JA, pageLd } from './site/ld';
 import { NENSHU_LIST, POLICY_PATH } from './site/pages';
 import { buildUnlisted, listedAlternates } from './site/indexing';
@@ -48,6 +49,22 @@ const labelCells = (html: string) =>
       }),
     );
   });
+
+/** 見出しが4つ以上あるページは、本文の初めに目次を置く。章の並びがあるページと入口のページには付けない */
+const addToc = (html: string, path: string): string => {
+  const heads = [...html.matchAll(/<h2 class="doc__title">[\s\S]*?<\/h2>/g)];
+  if (heads.length < 4 || path === '/' || AREAS.some((a) => a.path === path) || html.includes('<nav class="chapters')) return html;
+  const items: { id: string; label: string }[] = [];
+  // id は、見出しの入った区画に付ける。区画にすでに id があれば、それを使う
+  const body = html.replace(/<section class="([^"]*)"(?: id="([^"]*)")?>((?:(?!<section)[\s\S])*?<h2 class="doc__title">)([\s\S]*?)(<\/h2>)/g, (_, cls: string, own: string | undefined, before: string, title: string, close: string) => {
+    const id = own ?? `s${items.length + 1}`;
+    items.push({ id, label: attrText(title).trim() });
+    return `<section class="${cls}" id="${id}">${before}${title}${close}`;
+  });
+  if (items.length < 4) return html;
+  const toc = `<nav class="toc" aria-label="このページの内容"><p>このページの内容</p><ol>${items.map((i) => `<li><a href="#${i.id}">${i.label}</a></li>`).join('')}</ol></nav>`;
+  return body.replace(/<article class="doc[^"]*">/, (tag) => tag + toc);
+};
 
 export type SiteLang = 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
 
@@ -221,7 +238,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       `<meta name="robots" content="${listed ? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' : 'noindex,follow'}" />`,
       `<link rel="canonical" href="${url}" />`,
       // 以前はトップが計算機だった。条件の付いた古いリンクは、計算機のページへ送る
-      ...(page.path === '/' ? ['<script src="/home.js"></script>'] : []),
+      ...(page.path === '/' ? ['<script src="/home.js?v=2"></script>'] : []),
       ...altLinks,
       `<meta property="og:title" content="${escapeAttr(page.title)}" />`,
       `<meta property="og:description" content="${escapeAttr(page.description)}" />`,
@@ -318,7 +335,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       listed,
       priority: page.priority,
       head,
-      body: `<div class="site">${top}${app}${labelCells(bottom)}</div>`,
+      body: `<div class="site">${top}${app}${labelCells(lang === 'ja' ? addToc(bottom, page.path) : bottom)}</div>`,
       hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis),
       og,
       ogImage,

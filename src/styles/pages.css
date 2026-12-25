@@ -16,11 +16,6 @@
   padding: 0;
 }
 
-a.masthead__name {
-  color: var(--ink);
-  text-decoration: none;
-}
-
 .crumbs ol {
   display: flex;
   flex-wrap: wrap;
@@ -928,10 +923,6 @@ li .num:only-child {
 
 /* ───────── 言語切替 & 関連サービス（PR） ───────── */
 
-.masthead__lang-item {
-  margin-left: auto;
-}
-
 .affiliate__head {
   display: flex;
   align-items: baseline;
@@ -1328,41 +1319,10 @@ li .num:only-child {
     padding: 1rem 0.85rem calc(5.5rem + env(safe-area-inset-bottom));
   }
 
-  .masthead {
-    gap: 0.2rem 0.75rem;
-    padding-bottom: 0.75rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .masthead__name {
-    font-size: 1.35rem;
-  }
-
-  .masthead__lead {
-    width: 100%;
-    order: 3;
-    font-size: var(--fs-xs);
-  }
-
-  .masthead__year {
-    order: 2;
-  }
-
-  .masthead__link {
-    min-height: 2.5rem;
-    padding: 0 0.75rem;
-    font-size: var(--fs-xs);
-  }
-
   .intro {
     align-items: flex-start;
     gap: 0.75rem;
     margin-bottom: 1.25rem;
-  }
-
-  .masthead__mascot {
-    width: auto;
-    height: 28px;
   }
 
   .intro__title {

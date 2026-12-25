@@ -1,5 +1,4 @@
-import { BookOpen, Calculator, Globe, Table2 } from 'lucide-react';
-import { TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
+import { BookOpen, Calculator, Globe, Menu, Table2 } from 'lucide-react';
 import { ZeikinMascot } from '../../components/ZeikinMascot';
 import { APP_STORE_URL, SITE_NAME } from '../config';
 import { EN_HOME_PATH, EN_TAXES_PATH, enSalaryPath, SEISAKU_PATH, EMBED_PATH, KO_HOME_PATH, METHOD_PATH, PRIVACY_PATH, PT_HOME_PATH, SUPPORT_PATH, VI_HOME_PATH, ZH_HOME_PATH, POLICY_PATH, QA_PATH, CALC_PATH } from '../pages';
@@ -17,13 +16,13 @@ export const SiteHeader = ({
   const isEn = lang !== 'ja';
   const navItems = isEn
     ? [
-        { href: EN_HOME_PATH, label: 'Salary Calculator', active: currentPath === EN_HOME_PATH, Icon: Calculator },
-        { href: EN_TAXES_PATH, label: 'All 52 Taxes', active: currentPath === EN_TAXES_PATH, Icon: BookOpen },
-        { href: enSalaryPath(5), label: '5M JPY Net', active: currentPath.startsWith('/en/salary-'), Icon: Table2 },
+        { href: EN_HOME_PATH, label: 'Salary Calculator', full: 'Salary Calculator', active: currentPath === EN_HOME_PATH, Icon: Calculator },
+        { href: EN_TAXES_PATH, label: 'All 52 Taxes', full: 'All 52 Taxes', active: currentPath === EN_TAXES_PATH, Icon: BookOpen },
+        { href: enSalaryPath(5), label: '5M JPY Net', full: '5M JPY Net', active: currentPath.startsWith('/en/salary-'), Icon: Table2 },
       ]
     : [
-        { href: CALC_PATH, label: '計算', active: currentPath === CALC_PATH, Icon: Calculator },
-        ...AREAS.map((a) => ({ href: a.path, label: a.short, active: currentPath !== CALC_PATH && areaOf(currentPath)?.path === a.path, Icon: a.Icon })),
+        { href: CALC_PATH, label: '計算', full: '手取りを計算', active: currentPath === CALC_PATH, Icon: Calculator },
+        ...AREAS.map((a) => ({ href: a.path, label: a.short, full: a.name, active: currentPath !== CALC_PATH && areaOf(currentPath)?.path === a.path, Icon: a.Icon })),
       ];
 
   const switchHref = alternateHref ?? (isEn ? '/' : EN_HOME_PATH);
@@ -35,14 +34,22 @@ export const SiteHeader = ({
           <ZeikinMascot variant="icon" size={34} className="masthead__mascot" />
           <span className="masthead__name">{SITE_NAME}</span>
         </a>
-        <p className="masthead__lead">
-          {isEn ? 'Japan Salary Calculator & Complete Tax Directory' : '手取り計算と、税金・金利の一覧'}
-        </p>
-        <p className="masthead__year">{isEn ? `${TAX_YEAR} Japan Tax Rates` : TAX_YEAR_LABEL}</p>
       </div>
-      <nav className="masthead__nav" aria-label={isEn ? 'Main navigation' : '主なページ'}>
+      <div className="masthead__buttons">
+        {currentPath !== CALC_PATH && currentPath !== EN_HOME_PATH && (
+          <a className="masthead__button" href={isEn ? EN_HOME_PATH : CALC_PATH}>
+            <Calculator size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>{isEn ? 'Calculate' : '計算'}</span>
+          </a>
+        )}
+        <button type="button" className="masthead__button" popoverTarget="site-menu">
+          <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>{isEn ? 'Menu' : 'メニュー'}</span>
+        </button>
+      </div>
+      <nav className="masthead__nav" id="site-menu" popover="auto" aria-label={isEn ? 'Main navigation' : '主なページ'}>
         <ul>
-          {navItems.map(({ href, label, active, Icon }) => (
+          {navItems.map(({ href, label, full, active, Icon }) => (
             <li key={href}>
               <a
                 href={href}
@@ -50,7 +57,8 @@ export const SiteHeader = ({
                 aria-current={active ? 'page' : undefined}
               >
                 <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>{label}</span>
+                <span className="masthead__short">{label}</span>
+                <span className="masthead__full">{full}</span>
               </a>
             </li>
           ))}

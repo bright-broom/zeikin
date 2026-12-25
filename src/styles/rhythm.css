@@ -1,0 +1,328 @@
+/* ───────── 文字組みと余白（2026-12-25） ─────────
+ * 詰まって見える原因だった、改行の位置・表の幅・スマホの見出しと余白をそろえる。
+ */
+
+body {
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  line-break: strict;
+}
+
+/* 金額は桁を縦にそろえるので、字間を足さない */
+.num,
+.amount__input {
+  letter-spacing: 0;
+}
+
+/* 見出しと短い説明は、言葉の途中で折らない（「（2026／年）」のような改行を防ぐ） */
+h1,
+h2,
+h3,
+.rows__body strong,
+.topics__body strong,
+.links a,
+.readnext strong,
+.masthead__full,
+.toc a {
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.doc p,
+.doc li,
+.intro__lead,
+.compare__text,
+.rows__body > span,
+.topics__body > span,
+.field__hint,
+.faq__item > p {
+  text-wrap: pretty;
+}
+
+.faq__item > p {
+  max-width: 48rem;
+}
+
+.field__hint,
+.doc__note,
+.fig figcaption {
+  line-height: 1.75;
+}
+
+.rows__body strong {
+  margin-bottom: 0.1rem;
+}
+
+/* 強調した金額は、数字と「円」を離さない */
+.intro__lead strong {
+  display: inline-block;
+}
+
+/* 表。数字の列は見出しも右にそろえ、行の名前と数字が離れすぎない幅にする */
+.doc__scroll:not(:has(> .tax-nonstat)) {
+  width: fit-content;
+  min-width: min(100%, 48rem);
+  max-width: 100%;
+}
+
+.doc__table:not(.tax-nonstat) thead th:not(:first-child) {
+  text-align: right;
+}
+
+/* 計算の方法など、文章のページの表。はみ出す分は表の中で横に送る */
+.doc--text table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.site-footer__area .site-footer__heading a {
+  padding: 0;
+}
+
+/* 目次 */
+.toc {
+  max-width: 48rem;
+  margin-bottom: 4rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.toc p {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+
+.toc ol {
+  display: grid;
+  gap: 0 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc a {
+  display: block;
+  padding: 0.45rem 0;
+  font-size: var(--fs-s);
+  line-height: 1.6;
+  text-underline-offset: 0.3em;
+}
+
+@media (min-width: 640px) {
+  .toc ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* トップの金額の欄 */
+.quick {
+  max-width: 31rem;
+  margin-top: 1.75rem;
+}
+
+.quick__unit {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border: 0;
+}
+
+.quick__unit legend {
+  float: left;
+  margin-right: auto;
+  padding: 0;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.quick__unit label {
+  position: relative;
+  cursor: pointer;
+}
+
+.quick__unit input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.quick__unit span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--fs-s);
+}
+
+.quick__unit input:checked + span {
+  border-color: var(--ai);
+  background: var(--ai);
+  color: #fff;
+  font-weight: 700;
+}
+
+.quick__unit input:focus-visible + span {
+  outline: 3px solid var(--ai);
+  outline-offset: 2px;
+}
+
+.quick__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+}
+
+.quick .amount {
+  align-items: center;
+}
+
+.quick .button {
+  min-height: 3.75rem;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.quick__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.85rem;
+  margin: 0.75rem 0 0;
+  font-size: var(--fs-s);
+}
+
+.quick__examples span {
+  color: var(--ink-soft);
+}
+
+.quick__examples a,
+.quick__examples span {
+  padding: 0.35rem 0;
+}
+
+.welcome__slip > p {
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.topics__photo {
+  aspect-ratio: 3 / 2;
+}
+
+@media (max-width: 640px) {
+  /* 計算機のまわりの余白が二重にならないようにし、見出しと入力欄の左端をそろえる */
+  .page--embedded {
+    padding: 0;
+  }
+
+  /* 写真は題名の横だけに置き、説明文は画面の幅いっぱいで読む */
+  .intro:not(.intro--slim) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .intro:not(.intro--slim) .intro__body {
+    display: contents;
+  }
+
+  .intro .intro__photo,
+  .intro .intro__icon {
+    grid-area: 1 / 2;
+    float: none;
+    width: 5rem;
+    height: 5rem;
+    margin: 0;
+  }
+
+  .intro:not(.intro--slim) .intro__title {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  .intro:not(.intro--slim) .intro__body > :not(.intro__title) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .crumbs ol {
+    margin-top: -0.25rem;
+  }
+
+  .fig {
+    padding: 1.15rem 1rem;
+  }
+
+  .svgfig .t-s {
+    font-size: 21px;
+  }
+
+  .toc {
+    margin-bottom: 3rem;
+    padding: 1rem 1.15rem;
+  }
+
+  .links--plain.links--wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .links--plain a {
+    text-align: center;
+  }
+
+  .quick__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quick .button {
+    justify-content: center;
+    min-height: 3.5rem;
+  }
+
+  /* フッター：分野の名前を2列に、サイトの案内をその下に2列で並べる */
+  .site-footer__grid {
+    gap: 0 1rem;
+  }
+
+  .site-footer__col:not(:last-child) {
+    display: contents;
+  }
+
+  .site-footer__area + .site-footer__area {
+    margin-top: 0;
+  }
+
+  .site-footer__area .site-footer__heading {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .site-footer__area .site-footer__heading a {
+    padding: 0.6rem 0;
+    color: var(--ink);
+  }
+
+  .site-footer__col:last-child {
+    grid-column: 1 / -1;
+    margin-top: 1.5rem;
+  }
+
+  .site-footer__col:last-child ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+  }
+}

@@ -4,8 +4,10 @@
  * カスケード順序を保つため、以下の読み込み順を維持する。
  */
 @import "./base.css";
+@import "./header.css";
 @import "./conditions.css";
 @import "./payslip.css";
 @import "./pages.css";
 @import "./editorial.css";
 @import "./navigation.css";
+@import "./rhythm.css";

@@ -2,10 +2,6 @@
  * 余白を広く、文字を大きく、写真とアイコンで中身が分かるようにする。
  */
 
-.masthead {
-  border-bottom: 1px solid var(--rule);
-}
-
 .topics__card:hover {
   color: var(--ai);
   outline: 2px solid var(--ai);
@@ -601,42 +597,6 @@
 }
 
 @media (max-width: 640px) {
-  .masthead__nav {
-    margin-top: 0.5rem;
-    overflow: visible;
-  }
-
-  /* 6つの入り口を、横に送らずに並べる */
-  .masthead__nav ul {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.15rem;
-  }
-
-  .masthead__lang-item {
-    display: none;
-  }
-
-  .masthead__link {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
-    width: 100%;
-    min-height: 3.5rem;
-    padding: 0.35rem 0;
-    border: 0;
-    background: transparent;
-    font-size: 0.6875rem;
-  }
-
-  .masthead__link svg {
-    width: 21px;
-    height: 21px;
-  }
-
-  .masthead__link--active {
-    background: var(--ai);
-  }
 
   .intro {
     gap: 1rem;
@@ -962,7 +922,7 @@
   display: block;
   margin-top: 2px;
   color: var(--ink-soft, inherit);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.5;
 }
