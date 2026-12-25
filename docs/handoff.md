@@ -22,13 +22,13 @@
 | **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/`（Cloudflare Pages `zeikin-tedori` に CNAME 紐付け・HTTPS 有効） |
 | **ルートドメイン** | 稼働中 | `https://brightbroom.dpdns.org/`（AdSense 審査用に Cloudflare Pages へ CNAME 紐付け・HTTP 200 配信） |
 | **旧 URL 正規化** | 稼働中 | `https://zeikin-tedori.pages.dev/*` → `https://zeikin.brightbroom.dpdns.org/:splat`（`public/_redirects` で 301 リダイレクト） |
-| **Cloudflare Pages 本番環境変数** | 設定済み（9種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税のリンク10本。空白区切り）, `VITE_AFF_HIGH_REWARD_CARD_URL`（楽天カード）, `VITE_AFF_YAYOI_URL`・`VITE_AFF_HOUSING_LOAN_URL`（モゲチェック）・`VITE_AFF_MATSUI_IDECO_URL`（いずれも A8.net の広告コード全体。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
+| **Cloudflare Pages 本番環境変数** | 設定済み（11種） | `VITE_SITE_URL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税のリンク10本。空白区切り）, `VITE_AFF_HIGH_REWARD_CARD_URL`（楽天カード）, `VITE_AFF_YAYOI_URL`・`VITE_AFF_HOUSING_LOAN_URL`（モゲチェック）・`VITE_AFF_MATSUI_IDECO_URL`・`VITE_AFF_YAYOI_KIGYO_URL`・`VITE_AFF_FREENANCE_URL`（いずれも A8.net の広告コード全体。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
 | **Google Search Console** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出）** |
 | **Bing Webmaster Tools** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出・エラー 0）** |
 | **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
 | **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
-| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：弥生シリーズ・モゲチェック（借り入れ）・松井証券 iDeCo（2件は2026-12-24に承認・掲載。マネーフォワードは2026-12-31 18:00でプログラム終了のため、12-23に広告コードを外した）。審査中：税理士ドットコム・さとふる・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・三菱UFJ eスマート証券・アデコ転職エージェント・タックスナップ（2026-12-23 申請）、ノムコム・ズバット引越し比較・SUUMO購入者アンケート・スマララ マイホーム（旧 持ち家計画）・スマララ 不動産売却（旧 持ち家売却）・レオパレス21・ビレッジハウス・インズウェブ火災保険・Terass Offer・FREENANCE・弥生の起業・開業ナビ・FASIOビジネスカード・エポスカード・GMOあおぞらネット銀行・クラウドワークス テック（2026-12-25 申請） |
+| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：弥生シリーズ・弥生の起業・開業ナビ・FREENANCE（この2件は2026-12-25に承認）・SUUMO購入者アンケート（2026-12-25に承認。広告の文言がサイトの方針に合わないため未掲載）・モゲチェック（借り入れ）・松井証券 iDeCo（2件は2026-12-24に承認・掲載。マネーフォワードは2026-12-31 18:00でプログラム終了のため、12-23に広告コードを外した）。審査中：税理士ドットコム・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・三菱UFJ eスマート証券・アデコ転職エージェント・タックスナップ（2026-12-23 申請）、ノムコム・ズバット引越し比較・スマララ マイホーム（旧 持ち家計画）・スマララ 不動産売却（旧 持ち家売却）・レオパレス21・ビレッジハウス・インズウェブ火災保険・Terass Offer・FASIOビジネスカード・エポスカード・GMOあおぞらネット銀行・クラウドワークス テック・リクルートカード（2026-12-25 申請）。見送り：さとふる（2026-12-25 に未提携へ戻った） |
 | **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
 
 ### AdSense 審査通過までの厳守事項（重要）
@@ -75,9 +75,9 @@
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
-   - A8.net：審査中の8件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_SATOFULL_URL`・`VITE_AFF_CRYPTO_TAX_URL`・`VITE_AFF_ADECCO_URL`・`VITE_AFF_TAXNAP_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する（`/hikaku/kaikei/`・`/hikaku/housing-loan/`・`/hikaku/shoken/` は登録済み）。
-   - 2026-12-25 に申請した15件が承認されたら、`docs/monetization.md` の「家・独立・カードの広告」の環境変数に広告コードを入れる。
-   - 独自の掲載基準がある広告（LIFULL HOME'S 住まいの窓口、レバテックフリーランス、ITプロパートナーズ、リクルートカード）は未申請。基準を運営者が読んで承認してから申請する。
+   - A8.net：審査中の7件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_CRYPTO_TAX_URL`・`VITE_AFF_ADECCO_URL`・`VITE_AFF_TAXNAP_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する（`/hikaku/kaikei/`・`/hikaku/housing-loan/`・`/hikaku/shoken/` は登録済み）。
+   - 2026-12-25 に申請した13件（審査中）が承認されたら、`docs/monetization.md` の「家・独立・カードの広告」の環境変数に広告コードを入れる。
+   - 独自の掲載基準がある広告（LIFULL HOME'S 住まいの窓口、レバテックフリーランス、ITプロパートナーズ）は未申請。基準を運営者が読んで承認してから申請する。
    - マネーフォワード：A8.net の4プログラム（会計・確定申告・会社設立・開業届）は2026-12-31に終了。再開や他の ASP での提携が決まったら `VITE_AFF_MF_URL` を入れ直す。
    - freee：A8.net にあるのは代理店（Wiz）の案件だけで、問い合わせフォームに送る形のため見送り。freee 本体の案件は「もしもアフィリエイト」にある可能性がある（未確認・未登録）。
    - 広告主ごとの掲載ルール（アデコ・松井証券・三菱UFJ eスマート証券・タックスナップ・モゲチェックなど）は `docs/monetization.md` の3にある。広告枠や比較ページを直す前に読む。
