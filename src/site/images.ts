@@ -20,6 +20,7 @@ const GENRE_IMAGE: Record<OfferGenre, TopicImage> = {
   card: 'card',
   insurance: 'family',
   transfer: 'coin',
+  moving: 'house',
   jobs: 'career',
 };
 
@@ -42,6 +43,8 @@ export const offerImages = (offers: readonly AffKey[]): TopicImage[] => {
 /** URL から分野を決める。上から順に見て、最初に合ったもの */
 const TOPICS: readonly [RegExp, TopicImage][] = [
   [/furusato/, 'furusato'],
+  [/^\/?sumai\//, 'house'],
+  [/jigyo\/chigai/, 'career'],
   [/kinri\/jutaku-loan/, 'house'],
   [/kinri/, 'coin'],
   [/jutaku-loan|jutaku-yosan|housing-loan|koteishisan|fudosan|toroku-menkyo|toshikeikaku/, 'house'],

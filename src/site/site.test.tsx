@@ -8,6 +8,7 @@ import { pageLd } from './ld';
 import { calcNenshu } from './pages';
 import { qaGroups } from './qa';
 import { buildUnlisted, listedAlternates } from './indexing';
+import { EXTRA } from './extra';
 import { AREAS, CHAPTERS, neighborsOf, parentOf, trailFor, treePaths } from './tree';
 import { PREFECTURES } from '@domain/tax';
 import { formatYen } from '@utils';
@@ -35,7 +36,8 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        56 +
+        // 単独のページ。フリーランスと会社員の違い、家の流れ・諸費用・維持費・売却・賃貸、家探しサイトを含む
+        63 +
         CHAPTERS.length +
         // 計算機、分野の入口（5）、かかるもの別（4）、税金の一覧、早見表の入口（6）、社会保険料
         18,
@@ -204,6 +206,13 @@ describe('AI の検索と引用のための情報', () => {
   it('構造化データの出典は、画面の「出典：」から作る', () => {
     const ld = pageLd({ path: '/x/', title: 't', description: 'd', lang: 'ja', image: 'i', html: '<p class="doc__note">出典：<span><a href="https://www.nta.go.jp/a?b=1&amp;c=2" target="_blank">国税庁</a></span></p>' });
     expect(JSON.stringify(ld)).toContain('{"@type":"CreativeWork","name":"国税庁","url":"https://www.nta.go.jp/a?b=1&c=2"}');
+  });
+});
+
+describe('短いページに足した説明（extra.tsx）', () => {
+  it('行き先のページがすべてあり、計算できない値が混ざらない', () => {
+    for (const path of Object.keys(EXTRA)) expect(pages.some((p) => p.path === path), path).toBe(true);
+    for (const p of pages) expect(renderToStaticMarkup(<>{p.top}{p.bottom}</>), p.path).not.toMatch(/undefined|NaN|\[object|Infinity/);
   });
 });
 

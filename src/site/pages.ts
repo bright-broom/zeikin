@@ -89,6 +89,7 @@ export const HIKAKU_FP_PATH = '/hikaku/fp/';
 export const HIKAKU_TENSHOKU_PATH = '/hikaku/tenshoku/';
 export const HIKAKU_HOUSING_PATH = '/hikaku/housing-loan/';
 export const HIKAKU_CRYPTO_PATH = '/hikaku/crypto/';
+export const HIKAKU_FUDOSAN_PATH = '/hikaku/fudosan/';
 export const SHINDAN_PATH = '/shindan/';
 export const TAISHOKUKIN_PATH = '/tedori/taishokukin/';
 export const TOUSHI_PATH = '/tedori/toushi-zeikin/';
@@ -106,6 +107,14 @@ export const idecoJobPath = (slug: IdecoJobSlug) => `/tedori/ideco/${slug}/`;
 export const TENSHOKU_PATH = '/tedori/tenshoku/';
 export const TAX_CARD_PAY_PATH = '/tedori/tax-card-pay/';
 export const HOUJINKA_PATH = '/freelance/houjinka/';
+/** フリーランスと会社員の違い */
+export const CHIGAI_PATH = '/jigyo/chigai/';
+/** 家を買う流れ、諸費用、毎年の出費、売るとき、借りるとき */
+export const NAGARE_PATH = '/sumai/nagare/';
+export const SHOHIYO_PATH = '/sumai/hiyo/';
+export const IJI_PATH = '/sumai/iji/';
+export const URU_PATH = '/sumai/uru/';
+export const CHINTAI_PATH = '/sumai/chintai/';
 /** 確定申告のまとめ（期限・必要な人・やり方） */
 export const KAKUTEI_HUB_PATH = '/kakutei-shinkoku/';
 /** 住宅ローン控除1年目の確定申告 */

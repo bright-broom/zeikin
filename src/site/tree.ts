@@ -6,7 +6,7 @@ import {
   Banknote, BriefcaseBusiness, Building, Calculator, CalendarClock, CalendarRange, ChartNoAxesColumn, CircleHelp, ClipboardCheck, Clock, Coins,
   CreditCard, FileSearch, FilePen, FileSpreadsheet, Gift, GraduationCap, HandCoins, HeartPulse, House, KeyRound, Landmark, Laptop, LineChart,
   MapPinned, MessagesSquare, Mailbox, PiggyBank, ReceiptText, RefreshCw, Rocket, Scale, ScrollText, ShoppingBag, Signature, Sofa, Sprout, Store, Table2,
-  TrafficCone, TrendingUp, Undo2, Users, Wallet, ChartPie, Hourglass, BadgePercent, Layers, Fence, Umbrella, Snowflake, Building2, Mountain, Castle, Sailboat, TreePalm,
+  TrafficCone, TrendingUp, Undo2, Search, ListOrdered, Hammer, Users, Wallet, ChartPie, Hourglass, BadgePercent, Layers, Fence, Umbrella, Snowflake, Building2, Mountain, Castle, Sailboat, TreePalm,
 } from '@icons';
 import type { IconType } from '@icons';
 import { JAPAN_TAXES } from '@domain/taxes';
@@ -126,6 +126,12 @@ export const AREAS: Area[] = [
     path: '/jigyo/', name: 'フリーランスと副業', short: '事業', text: '売上から残る額', image: 'career', Icon: Laptop,
     groups: [
       {
+        title: '会社員と比べる',
+        items: [
+          { path: P.CHIGAI_PATH, label: 'フリーランスと会社員の違い', text: '税金・保険・契約・信用まで', Icon: Scale },
+        ],
+      },
+      {
         title: '残る額を計算する',
         items: [
           { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '売上から残る額', Icon: Laptop },
@@ -148,6 +154,13 @@ export const AREAS: Area[] = [
     path: '/sumai/', name: '家と住宅ローン', short: '住まい', text: '借入額・金利・税金', image: 'house', Icon: House,
     groups: [
       {
+        title: '流れと費用をつかむ',
+        items: [
+          { path: P.NAGARE_PATH, label: '家を買う流れ', text: '予算決めから引っ越しまで', Icon: ListOrdered },
+          { path: P.SHOHIYO_PATH, label: '買うときの諸費用', text: '戸建てとマンションの違い', Icon: ReceiptText },
+        ],
+      },
+      {
         title: '借りる前に',
         items: [
           { path: P.HOME_BUDGET_PATH, label: '手取りから借入額を考える', text: '毎月返せる額から計算', Icon: Calculator },
@@ -169,6 +182,15 @@ export const AREAS: Area[] = [
           { path: P.HOUSING_LOAN_PATH, label: '住宅ローン控除', text: '13年間で減る額', Icon: Undo2 },
           { path: P.KAKUTEI_HOUSING_PATH, label: '控除を受ける1年目の申告', text: '条件と必要書類', Icon: FilePen, also: true },
           { path: P.taxDetailPath('koteishisanzei'), label: '固定資産税', text: '毎年1月1日の持ち主に', Icon: House, also: true },
+          { path: P.IJI_PATH, label: '買った後にかかるお金', text: '管理費・修繕・保険', Icon: Hammer },
+        ],
+      },
+      {
+        title: '売るとき・借りるとき',
+        items: [
+          { path: P.URU_PATH, label: '家を売るとき', text: '費用と税金、3,000万円控除', Icon: HandCoins },
+          { path: P.CHINTAI_PATH, label: '賃貸の初期費用', text: '買う場合との違いも', Icon: KeyRound },
+          { path: P.HIKAKU_FUDOSAN_PATH, label: '家探し・査定サイト', text: '目的ごとの選び方（PR）', Icon: Search, also: true },
         ],
       },
     ],
@@ -220,6 +242,7 @@ export const AREAS: Area[] = [
           { path: P.HIKAKU_FP_PATH, label: 'お金の相談（FP）', text: '家計・保険・老後', Icon: MessagesSquare },
           { path: P.HIKAKU_TENSHOKU_PATH, label: '転職サービス', text: 'スカウト型とエージェント型', Icon: BriefcaseBusiness },
           { path: P.HIKAKU_HOUSING_PATH, label: '住宅ローン', text: '金利と手数料の総額', Icon: House },
+          { path: P.HIKAKU_FUDOSAN_PATH, label: '家探し・査定サイト', text: '買う・借りる・売る', Icon: Search },
           { path: P.HIKAKU_CRYPTO_PATH, label: '暗号資産の計算ツール', text: '必要な人と、要らない人', Icon: Coins },
         ],
       },
@@ -286,6 +309,26 @@ export const CHAPTERS: Chapter[] = [
     ['hayamihyo', '年収と金利の早見表', '借入額と毎月の返済', Table2],
     ['kikan', '返済期間と利息', '長くすると増える額', Hourglass],
     ['shohi', 'ほかにかかるお金と変動金利', '返済のほかの出費', ChartPie],
+  ]),
+  ...chapters(P.CHIGAI_PATH, [
+    ['zeikin', '税金の違い', '天引きと、自分で申告', Landmark],
+    ['hoken', '保険と年金の違い', '会社の半分がなくなる', Umbrella],
+    ['kyufu', '休んだとき・辞めたとき', '出るお金と、出ないお金', HeartPulse],
+    ['keihi', '経費と控除', '引けるもの、引けないもの', ReceiptText],
+    ['keiyaku', '契約と法律', '労働基準法とフリーランス法', Signature],
+    ['shinyo', 'ローン・カード・部屋探し', '独立の前に済ませること', CreditCard],
+    ['uriage', '同じ額を残すのに必要な売上', '年収別の早見表', Table2],
+    ['tetsuzuki', '独立の手続き', '期限の順番', ClipboardCheck],
+  ]),
+  ...chapters(P.NAGARE_PATH, [
+    ['chumon', '注文住宅の流れ', '土地と建物、2つの契約', Hammer],
+    ['keiyaku', '契約の前に確かめること', '手付金・特約・検査', Signature],
+    ['shinsa', '住宅ローンの審査と借り方', '見られるところ、書類', FileSearch],
+  ]),
+  ...chapters(P.SHOHIYO_PATH, [
+    ['kodate', '戸建ての場合', '土地、外まわり、修繕', House],
+    ['mansion', 'マンションの場合', '管理費と修繕積立金', Building2],
+    ['chuko', '新築と中古の違い', '税金・保証・検査', Scale],
   ]),
   ...chapters(P.JUMINZEI_PATH, [
     ['keisan', '計算の順番と内訳', '10%と5,000円', Calculator],

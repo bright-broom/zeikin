@@ -1,0 +1,44 @@
+/* 説明のページの部品（src/site/guide.tsx）。2つを並べた比べ、順番のある手続き */
+.versus { display: grid; gap: 1.5rem; }
+.versus li > p { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; font-weight: 700; }
+.versus li > p svg { flex: none; color: var(--ai); }
+.versus dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
+.versus dl > div { padding: 0.85rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+.versus dl > div + div { border-color: transparent; background: var(--ai-tint); }
+.versus dt { color: var(--ink-soft); font-size: var(--fs-xs); font-weight: 700; }
+.versus dd { margin: 0.2rem 0 0; font-size: var(--fs-s); line-height: 1.6; }
+
+@media (min-width: 900px) {
+  .versus { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+}
+
+.steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps > li { position: relative; padding: 0 0 2rem 3.75rem; counter-increment: step; }
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--ai);
+  color: #fff;
+  font-weight: 700;
+}
+.steps > li::after { content: ''; position: absolute; top: 2.5rem; bottom: 0; left: 1.2rem; border-left: 2px solid var(--rule); }
+.steps > li:last-child { padding-bottom: 0; }
+.steps > li:last-child::after { display: none; }
+.steps h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.85rem; margin: 0; padding-top: 0.35rem; font-size: 1.15rem; line-height: 1.6; }
+.steps h3 small { color: var(--ink-soft); font-size: var(--fs-xs); font-weight: 700; }
+.steps p { margin: 0.4rem 0 0; }
+.steps .steps__pay { font-size: var(--fs-s); }
+.steps__pay b { margin-right: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: var(--ai-tint); color: var(--ai); font-size: var(--fs-xs); }
+
+/* 図のすぐ後に表や文が続くとき、間をあける */
+.doc .fig + .doc__scroll,
+.doc .doc__scroll + .fig,
+.doc .doc__scroll + .doc__scroll { margin-top: 1.5rem; }

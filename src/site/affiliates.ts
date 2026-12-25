@@ -5,7 +5,7 @@
  * 景品表示法（ステマ規制）に従い、表示箇所には必ず「PR」表記と rel="sponsored noopener noreferrer" を付与する。
  */
 
-export type AffiliateContext = 'salary' | 'freelance' | 'furusato' | 'asset' | 'housing' | 'crypto' | 'card' | 'fp' | 'global-en';
+export type AffiliateContext = 'salary' | 'freelance' | 'furusato' | 'asset' | 'housing' | 'crypto' | 'card' | 'fp' | 'global-en' | 'home-buy' | 'home-build' | 'home-rent' | 'home-sell' | 'independence';
 
 export interface AffiliateOffer {
   id: string;
@@ -50,6 +50,28 @@ const AFF_SERVICES = {
   carInsurance: { env: ['VITE_AFF_CAR_INSURANCE_URL'], official: 'https://www.insweb.co.jp/' },
   bizCard: { env: ['VITE_AFF_BIZ_CARD_URL'], official: 'https://www.smbc-card.com/hojin/' },
   highRewardCard: { env: ['VITE_AFF_HIGH_REWARD_CARD_URL', 'VITE_AFF_REWARD_CARD_URL'], official: 'https://www.rakuten-card.co.jp/' },
+  // 家探し・家づくり・売却。提携がまだのものは公式サイトへ。公式 URL が '' のものは、提携するまで画面に出さない
+  suumo: { env: ['VITE_AFF_SUUMO_URL'], official: 'https://suumo.jp/' },
+  lifullHomes: { env: ['VITE_AFF_HOMES_URL'], official: 'https://www.homes.co.jp/' },
+  athome: { env: ['VITE_AFF_ATHOME_URL'], official: 'https://www.athome.co.jp/' },
+  nomu: { env: ['VITE_AFF_NOMU_URL'], official: 'https://www.nomu.com/' },
+  sumaiMado: { env: ['VITE_AFF_SUMAI_MADO_URL'], official: 'https://counter.homes.co.jp/' },
+  sumalala: { env: ['VITE_AFF_SUMALALA_URL'], official: 'https://my-home.sumalala.com/' },
+  sumalalaSell: { env: ['VITE_AFF_SUMALALA_SELL_URL'], official: '' },
+  terassOffer: { env: ['VITE_AFF_TERASS_URL'], official: '' },
+  oheyago: { env: ['VITE_AFF_OHEYAGO_URL'], official: 'https://oheyago.jp/' },
+  leopalace: { env: ['VITE_AFF_LEOPALACE_URL'], official: 'https://www.leopalace21.com/' },
+  villageHouse: { env: ['VITE_AFF_VILLAGE_HOUSE_URL'], official: 'https://www.villagehouse.jp/' },
+  suumoSell: { env: ['VITE_AFF_SUUMO_SELL_URL'], official: 'https://suumo.jp/baikyaku/' },
+  fireInsurance: { env: ['VITE_AFF_FIRE_INSURANCE_URL'], official: 'https://www.insweb.co.jp/' },
+  moving: { env: ['VITE_AFF_MOVING_URL'], official: 'https://www.zubat.net/' },
+  // フリーランスの独立
+  yayoiKigyo: { env: ['VITE_AFF_YAYOI_KIGYO_URL'], official: 'https://www.yayoi-kk.co.jp/kigyo/' },
+  freenance: { env: ['VITE_AFF_FREENANCE_URL'], official: 'https://freenance.net/' },
+  fasioCard: { env: ['VITE_AFF_FASIO_CARD_URL'], official: '' },
+  gmoAozora: { env: ['VITE_AFF_GMO_AOZORA_URL'], official: 'https://gmo-aozora.com/business/' },
+  crowdTech: { env: ['VITE_AFF_CROWDTECH_URL'], official: '' },
+  eposCard: { env: ['VITE_AFF_EPOS_URL'], official: 'https://www.eposcard.co.jp/' },
   wise: { env: ['VITE_AFF_WISE_URL'], official: 'https://wise.com/' },
   japanJobs: { env: ['VITE_AFF_JAPAN_JOBS_URL'], official: 'https://www.tokyodev.com/' },
 } as const satisfies Record<string, { env: readonly string[]; official: string }>;
@@ -159,6 +181,8 @@ export const rakutenBands = (left: number): RakutenPick[] => {
 const PARTNERED: ReadonlySet<AffKey> = new Set(AFF_KEYS.filter((k) => partnerUrl(k)));
 
 export const isPartnered = (key: AffKey): boolean => PARTNERED.has(key);
+/** 行き先があるもの。公式 URL を決めていないサービスは、提携するまで出さない */
+export const isShown = (key: AffKey): boolean => AFF_URLS[key] !== '';
 export const hasPartners = PARTNERED.size > 0;
 
 /** 提携済みのサービスを先に並べる。同じ区分の中では元の順のまま */
@@ -224,6 +248,7 @@ export type OfferGenre =
   | 'card'
   | 'insurance'
   | 'transfer'
+  | 'moving'
   | 'jobs';
 
 export const AFF_GENRE: Record<AffKey, OfferGenre> = {
@@ -255,6 +280,26 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
   carInsurance: 'insurance',
   bizCard: 'card',
   highRewardCard: 'card',
+  suumo: 'real-estate',
+  lifullHomes: 'real-estate',
+  athome: 'real-estate',
+  nomu: 'real-estate',
+  sumaiMado: 'real-estate',
+  sumalala: 'real-estate',
+  sumalalaSell: 'real-estate',
+  terassOffer: 'real-estate',
+  oheyago: 'real-estate',
+  leopalace: 'real-estate',
+  villageHouse: 'real-estate',
+  suumoSell: 'real-estate',
+  fireInsurance: 'insurance',
+  moving: 'moving',
+  yayoiKigyo: 'accounting',
+  freenance: 'insurance',
+  fasioCard: 'card',
+  gmoAozora: 'card',
+  crowdTech: 'career',
+  eposCard: 'card',
   wise: 'transfer',
   japanJobs: 'jobs',
 };
@@ -446,6 +491,128 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
       summary: 'iDeCo は掛金が所得控除、新NISAは運用益が非課税。どちらも元本割れの可能性があります。',
       cta: 'SBI証券を見る',
       offer: 'sbiSec',
+    },
+  ],
+  'home-buy': [
+    {
+      id: 'home-buy-loan',
+      tag: '住宅ローン比較',
+      title: '住宅ローンの金利を銀行ごとに比べる',
+      summary: 'これから家を買う人が、条件に合う銀行を無料で比べられるサービス。金利は毎月変わり、適用される金利は審査で決まります。',
+      cta: '金利を比較する',
+      offer: 'housingLoan',
+    },
+    {
+      id: 'home-buy-fire',
+      tag: '火災保険',
+      title: '火災保険の見積もりを複数の会社から取る',
+      summary: '同じ家でも、補償の選び方と会社で保険料が変わります。引き渡しの日から補償が始まるように、早めに比べておくと慌てません。',
+      cta: '見積もりを取る',
+      offer: 'fireInsurance',
+    },
+    {
+      id: 'home-buy-nomu',
+      tag: '家探し',
+      title: 'ノムコム（野村不動産ソリューションズ）',
+      summary: '中古マンション、戸建て、土地を探せる仲介会社のサイト。資料請求と見学の予約ができます。',
+      cta: '物件を探す',
+      offer: 'nomu',
+    },
+  ],
+  'home-build': [
+    {
+      id: 'home-build-counter',
+      tag: '家づくりの相談',
+      title: 'LIFULL HOME\'S 住まいの窓口',
+      summary: '会社選びや予算の相談ができる無料の窓口。紹介先の会社から受け取る費用で運営されています。',
+      cta: '相談の内容を見る',
+      offer: 'sumaiMado',
+    },
+    {
+      id: 'home-build-catalog',
+      tag: '資料請求',
+      title: 'スマララ マイホーム（旧 持ち家計画）',
+      summary: '建てたい地域などを入れて、ハウスメーカーや工務店のカタログをまとめて取り寄せるサイト。申し込んだ会社から連絡が来ます。',
+      cta: 'カタログを請求する',
+      offer: 'sumalala',
+    },
+    {
+      id: 'home-build-loan',
+      tag: '住宅ローン比較',
+      title: '住宅ローンの金利を銀行ごとに比べる',
+      summary: 'これから家を買う人が、条件に合う銀行を無料で比べられるサービス。適用される金利は審査で決まります。',
+      cta: '金利を比較する',
+      offer: 'housingLoan',
+    },
+  ],
+  'home-rent': [
+    {
+      id: 'rent-leopalace',
+      tag: '家具・家電つき',
+      title: 'レオパレス21',
+      summary: '家具と家電がついた単身向けの部屋が中心。買いそろえる費用と、引っ越しの荷物を減らしたい人向け。',
+      cta: '部屋を探す',
+      offer: 'leopalace',
+    },
+    {
+      id: 'rent-village',
+      tag: '初期費用を抑える',
+      title: 'ビレッジハウス',
+      summary: '敷金・礼金・手数料・更新料がかからない賃貸。契約の内容や審査の結果によっては、敷金を預ける場合があります。',
+      cta: '部屋を探す',
+      offer: 'villageHouse',
+    },
+    {
+      id: 'rent-moving',
+      tag: '引っ越し',
+      title: '引っ越しの見積もりをまとめて取る',
+      summary: '同じ荷物でも、日にちと会社で料金が変わります。申し込むと、複数の会社から電話やメールが来ます。',
+      cta: '見積もりを取る',
+      offer: 'moving',
+    },
+  ],
+  'home-sell': [
+    {
+      id: 'sell-home4u',
+      tag: '一括査定',
+      title: 'HOME4U（ホームフォーユー）',
+      summary: '最大6社に、無料でまとめて査定を頼めるサイト。NTTデータ・ウィズが運営。依頼した会社から連絡が来ます。',
+      cta: '査定を頼む',
+      offer: 'realEstate',
+    },
+    {
+      id: 'sell-suumo',
+      tag: '一括査定',
+      title: 'SUUMO 売却査定',
+      summary: '家を売りたい地域から不動産会社を選び、まとめて査定を頼めます。リクルートが運営。',
+      cta: '会社を探す',
+      offer: 'suumoSell',
+    },
+  ],
+  independence: [
+    {
+      id: 'indep-yayoi',
+      tag: '開業届',
+      title: '弥生の起業・開業ナビ',
+      summary: '質問に答えて開業届を作れる無料のサービス。会社の設立や、税理士探しの入口もあります。',
+      cta: '詳細を見る',
+      offer: 'yayoiKigyo',
+    },
+    {
+      id: 'indep-card',
+      tag: '事業用のカード',
+      title: '個人事業主・法人向け 年会費永年無料カード',
+      summary: '事業の支払いを私用と分ける。明細が事業の分だけになり、会計ソフトに取り込みやすい。',
+      cta: '詳細を見る',
+      offer: 'bizCard',
+    },
+    {
+      id: 'indep-freenance',
+      tag: '仕事の賠償保険',
+      title: 'FREENANCE（フリーナンス）',
+      summary: '仕事中の事故や、納品した物の欠陥による損害賠償に備える補償がついたサービス。請求書を早く現金にする機能は、手数料がかかります。',
+      cta: '補償の内容を見る',
+      offer: 'freenance',
     },
   ],
   'global-en': [

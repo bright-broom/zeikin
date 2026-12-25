@@ -56,6 +56,23 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 - 広告主の掲載ルール：FP・保険相談は「必ず安くなる」などの断定や特典の強調をしない。モゲチェックは、特定の銀行名（推測できる書き方も含む）と限定金利を結び付けて書かない。延滞・多重債務・審査に通らない人を誘導しない。提携は「これから借りる人向け」だけなので、借り換え向けと書かない。根拠のない節税額・節約額は PR 枠の近くに書かない。
 - 三菱UFJ eスマート証券：運営者の承諾を得てアフィリエイトガイドライン（https://kabu.com/pdf/affiliate_guideline.pdf）に同意済み。「業界最安」「絶対」「稼げる」などを書かず、元本割れなどのリスクを必ず添える。承認されたら `affiliates.ts` にサービスを追加し、`/hikaku/shoken/` の表に載せる。
 
+### 家・独立・カードの広告（2026-12-25 に枠を作成）
+
+未提携の間は公式サイトへのリンクになる。公式の行き先がないもの（`isShown` が false）は、提携するまで画面に出ない。承認されたら、広告コード全体を環境変数に入れる。
+
+| 載せる場所 | 環境変数（`VITE_AFF_…_URL`） |
+| --- | --- |
+| `/hikaku/fudosan/`・`/sumai/*`（買う・建てる） | `SUUMO`・`HOMES`・`ATHOME`・`NOMU`・`SUMAI_MADO`・`SUMALALA`・`TERASS` |
+| 同（借りる） | `OHEYAGO`・`LEOPALACE`・`VILLAGE_HOUSE` |
+| 同（売る） | `SUUMO_SELL`・`SUMALALA_SELL` |
+| 同（引っ越し・保険） | `MOVING`・`FIRE_INSURANCE` |
+| `/jigyo/chigai/*`（独立） | `YAYOI_KIGYO`・`FREENANCE`・`FASIO_CARD`・`GMO_AOZORA`・`CROWDTECH` |
+| `/hikaku/card/` | `EPOS` |
+
+- カードの広告は、事業用を「独立の手続き」（`/jigyo/chigai/tetsuzuki/`）と「ローン・カード・部屋探し」（`/jigyo/chigai/shinyo/`）、ふだん用を `/hikaku/card/` に置く。
+- リクルートカード（未申請）：商標での入札、公式と誤認させる表示、似たドメイン、モデルやキャラクターの画像を使わない。ページの上部に広告と表示する。
+- LIFULL HOME'S 住まいの窓口・レバテックフリーランス・ITプロパートナーズ（未申請）：独自の掲載基準がある。申請の前に読む。
+
 ### 楽天アフィリエイトのリンク（`VITE_AFF_FURUSATO_URL`）
 
 - ガイドライン（https://affiliate.rakuten.co.jp/guideline/rule）で、発行されたリンクの行き先の変更、a タグの属性の追加・変更、テキストリンクの中への画像の追加が禁止されている。変えてよいのは文言だけで、行き先が分かるように書く。
