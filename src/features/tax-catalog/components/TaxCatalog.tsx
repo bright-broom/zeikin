@@ -25,7 +25,7 @@ import {
   Users,
   Wallet,
   X,
-} from 'lucide-react';
+} from '@icons';
 import {
   AUTHORITY_LABELS,
   CATEGORY_LABELS,
@@ -157,7 +157,7 @@ export const TaxCatalog = () => {
           </div>
           <div>
             <dt>
-              <Landmark size={13} strokeWidth={2} aria-hidden="true" />
+              <Landmark size={13} aria-hidden="true" />
               <span>国税</span>
             </dt>
             <dd className="num">
@@ -166,7 +166,7 @@ export const TaxCatalog = () => {
           </div>
           <div>
             <dt>
-              <Building2 size={13} strokeWidth={2} aria-hidden="true" />
+              <Building2 size={13} aria-hidden="true" />
               <span>道府県税</span>
             </dt>
             <dd className="num">
@@ -175,7 +175,7 @@ export const TaxCatalog = () => {
           </div>
           <div>
             <dt>
-              <MapPin size={13} strokeWidth={2} aria-hidden="true" />
+              <MapPin size={13} aria-hidden="true" />
               <span>市町村税</span>
             </dt>
             <dd className="num">
@@ -192,11 +192,11 @@ export const TaxCatalog = () => {
         <SearchField className="catalog__search" value={query} onChange={setQuery}>
           <Label className="catalog__label">キーワード検索</Label>
           <div className="catalog__search-box">
-            <Search size={16} strokeWidth={1.75} className="catalog__search-icon" aria-hidden="true" />
+            <Search size={16} className="catalog__search-icon" aria-hidden="true" />
             <Input className="catalog__input" placeholder="税目名・読み・場面（車、家、旅行、給与 など）" />
             {query && (
               <Button className="catalog__clear" aria-label="検索語を消す">
-                <X size={15} strokeWidth={2} aria-hidden="true" />
+                <X size={15} aria-hidden="true" />
               </Button>
             )}
           </div>
@@ -220,7 +220,7 @@ export const TaxCatalog = () => {
             >
               {AUTHORITY_OPTIONS.map(({ value, label, Icon }) => (
                 <ToggleButton key={value} id={value} className="catalog__pill">
-                  {Icon && <Icon size={14} strokeWidth={1.75} aria-hidden="true" />}
+                  {Icon && <Icon size={14} aria-hidden="true" />}
                   <span>{label}</span>
                 </ToggleButton>
               ))}
@@ -244,7 +244,7 @@ export const TaxCatalog = () => {
             >
               {CATEGORY_OPTIONS.map(({ value, label, Icon }) => (
                 <ToggleButton key={value} id={value} className="catalog__pill">
-                  {Icon && <Icon size={14} strokeWidth={1.75} aria-hidden="true" />}
+                  {Icon && <Icon size={14} aria-hidden="true" />}
                   <span>{label}</span>
                 </ToggleButton>
               ))}
@@ -268,7 +268,7 @@ export const TaxCatalog = () => {
             >
               {TAXPAYER_OPTIONS.map(({ value, label, Icon }) => (
                 <ToggleButton key={value} id={value} className="catalog__pill">
-                  {Icon && <Icon size={14} strokeWidth={1.75} aria-hidden="true" />}
+                  {Icon && <Icon size={14} aria-hidden="true" />}
                   <span>{label}</span>
                 </ToggleButton>
               ))}
@@ -279,9 +279,9 @@ export const TaxCatalog = () => {
         <div className="catalog__bar">
           <Checkbox className="catalog__check ra-checkbox" isSelected={onlyCalculable} onChange={setOnlyCalculable}>
             <span className="ra-checkbox__box" aria-hidden="true">
-              <Check size={13} strokeWidth={2.5} />
+              <Check size={13} />
             </span>
-            <Calculator size={15} strokeWidth={1.75} aria-hidden="true" />
+            <Calculator size={15} aria-hidden="true" />
             <span>計算できる税金のみ</span>
           </Checkbox>
 
@@ -291,7 +291,7 @@ export const TaxCatalog = () => {
             </p>
             {isFiltered && (
               <Button className="catalog__reset" onPress={resetFilters}>
-                <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
+                <RotateCcw size={14} aria-hidden="true" />
                 <span>リセット</span>
               </Button>
             )}
@@ -303,7 +303,7 @@ export const TaxCatalog = () => {
         <div className="catalog__empty">
           <p>条件に一致する税金はありません。</p>
           <Button className="catalog__reset" onPress={resetFilters}>
-            <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
+            <RotateCcw size={14} aria-hidden="true" />
             <span>リセット</span>
           </Button>
         </div>
@@ -339,13 +339,13 @@ export const TaxCatalog = () => {
                         <span className="catalog__tags">
                           {item.calculatorPath && (
                             <a className="catalog__calc-link" href={item.calculatorPath}>
-                              <Calculator size={12} strokeWidth={2} aria-hidden="true" />
+                              <Calculator size={12} aria-hidden="true" />
                               <span>試算</span>
                             </a>
                           )}
                           {item.status !== 'active' && (
                             <span className="catalog__badge">
-                              <PauseCircle size={12} strokeWidth={1.75} aria-hidden="true" />
+                              <PauseCircle size={12} aria-hidden="true" />
                               <span>{item.status === 'suspended' ? '停止中' : '廃止'}</span>
                             </span>
                           )}
@@ -353,20 +353,20 @@ export const TaxCatalog = () => {
                       </th>
                       <td className="catalog__meta-cell" data-label="主体">
                         <span className={`catalog__auth catalog__auth--${item.authority}`}>
-                          <AuthIcon size={13} strokeWidth={2} aria-hidden="true" />
+                          <AuthIcon size={13} aria-hidden="true" />
                           <span>{AUTHORITY_LABELS[item.authority]}</span>
                         </span>
                         <span className="catalog__purpose">{PURPOSE_LABELS[item.purpose]}</span>
                       </td>
                       <td className="catalog__meta-cell" data-label="区分">
                         <span className="catalog__meta-inline">
-                          <CatIcon size={13} strokeWidth={1.75} aria-hidden="true" />
+                          <CatIcon size={13} aria-hidden="true" />
                           <span>{CATEGORY_LABELS[item.category]}</span>
                         </span>
                       </td>
                       <td className="catalog__meta-cell" data-label="納税者">
                         <span className="catalog__meta-inline">
-                          <PayerIcon size={13} strokeWidth={1.75} aria-hidden="true" />
+                          <PayerIcon size={13} aria-hidden="true" />
                           <span>{TAXPAYER_LABELS[item.taxpayer]}</span>
                         </span>
                       </td>

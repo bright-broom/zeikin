@@ -110,7 +110,7 @@
     color: inherit;
   }
 
-  .masthead__link svg,
+  .masthead__link:has(.masthead__short) svg,
   .masthead__full {
     display: none;
   }
@@ -163,15 +163,14 @@
     .masthead__button {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      min-height: 2.75rem;
-      padding: 0 0.85rem;
-      border: 1px solid var(--rule);
+      justify-content: center;
+      width: 2.9rem;
+      height: 2.9rem;
+      padding: 0;
+      border: 0;
       border-radius: var(--radius);
-      background: var(--paper);
+      background: var(--desk);
       color: var(--ink);
-      font-size: var(--fs-s);
-      font-weight: 700;
       text-decoration: none;
       cursor: pointer;
     }

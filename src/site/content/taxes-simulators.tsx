@@ -68,10 +68,7 @@ export const change2027Page = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title="2027年に手取りはどう変わるか">
-          <p className="intro__lead">
-            1月の給料から天引きの所得税が少し減り、4月からは食料品の消費税が8%から1%に下がります。月給30万円・食費5万円の人なら、4月からの差は1か月に約
-            <strong className="num">{yen(base.monthly.apr)}円</strong>です。
-          </p>
+          <p className="intro__lead">1月から天引きの所得税が少し減り、4月から食料品の消費税が8%から1%へ。月給30万円・食費5万円なら、4月からの差は月に約<strong className="num">{yen(base.monthly.apr)}円</strong>です。</p>
         </Intro>
       </>
     ),
@@ -284,10 +281,7 @@ export const shienkinPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title="就業者負担軽減支援金はいくらもらえるか">
-          <p className="intro__lead">
-            働いていて年収が480万円までの人に、2027年の秋から年1回、現金が振り込まれる制度です。政府案では、2027・2028年度は1人
-            <strong className="num">最大2.5万円</strong>、2029年度からは<strong className="num">最大10万円</strong>です。
-          </p>
+          <p className="intro__lead">働いていて年収480万円までの人に、2027年秋から年1回振り込まれます。政府案は2027・2028年度が<strong className="num">最大2.5万円</strong>、2029年度から<strong className="num">最大10万円</strong>です。</p>
         </Intro>
       </>
     ),
@@ -566,14 +560,7 @@ export const idecoJobPage = (job: IdecoJob): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`${job.name}のiDeCo 上限と節税額（${YEAR}）`}>
-          <p className="intro__lead">
-            {job.name}（{job.kind}）のiDeCoの掛金の上限は
-            <strong className="num">月{yen(job.limit)}円</strong>
-            です{job.slug === 'kigyo-nenkin' && '（ここから企業年金の掛金を引いた額まで）'}。
-            {job.calc === 'dependent'
-              ? '所得税・住民税がかからない場合は掛金の所得控除による節税はなく、運用益の非課税と受け取るときの控除が利点です。'
-              : `${incomeWord}${mid}万円なら、上限まで積み立てると所得税と住民税が年${yen(midRow.max)}円減ります。`}
-          </p>
+          <p className="intro__lead">上限は<strong className="num">月{yen(job.limit)}円</strong>です{job.slug === 'kigyo-nenkin' && '（ここから企業年金の掛金を引いた額まで）'}。{job.calc === 'dependent' ? '所得税・住民税がかからない人は、掛金による節税がありません。利点は運用益の非課税と、受け取るときの控除です。' : `${incomeWord}${mid}万円なら、上限までの積み立てで税金が年${yen(midRow.max)}円減ります。`}</p>
         </Intro>
       </>
     ),
@@ -726,9 +713,7 @@ export const taishokukinPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`退職金の手取り・税金計算（${YEAR}）`}>
-          <p className="intro__lead">
-            退職金は「退職所得控除」と「1/2課税」により給与より税負担が大きく軽減されます。額面と勤続年数を入れて手取りを試算できます。
-          </p>
+          <p className="intro__lead">退職所得控除と「1/2課税」で、給与より税金が軽くなります。額面と勤続年数で計算します。</p>
         </Intro>
       </>
     ),
@@ -804,9 +789,7 @@ export const toushiPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`株・投資信託の税金と新NISA節税計算（${YEAR}）`}>
-          <p className="intro__lead">
-            課税口座の20.315%と新NISAの非課税（0%）で、手元に残る利益がいくら変わるかを即試算できます。
-          </p>
+          <p className="intro__lead">利益にかかる税金は、課税口座が20.315%、新NISAは0%です。</p>
         </Intro>
       </>
     ),
@@ -883,9 +866,7 @@ export const housingLoanPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`住宅ローン控除（減税）シミュレーター（${YEAR}）`}>
-          <p className="intro__lead">
-            借入額と住宅区分を入れるだけで、2026年に入居した場合の初年度の控除上限と、13年間（省エネ基準に当てはまらない中古は10年間）の累計の目安を試算します。実際に戻る額は、納めている所得税と住民税の範囲までです。
-          </p>
+          <p className="intro__lead">2026年に入居した場合の、初年度と13年間（省エネ基準に当てはまらない中古は10年間）の控除上限の目安です。戻るのは、納めた所得税と住民税の範囲までです。</p>
         </Intro>
       </>
     ),
@@ -970,9 +951,7 @@ export const cryptoTaxPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`仮想通貨（暗号資産）の税金計算シミュレーター（${YEAR}）`}>
-          <p className="intro__lead">
-            暗号資産の利益は給与などと合算する総合課税です。本業の課税所得と暗号資産の利益を入れて、追加で納める税額と手残りを確認できます。
-          </p>
+          <p className="intro__lead">利益は給与などと合わせて課税されます。追加で納める税額と、残る額を計算します。</p>
         </Intro>
       </>
     ),
@@ -1068,9 +1047,7 @@ export const idecoPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`iDeCo（イデコ）60歳までの累計節税シミュレーター（${YEAR}）`}>
-          <p className="intro__lead">
-            iDeCoの掛金は全額所得控除となり、所得税と住民税が毎年軽減されます。年齢・所得・掛金から累計節税額を即試算します。
-          </p>
+          <p className="intro__lead">掛金の全額が所得控除になり、所得税と住民税が減ります。60歳までの累計を計算します。</p>
         </Intro>
       </>
     ),
@@ -1102,9 +1079,7 @@ export const tenshokuPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`転職で年収が上がると手取りはいくら増える？（${YEAR}）`}>
-          <p className="intro__lead">
-            年収が50万・100万円上がると税金と社会保険料を引かれたあとの「本当の手取り増」と10年累計差額がいくらになるかを即計算します。
-          </p>
+          <p className="intro__lead">年収が50万・100万円上がったときの、本当の手取り増と10年分の差です。</p>
         </Intro>
       </>
     ),
@@ -1179,9 +1154,7 @@ export const taxCardPayPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`税金クレジットカード納付 損益分岐点シミュレーター（${YEAR}）`}>
-          <p className="intro__lead">
-            国税のクレジットカード納付は決済手数料（約0.99%）がかかります。還元率が手数料を上回るかを金額別に即判定します。
-          </p>
+          <p className="intro__lead">国税のカード払いには、約0.99%の手数料がかかります。還元率が上回るかを金額別に確かめます。</p>
         </Intro>
       </>
     ),

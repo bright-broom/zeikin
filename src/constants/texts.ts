@@ -5,7 +5,7 @@ export const texts = {
       { path: '/privacy/', label: 'プライバシー' },
       { path: '/support/', label: 'サポート' },
     ],
-    note: '計算は目安です。実際の金額は勤務先の健康保険・扶養・各種控除によって変わります。',
+    note: '計算は目安です。実際の額は、健康保険や扶養、控除で変わります。',
   },
   app: {
     title: 'ZEIKIN',
@@ -19,10 +19,10 @@ export const texts = {
     },
     inputMode: {
       label: '入力の単位',
-      monthly: '月給から',
-      annual: '年収から',
-      freelanceMonthly: '月商から',
-      freelanceAnnual: '年商から',
+      monthly: '月給',
+      annual: '年収',
+      freelanceMonthly: '月商',
+      freelanceAnnual: '年商',
     },
     salary: {
       label: '月給（額面）',
@@ -100,7 +100,7 @@ export const texts = {
     },
     spouse: {
       title: '配偶者がいる',
-      note: '配偶者控除・配偶者特別控除。配偶者の年収 207万円まで',
+      note: '配偶者の年収 207万円まで',
       income: '配偶者の年収（給与）',
       elderly: '配偶者が70歳以上',
     },
@@ -162,19 +162,19 @@ export const texts = {
       legend: '加入状況',
       socialInsurance: {
         title: '健康保険・厚生年金',
-        note: '会社員はふつう加入しています',
+        note: '会社員はふつう加入',
       },
       employmentInsurance: {
         title: '雇用保険',
-        note: '会社員はふつう加入しています（役員などは未加入）',
+        note: '役員などは未加入',
       },
       nationalHealth: {
         title: '国民健康保険',
-        note: '東京23区の令和8年度標準料率を目安に計算します',
+        note: '東京23区の標準料率で計算',
       },
       nationalPension: {
         title: '国民年金',
-        note: '令和8年度 月額17,920円（60歳未満が対象）',
+        note: '月17,920円（60歳未満）',
       },
       nhiMembers: {
         label: '国保の加入人数（本人を含む）',
@@ -194,15 +194,15 @@ export const texts = {
       monthly: '月額',
       annual: '年額',
     },
-    net: '差引支給額（手取り）',
-    freelanceNet: '手取り（可処分所得）',
+    net: '手取り',
+    freelanceNet: '手取り',
     netSub: {
-      monthly: (gross: string) => `額面 ${gross}円（賞与のない月）`,
-      annual: (gross: string) => `額面 ${gross}円（賞与を含む1年分）`,
+      monthly: (gross: string) => `額面 ${gross}円・賞与なしの月`,
+      annual: (gross: string) => `額面 ${gross}円・賞与込み`,
     },
     freelanceNetSub: {
-      monthly: (gross: string) => `月商 ${gross}円（年額の12分の1）`,
-      annual: (gross: string) => `年商 ${gross}円（1年分）`,
+      monthly: (gross: string) => `月商 ${gross}円`,
+      annual: (gross: string) => `年商 ${gross}円`,
     },
     rate: '手取り率',
     split: {
@@ -219,8 +219,8 @@ export const texts = {
     freelanceDeductionTotal: '支出合計',
     payTotal: '総支給額',
     freelancePayTotal: '売上合計',
-    netShort: '差引支給額 ＝ 総支給額 − 控除合計',
-    freelanceNetShort: '手取り ＝ 売上 − 経費・税・社会保険',
+    netShort: '支給 − 控除 ＝ 手取り',
+    freelanceNetShort: '売上 − 支出 ＝ 手取り',
     separateResidentNote: (tax: string, realNet: string, annualTax: string) =>
       `別途納付する住民税（普通徴収）：${tax}円（年額 ${annualTax}円）／住民税を含めた実質の手取り：${realNet}円`,
   },
@@ -248,11 +248,11 @@ export const texts = {
     title: '月給を変えると',
     freelanceTitle: '月額売上を変えると',
     marginal: (takeHome: string, deductions: string, freelance = false) =>
-      `いまの${freelance ? '月の売上' : '月給'}から1万円上がると、手取りは毎月 ${takeHome}円 増えます。残りの ${deductions}円は税金と社会保険に回ります。`,
-    gradeUp: 'この1万円で標準報酬月額の等級が1つ上がるため、社会保険料が段になって増えます。',
+      `いまの${freelance ? '月の売上' : '月給'}が1万円上がると、手取りは毎月 +${takeHome}円。残りの ${deductions}円は税金と社会保険です。`,
+    gradeUp: '標準報酬月額の等級が1つ上がり、社会保険料が多めに増えます。',
     summary: (min: number, max: number, salary: number, takeHome: string) =>
       `月給${min}万〜${max}万円での手取り・税金・社会保険の内訳の図。いまの月給${salary}万円では手取り${takeHome}円。`,
-    caption: '賞与のない月の内訳です。グラフをなぞると各月給の内訳が、押すとその月給で計算した明細が出ます。',
+    caption: 'なぞると内訳、押すとその月給で計算。賞与のない月の額です。',
     yUnit: '万円',
     xUnit: '月給（万円）',
     freelanceXUnit: '月の売上（万円）',
@@ -269,8 +269,7 @@ export const texts = {
   },
     exporting: {
     title: '給与明細の試算',
-    heading: 'データで書き出す',
-    lead: '月額と年額の両方を出します。金額は円の整数です。',
+    heading: '書き出す',
     sectionSummary: '差引',
     sectionEmployer: '会社の負担',
     takeHome: '差引支給額（手取り）',
@@ -293,10 +292,10 @@ export const texts = {
       annual: '年額（円）',
     },
     formats: {
-      csv: { label: 'CSV', note: '表計算ソフト用' },
-      xlsx: { label: 'Excel', note: '書式つきの .xlsx' },
-      json: { label: 'JSON', note: 'システム連携用' },
-      markdown: { label: 'Markdown', note: '表をコピーして貼る' },
+      csv: { label: 'CSV' },
+      xlsx: { label: 'Excel' },
+      json: { label: 'JSON' },
+      markdown: { label: 'Markdown' },
     },
     status: {
       working: '作成しています…',
@@ -307,22 +306,21 @@ export const texts = {
   },
   actions: {
     copy: 'リンクをコピー',
-    copied: 'コピーしました',
+    copied: 'コピーしました。リンクには入力した条件が入ります',
     copyFailed: 'コピーできませんでした。アドレス欄の URL をお使いください',
     print: '印刷・PDFで保存',
     share: '共有',
     shareTitle: 'ZEIKIN の手取りの試算',
-    note: 'リンクには入力した条件が入ります',
   },
   employer: {
     title: '会社が払っている額',
-    lead: '社会保険料の半分と、労災保険・拠出金は会社が払います。所得税と住民税は本人だけの負担です。',
+    lead: '社会保険料の半分と、労災保険・拠出金は会社の負担です。',
     gross: '額面',
     burden: '会社の負担',
     total: '会社が払う総額',
   },
   basis: {
-    title: '計算の前提と途中の数字',
+    title: '計算の根拠',
     otherDeductionsIncomeTax: 'そのほかの所得控除（所得税）',
     otherDeductionsResidentTax: 'そのほかの所得控除（住民税）',
     residentBasicDeduction: '基礎控除（住民税）',

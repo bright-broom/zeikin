@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Building, FileSignature, Home, KeyRound } from 'lucide-react';
+import { Building, FileSignature, Home, KeyRound } from '@icons';
 import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculatePay, MAN } from '@domain/tax';
 import { calculateHomeBudget, calculateHousingLoanCredit, calculateRealEstateAcquisitionTax, calculateRegistrationTax } from '@domain/taxes';
@@ -59,7 +59,7 @@ export const HousingLoanTool = () => {
 
       <ToolResultSlip
         ariaLabel="住宅ローン控除の計算結果"
-        icon={<KeyRound size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<KeyRound size={18} aria-hidden="true" />}
         title={`住宅ローン控除（${res.years}年間）`}
         netLabel={`${res.years}年間の控除上限の目安`}
         amount={yen(res.estimatedTotalCredit)}
@@ -159,7 +159,7 @@ export const HomeBudgetTool = () => {
 
       <ToolResultSlip
         ariaLabel="住宅ローンの計算結果"
-        icon={<Home size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Home size={18} aria-hidden="true" />}
         title={`手取りの${share}%で返せる借入額`}
         netLabel="借入額の目安"
         amount={yen(res.principal / MAN)}
@@ -208,7 +208,7 @@ export const RealEstateAcqTool = () => {
 
       <ToolResultSlip
         ariaLabel="不動産取得税の計算結果"
-        icon={<Building size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Building size={18} aria-hidden="true" />}
         title="不動産取得税の目安"
         netLabel="不動産取得税 合計"
         amount={yen(res.totalTax)}
@@ -257,7 +257,7 @@ export const RegistrationTaxTool = () => {
 
       <ToolResultSlip
         ariaLabel="登録免許税の計算結果"
-        icon={<FileSignature size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<FileSignature size={18} aria-hidden="true" />}
         title="登録免許税の合計"
         netLabel="登記にかかる登録免許税"
         amount={yen(res.totalTax)}

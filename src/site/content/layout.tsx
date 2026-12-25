@@ -1,4 +1,4 @@
-import { BookOpen, Calculator, Globe, Menu, Table2 } from 'lucide-react';
+import { BookOpen, Calculator, Globe, Menu, Table2 } from '@icons';
 import { ZeikinMascot } from '../../components/ZeikinMascot';
 import { APP_STORE_URL, SITE_NAME } from '../config';
 import { EN_HOME_PATH, EN_TAXES_PATH, enSalaryPath, SEISAKU_PATH, EMBED_PATH, KO_HOME_PATH, METHOD_PATH, PRIVACY_PATH, PT_HOME_PATH, SUPPORT_PATH, VI_HOME_PATH, ZH_HOME_PATH, POLICY_PATH, QA_PATH, CALC_PATH } from '../pages';
@@ -37,14 +37,12 @@ export const SiteHeader = ({
       </div>
       <div className="masthead__buttons">
         {currentPath !== CALC_PATH && currentPath !== EN_HOME_PATH && (
-          <a className="masthead__button" href={isEn ? EN_HOME_PATH : CALC_PATH}>
-            <Calculator size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{isEn ? 'Calculate' : '計算'}</span>
+          <a className="masthead__button" href={isEn ? EN_HOME_PATH : CALC_PATH} aria-label={isEn ? 'Calculate' : '手取りを計算'}>
+            <Calculator size={26} aria-hidden="true" />
           </a>
         )}
-        <button type="button" className="masthead__button" popoverTarget="site-menu">
-          <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>{isEn ? 'Menu' : 'メニュー'}</span>
+        <button type="button" className="masthead__button" popoverTarget="site-menu" aria-label={isEn ? 'Menu' : 'メニュー'}>
+          <Menu size={24} aria-hidden="true" />
         </button>
       </div>
       <nav className="masthead__nav" id="site-menu" popover="auto" aria-label={isEn ? 'Main navigation' : '主なページ'}>
@@ -56,16 +54,16 @@ export const SiteHeader = ({
                 className={active ? 'masthead__link masthead__link--active' : 'masthead__link'}
                 aria-current={active ? 'page' : undefined}
               >
-                <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                <Icon size={24} aria-hidden="true" />
                 <span className="masthead__short">{label}</span>
                 <span className="masthead__full">{full}</span>
               </a>
             </li>
           ))}
           <li className="masthead__lang-item">
-            <a href={switchHref} className="masthead__link" hrefLang={isEn ? 'ja' : 'en'}>
-              <Globe size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>{isEn ? '日本語' : 'English'}</span>
+            <a href={switchHref} className="masthead__link" hrefLang={isEn ? 'ja' : 'en'} aria-label={isEn ? '日本語' : 'English'}>
+              <Globe size={22} aria-hidden="true" />
+              <span className="masthead__full">{isEn ? '日本語' : 'English'}</span>
             </a>
           </li>
         </ul>
@@ -116,7 +114,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
         <div className="site-footer__col">
           <h2 className="site-footer__heading">サイト情報・多言語</h2>
           <ul>
-            <li><a href={QA_PATH}>税金・手取り・金利のよくある質問</a></li>
+            <li><a href={QA_PATH}>よくある質問</a></li>
             <li><a href={METHOD_PATH}>計算の方法と出典</a></li>
             <li><a href={POLICY_PATH}>運営と編集の方針</a></li>
             <li><a href={PRIVACY_PATH}>プライバシー</a></li>
@@ -135,7 +133,7 @@ export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | '
       <div className="site-footer__note">
         <ZeikinMascot variant="icon" size={26} className="site-footer__mascot" />
         <p>
-          {SITE_NAME}の計算は目安です。実際の金額は勤務先の健康保険・扶養・各種控除によって変わります。一部ページには広告（PR）リンクを含みます。
+          計算は目安です。実際の額は、健康保険や扶養、控除で変わります。一部のページに広告（PR）があります。
         </p>
       </div>
     </footer>

@@ -3,10 +3,10 @@ import {
   Anchor, Beer, Bike, BriefcaseBusiness, Building2, Bus, Car, CarFront, Cigarette, CigaretteOff, Droplets, Factory, Flame, Fuel, Gift, HeartPulse, House,
   Hammer, KeyRound, LandPlot, Landmark, LayoutGrid, Map, MapPinned, Mountain, Package, Pickaxe, Plane, PlugZap, ReceiptText, Rabbit, RefreshCw, Scale, ScrollText, Shield, Ship,
   ShoppingCart, Signature, Store, TicketsPlane, Trees, Truck, Volleyball, Wallet, Warehouse, Waves, Weight, Wind,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+} from '@icons';
+import type { IconType } from '@icons';
 
-export const TAX_ICON: Record<string, LucideIcon> = {
+export const TAX_ICON: Record<string, IconType> = {
   shotokuzei: Wallet,
   'fukko-tokubetsu-shotokuzei': RefreshCw,
   hojinzei: Building2,

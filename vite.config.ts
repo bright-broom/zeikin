@@ -18,7 +18,8 @@ export default defineConfig(({ isSsrBuild }) => ({
       '@features': resolve(__dirname, './src/features'),
       '@domain': resolve(__dirname, './src/domain'),
       '@utils': resolve(__dirname, './src/utils'),
-      '@constants': resolve(__dirname, './src/constants')
+      '@constants': resolve(__dirname, './src/constants'),
+      '@icons': resolve(__dirname, './src/icons')
     }
   },
   build: {

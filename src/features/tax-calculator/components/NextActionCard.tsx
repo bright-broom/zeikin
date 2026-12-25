@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { ArrowRight, FileText, TrendingUp } from 'lucide-react';
+import { ArrowRight, FileText, TrendingUp } from '@icons';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import { useFurusato2026Closed } from '../../../utils/season';
@@ -97,7 +97,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
                 id: 'ideco-free',
                 tag: 'iDeCo',
                 metric: `年 約${yen(idecoSaving)}円 節税目安`,
-                title: 'iDeCoなどの掛金を年60万円払う場合。iDeCoは原則60歳まで引き出せず、選ぶ商品によっては元本割れもあります',
+                title: '掛金が年60万円の場合。iDeCoは原則60歳まで引き出せず、元本割れもあります',
                 cta: 'iDeCoの口座を見る',
                 offer: 'matsuiIdeco' as AffKey,
                 compareHref: '/hikaku/shoken/',
@@ -113,7 +113,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
                 id: 'furusato',
                 tag: 'ふるさと納税',
                 metric: `上限目安 ${yen(furusatoLimit)}円`,
-                title: `自己負担2,000円で返礼品を受け取れる。${furusatoClosed ? 'いま寄附すると2027年分' : '今年分の対象は、12月31日までに支払いを終えた寄附'}`,
+                title: `自己負担2,000円。${furusatoClosed ? 'いま寄附すると2027年分' : '今年分は12月31日までの支払い'}`,
                 cta: '返礼品を探す',
                 offer: 'rakutenFurusato' as AffKey,
                 compareHref: '/hikaku/furusato/',
@@ -127,7 +127,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
                 id: 'ideco',
                 tag: 'iDeCo',
                 metric: `年 約${yen(idecoSaving)}円 節税目安`,
-                title: 'iDeCoに月2.3万円を払う場合。原則60歳まで引き出せず、選ぶ商品によっては元本割れもあります',
+                title: '掛金が月2.3万円の場合。原則60歳まで引き出せず、元本割れもあります',
                 cta: 'iDeCoの口座を見る',
                 offer: 'matsuiIdeco' as AffKey,
                 compareHref: '/hikaku/shoken/',
@@ -160,21 +160,21 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
       <div className="next-action__head">
         <h2 className="next-action__title" id="next-action-title">
           {isFreelance ? (
-            <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
+            <FileText size={16} aria-hidden="true" />
           ) : (
-            <TrendingUp size={16} strokeWidth={1.75} aria-hidden="true" />
+            <TrendingUp size={16} aria-hidden="true" />
           )}
-          <span>{isFreelance ? 'この売上で使える制度とサービス' : 'この年収で使える制度とサービス'}</span>
+          <span>使える制度とサービス</span>
         </h2>
         <span className="affiliate__pr">PR</span>
       </div>
       {totalPotential >= 10_000 && (
         <p className="next-action__summary">
-          <span>{isFreelance ? 'iDeCoなどと青色申告で減る税金の目安：' : hideFurusato ? 'iDeCoで減る税金の目安：' : 'iDeCoで減る税金と返礼品の価値の目安：'}</span>
+          <span>{isFreelance ? 'iDeCoなどと青色申告で減る税金の目安：' : hideFurusato ? 'iDeCoで減る税金の目安：' : '減る税金と返礼品の目安：'}</span>
           <strong className="num">約{yen(totalPotential)}円 / 年</strong>
           <a href="/hikaku/fp/" className="next-action__fp-link">
             <span>FPに無料相談</span>
-            <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
+            <ArrowRight size={13} aria-hidden="true" />
           </a>
         </p>
       )}
@@ -192,7 +192,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
               {item.compareHref && item.compareLabel && (
                 <a href={item.compareHref} className="next-action__compare">
                   <span>{item.compareLabel}</span>
-                  <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                  <ArrowRight size={13} aria-hidden="true" />
                 </a>
               )}
             </div>

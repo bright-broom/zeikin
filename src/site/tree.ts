@@ -7,8 +7,8 @@ import {
   CreditCard, FileSearch, FilePen, FileSpreadsheet, Gift, GraduationCap, HandCoins, HeartPulse, House, KeyRound, Landmark, Laptop, LineChart,
   MapPinned, MessagesSquare, Mailbox, PiggyBank, ReceiptText, RefreshCw, Rocket, Scale, ScrollText, ShoppingBag, Signature, Sofa, Sprout, Store, Table2,
   TrafficCone, TrendingUp, Undo2, Users, Wallet, ChartPie, Hourglass, BadgePercent, Layers, Fence, Umbrella, Snowflake, Building2, Mountain, Castle, Sailboat, TreePalm,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+} from '@icons';
+import type { IconType } from '@icons';
 import { JAPAN_TAXES } from '@domain/taxes';
 import type { TaxCategory } from '@domain/taxes';
 import type { TopicImage } from './images';
@@ -18,7 +18,7 @@ export interface TreeItem {
   path: string;
   label: string;
   text: string;
-  Icon: LucideIcon;
+  Icon: IconType;
   /** ほかの分野にも出すが、親はこの分野ではないとき */
   also?: true;
 }
@@ -29,7 +29,7 @@ export interface Area {
   short: string;
   text: string;
   image: TopicImage;
-  Icon: LucideIcon;
+  Icon: IconType;
   groups: { title: string; items: TreeItem[] }[];
 }
 
@@ -42,12 +42,12 @@ export const CATEGORY_PATH: Record<TaxCategory, string> = {
 
 export const AREAS: Area[] = [
   {
-    path: '/kyuyo/', name: '給料と手取り', short: '給料', text: '給料から何が引かれ、いくら残るか', image: 'salary', Icon: Wallet,
+    path: '/kyuyo/', name: '給料と手取り', short: '給料', text: '引かれる額と残る額', image: 'salary', Icon: Wallet,
     groups: [
       {
         title: '自分の給料で計算する',
         items: [
-          { path: P.CALC_PATH, label: '給与明細の計算', text: '月給か年収から、手取りと内訳を出す', Icon: Calculator },
+          { path: P.CALC_PATH, label: '給与明細の計算', text: '月給・年収から', Icon: Calculator },
           { path: P.BONUS_PATH, label: 'ボーナスの手取り', text: '引かれるものと、残る額', Icon: Gift },
           { path: P.SHINSOTSU_PATH, label: '新卒1年目の手取り', text: '2年目に住民税が始まる', Icon: GraduationCap },
           { path: P.TENSHOKU_PATH, label: '転職後の手取り', text: '年収が上がると増える額', Icon: Rocket },
@@ -80,7 +80,7 @@ export const AREAS: Area[] = [
     ],
   },
   {
-    path: P.TAXES_PATH, name: '税金の種類', short: '税金', text: '52の税金を、かかるものごとに', image: 'papers', Icon: Landmark,
+    path: P.TAXES_PATH, name: '税金の種類', short: '税金', text: '全52種', image: 'papers', Icon: Landmark,
     groups: [
       {
         title: '何にかかる税金かで選ぶ',
@@ -93,17 +93,17 @@ export const AREAS: Area[] = [
       },
       {
         title: '名前や場面から探す',
-        items: [{ path: P.CATALOG_PATH, label: '税金の一覧と検索', text: '名前・場面・国税か地方税かで絞り込む', Icon: FileSearch }],
+        items: [{ path: P.CATALOG_PATH, label: '税金の一覧と検索', text: '名前と場面で絞り込む', Icon: FileSearch }],
       },
     ],
   },
   {
-    path: '/shinkoku/', name: '確定申告と控除', short: '申告', text: '申告が必要な人、戻るお金、期限', image: 'filing', Icon: ClipboardCheck,
+    path: '/shinkoku/', name: '確定申告と控除', short: '申告', text: '必要な人・期限', image: 'filing', Icon: ClipboardCheck,
     groups: [
       {
         title: '申告が必要か確かめる',
         items: [
-          { path: P.KAKUTEI_PATH, label: '確定申告の判定', text: '当てはまるものを選ぶだけ', Icon: ClipboardCheck },
+          { path: P.KAKUTEI_PATH, label: '確定申告の判定', text: '選ぶだけ', Icon: ClipboardCheck },
           { path: P.KAKUTEI_HUB_PATH, label: '確定申告のやり方', text: '期限、必要な人、流れ', Icon: FilePen },
           { path: P.KAKUTEI_HOUSING_PATH, label: '住宅ローン控除の1年目', text: '条件と必要書類', Icon: KeyRound },
           { path: P.KAKUTEI_KOJIN_PATH, label: '個人事業主のはじめての申告', text: '青色と白色、流れ', Icon: Laptop },
@@ -123,12 +123,12 @@ export const AREAS: Area[] = [
     ],
   },
   {
-    path: '/jigyo/', name: 'フリーランスと副業', short: '事業', text: '売上から残る額と、会社にする目安', image: 'career', Icon: Laptop,
+    path: '/jigyo/', name: 'フリーランスと副業', short: '事業', text: '売上から残る額', image: 'career', Icon: Laptop,
     groups: [
       {
         title: '残る額を計算する',
         items: [
-          { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '税金、国保、年金を引いた額', Icon: Laptop },
+          { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '売上から残る額', Icon: Laptop },
           { path: P.FUKUGYO_PATH, label: '副業の税金', text: '20万円ルールと住民税', Icon: Store },
           { path: P.HOUJINKA_PATH, label: '会社にすると変わる税金', text: '個人と法人の比べ', Icon: Building },
         ],
@@ -145,7 +145,7 @@ export const AREAS: Area[] = [
     ],
   },
   {
-    path: '/sumai/', name: '家と住宅ローン', short: '住まい', text: '借りられる額、金利、買った後の税金', image: 'house', Icon: House,
+    path: '/sumai/', name: '家と住宅ローン', short: '住まい', text: '借入額・金利・税金', image: 'house', Icon: House,
     groups: [
       {
         title: '借りる前に',
@@ -174,7 +174,7 @@ export const AREAS: Area[] = [
     ],
   },
   {
-    path: P.KINRI_PATH, name: '銀行と金利', short: '金利', text: '預金、国債、政策金利のいま', image: 'coin', Icon: BadgePercent,
+    path: P.KINRI_PATH, name: '銀行と金利', short: '金利', text: '預金・国債・政策金利', image: 'coin', Icon: BadgePercent,
     groups: [
       {
         title: '金利を調べる・計算する',
@@ -187,7 +187,7 @@ export const AREAS: Area[] = [
     ],
   },
   {
-    path: '/tameru/', name: '貯める・増やす', short: '貯蓄', text: 'iDeCo、NISA、暗号資産の税金', image: 'invest', Icon: Sprout,
+    path: '/tameru/', name: '貯める・増やす', short: '貯蓄', text: 'iDeCo・NISA', image: 'invest', Icon: Sprout,
     groups: [
       {
         title: '税金の差を計算する',
@@ -202,13 +202,13 @@ export const AREAS: Area[] = [
         title: '口座と相談先を選ぶ',
         items: [
           { path: P.HIKAKU_SHOKEN_PATH, label: '証券会社の比較', text: '手数料と特徴（PR）', Icon: ChartNoAxesColumn, also: true },
-          { path: P.HIKAKU_FP_PATH, label: 'お金の相談（FP）', text: '無料の理由と確かめること（PR）', Icon: MessagesSquare, also: true },
+          { path: P.HIKAKU_FP_PATH, label: 'お金の相談（FP）', text: '無料の理由（PR）', Icon: MessagesSquare, also: true },
         ],
       },
     ],
   },
   {
-    path: P.HIKAKU_HUB_PATH, name: 'サービスを比べる', short: '比較', text: '会計ソフト、証券、住宅ローンなど（PR）', image: 'scale', Icon: Scale,
+    path: P.HIKAKU_HUB_PATH, name: 'サービスを比べる', short: '比較', text: '会計・証券・ローン（PR）', image: 'scale', Icon: Scale,
     groups: [
       {
         title: '分野から選ぶ（PR）',
@@ -233,9 +233,9 @@ export interface Chapter {
   parent: string;
   label: string;
   text: string;
-  Icon: LucideIcon;
+  Icon: IconType;
 }
-const chapters = (parent: string, rows: [slug: string, label: string, text: string, Icon: LucideIcon][]): Chapter[] =>
+const chapters = (parent: string, rows: [slug: string, label: string, text: string, Icon: IconType][]): Chapter[] =>
   rows.map(([slug, label, text, Icon]) => ({ path: `${parent}${slug}/`, parent, label, text, Icon }));
 
 export const CHAPTERS: Chapter[] = [
@@ -248,12 +248,12 @@ export const CHAPTERS: Chapter[] = [
     ['city', 'メガバンク・ゆうちょ', '全国に店がある銀行', Landmark],
     ['net', 'ネット銀行・流通系', '店を持たない銀行など', Laptop],
     ['trust', '信託銀行', '信託も扱う銀行', ScrollText],
-    ['hokkaido-tohoku', '北海道・東北', '地方銀行と第二地方銀行', Snowflake],
-    ['kanto', '関東・甲信越', '地方銀行と第二地方銀行', Building2],
-    ['chubu', '北陸・東海', '地方銀行と第二地方銀行', Mountain],
-    ['kinki', '近畿', '地方銀行と第二地方銀行', Castle],
-    ['chugoku-shikoku', '中国・四国', '地方銀行と第二地方銀行', Sailboat],
-    ['kyushu', '九州・沖縄', '地方銀行と第二地方銀行', TreePalm],
+    ['hokkaido-tohoku', '北海道・東北', '', Snowflake],
+    ['kanto', '関東・甲信越', '', Building2],
+    ['chubu', '北陸・東海', '', Mountain],
+    ['kinki', '近畿', '', Castle],
+    ['chugoku-shikoku', '中国・四国', '', Sailboat],
+    ['kyushu', '九州・沖縄', '', TreePalm],
   ]),
   ...chapters(P.CHANGE_2027_PATH, [
     ['tenbiki', '1月からの天引き', '月給別の減る額', ReceiptText],
@@ -302,7 +302,7 @@ export const CHAPTERS: Chapter[] = [
 ];
 
 /** 上のどれにも入らない、サイトの案内のページ */
-const INFO: { path: string; label: string; Icon: LucideIcon }[] = [
+const INFO: { path: string; label: string; Icon: IconType }[] = [
   { path: P.QA_PATH, label: 'よくある質問', Icon: CircleHelp },
   { path: P.SHINDAN_PATH, label: '節税の条件診断', Icon: ClipboardCheck },
 ];

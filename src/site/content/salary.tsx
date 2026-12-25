@@ -65,12 +65,7 @@ export const gekkyuPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
         <Intro title={`${title}（${YEAR}）`}>
-          <p className="intro__lead">
-            {BASE_PREFECTURE}・40歳未満・扶養なしの会社員の場合、賞与のない月の手取りは
-            <strong className="num">{yen(e.takeHome.monthly)}円</strong>
-            、手取り率は{rate}%です。毎月引かれる{yen(e.totalTax.monthly)}円のうち、税金が{yen(tax)}円、社会保険料が
-            {yen(insurance)}円です。賞与がなければ年間の手取りは{yen(e.takeHome.annual)}円になります。
-          </p>
+          <p className="intro__lead">賞与のない月の手取りは<strong className="num">{yen(e.takeHome.monthly)}円</strong>（{rate}%）。税金が{yen(tax)}円、社会保険料が{yen(insurance)}円引かれます。{BASE_PREFECTURE}・40歳未満・扶養なしの会社員の場合です。</p>
         </Intro>
       </>
     ),
@@ -114,16 +109,12 @@ export const gekkyuPage = (man: number): PageSpec => {
         </Section>
         <Section title="1万円上がると手取りはいくら増えるか">
           <p>
-            月給が{man}万円から{man + 1}万円に上がると、手取りは毎月{yen(next.takeHome.monthly - e.takeHome.monthly)}
-            円増えます。残りの{yen(MAN - (next.takeHome.monthly - e.takeHome.monthly))}
-            円は税金と社会保険料に回ります。社会保険料は標準報酬月額の等級で段になって決まるので、昇給の額によっては手取りの増え方が小さくなることがあります。
+            月給が1万円上がると、手取りは毎月{yen(next.takeHome.monthly - e.takeHome.monthly)}円増えます。残りの{yen(MAN - (next.takeHome.monthly - e.takeHome.monthly))}円は税金と社会保険料です。社会保険料は段になって増えるので、手取りの増え方が小さくなることもあります。
           </p>
         </Section>
         <Section title="会社が払っている額">
           <p>
-            会社は額面とは別に、社会保険料の会社負担分・労災保険・子ども・子育て拠出金を毎月
-            {yen(r.employer.total.monthly)}円払っています。月給{man}万円の人を雇うのにかかる額は、毎月
-            {yen(e.grossIncome.monthly + r.employer.total.monthly)}円です。
+            会社は額面のほかに、社会保険料などを毎月{yen(r.employer.total.monthly)}円払っています。合わせて毎月{yen(e.grossIncome.monthly + r.employer.total.monthly)}円です。
           </p>
         </Section>
         <Section title="2027年1月から変わる天引き額">
@@ -212,12 +203,7 @@ export const nenshuPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
         <Intro title={`${title}（${YEAR}）`}>
-          <p className="intro__lead">
-            {BASE_PREFECTURE}・40歳未満・扶養なしの会社員で賞与がない場合、年間の手取りは
-            <strong className="num">{yen(e.takeHome.annual)}円</strong>
-            、毎月の手取りは{yen(e.takeHome.monthly)}円です。1年で税金が{yen(tax)}円、社会保険料が{yen(insurance)}
-            円引かれ、手取り率は{rate}%です。
-          </p>
+          <p className="intro__lead">年間の手取りは<strong className="num">{yen(e.takeHome.annual)}円</strong>（{rate}%）、月{yen(e.takeHome.monthly)}円です。税金が{yen(tax)}円、社会保険料が{yen(insurance)}円引かれます。{BASE_PREFECTURE}・40歳未満・扶養なし・賞与なしの会社員の場合です。</p>
         </Intro>
       </>
     ),
@@ -261,8 +247,7 @@ export const nenshuPage = (man: number): PageSpec => {
         </Section>
         <Section title="会社が払っている額">
           <p>
-            会社は額面とは別に、社会保険料の会社負担分などを年{yen(r.employer.total.annual)}円払っています。年収{man}
-            万円の人を雇うのにかかる額は、年{yen(e.grossIncome.annual + r.employer.total.annual)}円です。
+            会社は額面のほかに、社会保険料などを年{yen(r.employer.total.annual)}円払っています。合わせて年{yen(e.grossIncome.annual + r.employer.total.annual)}円です。
           </p>
         </Section>
         {man * MAN < shienkinLimit(2, 'full') && (
@@ -363,14 +348,8 @@ export const tedoriPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
         <Intro title={`${title}（${YEAR}）`}>
-          <p className="intro__lead">
-            {BASE_PREFECTURE}・40歳未満・扶養なしの会社員が、賞与のない月に手取り{man}万円を受け取るには、額面の月給が
-            <strong className="num">{yen(salary)}円</strong>
-            必要です。引かれるのは毎月{yen(e.totalTax.monthly)}円で、賞与がなければ年収は{yen(e.grossIncome.annual)}円です。
-          </p>
-          <p className="intro__note">
-            下の計算機は月給{salaryMan}万円で始めています。月給を変えると、手取りがどう変わるかを確かめられます。
-          </p>
+          <p className="intro__lead">手取り{man}万円には、額面の月給<strong className="num">{yen(salary)}円</strong>が必要です。年収なら{yen(e.grossIncome.annual)}円。{BASE_PREFECTURE}・40歳未満・扶養なし・賞与なしの会社員の場合です。</p>
+          <p className="intro__note">計算機は月給{salaryMan}万円から始まります。</p>
         </Intro>
       </>
     ),
@@ -466,12 +445,8 @@ export const shinsotsuPage = (): PageSpec => {
       <>
         <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
         <Intro title={`新卒1年目の手取り（${YEAR}）`}>
-          <p className="intro__lead">
-            新卒1年目は住民税が引かれないので、同じ月給でも2年目より手取りが多くなります。初任給25万円なら1年目の手取りは毎月
-            <strong className="num">{yen(r25.takeHome.monthly + r25.residentTax.monthly)}円</strong>
-            、2年目の6月からは{yen(r25.takeHome.monthly)}円です。
-          </p>
-          <p className="intro__note">下の計算機は2年目の6月以降（住民税あり）の金額です。</p>
+          <p className="intro__lead">1年目は住民税が引かれません。初任給25万円なら毎月<strong className="num">{yen(r25.takeHome.monthly + r25.residentTax.monthly)}円</strong>、2年目の6月からは{yen(r25.takeHome.monthly)}円です。</p>
+          <p className="intro__note">計算機は2年目の6月以降（住民税あり）の金額です。</p>
         </Intro>
       </>
     ),
@@ -545,10 +520,7 @@ export const hubPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`手取り早見表（${YEAR}）`}>
-          <p className="intro__lead">
-            月給30万円の手取りは{yen(calcGekkyu(30).employee.takeHome.monthly)}円、年収500万円の手取りは年{yen(calcNenshu(500).employee.takeHome.annual)}円です。{BASE_PREFECTURE}・40歳未満・扶養なしの会社員で計算しています。金額を押すと、内訳と賞与ありの場合を見られます。自分の条件で計算するときは
-            <a href={CALC_PATH}>計算機</a>を使ってください。
-          </p>
+          <p className="intro__lead">月給30万円なら{yen(calcGekkyu(30).employee.takeHome.monthly)}円、年収500万円なら年{yen(calcNenshu(500).employee.takeHome.annual)}円。{BASE_PREFECTURE}・40歳未満・扶養なしの会社員の場合です。<a href={CALC_PATH}>自分の条件で計算</a></p>
         </Intro>
       </>
     ),
@@ -697,11 +669,7 @@ export const bonusAmountPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`ボーナス${man}万円の手取りは約${manLabel(young.takeHome)}（${YEAR}）`}>
-          <p className="intro__lead">
-            月給{BONUS_BASE_SALARY}万円・40歳未満の会社員がボーナスを{man}万円もらうと、社会保険料{yen(young.socialTotal)}円と所得税{yen(young.incomeTax)}円が引かれ、手取りは
-            <strong className="num">{yen(young.takeHome)}円</strong>
-            （額面の{rate}%）です。住民税はボーナスからは引かれません。
-          </p>
+          <p className="intro__lead">ボーナス{man}万円の手取りは<strong className="num">{yen(young.takeHome)}円</strong>（{rate}%）。社会保険料{yen(young.socialTotal)}円と所得税{yen(young.incomeTax)}円が引かれます。月給{BONUS_BASE_SALARY}万円・40歳未満の会社員の場合です。</p>
         </Intro>
       </>
     ),
@@ -870,11 +838,7 @@ export const jikyuPage = (wage: number): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`時給${label}円の月収・年収と手取り（${YEAR}）`}>
-          <p className="intro__lead">
-            時給{label}円で1日8時間・月20日働くと、月収は{yen(full.monthly)}円、年収は{yen(full.annual)}円です。税金と社会保険料を引いた手取りは月
-            <strong className="num">{yen(full.e.takeHome.monthly)}円</strong>
-            です。扶養内（年130万円未満）に収めるには月{fusoku130}時間までです。
-          </p>
+          <p className="intro__lead">1日8時間・月20日なら、月収{yen(full.monthly)}円、手取り<strong className="num">{yen(full.e.takeHome.monthly)}円</strong>（年収{yen(full.annual)}円）。扶養内（年130万円未満）は月{fusoku130}時間までです。</p>
         </Intro>
       </>
     ),
@@ -1006,9 +970,7 @@ export const bonusPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`ボーナス（賞与）の手取り計算と早見表（${YEAR}）`}>
-          <p className="intro__lead">
-            賞与からは健康保険・厚生年金・雇用保険と所得税が引かれ、住民税は天引きされません。下の計算機で月給と年間賞与を入れると、賞与込みの年間手取りと内訳が出ます。
-          </p>
+          <p className="intro__lead">賞与から引かれるのは社会保険料と所得税です。住民税は引かれません。</p>
         </Intro>
       </>
     ),
@@ -1094,9 +1056,7 @@ export const kabePage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`年収の壁の一覧と手取りの比較（${YEAR}）`}>
-          <p className="intro__lead">
-            「106万円の壁」と呼ばれた月8.8万円の条件は、2026年10月1日に撤廃されました。いまの社会保険の基準は週20時間です。所得税がかかり始める年収は178万円です。
-          </p>
+          <p className="intro__lead">「106万円の壁」（月8.8万円の条件）は2026年10月1日に撤廃されました。いまの社会保険の基準は週20時間、所得税は年収178万円からです。</p>
         </Intro>
       </>
     ),
@@ -1182,9 +1142,7 @@ export const fukugyoPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`副業の税金計算と20万円ルール（${YEAR}）`}>
-          <p className="intro__lead">
-            副業の税金は「売上 − 経費 ＝ 所得」に対してかかります。下の計算機では本業と合わせた年収や、フリーランス切替での事業所得・経費・住民税普通徴収を試算できます。
-          </p>
+          <p className="intro__lead">税金がかかるのは、売上から経費を引いた「所得」です。本業と合わせて計算できます。</p>
         </Intro>
       </>
     ),
@@ -1280,11 +1238,7 @@ export const prefecturePage = (prefecture: Prefecture): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`${prefecture}の手取り計算・協会けんぽ料率（${YEAR}）`}>
-          <p className="intro__lead">
-            {prefecture}の協会けんぽ健康保険料率は<strong className="num">{healthPct}%</strong>（全国47都道府県で安い方から
-            <strong className="num">{rank}位</strong>）。月給30万円の手取りは毎月
-            <strong className="num">{yen(r30.employee.takeHome.monthly)}円</strong>です。
-          </p>
+          <p className="intro__lead">健康保険料率は<strong className="num">{healthPct}%</strong>（安い方から<strong className="num">{rank}位</strong>）。月給30万円の手取りは毎月<strong className="num">{yen(r30.employee.takeHome.monthly)}円</strong>です。</p>
         </Intro>
       </>
     ),
@@ -1365,9 +1319,7 @@ export const houjinkaPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`個人事業主の法人化（法人成り）ラインと税金比較（${YEAR}）`}>
-          <p className="intro__lead">
-            個人の所得税は最大45%（住民税と合わせ55%）の累進課税ですが、中小法人の法人税は年800万円以下15%・超23.2%です。下の計算機で現在の個人事業主の税負担を確認できます。
-          </p>
+          <p className="intro__lead">所得税は最大45%（住民税と合わせ55%）。中小法人の法人税は年800万円以下15%、超えた分は23.2%です。</p>
         </Intro>
       </>
     ),
@@ -1457,9 +1409,7 @@ export const homeBudgetPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`手取りから考える住宅ローンの借入額（${YEAR}）`}>
-          <p className="intro__lead">
-            審査の基準は額面の年収で決まりますが、返済は手取りから払います。年収を入れると、手取りに合わせた借入額と、基準いっぱいまで借りた場合を並べて計算します。
-          </p>
+          <p className="intro__lead">審査は額面で決まりますが、返済は手取りから払います。年収を入れると、両方の借入額を比べられます。</p>
         </Intro>
       </>
     ),
@@ -1634,10 +1584,7 @@ export const familyNenshuPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`年収${man}万円・家族構成別の手取り比較（${YEAR}）`}>
-          <p className="intro__lead">
-            同じ年収{man}万円でも、配偶者控除や扶養控除があると所得税・住民税が軽減され、手取りは最大で年
-            <strong className="num">+{yen(diff)}円</strong>変わります。
-          </p>
+          <p className="intro__lead">年収{man}万円なら、配偶者控除や扶養控除で手取りが最大で年<strong className="num">+{yen(diff)}円</strong>変わります。</p>
         </Intro>
       </>
     ),

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { ArrowRight, Briefcase, Coins, FileText, Home, Laptop, ShieldCheck, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { ArrowRight, Briefcase, Coins, FileText, Home, Laptop, ShieldCheck, SlidersHorizontal, TrendingUp } from '@icons';
 import { pickOffer } from '../../../site/affiliates';
 import { offerImage } from '../../../site/images';
 import { TopicPhoto } from '../../../site/TopicPhoto';
@@ -179,10 +179,10 @@ export const TaxDiagnosis = () => {
             selectedKeys={new Set([work])}
             onSelectionChange={(k) => { const v = [...k][0]; if (v) setWork(String(v) as WorkType); }}
           >
-            <ToggleButton id="employee" className="catalog__pill"><Briefcase size={14} strokeWidth={1.75} aria-hidden="true" /><span>会社員</span></ToggleButton>
-            <ToggleButton id="sidejob" className="catalog__pill"><FileText size={14} strokeWidth={1.75} aria-hidden="true" /><span>会社員＋副業</span></ToggleButton>
-            <ToggleButton id="freelance" className="catalog__pill"><Laptop size={14} strokeWidth={1.75} aria-hidden="true" /><span>フリーランス</span></ToggleButton>
-            <ToggleButton id="executive" className="catalog__pill"><ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" /><span>法人役員・経営者</span></ToggleButton>
+            <ToggleButton id="employee" className="catalog__pill"><Briefcase size={14} aria-hidden="true" /><span>会社員</span></ToggleButton>
+            <ToggleButton id="sidejob" className="catalog__pill"><FileText size={14} aria-hidden="true" /><span>会社員＋副業</span></ToggleButton>
+            <ToggleButton id="freelance" className="catalog__pill"><Laptop size={14} aria-hidden="true" /><span>フリーランス</span></ToggleButton>
+            <ToggleButton id="executive" className="catalog__pill"><ShieldCheck size={14} aria-hidden="true" /><span>法人役員・経営者</span></ToggleButton>
           </ToggleButtonGroup>
         </div>
 
@@ -211,11 +211,11 @@ export const TaxDiagnosis = () => {
             selectedKeys={new Set([goal])}
             onSelectionChange={(k) => { const v = [...k][0]; if (v) setGoal(String(v) as GoalType); }}
           >
-            <ToggleButton id="takehome" className="catalog__pill"><TrendingUp size={14} strokeWidth={1.75} aria-hidden="true" /><span>手取りを増やす</span></ToggleButton>
-            <ToggleButton id="taxsaving" className="catalog__pill"><Coins size={14} strokeWidth={1.75} aria-hidden="true" /><span>節税・確定申告</span></ToggleButton>
-            <ToggleButton id="housing" className="catalog__pill"><Home size={14} strokeWidth={1.75} aria-hidden="true" /><span>住宅ローン・家</span></ToggleButton>
-            <ToggleButton id="invest" className="catalog__pill"><TrendingUp size={14} strokeWidth={1.75} aria-hidden="true" /><span>新NISA・iDeCo</span></ToggleButton>
-            <ToggleButton id="asset" className="catalog__pill"><ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" /><span>相続・贈与</span></ToggleButton>
+            <ToggleButton id="takehome" className="catalog__pill"><TrendingUp size={14} aria-hidden="true" /><span>手取りを増やす</span></ToggleButton>
+            <ToggleButton id="taxsaving" className="catalog__pill"><Coins size={14} aria-hidden="true" /><span>節税・確定申告</span></ToggleButton>
+            <ToggleButton id="housing" className="catalog__pill"><Home size={14} aria-hidden="true" /><span>住宅ローン・家</span></ToggleButton>
+            <ToggleButton id="invest" className="catalog__pill"><TrendingUp size={14} aria-hidden="true" /><span>新NISA・iDeCo</span></ToggleButton>
+            <ToggleButton id="asset" className="catalog__pill"><ShieldCheck size={14} aria-hidden="true" /><span>相続・贈与</span></ToggleButton>
           </ToggleButtonGroup>
         </div>
       </section>
@@ -223,7 +223,7 @@ export const TaxDiagnosis = () => {
       <section className="diagnosis__result" aria-live="polite" aria-label="診断結果">
         <div className="next-action__head">
           <h2 className="next-action__title">
-            <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
+            <SlidersHorizontal size={16} aria-hidden="true" />
             <span>この条件で優先度の高い項目</span>
           </h2>
           <span className="affiliate__pr">PR</span>
@@ -243,7 +243,7 @@ export const TaxDiagnosis = () => {
                 <PrAnchor offer={rec.offer} placement="diagnosis" cta={rec.cta} />
                 <a href={rec.toolHref} className="next-action__compare">
                   <span>{rec.toolLabel}</span>
-                  <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                  <ArrowRight size={13} aria-hidden="true" />
                 </a>
               </div>
             </li>

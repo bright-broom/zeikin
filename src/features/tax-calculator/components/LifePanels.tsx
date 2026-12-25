@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from 'react';
 import { Label, Slider, SliderOutput, SliderThumb, SliderTrack, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { ArrowRight, BarChart3, TrendingUp, Wallet } from 'lucide-react';
+import { ArrowRight, BarChart3, TrendingUp, Wallet } from '@icons';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import { AVERAGE_SALARY, classShares, raiseEffect, SALARY_SURVEY, salaryRank, SINGLE_SPENDING, SPENDING_SURVEY, splitBudget } from '../life';
@@ -11,7 +11,7 @@ const signed = (amount: number) => `${amount < 0 ? '−' : '+'}${yen(Math.abs(am
 const PanelLink = ({ href, children }: { href: string; children: string }) => (
   <a href={href} className="panel__link">
     <span>{children}</span>
-    <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+    <ArrowRight size={14} aria-hidden="true" />
   </a>
 );
 
@@ -43,10 +43,10 @@ export const BudgetPanel = memo(({ monthly, embedded }: { monthly: number; embed
   return (
     <section className="panel" aria-labelledby="budget-title">
       <h2 className="panel__title" id="budget-title">
-        <Wallet size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Wallet size={18} aria-hidden="true" />
         <span>家賃と貯金の目安</span>
       </h2>
-      <p className="panel__lead">毎月の手取り {yen(monthly)}円の分け方です。割合を動かすと金額が変わります。</p>
+      <p className="panel__lead">毎月の手取り {yen(monthly)}円を分けた場合</p>
       <div className="budget__bar" aria-hidden="true">
         <span className="budget__rent" style={{ width: `${rentPercent}%` }} />
         <span className="budget__saving" style={{ width: `${savingPercent}%` }} />
@@ -70,12 +70,11 @@ export const BudgetPanel = memo(({ monthly, embedded }: { monthly: number; embed
         <PercentSlider label="貯金の割合" value={savingPercent} max={50} onValue={setSaving} />
       </div>
       <p className="budget__result">
-        この貯金を続けると、1年で<strong className="num">{yen(saving * 12)}円</strong>、5年で
-        <strong className="num">{yen(saving * 60)}円</strong>になります（賞与と利息は含めません）。
+        貯金は1年で<strong className="num">{yen(saving * 12)}円</strong>、5年で
+        <strong className="num">{yen(saving * 60)}円</strong>（賞与と利息は除く）。
       </p>
       <p className="panel__note">
-        働く単身世帯の平均では、住居費を除く支出は月{yen(usual)}円（うち食料{yen(SINGLE_SPENDING.food)}円）です。残りのお金は、これより
-        {yen(Math.abs(gap))}円{gap >= 0 ? '多い' : '少ない'}計算です。出典：
+        働く単身世帯の平均（住居費を除く）は月{yen(usual)}円。残りは、これより{yen(Math.abs(gap))}円{gap >= 0 ? '多い' : '少ない'}額です。出典：
         <a href={SPENDING_SURVEY.href} target="_blank" rel="noopener noreferrer">
           {SPENDING_SURVEY.label}
         </a>
@@ -94,10 +93,10 @@ export const RaisePanel = memo(({ input, embedded }: { input: TaxCalculationInpu
   return (
     <section className="panel" aria-labelledby="raise-title">
       <h2 className="panel__title" id="raise-title">
-        <TrendingUp size={18} strokeWidth={1.75} aria-hidden="true" />
-        <span>年収が変わると手取りはいくら変わるか</span>
+        <TrendingUp size={18} aria-hidden="true" />
+        <span>年収が変わると</span>
       </h2>
-      <p className="panel__lead">昇給や転職で、賞与はそのまま月給の分だけ年収が変わった場合です。</p>
+      <p className="panel__lead">賞与はそのまま、月給の分だけ変わった場合</p>
       <ToggleButtonGroup
         className="period period--full"
         selectionMode="single"
@@ -125,7 +124,7 @@ export const RaisePanel = memo(({ input, embedded }: { input: TaxCalculationInpu
             </div>
           </dl>
           <p className="budget__result">
-            変わる後の年間の手取りは{yen(effect.annualTakeHome)}円です。年収の変化のうち、手取りになるのは約{effect.keep}%です。
+            変わった後の手取りは年{yen(effect.annualTakeHome)}円。変化の約{effect.keep}%が手取りになります。
           </p>
         </>
       ) : (
@@ -153,8 +152,8 @@ export const RankPanel = memo(({ result }: { result: TaxCalculationResult }) => 
   return (
     <section className="panel" aria-labelledby="rank-title">
       <h2 className="panel__title" id="rank-title">
-        <BarChart3 size={18} strokeWidth={1.75} aria-hidden="true" />
-        <span>この年収は全体のどのあたりか</span>
+        <BarChart3 size={18} aria-hidden="true" />
+        <span>年収の位置</span>
       </h2>
       <p className="panel__lead">
         年収{Math.round(annual / 10_000).toLocaleString('ja-JP')}万円は「{rank.label}」の階級で、これより上の階級の人は
@@ -173,7 +172,7 @@ export const RankPanel = memo(({ result }: { result: TaxCalculationResult }) => 
         ))}
       </ol>
       <p className="panel__note">
-        1年を通じて勤務した給与所得者（パートなどを含む）の分布です。正社員だけの平均は{AVERAGE_SALARY.regular}万円です。出典：
+        1年を通じて勤務した給与所得者（パートなどを含む）の分布。正社員の平均は{AVERAGE_SALARY.regular}万円。出典：
         <a href={SALARY_SURVEY.href} target="_blank" rel="noopener noreferrer">
           {SALARY_SURVEY.label}
         </a>

@@ -54,14 +54,8 @@ export const taxesCatalogPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`日本に存在するすべての税金一覧（${YEAR}）`}>
-          <p className="intro__lead">
-            日本の法律で定められている国税<strong className="num">{stats.byAuthority.national}種</strong>・地方税
-            <strong className="num">{localTotal}種</strong>の計<strong className="num">{stats.total}種</strong>
-            を一覧にまとめています（課税停止中{stats.suspended}種と、2026年3月末に廃止された{stats.abolished}種を含む）。国税・地方税、課税の区分、納税者、身近な場面で絞り込めます。
-          </p>
-          <p className="intro__note">
-            「計算する」が付いている税目は、そのまま<a href={CALC_PATH}>手取り計算</a>や<a href={FREELANCE_PATH}>フリーランス計算</a>で金額を試算できます。
-          </p>
+          <p className="intro__lead">国税<strong className="num">{stats.byAuthority.national}種</strong>・地方税<strong className="num">{localTotal}種</strong>の計<strong className="num">{stats.total}種</strong>（課税停止中{stats.suspended}種、2026年3月末に廃止の{stats.abolished}種を含む）。</p>
+          <p className="intro__note">「計算する」が付いた税目は、金額を試算できます。</p>
         </Intro>
       </>
     ),
@@ -777,9 +771,7 @@ export const juminzeiPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`住民税の計算のしかた（${YEAR}）`}>
-          <p className="intro__lead">
-            住民税は、前の年の所得の10%に、年5,000円を足した額です。年収500万円の会社員なら、1年で{yen(ex.employee.residentTax.annual)}円ほどになります。
-          </p>
+          <p className="intro__lead">前の年の所得の10%に、年5,000円を足した額です。年収500万円の会社員なら、年{yen(ex.employee.residentTax.annual)}円ほどです。</p>
         </Intro>
       </>
     ),

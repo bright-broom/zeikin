@@ -1,6 +1,6 @@
 import { memo, useId } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { ArrowRight, Gift } from 'lucide-react';
+import { ArrowRight, Gift } from '@icons';
 import { formatYen as yen } from '@utils';
 import { useFurusato2026Closed } from '../../../utils/season';
 import { PrAnchor } from '../../../site/PrAnchor';
@@ -39,7 +39,7 @@ export const FurusatoPanel = memo(({ limit, extra, onExtra }: FurusatoPanelProps
     <section className="slip furusato" id="furusato-limit" aria-labelledby="furusato-title">
       <header className="slip__head">
         <h2 className="slip__title" id="furusato-title">
-          <Gift size={18} strokeWidth={1.75} aria-hidden="true" />
+          <Gift size={18} aria-hidden="true" />
           <span>寄附できる上限の目安</span>
         </h2>
       </header>
@@ -57,7 +57,7 @@ export const FurusatoPanel = memo(({ limit, extra, onExtra }: FurusatoPanelProps
                 ? `上限の目安${yen(limit)}円を${yen(-left)}円超えています。超えた分は自己負担になります。`
                 : given > 0
                   ? `上限の目安は${yen(limit)}円で、${yen(given)}円を寄附済みです。`
-                  : `年収が下がるときに備えるなら、${yen(safe)}円まで（上限の9割）にすると安心です。`}
+                  : `年収が下がりそうなら、${yen(safe)}円まで（上限の9割）。`}
           </p>
         </div>
       </div>
@@ -78,7 +78,7 @@ export const FurusatoPanel = memo(({ limit, extra, onExtra }: FurusatoPanelProps
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
-        <p className="field__hint">中学生以下の子どもは、人数が増えても上限はほとんど変わりません。</p>
+        <p className="field__hint">中学生以下の子どもは、上限にほとんど影響しません。</p>
 
         <div className="furusato__given">
           <label htmlFor={givenId}>今年すでに寄附した額</label>
@@ -104,15 +104,14 @@ export const FurusatoPanel = memo(({ limit, extra, onExtra }: FurusatoPanelProps
             <p>
               <span className="affiliate__pr">PR</span> {closed
                 ? 'いま寄附すると2027年分になり、上限は2027年の年収で決まります。この額は2026年の税制での目安です。'
-                : '2026年分の対象は、12月31日（木）までに支払いを終えた寄附です。'}
-              返礼品の価値は寄附額の3割までなので、上限まで寄附すると
-              {yen(Math.floor((left * 0.3) / 100) * 100)}円分ほどが目安です。
+                : '2026年分は、12月31日（木）までの支払いが対象です。'}
+              返礼品は寄附額の3割まで（上限までで{yen(Math.floor((left * 0.3) / 100) * 100)}円分ほど）。
             </p>
             <PrAnchor offer="rakutenFurusato" placement="furusato-result" cta="楽天ふるさと納税で返礼品を探す" />
             <RakutenShelf left={left} />
             <a href="/hikaku/furusato/" className="panel__link">
-              <span>4サイトの違いと年内の締め切りを見る</span>
-              <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span>4サイトの違いと締め切り</span>
+              <ArrowRight size={14} aria-hidden="true" />
             </a>
           </div>
         )}

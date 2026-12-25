@@ -1,7 +1,7 @@
 /*
  * 入口のページ。トップ → 分野 → テーマ の順に進む。中身の並びは tree.ts から出す。
  */
-import { Building, Calculator, Clock, Fence, Gift, House, Laptop, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from 'lucide-react';
+import { HandTap, Building, Calculator, Clock, Fence, Gift, House, Laptop, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from '@icons';
 import type { ReactNode } from 'react';
 import { furusatoLimitFor, MAN, PREFECTURES, TAX_YEAR } from '@domain/tax';
 import { formatYen as yen } from '@utils';
@@ -42,7 +42,7 @@ const simplePage = (o: { path: string; title: string; h1: string; description: s
 const QuickForm = () => (
   <form className="quick" action={P.CALC_PATH} data-quick>
     <fieldset className="quick__unit">
-      <legend>額面（引かれる前の金額）</legend>
+      <legend>額面</legend>
       <label><input type="radio" name="unit" value="a" defaultChecked /><span>年収</span></label>
       <label><input type="radio" name="unit" value="m" /><span>月給</span></label>
     </fieldset>
@@ -51,7 +51,7 @@ const QuickForm = () => (
         <input className="amount__input" data-amount inputMode="numeric" autoComplete="off" placeholder="500" aria-label="金額（万円）" />
         <span className="amount__unit">万円</span>
       </label>
-      <button type="submit" className="button button--primary"><Calculator size={20} strokeWidth={1.75} aria-hidden="true" /><span>手取りを計算</span></button>
+      <button type="submit" className="button button--primary"><Calculator size={20} aria-hidden="true" /><span>手取りを計算</span></button>
     </div>
     <p className="quick__examples">
       <span>年収の例</span>
@@ -71,12 +71,12 @@ export const homePage = (websiteLd: object): PageSpec => ({
     <div className="welcome">
       <div className="welcome__body">
         <h1><span>給料から何が引かれて、</span><span>いくら残る？</span></h1>
-        <p>年収か月給を入れると、給与明細の形で内訳が出ます。登録はいりません。入れた金額は送信されません。</p>
+        <p>金額を入れるだけ。登録なし、送信なし。</p>
         <QuickForm />
       </div>
       <div className="welcome__slip">
         <PayslipMap />
-        <p>気になる行を押すと、その説明に進みます。</p>
+        <p><HandTap size={18} aria-hidden="true" /><span>行を押すと説明へ</span></p>
       </div>
     </div>
   ),
@@ -85,12 +85,12 @@ export const homePage = (websiteLd: object): PageSpec => ({
       <Section title="目的に合わせて計算する">
         <RowLinks
           items={[
-            { path: P.FURUSATO_PATH, label: 'ふるさと納税の上限', text: '年収と家族から、寄附できる額', Icon: Gift },
-            { path: P.KAKUTEI_PATH, label: '確定申告の判定', text: '申告が必要か、戻る見込みがあるか', Icon: ClipboardCheck },
-            { path: P.KABE_PATH, label: '年収の壁', text: 'パートと扶養の境目になる金額', Icon: Fence },
-            { path: P.HOME_BUDGET_PATH, label: '住宅ローンの借入額', text: '手取りから、無理のない額を考える', Icon: House },
-            { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '売上から税金と保険料を引いた額', Icon: Laptop },
-            { path: P.HOUJINKA_PATH, label: '会社にすると変わる税金', text: '個人のままと、法人にした場合', Icon: Building },
+            { path: P.FURUSATO_PATH, label: 'ふるさと納税の上限', text: '寄附できる額', Icon: Gift },
+            { path: P.KAKUTEI_PATH, label: '確定申告の判定', text: '必要か、戻るか', Icon: ClipboardCheck },
+            { path: P.KABE_PATH, label: '年収の壁', text: 'パートと扶養の境目', Icon: Fence },
+            { path: P.HOME_BUDGET_PATH, label: '住宅ローンの借入額', text: '手取りから計算', Icon: House },
+            { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '売上から残る額', Icon: Laptop },
+            { path: P.HOUJINKA_PATH, label: '会社にすると変わる税金', text: '個人と法人の差', Icon: Building },
           ]}
         />
       </Section>
@@ -103,8 +103,8 @@ export const homePage = (websiteLd: object): PageSpec => ({
       <Section title="迷ったときは">
         <RowLinks
           items={[
-            { path: P.SHINDAN_PATH, label: '3つの質問で診断', text: '働き方と年収から、先に見るページを出す', Icon: ClipboardCheck },
-            { path: P.QA_PATH, label: 'よくある質問', text: '手取り、税率、期限、金利の一問一答', Icon: CircleHelp },
+            { path: P.SHINDAN_PATH, label: '3つの質問で診断', text: '見るページが決まる', Icon: ClipboardCheck },
+            { path: P.QA_PATH, label: 'よくある質問', text: '一問一答', Icon: CircleHelp },
           ]}
         />
       </Section>
@@ -126,7 +126,7 @@ export const calcPage = (base: Pick<PageSpec, 'app' | 'jsonLd' | 'alternates'>, 
       <div className="intro intro--slim">
         <div className="intro__body">
           <h1 className="intro__title">給与計算・手取り計算</h1>
-          <p className="intro__lead">月給か年収を入れると、すぐに明細が出ます。入れた金額は送信されません。</p>
+          <p className="intro__lead">金額を入れると、すぐに明細が出ます。送信はされません。</p>
         </div>
       </div>
     </>
@@ -144,19 +144,19 @@ const AREA_COPY: Record<string, { title: string; description: string; lead: stri
   '/kyuyo/': {
     title: `給料と手取りのしくみ（${YEAR}）｜計算・早見表・年収の壁`,
     description: '給料から引かれるものと、残る額。月給・年収・ボーナス・退職金の手取り計算、早見表、年収の壁、源泉徴収票の見方へ進めます。',
-    lead: '給料は、税金と社会保険料を引いた残りが振り込まれます。年収500万円の会社員なら、だいたい2割が引かれます。',
+    lead: '年収500万円の会社員なら、税金と社会保険料でだいたい2割が引かれます。',
     figure: () => <PaySplit result={P.calcNenshu(500)} subject="年収500万円の会社員（東京都・40歳未満・扶養なし）" />,
   },
   '/shinkoku/': {
     title: '確定申告と控除のまとめ｜必要な人・期限・減らせる税金',
     description: '確定申告が必要な人、期限、やり方と、ふるさと納税・医療費控除・住宅ローン控除・iDeCoで減る税金。知りたい手続きへ進めます。',
-    lead: '多くの会社員は年末調整で終わりますが、申告すると税金が戻る人もいます。期限の近いものから確かめられます。',
+    lead: '多くの会社員は年末調整で終わりますが、申告で税金が戻る人もいます。',
     figure: () => <Timeline items={DEADLINES.slice(0, 3)} caption="2026年分の手続きの期限" />,
   },
   '/jigyo/': {
     title: 'フリーランスと副業の税金のまとめ｜手取り・申告・法人化',
     description: 'フリーランスの手取り計算、副業の20万円ルール、個人事業主の確定申告、個人事業税、法人化の目安。売上から残る額と必要な手続きが分かります。',
-    lead: '会社員と違い、税金と保険料は自分で計算して納めます。売上のうち、いくらが残るかを先に見ておくと安心です。',
+    lead: '税金と保険料は自分で納めます。売上のうち、いくら残るかを確かめられます。',
     figure: () => {
       const e = P.calcFreelanceNensho(600, 120).employee;
       const g = 6_000_000;
@@ -167,13 +167,13 @@ const AREA_COPY: Record<string, { title: string; description: string; lead: stri
   '/sumai/': {
     title: '家と住宅ローンのまとめ｜借入額・金利・税金・控除',
     description: '手取りから考える住宅ローンの借入額、いまの金利、家を買ったときの税金、住宅ローン控除、固定資産税。買う前から住んだ後まで順番に確かめられます。',
-    lead: '家を買うと、契約のときから毎年まで、時期ごとに違う税金がかかります。順番に見ておくと、必要なお金が分かります。',
+    lead: '契約のときから毎年まで、時期ごとに違う税金がかかります。',
     figure: () => <HouseTimeline />,
   },
   '/tameru/': {
     title: '貯める・増やすときの税金のまとめ｜iDeCo・NISA・暗号資産',
     description: 'iDeCoで減る税金、株と投資信託の利益にかかる税金とNISA、暗号資産、預金の利息。同じ利益でも、口座や商品で残る額が変わります。',
-    lead: '利益が同じ10万円でも、どこで増やしたかで残る額が変わります。元本が減る可能性も、商品ごとに違います。',
+    lead: '同じ10万円の利益でも、残る額が変わります。元本が減る可能性も、商品ごとに違います。',
     figure: () => (
       <Bars
         caption="利益が10万円出たときに残る額。暗号資産は、ほかの所得と合わせた税率（15〜55%ほど）で変わるため、所得税と住民税を合わせて30%の人の例です"
@@ -217,7 +217,7 @@ const zeikinHub = (): PageSpec => {
     title: `日本の税金は全部で${s.total}種（${YEAR}）｜国税・地方税の種類と分け方`,
     h1: '税金の種類',
     description: `日本の法定税目は国税${s.byAuthority.national}種・地方税${s.byAuthority.prefectural + s.byAuthority.municipal}種の計${s.total}種。所得・財産・買い物・契約のどれにかかるかで分け、それぞれの税率と計算へ進めます。`,
-    lead: `日本の税金は、法律で決まっているものだけで${s.total}種あります。何にかかるかで分けると、探しやすくなります。`,
+    lead: `法律で決まっている税金は${s.total}種。何にかかるかで分けました。`,
     priority: 0.9,
     body: (
       <>
@@ -237,10 +237,10 @@ const zeikinHub = (): PageSpec => {
 };
 
 const CATEGORY_COPY: Record<TaxCategory, { h1: string; lead: string; description: string }> = {
-  income: { h1: '所得にかかる税金', lead: '給料や事業のもうけにかかる税金です。個人は所得税と住民税、会社は法人税が中心です。', description: '所得税、住民税、法人税、事業税など、もうけにかかる税金の一覧。税率の目安と、それぞれの計算ページへ進めます。' },
-  asset: { h1: '財産にかかる税金', lead: '家や車を持っているとき、相続や贈与で財産を受け取ったときにかかる税金です。', description: '相続税、贈与税、固定資産税、自動車税、不動産取得税など、財産を持つ・受け取るとかかる税金の一覧。税率の目安と計算ページへ進めます。' },
-  consumption: { h1: '買い物や利用にかかる税金', lead: '買い物、ガソリン、お酒、旅行、温泉など、使ったときにかかる税金です。値段に含まれているものが多くあります。', description: '消費税、酒税、たばこ税、ガソリン税、出国税、入湯税など、買い物や利用にかかる税金の一覧。税率の目安と説明へ進めます。' },
-  other: { h1: '契約や輸入などにかかる税金', lead: '契約書を作る、登記をする、品物を輸入するといった場面でかかる税金です。', description: '印紙税、登録免許税、関税、とん税、事業所税など、契約・登記・輸入などの場面でかかる税金の一覧。税率の目安と説明へ進めます。' },
+  income: { h1: '所得にかかる税金', lead: '個人は所得税と住民税、会社は法人税が中心です。', description: '所得税、住民税、法人税、事業税など、もうけにかかる税金の一覧。税率の目安と、それぞれの計算ページへ進めます。' },
+  asset: { h1: '財産にかかる税金', lead: '家や車を持つとき、相続や贈与で受け取ったときにかかります。', description: '相続税、贈与税、固定資産税、自動車税、不動産取得税など、財産を持つ・受け取るとかかる税金の一覧。税率の目安と計算ページへ進めます。' },
+  consumption: { h1: '買い物や利用にかかる税金', lead: '使ったときにかかります。値段に含まれているものが多くあります。', description: '消費税、酒税、たばこ税、ガソリン税、出国税、入湯税など、買い物や利用にかかる税金の一覧。税率の目安と説明へ進めます。' },
+  other: { h1: '契約や輸入などにかかる税金', lead: '契約書、登記、輸入などの場面でかかります。', description: '印紙税、登録免許税、関税、とん税、事業所税など、契約・登記・輸入などの場面でかかる税金の一覧。税率の目安と説明へ進めます。' },
 };
 
 const categoryPages = (): PageSpec[] =>
@@ -302,7 +302,7 @@ const listPages = (): PageSpec[] => {
       title: `時給別の月収と手取り（${YEAR}）｜時給1,000円から3,000円`,
       h1: '時給から月収と手取りを探す',
       description: '時給1,000円から3,000円までの、働き方別の月収と手取り、年収の壁に収まる月の時間。時給を選ぶとくわしい表が出ます。',
-      lead: 'いまの時給を選ぶと、週の働き方ごとの月収と手取り、扶養に入ったまま働ける時間が分かります。',
+      lead: '時給を選ぶと、月収と手取り、扶養のまま働ける時間が分かります。',
       body: (
         <>
           {amounts('時給を選ぶ', P.JIKYU_LIST, P.jikyuPath, (w) => `${yen(w)}円`)}
@@ -315,7 +315,7 @@ const listPages = (): PageSpec[] => {
       title: `家族構成別の手取り比較（${YEAR}）｜独身・夫婦・子あり`,
       h1: '家族の人数で手取りを比べる',
       description: '同じ年収でも、配偶者や子どもを扶養していると手取りが増えます。年収300万〜1,500万円の、独身・夫婦・子ありの差を比べます。',
-      lead: '扶養している家族がいると、控除が増えて税金が減ります。年収500万円なら、次のくらい変わります。',
+      lead: '扶養する家族がいると、税金が減ります。年収500万円の例です。',
       body: (
         <>
           <section className="doc__section">
@@ -340,7 +340,7 @@ const listPages = (): PageSpec[] => {
       title: `都道府県別の手取りと健康保険料率（${YEAR}）｜47都道府県の地図`,
       h1: '都道府県で手取りを比べる',
       description: `協会けんぽの健康保険料率は都道府県で違います。いちばん低い${health[0].p}は${health[0].rate.toFixed(2)}%、いちばん高い${health[46].p}は${health[46].rate.toFixed(2)}%。地図から、月給別の手取りへ進めます。`,
-      lead: '給料が同じでも、会社のある都道府県で健康保険料が変わります。色が濃いほど、保険料率が高い県です。',
+      lead: '会社のある都道府県で、健康保険料が変わります。色が濃いほど料率が高い県です。',
       body: (
         <>
           <section className="doc__section"><HealthRateMap /></section>
@@ -373,7 +373,7 @@ const shakaihokenPage = (sources: ReactNode): PageSpec => {
     title: `社会保険料のしくみ（${YEAR}）｜健康保険・厚生年金・雇用保険の料率`,
     h1: '社会保険料のしくみ',
     description: '給料から引かれる健康保険、厚生年金、雇用保険、介護保険、子ども・子育て支援金の料率と、何のための保険か。月給30万円の例で説明します。',
-    lead: `月給30万円の会社員は、社会保険料として毎月${yen(parts.reduce((a, p) => a + p.value, 0))}円を払っています。いちばん大きいのは厚生年金です。`,
+    lead: `月給30万円なら、毎月${yen(parts.reduce((a, p) => a + p.value, 0))}円。いちばん大きいのは厚生年金です。`,
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }],
     body: (
       <>
@@ -389,7 +389,7 @@ const shakaihokenPage = (sources: ReactNode): PageSpec => {
               { Icon: HandHeart, name: '介護保険', rate: '1.62%を会社と半分ずつ', text: '40歳から64歳までの人が、健康保険と一緒に払う。' },
               { Icon: Baby, name: '子ども・子育て支援金', rate: '0.23%を会社と半分ずつ', text: '2026年4月に始まった。児童手当などの費用にあてられる。' },
             ].map((c) => (
-              <li key={c.name}><c.Icon size={34} strokeWidth={1.5} aria-hidden="true" /><strong>{c.name}</strong><b>{c.rate}</b><p>{c.text}</p></li>
+              <li key={c.name}><c.Icon size={34} aria-hidden="true" /><strong>{c.name}</strong><b>{c.rate}</b><p>{c.text}</p></li>
             ))}
           </ul>
           {sources}

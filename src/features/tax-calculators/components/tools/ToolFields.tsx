@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { Hint } from '@/components/FormPrimitives';
 import { toDecimal, toDigits } from '@utils';
 
 /** 単一選択の候補ボタン群（金額・年数・割合のプリセット用） */
@@ -77,7 +78,7 @@ export const ToolSegment = <T extends string>({
         ))}
       </ToggleButtonGroup>
     )}
-    {hint && <p className="field__hint">{hint}</p>}
+    {hint && <Hint label={label}>{hint}</Hint>}
   </div>
 );
 
@@ -123,7 +124,7 @@ export const ToolAmountField = ({
         <span className="amount__unit">{unit}</span>
       </div>
       {presets && <ToolPresets value={value} onValue={onValue} options={presets} ariaLabel={presetsLabel} />}
-      {hint && <p className="field__hint">{hint}</p>}
+      {hint && <Hint label={label}>{hint}</Hint>}
     </div>
   );
 };

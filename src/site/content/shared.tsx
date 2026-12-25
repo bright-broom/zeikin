@@ -213,9 +213,7 @@ export const taxCatalogLd = () => ({
 
 export const Premise = () => (
   <p className="doc__note">
-    前提：{BASE_PREFECTURE}の協会けんぽ・40歳未満・扶養なし・給与のほかに収入のない会社員。{TAX_YEAR_LABEL}
-    の税率と保険料率で計算しています。所得税は年末調整の後の金額、住民税は前の年も同じ収入だった場合の金額です。くわしくは
-    <a href={METHOD_PATH}>計算の方法と出典</a>にあります。
+    {TAX_YEAR_LABEL}の制度で、{BASE_PREFECTURE}・40歳未満・扶養なし・給与だけの会社員の場合。所得税は年末調整の後、住民税は前の年も同じ収入とした額です。<a href={METHOD_PATH}>計算の方法</a>
   </p>
 );
 
@@ -293,9 +291,7 @@ export const PrefectureNote = ({ monthlySalary, annualBonus }: { monthlySalary: 
   const { best, worst } = prefectureSpread(monthlySalary, annualBonus);
   return (
     <p>
-      協会けんぽの健康保険料率は都道府県ごとに違うので、同じ額面でも手取りが変わります。この額面では、年間の手取りがいちばん多いのは
-      {best.prefecture}（{yen(best.takeHome)}円）、いちばん少ないのは{worst.prefecture}（{yen(worst.takeHome)}
-      円）で、差は年{yen(best.takeHome - worst.takeHome)}円です。勤務先の加入支部は計算機の「健康保険の加入支部」で選べます。
+      健康保険料率の違いで、都道府県ごとに手取りが変わります。いちばん多いのは{best.prefecture}（{yen(best.takeHome)}円）、少ないのは{worst.prefecture}（{yen(worst.takeHome)}円）で、差は年{yen(best.takeHome - worst.takeHome)}円です。
     </p>
   );
 };
@@ -494,6 +490,6 @@ export const homeFaqs: Faq[] = [
   },
   {
     q: '計算の結果は実際の給与明細と一致しますか',
-    a: '標準報酬月額の等級や保険料の端数処理は、協会けんぽの保険料額表と同じ扱いにしています。明細の所得税は年末調整の後の年税額を月に割った金額で、毎月の源泉徴収額（月額表）は「計算の前提と途中の数字」に別に出しています。配偶者・扶養・iDeCo・生命保険料・通勤手当・健康保険組合の料率も入れられます。',
+    a: '標準報酬月額の等級や保険料の端数処理は、協会けんぽの保険料額表と同じ扱いにしています。明細の所得税は年末調整の後の年税額を月に割った金額で、毎月の源泉徴収額（月額表）は「計算の根拠」に別に出しています。配偶者・扶養・iDeCo・生命保険料・通勤手当・健康保険組合の料率も入れられます。',
   },
 ];

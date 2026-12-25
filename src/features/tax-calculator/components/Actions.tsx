@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { Button } from 'react-aria-components';
-import { Check, Link2, Printer, Share2 } from 'lucide-react';
+import { Check, Link2, Printer, Share2 } from '@icons';
 import { texts } from '@constants';
 import { copyText, isNativeApp, shareableUrl, shareLink } from '../../../platform';
 
@@ -39,27 +39,24 @@ export const Actions = memo(() => {
 
   return (
     <div className="actions">
-      <Button className="action" onPress={() => void handleCopy()}>
+      <Button className="action" onPress={() => void handleCopy()} aria-label={texts.actions.copy} data-tip={texts.actions.copy}>
         {copy === 'copied' ? (
-          <Check size={16} strokeWidth={2} aria-hidden="true" />
+          <Check size={22} aria-hidden="true" />
         ) : (
-          <Link2 size={16} strokeWidth={1.75} aria-hidden="true" />
+          <Link2 size={22} aria-hidden="true" />
         )}
-        <span>{copy === 'copied' ? texts.actions.copied : texts.actions.copy}</span>
       </Button>
       {native ? (
-        <Button className="action" onPress={() => void handleShare()}>
-          <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{texts.actions.share}</span>
+        <Button className="action" onPress={() => void handleShare()} aria-label={texts.actions.share}>
+          <Share2 size={22} aria-hidden="true" />
         </Button>
       ) : (
-        <Button className="action" onPress={() => window.print()}>
-          <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{texts.actions.print}</span>
+        <Button className="action" onPress={() => window.print()} aria-label={texts.actions.print} data-tip={texts.actions.print}>
+          <Printer size={22} aria-hidden="true" />
         </Button>
       )}
       <p className="actions__note" role="status">
-        {copy === 'failed' ? texts.actions.copyFailed : texts.actions.note}
+        {copy === 'copied' ? texts.actions.copied : copy === 'failed' ? texts.actions.copyFailed : ''}
       </p>
     </div>
   );

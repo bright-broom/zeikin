@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Gift, Scale, ShoppingBag } from 'lucide-react';
+import { Gift, Scale, ShoppingBag } from '@icons';
 import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculateConsumptionTax, calculateGiftTax, calculateInheritanceTax } from '@domain/taxes';
 import type { ConsumptionMode, ConsumptionRate, GiftTaxType } from '@domain/taxes';
@@ -57,7 +57,7 @@ export const ConsumptionTool = () => {
 
       <ToolResultSlip
         ariaLabel="消費税の計算結果"
-        icon={<ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<ShoppingBag size={18} aria-hidden="true" />}
         title="消費税の計算結果"
         netLabel={mode === 'exclusive' ? '税込金額' : '税抜金額'}
         amount={yen(mode === 'exclusive' ? res.taxIncluded : res.taxExcluded)}
@@ -114,7 +114,7 @@ export const GiftTool = () => {
 
       <ToolResultSlip
         ariaLabel="贈与税の計算結果"
-        icon={<Gift size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Gift size={18} aria-hidden="true" />}
         title="贈与税の試算（暦年課税）"
         netLabel="贈与税額"
         amount={yen(res.taxAmount)}
@@ -182,7 +182,7 @@ export const InheritanceTool = () => {
 
       <ToolResultSlip
         ariaLabel="相続税の計算結果"
-        icon={<Scale size={18} strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Scale size={18} aria-hidden="true" />}
         title="相続税の試算（法定相続分）"
         netLabel="納税額の目安（配偶者軽減後）"
         amount={yen(res.estimatedTotalTax)}

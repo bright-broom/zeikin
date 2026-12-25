@@ -54,8 +54,8 @@ import {
   Users,
   Wallet,
   Zap,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+} from '@icons';
+import type { IconType } from '@icons';
 import { partneredFirst } from './affiliates';
 import type { AffKey, PrPlacement } from './affiliates';
 import { offerImage, topicFor } from './images';
@@ -78,7 +78,7 @@ export interface Faq {
 export const TopicContext = createContext<TopicImage>('salary');
 const useTopic = () => useContext(TopicContext);
 
-const TOPIC_ICON: Record<TopicImage, LucideIcon> = {
+const TOPIC_ICON: Record<TopicImage, IconType> = {
   salary: Wallet,
   furusato: Gift,
   house: Home,
@@ -94,7 +94,7 @@ const TOPIC_ICON: Record<TopicImage, LucideIcon> = {
 };
 
 /** 見出しの言葉とアイコン。上から順に見て、最初に合ったもの */
-const HEADING_ICONS: readonly [RegExp, LucideIcon][] = [
+const HEADING_ICONS: readonly [RegExp, IconType][] = [
   [/近い期限|時期/, CalendarClock],
   [/^迷ったとき/, Signpost],
   [/^テーマを|^もっとくわしく/, BookOpen],
@@ -135,19 +135,19 @@ const HEADING_ICONS: readonly [RegExp, LucideIcon][] = [
   [/早見表|内訳|ごとの|別の|別に|別 |一覧|Table|조견표|速查/, Table2],
 ];
 
-export const headingIcon = (title: string): LucideIcon => HEADING_ICONS.find(([re]) => re.test(title))?.[1] ?? ClipboardList;
+export const headingIcon = (title: string): IconType => HEADING_ICONS.find(([re]) => re.test(title))?.[1] ?? ClipboardList;
 
 export const HeadingIcon = ({ title }: { title: string }) => {
   const Icon = headingIcon(title);
   return (
     <span className="doc__icon">
-      <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+      <Icon size={30} aria-hidden="true" />
     </span>
   );
 };
 
 /** リンクの並び。金額だけの短いリンクは文字だけにし、ほかは分野のアイコンを付ける */
-export const LinkList = ({ items }: { items: { href: string; label: string; Icon?: LucideIcon }[] }) => {
+export const LinkList = ({ items }: { items: { href: string; label: string; Icon?: IconType }[] }) => {
   const plain = items.every((item) => !item.Icon && item.label.length <= 9);
   const tiles = !plain && items.length >= 6 && items.every((item) => item.label.length <= 16);
   // 6文字を超える名前は、スマホで3列にすると途中で折れるので2列にする
@@ -159,9 +159,9 @@ export const LinkList = ({ items }: { items: { href: string; label: string; Icon
         return (
           <li key={item.href}>
             <a href={item.href}>
-              {!plain && <Icon size={tiles ? 26 : 18} strokeWidth={1.5} aria-hidden="true" className="links__icon" />}
+              {!plain && <Icon size={tiles ? 26 : 18} aria-hidden="true" className="links__icon" />}
               <span>{item.label}</span>
-              {!plain && !tiles && <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" className="links__arrow" />}
+              {!plain && !tiles && <ChevronRight size={16} aria-hidden="true" className="links__arrow" />}
             </a>
           </li>
         );
@@ -171,12 +171,12 @@ export const LinkList = ({ items }: { items: { href: string; label: string; Icon
 };
 
 /** 長い一覧をしまっておく見出し。HTML には全部入っているので、検索エンジンも読める */
-export const Fold = ({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: ReactNode }) => (
+export const Fold = ({ title, icon: Icon, children }: { title: string; icon: IconType; children: ReactNode }) => (
   <details className="fold">
     <summary>
-      <Icon size={20} strokeWidth={1.75} aria-hidden="true" className="fold__icon" />
+      <Icon size={20} aria-hidden="true" className="fold__icon" />
       <span>{title}</span>
-      <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="fold__arrow" />
+      <ChevronRight size={18} aria-hidden="true" className="fold__arrow" />
     </summary>
     <div className="fold__body">{children}</div>
   </details>
@@ -210,14 +210,14 @@ export const TopicCards = ({ items }: { items: TopicCard[] }) => (
 export const areaKey = (path: string) => areaOf(path)?.path.split('/')[1];
 
 /** アイコンと短い説明の付いた入口の並び。分野のページと、章のあるページで使う */
-export const RowLinks = ({ items }: { items: { path: string; label: string; text: string; Icon: LucideIcon }[] }) => (
+export const RowLinks = ({ items }: { items: { path: string; label: string; text: string; Icon: IconType }[] }) => (
   <ul className="rows">
     {items.map(({ path, label, text, Icon }) => (
       <li key={path} data-area={areaKey(path)}>
         <a href={path}>
-          <span className="rows__icon"><Icon size={26} strokeWidth={1.5} aria-hidden="true" /></span>
-          <span className="rows__body"><strong>{label}</strong><span>{text}</span></span>
-          <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="rows__arrow" />
+          <span className="rows__icon"><Icon size={36} aria-hidden="true" /></span>
+          <span className="rows__body"><strong>{label}</strong>{text && <span>{text}</span>}</span>
+          <ChevronRight size={18} aria-hidden="true" className="rows__arrow" />
         </a>
       </li>
     ))}
@@ -231,9 +231,9 @@ export const ChapterNav = ({ path }: { path: string }) => {
   if (list.length === 0) return null;
   return (
     <nav className={list.length > 5 ? 'chapters chapters--many' : 'chapters'} aria-label="このテーマのページ">
-      <a href={parent} aria-current={path === parent ? 'page' : undefined}><LayoutList size={18} strokeWidth={1.75} aria-hidden="true" /><span>まとめ</span></a>
+      <a href={parent} aria-current={path === parent ? 'page' : undefined}><LayoutList size={20} aria-hidden="true" /><span>まとめ</span></a>
       {list.map((c) => (
-        <a key={c.path} href={c.path} aria-current={path === c.path ? 'page' : undefined}><c.Icon size={18} strokeWidth={1.75} aria-hidden="true" /><span>{c.label}</span></a>
+        <a key={c.path} href={c.path} aria-current={path === c.path ? 'page' : undefined}><c.Icon size={18} aria-hidden="true" /><span>{c.label}</span></a>
       ))}
     </nav>
   );
@@ -250,18 +250,18 @@ export const ReadNext = ({ path }: { path: string }) => {
   return (
     <nav className="readnext" aria-label="次に読むページ">
       {n.prev ? (
-        <a href={n.prev.path} className="readnext__prev"><ArrowLeft size={20} strokeWidth={1.75} aria-hidden="true" /><span><small>前のページ</small><strong>{n.prev.label}</strong></span></a>
+        <a href={n.prev.path} className="readnext__prev"><ArrowLeft size={20} aria-hidden="true" /><strong><span className="sr-only">前のページ：</span>{n.prev.label}</strong></a>
       ) : <span />}
-      {parent && <a href={parent} className="readnext__up"><LayoutGrid size={20} strokeWidth={1.75} aria-hidden="true" /><span><small>1つ上のページ</small><strong>{upLabel}</strong></span></a>}
+      {parent && <a href={parent} className="readnext__up" aria-label={`1つ上のページ：${upLabel}`} data-tip={upLabel}><LayoutGrid size={26} aria-hidden="true" /></a>}
       {n.next ? (
-        <a href={n.next.path} className="readnext__next"><n.next.Icon size={24} strokeWidth={1.5} aria-hidden="true" /><span><small>次のページ</small><strong>{n.next.label}</strong></span><ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" /></a>
+        <a href={n.next.path} className="readnext__next"><n.next.Icon size={28} aria-hidden="true" /><strong><span className="sr-only">次のページ：</span>{n.next.label}</strong><ArrowRight size={20} aria-hidden="true" /></a>
       ) : <span />}
     </nav>
   );
 };
 
 /** 比較カードの印。ロゴは使わず、特徴が思い浮かぶアイコンを1件ずつ変える */
-const OFFER_ICON: Partial<Record<AffKey, LucideIcon>> = {
+const OFFER_ICON: Partial<Record<AffKey, IconType>> = {
   freee: Smartphone,
   moneyForward: Link2,
   taxnap: ScanLine,
@@ -295,7 +295,7 @@ const OfferIcon = ({ offer }: { offer: AffKey }) => {
   const Icon = OFFER_ICON[offer] ?? TOPIC_ICON[offerImage(offer)];
   return (
     <span className="compare__icon">
-      <Icon size={28} strokeWidth={1.5} aria-hidden="true" />
+      <Icon size={28} aria-hidden="true" />
     </span>
   );
 };
@@ -323,7 +323,7 @@ export const CompareCards = <T extends CompareRow>({
             {specs.map((s) => (
               <div key={s.key}>
                 <dt>
-                  <Check size={16} strokeWidth={2.25} aria-hidden="true" />
+                  <Check size={16} aria-hidden="true" />
                   <span>{s.label}</span>
                 </dt>
                 <dd>{String(r[s.key])}</dd>
@@ -348,7 +348,7 @@ export const Breadcrumb = ({ items: own }: { items: { name: string; path?: strin
   <nav className="crumbs" aria-label="現在の位置">
     <ol>
       {items.map((item) => (
-        <li key={item.name}>{item.path ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}</li>
+        <li key={item.name}>{item.path === '/' ? <a href="/" aria-label="トップ"><House size={18} aria-hidden="true" /></a> : item.path ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}</li>
       ))}
     </ol>
   </nav>
@@ -361,7 +361,7 @@ const IntroVisual = () => {
   const topic = useTopic();
   const Icon = TAX_ICON[/^\/zeikin\/([^/]+)\/$/.exec(path ?? '')?.[1] ?? ''];
   return Icon ? (
-    <span className="intro__icon"><Icon size={64} strokeWidth={1.25} aria-hidden="true" /></span>
+    <span className="intro__icon"><Icon size={64} aria-hidden="true" /></span>
   ) : (
     <TopicPhoto name={topic} className="intro__photo" eager />
   );
@@ -393,7 +393,7 @@ export const FaqList = ({ faqs }: { faqs: Faq[] }) => (
       <details key={f.q} className="faq__item" open={i === 0}>
         <summary>
           <span>{f.q}</span>
-          <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
+          <ChevronDown size={18} aria-hidden="true" />
         </summary>
         <p>{f.a}</p>
       </details>

@@ -43,9 +43,7 @@ export const freelanceHubPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`フリーランス・個人事業主の手取り計算（${YEAR}）`}>
-          <p className="intro__lead">
-            年間売上（または月商）と必要経費から、所得税・住民税・個人事業税・国民健康保険・国民年金と手取りをすぐに試算します。青色申告特別控除（65万・55万・10万円）、小規模企業共済、iDeCo、ふるさと納税にも対応しています。
-          </p>
+          <p className="intro__lead">年間売上（または月商）と経費を入れると、税金・保険料と手取りが出ます。青色申告、小規模企業共済、iDeCoにも対応。</p>
         </Intro>
       </>
     ),
@@ -147,11 +145,7 @@ export const freelanceNenshoPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
         <Intro title={`フリーランス年商${man.toLocaleString('ja-JP')}万円の手取りは約${manLabel(e20.takeHome.annual)}（${YEAR}）`}>
-          <p className="intro__lead">
-            青色申告65万円控除・経費20%（{exp20}万円）の場合、年間の手取りは
-            <strong className="num">{yen(e20.takeHome.annual)}円</strong>
-            （月換算 {yen(e20.takeHome.monthly)}円）です。経費がない場合は年 {yen(e0.takeHome.annual)}円になります。
-          </p>
+          <p className="intro__lead">手取りは年<strong className="num">{yen(e20.takeHome.annual)}円</strong>（月{yen(e20.takeHome.monthly)}円）。青色申告65万円控除・経費20%（{exp20}万円）の場合です。経費なしなら年{yen(e0.takeHome.annual)}円。</p>
         </Intro>
       </>
     ),
@@ -239,9 +233,7 @@ export const futsuchoshuPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`住民税を別払い（普通徴収）にしたときの手取り計算（${YEAR}）`}>
-          <p className="intro__lead">
-            住民税を給与から天引きせず自分で納付（普通徴収）する場合、毎月の給与口座に振り込まれる金額と、別途納める住民税、両方を差し引いた実質の手取りを分けて計算できます。
-          </p>
+          <p className="intro__lead">振り込まれる額、別に納める住民税、両方を引いた実質の手取りを分けて出します。</p>
         </Intro>
       </>
     ),
@@ -321,9 +313,7 @@ export const furusatoPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`ふるさと納税の上限額シミュレーター（${YEAR}）`}>
-          <p className="intro__lead">
-            年収と家族の状況を選ぶと、自己負担2,000円で寄附できる額の目安が出ます。iDeCo・住宅ローン控除・医療費控除がある人は「そのほかの控除」に入れてください。
-          </p>
+          <p className="intro__lead">年収と家族を選ぶと、自己負担2,000円で寄附できる目安が出ます。iDeCoなどの控除がある人は「そのほかの控除」へ。</p>
         </Intro>
       </>
     ),
@@ -456,10 +446,7 @@ export const onestopPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`ワンストップ特例の期限と、間に合わないとき（${YEAR}分）`}>
-          <p className="intro__lead">
-            {YEAR}に寄附した分の期限は<strong className="num">2027年1月10日（日）</strong>
-            です。紙の申請書は、この日までに寄附先に届いている必要があります。間に合わなくても、確定申告で控除を受けられます。
-          </p>
+          <p className="intro__lead">{YEAR}の寄附は<strong className="num">2027年1月10日（日）</strong>までに寄附先へ必着です。間に合わなくても、確定申告で控除を受けられます。</p>
         </Intro>
       </>
     ),
@@ -611,12 +598,7 @@ export const furusatoNenshuPage = (man: number): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
         <Intro title={`年収${man}万円のふるさと納税 上限額（${YEAR}）`}>
-          <p className="intro__lead">
-            年収{man}万円の会社員（独身・共働き）が自己負担2,000円で寄附できる上限の目安は
-            <strong className="num">{yen(single)}円</strong>
-            です。配偶者控除のある夫婦では{yen(couple)}円になります。
-            {gift > 2_000 && <>上限いっぱいに寄附すると、返礼品は最大でおよそ{yen(gift)}円相当（寄附額の3割）です。</>}
-          </p>
+          <p className="intro__lead">上限の目安は<strong className="num">{yen(single)}円</strong>（独身・共働きの会社員）。配偶者控除のある夫婦は{yen(couple)}円です。{gift > 2_000 && <>返礼品は最大でおよそ{yen(gift)}円相当（寄附額の3割）です。</>}</p>
         </Intro>
       </>
     ),

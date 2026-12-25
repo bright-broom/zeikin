@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Button, Disclosure, DisclosurePanel, Heading } from 'react-aria-components';
-import { Calculator, ChevronDown, ExternalLink } from 'lucide-react';
+import { Calculator, ChevronDown, ExternalLink } from '@icons';
 import type { DeductionBreakdown, TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { TAX_YEAR_LABEL } from '@domain/tax';
 import { texts } from '@constants';
@@ -107,10 +107,10 @@ export const Basis = memo(({ result, input, furusatoLimit = 0 }: BasisProps) => 
       <Heading className="basis__trigger-wrap">
         <Button slot="trigger" className="basis__trigger">
           <span className="basis__trigger-title">
-            <Calculator size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Calculator size={16} aria-hidden="true" />
             <span>{texts.basis.title}</span>
           </span>
-          <ChevronDown size={16} strokeWidth={1.75} className="disclosure__chevron" aria-hidden="true" />
+          <ChevronDown size={16} className="disclosure__chevron" aria-hidden="true" />
         </Button>
       </Heading>
       <DisclosurePanel className="basis__body">
@@ -156,7 +156,7 @@ export const Basis = memo(({ result, input, furusatoLimit = 0 }: BasisProps) => 
             <li key={s.href}>
               <a href={s.href} rel="noopener noreferrer" target="_blank" className="external-link">
                 <span>{s.label}</span>
-                <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+                <ExternalLink size={12} aria-hidden="true" />
               </a>
             </li>
           ))}
