@@ -237,7 +237,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       <>
         <PathContext.Provider value={page.path}>{page.bottom}</PathContext.Provider>
         {lang === 'ja' && page.path !== '/' && <ReadNext path={page.path} />}
-        <SiteFooter lang={lang} />
+        <SiteFooter currentPath={page.path} lang={lang} />
       </>,
     );
     const head = [

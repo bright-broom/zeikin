@@ -72,69 +72,87 @@ export const SiteHeader = ({
   );
 };
 
-export const SiteFooter = ({ lang = 'ja' }: { lang?: 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt' }) => {
-  if (lang !== 'ja') {
-    return (
-      <footer className="site-footer">
-        <nav aria-label="Site navigation">
-          <ul>
-            <li><a href={EN_HOME_PATH}>English</a></li>
-            <li><a href={ZH_HOME_PATH}>中文</a></li>
-            <li><a href={KO_HOME_PATH}>한국어</a></li>
-            <li><a href={VI_HOME_PATH}>Tiếng Việt</a></li>
-            <li><a href={PT_HOME_PATH}>Português</a></li>
-            <li><a href={EN_TAXES_PATH}>All 52 Taxes</a></li>
-            <li><a href="/">日本語</a></li>
-            <li><a href={PRIVACY_PATH}>Privacy</a></li>
-          </ul>
-        </nav>
-        <p>
-          {SITE_NAME} figures are estimates based on 2026 Japanese tax and social insurance rates. Some links on this
-          site are sponsored affiliate links (marked PR).
-        </p>
-      </footer>
-    );
-  }
+type Lang = 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
 
+const LANGS: { lang: Lang; href: string; label: string }[] = [
+  { lang: 'ja', href: '/', label: '日本語' },
+  { lang: 'en', href: EN_HOME_PATH, label: 'English' },
+  { lang: 'zh-Hans', href: ZH_HOME_PATH, label: '中文' },
+  { lang: 'ko', href: KO_HOME_PATH, label: '한국어' },
+  { lang: 'vi', href: VI_HOME_PATH, label: 'Tiếng Việt' },
+  { lang: 'pt', href: PT_HOME_PATH, label: 'Português' },
+];
+
+const FOOTER_LINKS = {
+  ja: [
+    { href: QA_PATH, label: 'よくある質問' },
+    { href: METHOD_PATH, label: '計算の方法と出典' },
+    { href: POLICY_PATH, label: '運営と編集の方針' },
+    { href: PRIVACY_PATH, label: 'プライバシー' },
+    { href: SUPPORT_PATH, label: 'お問い合わせ' },
+    { href: SEISAKU_PATH, label: '計算ツールの制作' },
+    { href: EMBED_PATH, label: '計算機の設置' },
+    ...(APP_STORE_URL ? [{ href: APP_STORE_URL, label: 'iPhone アプリ' }] : []),
+  ],
+  en: [
+    { href: EN_TAXES_PATH, label: 'All 52 Taxes' },
+    { href: PRIVACY_PATH, label: 'Privacy' },
+  ],
+};
+
+/** 足。分野は絵の入口だけにし、分野の中のページは並べない（分野のページから進む） */
+export const SiteFooter = ({ currentPath = '', lang = 'ja' }: { currentPath?: string; lang?: Lang }) => {
+  const isJa = lang === 'ja';
+  const calcPath = isJa ? CALC_PATH : EN_HOME_PATH;
+  const here = areaOf(currentPath)?.path;
   return (
     <footer className="site-footer">
-      <nav className="site-footer__grid" aria-label="サイトの案内">
-        {[AREAS.slice(0, 3), AREAS.slice(3, 6), AREAS.slice(6)].map((list) => (
-          <div key={list[0].path} className="site-footer__col">
-            {list.map((a) => (
-              <div key={a.path} className="site-footer__area">
-                <h2 className="site-footer__heading"><a href={a.path}>{a.name}</a></h2>
-                <ul>
-                  {a.groups.flatMap((g) => g.items).filter((x) => !x.also).slice(0, 4).map((x) => <li key={x.path}><a href={x.path}>{x.label}</a></li>)}
-                </ul>
-              </div>
-            ))}
+      <ZeikinMascot variant="full" size={104} className="site-footer__mascot" />
+      <div className="site-footer__mat">
+        <div className="site-footer__top">
+          <div className="site-footer__lead">
+            <a className="site-footer__brand" href={isJa ? '/' : EN_HOME_PATH}>{SITE_NAME}</a>
+            {currentPath !== calcPath && (
+              <a className="site-footer__cta" href={calcPath}>
+                <Calculator size={20} aria-hidden="true" />
+                {isJa ? '手取りを計算' : 'Salary Calculator'}
+              </a>
+            )}
           </div>
-        ))}
-        <div className="site-footer__col">
-          <h2 className="site-footer__heading">サイト情報・多言語</h2>
-          <ul>
-            <li><a href={QA_PATH}>よくある質問</a></li>
-            <li><a href={METHOD_PATH}>計算の方法と出典</a></li>
-            <li><a href={POLICY_PATH}>運営と編集の方針</a></li>
-            <li><a href={PRIVACY_PATH}>プライバシー</a></li>
-            <li><a href={SUPPORT_PATH}>サポート・お問い合わせ</a></li>
-            <li><a href={SEISAKU_PATH}>計算ツール・Webアプリの制作</a></li>
-            <li><a href={EMBED_PATH}>計算機を自社サイトに設置</a></li>
-            {APP_STORE_URL && <li><a href={APP_STORE_URL}>iPhone アプリ</a></li>}
-            <li><a href={EN_HOME_PATH}>English</a></li>
-            <li><a href={ZH_HOME_PATH}>中文</a></li>
-            <li><a href={KO_HOME_PATH}>한국어</a></li>
-            <li><a href={VI_HOME_PATH}>Tiếng Việt</a></li>
-            <li><a href={PT_HOME_PATH}>Português</a></li>
-          </ul>
+          {isJa && (
+            <nav className="site-footer__areas" aria-label="分野">
+              <ul>
+                {AREAS.map((a) => (
+                  <li key={a.path}>
+                    <a href={a.path} className={here === a.path ? 'site-footer__here' : undefined} aria-current={currentPath === a.path ? 'page' : undefined}>
+                      <a.Icon size={28} aria-hidden="true" />
+                      <span className="site-footer__full">{a.name}</span>
+                      <span className="site-footer__short">{a.short}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
-      </nav>
-      <div className="site-footer__note">
-        <ZeikinMascot variant="icon" size={26} className="site-footer__mascot" />
-        <p>
-          計算は目安です。実際の額は、健康保険や扶養、控除で変わります。一部のページに広告（PR）があります。
-        </p>
+        <nav className="site-footer__links" aria-label={isJa ? 'サイトの案内' : 'Site navigation'}>
+          <ul>
+            {FOOTER_LINKS[isJa ? 'ja' : 'en'].map((l) => <li key={l.href}><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+        <div className="site-footer__end">
+          <nav className="site-footer__langs" aria-label={isJa ? '言語' : 'Language'}>
+            <Globe size={20} aria-hidden="true" />
+            <ul>
+              {LANGS.filter((l) => l.lang !== lang).map((l) => <li key={l.lang}><a href={l.href} hrefLang={l.lang} lang={l.lang}>{l.label}</a></li>)}
+            </ul>
+          </nav>
+          <p className="site-footer__note">
+            {isJa
+              ? '計算は目安です。一部に広告（PR）があります。'
+              : 'Estimates based on 2026 Japanese tax and social insurance rates. Some links are sponsored (marked PR).'}
+          </p>
+        </div>
       </div>
     </footer>
   );

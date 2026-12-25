@@ -580,16 +580,6 @@
   overflow: hidden;
 }
 
-.site-footer {
-  margin-top: 5rem;
-  padding-top: 2.5rem;
-}
-
-.site-footer__heading,
-.site-footer__col a {
-  font-size: var(--fs-s);
-}
-
 @media (max-width: 960px) {
   .topics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -826,8 +816,7 @@
   }
   .crumbs,
   .intro,
-  .doc,
-  .site-footer {
+  .doc {
     display: none !important;
   }
   .layout {

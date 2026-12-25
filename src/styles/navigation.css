@@ -216,9 +216,6 @@
 
 @media (max-width: 640px) {
   .chapters--many { flex-wrap: nowrap; padding-bottom: 0.25rem; overflow-x: auto; }
-  /* スマホのフッターは、分野の名前だけにする */
-  .site-footer__area ul { display: none; }
-  .site-footer__area + .site-footer__area { margin-top: 0.75rem; }
 }
 
 .chapters a {
@@ -497,8 +494,5 @@
 .cards strong { display: block; margin-top: 0.5rem; font-size: 1.15rem; }
 .cards b { display: block; color: var(--ai); font-size: var(--fs-xs); }
 .cards p { margin: 0.5rem 0 0; font-size: var(--fs-s); }
-
-.site-footer__area + .site-footer__area { margin-top: 1.5rem; }
-.site-footer__heading a { color: inherit; }
 
 .doc--text { overflow-wrap: anywhere; }

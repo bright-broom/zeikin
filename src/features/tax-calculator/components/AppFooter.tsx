@@ -8,16 +8,18 @@ import { webPageUrl } from '../../../platform';
  */
 export const AppFooter = memo(() => (
   <footer className="site-footer">
-    <ul>
-      {texts.footer.links.map((link) => (
-        <li key={link.path}>
-          <a href={webPageUrl(link.path)} target="_blank" rel="noopener noreferrer">
-            {link.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-    <p>{texts.footer.note}</p>
+    <div className="site-footer__mat">
+      <ul className="site-footer__links">
+        {texts.footer.links.map((link) => (
+          <li key={link.path}>
+            <a href={webPageUrl(link.path)} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="site-footer__note">{texts.footer.note}</p>
+    </div>
   </footer>
 ));
 AppFooter.displayName = 'AppFooter';
