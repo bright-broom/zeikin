@@ -28,10 +28,22 @@ export const RakutenLink = ({ offer, url, text, placement, className, iconSize =
 /**
  * PR リンクのボタン。すべての PR リンクはこれを使う。
  * A8.net の案件は、規約に従って広告の文言と計測用の画像をそのまま出す（cta は使わない）。
+ * バナーのときは、画像の大きさも変えない。cta は読み上げ用の名前にだけ使う。
  */
 export const PrAnchor = ({ offer, placement, cta, iconSize = 13 }: { offer: AffKey; placement: PrPlacement; cta: string; iconSize?: number }) => {
   const link = prLink(offer, placement);
   const ad = a8Ad(offer);
+  if (ad?.banner) {
+    const { src, width, height } = ad.banner;
+    return (
+      <span className="affiliate__a8 affiliate__a8--banner">
+        <a {...link} rel={`nofollow ${link.rel}`} aria-label={cta}>
+          <img {...PIXEL_ATTRS} width={width} height={height} src={src} />
+        </a>
+        <img {...PIXEL_ATTRS} src={ad.pixel} />
+      </span>
+    );
+  }
   if (ad) {
     return (
       <span className="affiliate__a8">

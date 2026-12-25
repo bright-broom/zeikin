@@ -14,6 +14,8 @@ import {
   CHINTAI_PATH, HIKAKU_FUDOSAN_PATH, HIKAKU_HOUSING_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, IJI_PATH, KAKUTEI_HOUSING_PATH, KINRI_LOAN_PATH, NAGARE_PATH, SHOHIYO_PATH, taxDetailPath, URU_PATH, CHIGAI_PATH,
 } from '../pages';
 import type { PageSpec } from './types';
+import { isShown } from '../affiliates';
+import { PrAnchor } from '../PrAnchor';
 import { AffiliateSection, Sources } from './shared';
 
 const manYen = (n: number) => `${yen(Math.round(n / MAN))}万円`;
@@ -24,6 +26,31 @@ export const brokerFee = (price: number): number => {
   const base = price <= 2_000_000 ? price * 0.05 : price <= 4_000_000 ? price * 0.04 + 20_000 : price * 0.03 + 60_000;
   return Math.floor(base * 1.1);
 };
+
+/* ───────── 新築を買った人へのアンケート（PR） ───────── */
+
+/** 応募要項（https://suumo.jp/edit/form/vcm/index.html、2026年12月25日に確認）の申込の最終日。過ぎた後に書き出すと、枠ごと消える */
+const SURVEY_UNTIL = '2027-03-16';
+const surveyOpen = () => new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10) <= SURVEY_UNTIL;
+
+const Survey = () =>
+  isShown('suumoSurvey') && surveyOpen() ? (
+    <Section title="新築を買った後に答えるアンケート（PR）">
+      <div className="survey">
+        <PrAnchor offer="suumoSurvey" placement="section" cta="SUUMO 新築マンション・新築一戸建て購入者アンケート（PR）" />
+        <div>
+          <p>SUUMO が、新築の家を買った人に行っているアンケートです。回答と契約書の画像の提出が済むと、5,000円分のギフトカードが届きます。</p>
+          <ul className="doc__list">
+            <li>契約：2025年1月以後の売買契約。完成から1年未満で、だれも住んでいない家</li>
+            <li>場所：新築マンションは全国。新築一戸建ては首都圏・関西・東海の対象の地域</li>
+            <li>対象外：中古、個人から買った家、投資用、法人の契約</li>
+            <li>期限：申し込みは2027年3月16日、回答は3月31日まで</li>
+          </ul>
+          <p className="doc__note">2026年12月25日に確認。売買契約書の画像を送るので、写す範囲を応募要項で確かめてから答えます。</p>
+        </div>
+      </div>
+    </Section>
+  ) : null;
 
 /* ───────── 流れ ───────── */
 
@@ -105,7 +132,7 @@ const nagare = (): PageSpec => {
         <Section title="買った後の税金の順番"><HouseTimeline /></Section>
       </>
     ),
-    after: <AffiliateSection context="home-buy" heading="買うときに比べるもの（PR）" />,
+    after: <><AffiliateSection context="home-buy" heading="買うときに比べるもの（PR）" /><Survey /></>,
   });
 };
 

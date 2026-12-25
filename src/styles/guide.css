@@ -42,3 +42,17 @@
 .doc .fig + .doc__scroll,
 .doc .doc__scroll + .fig,
 .doc .doc__scroll + .doc__scroll { margin-top: 1.5rem; }
+
+/* バナーの広告と、その条件の説明。バナーは大きさを変えない */
+.affiliate__a8--banner { justify-content: start; }
+.affiliate__a8--banner > a { display: block; line-height: 0; }
+.affiliate__a8--banner > a:focus-visible { outline: 3px solid var(--ai); outline-offset: 3px; }
+.survey { display: grid; gap: 1.5rem; padding: 1.5rem; border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--paper); }
+.survey > div > :first-child { margin-top: 0; }
+@media (max-width: 899px) {
+  .survey { padding: 1.25rem; }
+  .survey .affiliate__a8--banner { justify-content: center; margin-inline: -1.25rem; }
+}
+@media (min-width: 900px) {
+  .survey { grid-template-columns: 300px minmax(0, 1fr); gap: 2rem; }
+}
