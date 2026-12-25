@@ -37,7 +37,7 @@
     "@eslint/js": "^9.19.0",
     "@phosphor-icons/core": "^2.1.1",
     "@resvg/resvg-js": "^2.6.2",
-    "@types/node": "^22.13.8",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.4",
