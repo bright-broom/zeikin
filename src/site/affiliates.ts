@@ -63,6 +63,8 @@ const AFF_SERVICES = {
   leopalace: { env: ['VITE_AFF_LEOPALACE_URL'], official: 'https://www.leopalace21.com/' },
   villageHouse: { env: ['VITE_AFF_VILLAGE_HOUSE_URL'], official: 'https://www.villagehouse.jp/' },
   suumoSell: { env: ['VITE_AFF_SUUMO_SELL_URL'], official: 'https://suumo.jp/baikyaku/' },
+  // 新築を買った人向けのアンケート。A8.net のバナーだけで出すので、公式の行き先は持たない
+  suumoSurvey: { env: ['VITE_AFF_SUUMO_SURVEY_URL'], official: '' },
   fireInsurance: { env: ['VITE_AFF_FIRE_INSURANCE_URL'], official: 'https://www.insweb.co.jp/' },
   moving: { env: ['VITE_AFF_MOVING_URL'], official: 'https://www.zubat.net/' },
   // フリーランスの独立
@@ -80,10 +82,11 @@ export type AffKey = keyof typeof AFF_SERVICES;
 
 const AFF_KEYS = Object.keys(AFF_SERVICES) as AffKey[];
 
-/** A8.net のテキスト広告。規約で文言の変更とリンク部分だけの使用が禁止されているため、3つを必ず一緒に使う */
+/** A8.net の広告。規約で文言の変更とリンク部分だけの使用が禁止されているため、中身を必ず一緒に使う。text か banner のどちらかが入る */
 export interface A8Ad {
   href: string;
   text: string;
+  banner?: { src: string; width: number; height: number };
   /** 表示回数を数える 1×1 の画像 */
   pixel: string;
 }
@@ -91,10 +94,15 @@ export interface A8Ad {
 const A8_CODE =
   /^<a href="(https:\/\/px\.a8\.net\/svt\/ejp\?a8mat=([\w+.-]+))" rel="nofollow">([^<>]+)<\/a>\s*<img border="0" width="1" height="1" src="(https:\/\/www\d+\.a8\.net\/0\.gif\?a8mat=([\w+.-]+))" alt="">$/;
 
-/** 管理画面の「通常広告用」のコードを読む。形が違うもの、リンクと画像の番号が合わないものは使わない */
+const A8_BANNER =
+  /^<a href="(https:\/\/px\.a8\.net\/svt\/ejp\?a8mat=([\w+.-]+))" rel="nofollow">\s*<img border="0" width="(\d+)" height="(\d+)" alt="" src="(https:\/\/www\d+\.a8\.net\/svt\/bgt\?[\w=&;]+)"><\/a>\s*<img border="0" width="1" height="1" src="(https:\/\/www\d+\.a8\.net\/0\.gif\?a8mat=([\w+.-]+))" alt="">$/;
+
+/** 管理画面の「通常広告用」のコード（テキストかバナー）を読む。形が違うもの、リンクと画像の番号が合わないものは使わない */
 export const parseA8Code = (code: string): A8Ad | undefined => {
   const m = A8_CODE.exec(code.trim());
-  return m && m[2] === m[5] ? { href: m[1], text: m[3], pixel: m[4] } : undefined;
+  if (m) return m[2] === m[5] ? { href: m[1], text: m[3], pixel: m[4] } : undefined;
+  const b = A8_BANNER.exec(code.trim());
+  return b && b[2] === b[7] ? { href: b[1], text: '', banner: { src: b[5], width: Number(b[3]), height: Number(b[4]) }, pixel: b[6] } : undefined;
 };
 
 /**
@@ -292,6 +300,7 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
   leopalace: 'real-estate',
   villageHouse: 'real-estate',
   suumoSell: 'real-estate',
+  suumoSurvey: 'real-estate',
   fireInsurance: 'insurance',
   moving: 'moving',
   yayoiKigyo: 'accounting',
