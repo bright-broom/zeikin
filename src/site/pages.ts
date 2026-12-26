@@ -109,6 +109,18 @@ export const TAX_CARD_PAY_PATH = '/tedori/tax-card-pay/';
 export const HOUJINKA_PATH = '/freelance/houjinka/';
 /** フリーランスと会社員の違い */
 export const CHIGAI_PATH = '/jigyo/chigai/';
+/** 車の税金と保険 */
+export const KURUMA_PATH = '/kuruma/';
+export const CAR_TAXES_PATH = '/kuruma/zeikin/';
+export const CAR_TAX_PATH = '/kuruma/jidoshazei/';
+export const KEI_PATH = '/kuruma/kei/';
+export const CAR_BUY_PATH = '/kuruma/kau/';
+export const SHAKEN_PATH = '/kuruma/shaken/';
+export const FUEL_PATH = '/kuruma/nenryo/';
+export const CAR_COST_PATH = '/kuruma/ijihi/';
+export const CAR_WORK_PATH = '/kuruma/shigoto/';
+export const CAR_2028_PATH = '/kuruma/2028/';
+export const CAR_HOKEN_PATH = '/kuruma/hoken/';
 /** 家を買う流れ、諸費用、毎年の出費、売るとき、借りるとき */
 export const NAGARE_PATH = '/sumai/nagare/';
 export const SHOHIYO_PATH = '/sumai/hiyo/';

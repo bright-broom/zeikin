@@ -3,7 +3,7 @@
  * 数字は計算の関数と、金利・税率のデータから出す。色は手取り＝青、社会保険＝水色、税金＝珊瑚（docs/design.md）。
  */
 import type { ReactNode } from 'react';
-import { ArrowRight, Banknote, Building2, Gift, HeartPulse, House, Landmark, Mailbox, FilePen, ReceiptText, ShoppingBag, Umbrella, Users, Wallet, Hammer, PiggyBank } from '@icons';
+import { ArrowRight, Banknote, Building2, Gift, HeartPulse, House, Landmark, Mailbox, FilePen, ReceiptText, ShoppingBag, Umbrella, Users, Wallet, Hammer, PiggyBank, KeyRound, Car, Weight, Fuel, Undo2 } from '@icons';
 import type { IconType } from '@icons';
 import { INCOME_TAX_BRACKETS, MAN, PREFECTURES, splitDeductions } from '@domain/tax';
 import type { Prefecture, TaxCalculationResult } from '@domain/tax';
@@ -376,6 +376,21 @@ export const HouseTimeline = () => (
       { when: '数か月後', title: '不動産取得税', href: P.taxDetailPath('fudosan-shutokuzei'), Icon: House },
       { when: '翌年', title: '住宅ローン控除の申告', href: P.KAKUTEI_HOUSING_PATH, Icon: Gift },
       { when: '毎年', title: '固定資産税', href: P.taxDetailPath('koteishisanzei'), Icon: Landmark },
+    ]}
+  />
+);
+
+/* ───────── 車にかかる税金の場面 ───────── */
+
+export const CarTimeline = () => (
+  <Timeline
+    caption="車を買ってから手放すまで"
+    items={[
+      { when: '買うとき', title: '消費税', href: P.CAR_BUY_PATH, Icon: KeyRound },
+      { when: '毎年5月', title: '自動車税・軽自動車税', href: P.CAR_TAX_PATH, Icon: Car },
+      { when: '車検', title: '自動車重量税', href: P.SHAKEN_PATH, Icon: Weight },
+      { when: '走るとき', title: '燃料の税金', href: P.FUEL_PATH, Icon: Fuel },
+      { when: '手放すとき', title: '戻る税金の手続き', href: `${P.CAR_TAX_PATH}tsukiwari/`, Icon: Undo2 },
     ]}
   />
 );

@@ -17,6 +17,7 @@ export {
   ENGINE_BAND_LABELS,
   IDECO_MAX_MONTHLY,
 } from './calculators';
+export * from './car-costs';
 export { calculateChange2027 } from './change2027';
 export type { Change2027Input, Change2027Result } from './change2027';
 export { calculateShienkin, SHIENKIN_LINES, SHIENKIN_PHASES, shienkinLimit } from './shienkin';

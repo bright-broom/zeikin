@@ -14,7 +14,7 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
   zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', offer: 'inheritance' },
   sozokuzei: { tag: '相続税対策', text: '土地評価・小規模宅地特例で相続税を下げる専門家比較', cta: '相続税理士を比較', offer: 'inheritance' },
   inshizei: { tag: '電子契約で非課税', text: 'クラウド会計・電子契約で印紙代と経理の手間を削減', cta: 'freeeを見る', offer: 'freee' },
-  'jidoshazei-shubetsuwari': { tag: '自動車保険の見直し', text: '毎年の維持費を下げる自動車保険一括見積もり', cta: '保険料を比較', offer: 'carInsurance' },
+  'jidoshazei-shubetsuwari': { tag: '自動車保険の見直し', text: '同じ条件で、複数の自動車保険を比べる', cta: '保険料を比較', offer: 'carInsurance' },
   koteishisanzei: { tag: '不動産の相場確認', text: '所有する土地・マンションの売却・活用相場を一括査定', cta: '無料で一括査定', offer: 'realEstate' },
   'housing-loan': { tag: '住宅ローンの比較', text: 'これから借りる人が、銀行ごとの金利を無料で比べる', cta: '金利を比較する', offer: 'housingLoan' },
   'home-budget': { tag: '住宅ローンの比較', text: 'これから借りる人が、銀行ごとの金利を無料で比べる', cta: '金利を比較する', offer: 'housingLoan' },

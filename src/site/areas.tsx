@@ -11,7 +11,7 @@ import { Breadcrumb, FaqList, Intro, LinkList, RowLinks, Section, TopicCards } f
 import type { Faq } from './blocks';
 import type { PageSpec } from './content/types';
 import { SITE_NAME } from './config';
-import { Bars, BankMap, DEADLINES, FurusatoFlow, HealthRateMap, healthRateOf, HouseTimeline, PaySplit, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
+import { Bars, BankMap, CarTimeline, DEADLINES, FurusatoFlow, HealthRateMap, healthRateOf, HouseTimeline, PaySplit, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
 import * as P from './pages';
 import { TAX_ICON } from './taxIcons';
 import { areaOf, AREAS, CATEGORY_PATH } from './tree';
@@ -169,6 +169,12 @@ const AREA_COPY: Record<string, { title: string; description: string; lead: stri
     description: '手取りから考える住宅ローンの借入額、いまの金利、家を買ったときの税金、住宅ローン控除、固定資産税。買う前から住んだ後まで順番に確かめられます。',
     lead: '契約のときから毎年まで、時期ごとに違う税金がかかります。',
     figure: () => <HouseTimeline />,
+  },
+  '/kuruma/': {
+    title: `車の税金と保険のまとめ（${YEAR}）｜自動車税・車検・自動車保険`,
+    description: '自動車税、軽自動車税、車検の重量税、ガソリン代の税金、自賠責保険と任意保険。車を買うときから手放すときまでにかかるお金を、場面ごとに調べられます。',
+    lead: '買うとき、毎年5月、車検、給油のたびに税金がかかります。保険は、法律で入るものと、自分で選ぶものの2つです。',
+    figure: () => <CarTimeline />,
   },
   '/tameru/': {
     title: '貯める・増やすときの税金のまとめ｜iDeCo・NISA・暗号資産',

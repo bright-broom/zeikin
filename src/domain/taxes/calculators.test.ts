@@ -57,10 +57,10 @@ describe('各種税金の計算ロジック（calculators.ts）', () => {
     expect(calculateStampDuty(50_000_000, 'real-estate', true).stampTax).toBe(0);
   });
 
-  it('自動車税：1.5L以下（2019年10月以降）は30,500円、EVグリーン化特例は6,200円', () => {
+  it('自動車税：1.5L以下（2019年10月以降）は30,500円、EVグリーン化特例は6,500円', () => {
     expect(calculateCarTax('1500', 'new-era').annualTax).toBe(30_500);
     expect(calculateCarTax('1500', 'old-era').annualTax).toBe(34_500);
-    expect(calculateCarTax('1000', 'ev-green').annualTax).toBe(6_200);
+    expect(calculateCarTax('1000', 'ev-green').annualTax).toBe(6_500);
   });
 
   it('固定資産税・都市計画税：住宅用地特例と新築軽減が正しく計算される', () => {

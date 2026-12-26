@@ -7,6 +7,7 @@ import {
   CreditCard, FileSearch, FilePen, FileSpreadsheet, Gift, GraduationCap, HandCoins, HeartPulse, House, KeyRound, Landmark, Laptop, LineChart,
   MapPinned, MessagesSquare, Mailbox, PiggyBank, ReceiptText, RefreshCw, Rocket, Scale, ScrollText, ShoppingBag, Signature, Sofa, Sprout, Store, Table2,
   TrafficCone, TrendingUp, Undo2, Search, ListOrdered, Hammer, Users, Wallet, ChartPie, Hourglass, BadgePercent, Layers, Fence, Umbrella, Snowflake, Building2, Mountain, Castle, Sailboat, TreePalm,
+  Bike, Car, Fuel, ShieldCheck, Weight, Zap, FileText, TrendingDown,
 } from '@icons';
 import type { IconType } from '@icons';
 import { JAPAN_TAXES } from '@domain/taxes';
@@ -196,6 +197,37 @@ export const AREAS: Area[] = [
     ],
   },
   {
+    path: P.KURUMA_PATH, name: '車の税金と保険', short: '車', text: '自動車税・車検・自動車保険', image: 'car', Icon: Car,
+    groups: [
+      {
+        title: '車の税金のしくみ',
+        items: [
+          { path: P.CAR_TAXES_PATH, label: '車にかかる税金の全体', text: '買う・持つ・車検・走る', Icon: Layers },
+          { path: P.CAR_TAX_PATH, label: '自動車税のしくみ', text: 'だれが、いつ、いくら', Icon: Car },
+          { path: P.taxDetailPath('jidoshazei-shubetsuwari'), label: '自動車税の計算', text: '排気量から年額を出す', Icon: Calculator, also: true },
+          { path: P.KEI_PATH, label: '軽自動車とバイクの税金', text: '種類ごとの年額', Icon: Bike },
+          { path: P.CAR_2028_PATH, label: '2028年からの変更', text: '電気自動車とハイブリッド車', Icon: Zap },
+        ],
+      },
+      {
+        title: '買うとき・車検・走るとき',
+        items: [
+          { path: P.CAR_BUY_PATH, label: '車を買うときの税金と費用', text: '新車・中古車・個人の売買', Icon: KeyRound },
+          { path: P.SHAKEN_PATH, label: '車検で払うお金と重量税', text: '重さと年数ごとの額', Icon: Weight },
+          { path: P.FUEL_PATH, label: 'ガソリン代に入っている税金', text: '1リットルと1年の額', Icon: Fuel },
+          { path: P.CAR_COST_PATH, label: '1年の維持費', text: '軽・普通車・古い車の比べ', Icon: ChartPie },
+          { path: P.CAR_WORK_PATH, label: '仕事で使う車と通勤', text: '経費と通勤手当', Icon: BriefcaseBusiness },
+        ],
+      },
+      {
+        title: '自動車の保険',
+        items: [
+          { path: P.CAR_HOKEN_PATH, label: '自動車保険のしくみ', text: '自賠責と任意保険の違い', Icon: Umbrella },
+        ],
+      },
+    ],
+  },
+  {
     path: P.KINRI_PATH, name: '銀行と金利', short: '金利', text: '預金・国債・政策金利', image: 'coin', Icon: BadgePercent,
     groups: [
       {
@@ -329,6 +361,19 @@ export const CHAPTERS: Chapter[] = [
     ['kodate', '戸建ての場合', '土地、外まわり、修繕', House],
     ['mansion', 'マンションの場合', '管理費と修繕積立金', Building2],
     ['chuko', '新築と中古の違い', '税金・保証・検査', Scale],
+  ]),
+  ...chapters(P.CAR_TAX_PATH, [
+    ['juka', '13年を過ぎた車とエコカー', '高くなる車、安くなる車', TrendingUp],
+    ['tsukiwari', '買った年・手放した年', '月割り、売却、引っ越し', CalendarClock],
+    ['nofu', '払い方と、遅れたとき', '期限・延滞金・減免', Mailbox],
+  ]),
+  ...chapters(P.CAR_HOKEN_PATH, [
+    ['jibaiseki', '自賠責保険', '保険料と、出る額の上限', ShieldCheck],
+    ['hosho', '任意保険の補償の選び方', '相手・自分・車', ListOrdered],
+    ['tokyu', '等級と、事故の後の保険料', '1〜20等級の割引', ChartNoAxesColumn],
+    ['hokenryo', '保険料の決まり方と見直し', '年齢・車種・距離', TrendingDown],
+    ['jiko', '事故にあったときの流れ', '警察・保険会社・示談', TrafficCone],
+    ['zeikin', '保険料と保険金の税金', '控除・経費・非課税', FileText],
   ]),
   ...chapters(P.JUMINZEI_PATH, [
     ['keisan', '計算の順番と内訳', '10%と5,000円', Calculator],

@@ -20,7 +20,7 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 | `/hikaku/fp/`・`/tedori/ideco/` | 無料FP相談 | A8.net / afb | 5,000〜15,000円 / 面談完了 | `VITE_AFF_FP_CONSULT_URL`（旧名 `VITE_AFF_FP_URL` も可） |
 | アクセス解析（任意） | Cloudflare Web Analytics / GA4 | Cloudflare / Google Analytics 4 | — | `VITE_CF_ANALYTICS_TOKEN` / `VITE_GA4_ID` |
 | 広告枠（任意） | Google AdSense（自動＋明示スロット） | Google AdSense | クリック・インプレッション | `VITE_ADSENSE_CLIENT` / `VITE_ADSENSE_SLOT` |
-| `/zeikin/jidoshazei-shubetsuwari/` | 自動車保険一括見積もり | A8.net / アクセストレード | 1,000〜3,000円 / 見積もり | `VITE_AFF_CAR_INSURANCE_URL` |
+| `/zeikin/jidoshazei-shubetsuwari/`・`/kuruma/hoken/hokenryo/` | 自動車保険一括見積もり | A8.net / アクセストレード | 1,000〜3,000円 / 見積もり | `VITE_AFF_CAR_INSURANCE_URL` |
 | `/en/`・`/zh/`・`/ko/`・`/vi/`・`/pt/` | 海外送金（Wise） | Wise Partner Program (Partnerize) | £10〜£50 / 初回送金 | `VITE_AFF_WISE_URL` |
 | アクセス解析（任意） | Cloudflare Web Analytics | Cloudflare（無料・Cookie不要） | — | `VITE_CF_ANALYTICS_TOKEN` |
 | `/en/*`（英語・海外向け） | 日本の英語求人・移住 | 直接提携 / 各種グローバル ASP | 案件別 | `VITE_AFF_JAPAN_JOBS_URL` |

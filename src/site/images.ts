@@ -2,7 +2,7 @@ import { AFF_GENRE } from './affiliates';
 import type { AffKey, OfferGenre } from './affiliates';
 
 /** 分野ごとの写真（public/img/*.webp、448×384）。Gemini で作った素材で、文字・ロゴ・人物は入っていない */
-export type TopicImage = 'salary' | 'furusato' | 'house' | 'filing' | 'invest' | 'career' | 'medical' | 'card' | 'coin' | 'family' | 'papers' | 'scale';
+export type TopicImage = 'salary' | 'furusato' | 'house' | 'filing' | 'invest' | 'career' | 'medical' | 'card' | 'coin' | 'family' | 'papers' | 'scale' | 'car';
 
 /** 写真を差し替えたら v を上げる（端末に7日残るため） */
 export const imageSrc = (name: TopicImage) => `/img/${name}.webp?v=2`;
@@ -19,6 +19,7 @@ const GENRE_IMAGE: Record<OfferGenre, TopicImage> = {
   crypto: 'coin',
   card: 'card',
   insurance: 'family',
+  car: 'car',
   transfer: 'coin',
   moving: 'house',
   jobs: 'career',
@@ -44,6 +45,7 @@ export const offerImages = (offers: readonly AffKey[]): TopicImage[] => {
 const TOPICS: readonly [RegExp, TopicImage][] = [
   [/furusato/, 'furusato'],
   [/^\/?sumai\//, 'house'],
+  [/kuruma|jidosha/, 'car'],
   [/jigyo\/chigai/, 'career'],
   [/kinri\/jutaku-loan/, 'house'],
   [/kinri/, 'coin'],

@@ -29,6 +29,7 @@ interface Example {
 const FUEL_LINKS = [
   { href: P.taxDetailPath('jidosha-juryozei'), label: '車検で納める自動車重量税' },
   { href: P.taxDetailPath('jidoshazei-shubetsuwari'), label: '毎年納める自動車税' },
+  { href: P.CAR_TAXES_PATH, label: '車にかかる税金の全体' },
 ];
 const TOBACCO_LINKS = [{ href: P.taxDetailPath('tabakozei'), label: '1箱にかかるたばこの税金の内訳' }];
 const COMPANY_LINKS = [{ href: P.taxDetailPath('hojinzei'), label: '法人税の税率と計算' }];
