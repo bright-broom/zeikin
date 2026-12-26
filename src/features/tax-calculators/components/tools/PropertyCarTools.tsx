@@ -75,7 +75,8 @@ const CAR_CONDITIONS: [CarTaxCondition, string][] = [
   ['new-era', '2019年10月以降に初回登録'],
   ['old-era', '2019年9月以前に初回登録'],
   ['over-13y', '初回登録から13年超（重課）'],
-  ['ev-green', 'EV等（グリーン化特例・翌年度）'],
+  ['ev-green', '電気自動車の新車（翌年度だけ）'],
+  ['phv-green', 'プラグインハイブリッド車の新車（翌年度だけ）'],
 ];
 
 export const CarTaxTool = () => {

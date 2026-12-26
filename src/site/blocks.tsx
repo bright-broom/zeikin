@@ -5,6 +5,8 @@ import {
   PiggyBank,
   ScanLine,
   Briefcase,
+  Car,
+  Umbrella,
   ArrowLeft,
   ArrowRight,
   BadgePercent,
@@ -91,6 +93,7 @@ const TOPIC_ICON: Record<TopicImage, IconType> = {
   family: Users,
   papers: FileText,
   scale: Scale,
+  car: Car,
 };
 
 /** 見出しの言葉とアイコン。上から順に見て、最初に合ったもの */
@@ -98,6 +101,8 @@ const HEADING_ICONS: readonly [RegExp, IconType][] = [
   [/近い期限|時期/, CalendarClock],
   [/^迷ったとき/, Signpost],
   [/^テーマを|^もっとくわしく/, BookOpen],
+  [/^車の税金のしくみ|^毎年いちばん/, Car],
+  [/保険$|^自動車の保険|補償/, Umbrella],
   [/^知りたいこと|かで選ぶ$|^探し方/, Compass],
   [/^いまはかかっていない|いまの扱い/, CirclePause],
   [/^よく調べられる/, Star],

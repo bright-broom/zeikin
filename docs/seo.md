@@ -6,9 +6,9 @@
 
 | URL | 中身 | 数 |
 | --- | --- | --- |
-| `/` | 入口。給与明細の図と、8つの分野 | 1 |
+| `/` | 入口。給与明細の図と、9つの分野 | 1 |
 | `/keisan/` | 給与明細の計算機（2026-12-24 まではトップ。`/#s=45` などの古いリンクは `public/home.js` が送る） | 1 |
-| 分野の入口 | `/kyuyo/`・`/zeikin/`・`/shinkoku/`・`/jigyo/`・`/sumai/`・`/kinri/`・`/tameru/`・`/hikaku/`。並びは `src/site/tree.ts` | 8 |
+| 分野の入口 | `/kyuyo/`・`/zeikin/`・`/shinkoku/`・`/jigyo/`・`/sumai/`・`/kuruma/`・`/kinri/`・`/tameru/`・`/hikaku/`。並びは `src/site/tree.ts` | 9 |
 | 長いページを分けたページ | `src/site/tree.ts` の `CHAPTERS`、中身は `src/site/split.tsx` | 40 |
 | `/tedori/` | 手取り早見表（月給別・年収別の一覧） | 1 |
 | `/tedori/gekkyu-{N}man/` | 月給 N 万円の手取り。15〜60万円は 1万円ごと、65〜100万円は 5万円ごと | 54 |

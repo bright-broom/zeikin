@@ -123,7 +123,7 @@ export type EngineBand =
   | '6000'
   | 'over6000';
 
-export type CarTaxCondition = 'new-era' | 'old-era' | 'over-13y' | 'ev-green';
+export type CarTaxCondition = 'new-era' | 'old-era' | 'over-13y' | 'ev-green' | 'phv-green';
 
 export const ENGINE_BAND_LABELS: Record<EngineBand, string> = {
   '1000': '1.0L 以下（EV含む）',
@@ -164,6 +164,20 @@ const CAR_TAX_OLD: Record<EngineBand, number> = {
   over6000: 111_000,
 };
 
+/** グリーン化特例で軽くなった額。割り算ではなく、税額表の額（都道府県の令和8年度の税額表） */
+const CAR_TAX_GREEN: Record<EngineBand, number> = {
+  '1000': 6_500,
+  '1500': 8_000,
+  '2000': 9_000,
+  '2500': 11_000,
+  '3000': 12_500,
+  '3500': 14_500,
+  '4000': 16_500,
+  '4500': 19_000,
+  '6000': 22_000,
+  over6000: 27_500,
+};
+
 export interface CarTaxResult {
   baseTax: number;
   annualTax: number;
@@ -172,15 +186,16 @@ export interface CarTaxResult {
 }
 
 export const calculateCarTax = (band: EngineBand, condition: CarTaxCondition): CarTaxResult => {
-  if (condition === 'ev-green') {
-    const baseTax = CAR_TAX_NEW['1000'];
-    // グリーン化特例（おおむね75%軽減、百円未満切捨て）
-    const annualTax = Math.floor((baseTax * 25) / 10_000) * 100;
+  if (condition === 'ev-green' || condition === 'phv-green') {
+    // 電気自動車は排気量がないので、いちばん小さい区分と同じ
+    const key = condition === 'ev-green' ? '1000' : band;
+    const baseTax = CAR_TAX_NEW[key];
+    const annualTax = CAR_TAX_GREEN[key];
     return {
       baseTax,
       annualTax,
       monthlyEquivalent: Math.round(annualTax / 12),
-      note: '電気自動車等のグリーン化特例（翌年度1回限りおおむね75%軽減）。翌々年度以降は25,000円です。',
+      note: `グリーン化特例で、新車で登録した翌年度の1回だけ、おおむね75%軽くなった額です。その次の年度からは${baseTax.toLocaleString('ja-JP')}円です。`,
     };
   }
   if (condition === 'over-13y') {

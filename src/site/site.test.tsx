@@ -36,11 +36,11 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        // 単独のページ。フリーランスと会社員の違い、家の流れ・諸費用・維持費・売却・賃貸、家探しサイトを含む
-        63 +
+        // 単独のページ。フリーランスと会社員の違い、家の流れ・諸費用・維持費・売却・賃貸、家探しサイト、車の税金と保険（10）を含む
+        73 +
         CHAPTERS.length +
-        // 計算機、分野の入口（5）、かかるもの別（4）、税金の一覧、早見表の入口（6）、社会保険料
-        18,
+        // 計算機、分野の入口（6）、かかるもの別（4）、税金の一覧、早見表の入口（6）、社会保険料
+        19,
     );
     const housing = pages.find((p) => p.path === KAKUTEI_HOUSING_PATH);
     expect(housing?.title).toContain('住宅ローン控除1年目の確定申告');
@@ -90,6 +90,10 @@ describe('検索から来る人のためのページ', () => {
     expect(html('/kinri/nozei/')).toContain('9.5%');
     expect(html('/kinri/jutaku-loan/')).toContain('3.85%');
     expect(pages.find((p) => p.path === '/kinri/risoku/')?.tool).toBe('deposit-interest');
+    expect(html('/kuruma/shaken/')).toContain('45,260円');
+    expect(html('/kuruma/jidoshazei/juka/')).toContain('45,400円');
+    expect(html('/kuruma/hoken/jibaiseki/')).toContain('18,560円');
+    expect(html('/kuruma/2028/')).toContain('法律が成立するまでは');
     const consumptionTaxPage = pages.find((p) => p.path === taxDetailPath('shohizei'));
     expect(consumptionTaxPage?.tool).toBe('shohizei');
     expect(pages.find((p) => p.path === BONUS_PATH)).toBeDefined();

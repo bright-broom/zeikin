@@ -27,6 +27,20 @@ const lateTax = (amount: number, days: number): number => {
 
 export const EXTRA: Record<string, () => ReactNode> = {
   ...TAX_EXTRA,
+  [P.taxDetailPath('jidoshazei-shubetsuwari')]: () => (
+    <S title="場面ごとに、もっと知る">
+      <LinkList
+        items={[
+          { href: P.CAR_TAX_PATH, label: '自動車税のしくみ' },
+          { href: `${P.CAR_TAX_PATH}juka/`, label: '13年を過ぎた車とエコカー' },
+          { href: `${P.CAR_TAX_PATH}tsukiwari/`, label: '買った年・手放した年' },
+          { href: `${P.CAR_TAX_PATH}nofu/`, label: '払い方と、遅れたとき' },
+          { href: P.SHAKEN_PATH, label: '車検で払うお金と重量税' },
+          { href: P.CAR_2028_PATH, label: '2028年からの変更' },
+        ]}
+      />
+    </S>
+  ),
   /* ───── 分野の入口 ───── */
   '/kyuyo/': () => (
     <S title="給与明細の、どこを見ればよいか">

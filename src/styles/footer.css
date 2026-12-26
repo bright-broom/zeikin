@@ -1,6 +1,6 @@
 /* ───────── 足（2026-12-25） ─────────
  * 紺のデスクマットの端に、たぬきが座っている。
- * 上から、計算への入口と8つの分野 → 案内 → 言語と注意書き。
+ * 上から、計算への入口と9つの分野 → 案内 → 言語と注意書き。
  * 分野の中のページは並べない。
  */
 .site-footer {
@@ -81,10 +81,10 @@
   color: var(--ink);
 }
 
-/* 分野。1枚の板を細い線で8つに区切る */
+/* 分野。1枚の板を細い線で9つに区切る */
 .site-footer__areas ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
   border-radius: var(--radius-l);

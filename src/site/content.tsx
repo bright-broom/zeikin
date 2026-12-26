@@ -20,6 +20,8 @@ import { kinriPage, kinriBankPage, kinriRisokuPage, kinriLoanPage } from './cont
 import { hikakuHubPage, hikakuCardPage, hikakuFpPage, hikakuKaikeiPage, hikakuFurusatoPage, hikakuShokenPage, shindanPage, hikakuTenshokuPage, hikakuHousingPage, hikakuCryptoPage, hikakuFudosanPage } from './content/hikaku';
 import { chigaiPages } from './content/freelance-diff';
 import { sumaiPages } from './content/sumai';
+import { kurumaPages } from './content/kuruma';
+import { kurumaHokenPages } from './content/kuruma-hoken';
 import { enHomePage, enTaxesPage, enSalaryPage, zhHomePage, koHomePage, zhSalaryPage, koSalaryPage, viHomePage, ptHomePage } from './content/i18n';
 import { seisakuPage, embedPage, qaPage, textPage } from './content/info';
 
@@ -86,6 +88,8 @@ export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   ...chigaiPages(),
   ...sumaiPages(),
+  ...kurumaPages(),
+  ...kurumaHokenPages(),
   futsuchoshuPage(),
   furusatoPage(),
   onestopPage(),

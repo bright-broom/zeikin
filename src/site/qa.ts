@@ -8,8 +8,7 @@ import { calculateChange2027, calculateRetirementTax, getTaxCatalogStats, TAX_DE
 import {
   baseInput, bonusAmountPath, calcGekkyu, calcNenshu, CHANGE_2027_PATH, FUKUGYO_PATH, furusatoNenshuPath, gekkyuPath,
   IRYOUHI_PATH, JUMINZEI_PATH, KABE_PATH, KAKUTEI_HUB_PATH, KINRI_BANK_PATH, KINRI_LOAN_PATH, KINRI_PATH, KINRI_RISOKU_PATH, nenshuPath,
-  ONESTOP_PATH, requiredSalaryFor, SHINSOTSU_PATH, TAISHOKUKIN_PATH, taxDetailPath, TAXES_PATH, tedoriPath, TOUSHI_PATH,
-} from './pages';
+  ONESTOP_PATH, requiredSalaryFor, SHINSOTSU_PATH, TAISHOKUKIN_PATH, taxDetailPath, TAXES_PATH, tedoriPath, TOUSHI_PATH, CAR_HOKEN_PATH, CAR_TAX_PATH, SHAKEN_PATH } from './pages';
 
 export interface QaItem {
   q: string;
@@ -151,6 +150,24 @@ export const qaGroups = (): QaGroup[] => {
         tax('zoyozei', '贈与税は、いくらまでかかりませんか', '贈与税の計算'),
         tax('koteishisanzei', '固定資産税は、どう計算しますか', '固定資産税の計算'),
         tax('jidoshazei-shubetsuwari', '自動車税は、いくらですか', '排気量別の自動車税'),
+        {
+          q: '車検の税金と保険料は、いくらかかりますか',
+          a: '1トン超1.5トン以下の普通車なら、2年分の重量税24,600円、自賠責保険18,560円、手数料2,100円で45,260円です（2026年11月から、指定工場、13年まで）。整備の費用は別です。',
+          href: SHAKEN_PATH,
+          more: '車検で払うお金の早見表',
+        },
+        {
+          q: '13年を過ぎた車の税金は、いくら上がりますか',
+          a: 'ガソリン車の自動車税は約15%上がります。1.5リットル超2リットル以下なら、年39,500円から45,400円です。ハイブリッド車と電気自動車は上がりません。車検の重量税も、13年と18年で上がります。',
+          href: `${CAR_TAX_PATH}juka/`,
+          more: '13年を過ぎた車の税額',
+        },
+        {
+          q: '自動車保険料は、年末調整で控除できますか',
+          a: 'できません。損害保険料控除は2007年分から廃止され、いま対象になるのは地震保険料です。個人事業主が仕事で使う車の保険料は、使う割合の分を経費にできます。',
+          href: `${CAR_HOKEN_PATH}zeikin/`,
+          more: '自動車保険と税金',
+        },
         tax('jidoshazei-kankyoseinowari', '車を買うときの環境性能割は、いまもありますか', '環境性能割の廃止'),
         tax('kihatsuyuzei', 'ガソリン税は、1リットルいくらですか', '揮発油税'),
         tax('kokusai-kanko-ryokakuzei', '出国税（国際観光旅客税）は、いくらですか', '国際観光旅客税'),

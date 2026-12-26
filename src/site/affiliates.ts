@@ -5,7 +5,7 @@
  * 景品表示法（ステマ規制）に従い、表示箇所には必ず「PR」表記と rel="sponsored noopener noreferrer" を付与する。
  */
 
-export type AffiliateContext = 'salary' | 'freelance' | 'furusato' | 'asset' | 'housing' | 'crypto' | 'card' | 'fp' | 'global-en' | 'home-buy' | 'home-build' | 'home-rent' | 'home-sell' | 'independence';
+export type AffiliateContext = 'salary' | 'freelance' | 'furusato' | 'asset' | 'housing' | 'crypto' | 'card' | 'fp' | 'global-en' | 'home-buy' | 'home-build' | 'home-rent' | 'home-sell' | 'independence' | 'car';
 
 export interface AffiliateOffer {
   id: string;
@@ -255,6 +255,7 @@ export type OfferGenre =
   | 'crypto'
   | 'card'
   | 'insurance'
+  | 'car'
   | 'transfer'
   | 'moving'
   | 'jobs';
@@ -285,7 +286,7 @@ export const AFF_GENRE: Record<AffKey, OfferGenre> = {
   housingLoan: 'housing-loan',
   cryptoTax: 'crypto',
   cryptoExchange: 'crypto',
-  carInsurance: 'insurance',
+  carInsurance: 'car',
   bizCard: 'card',
   highRewardCard: 'card',
   suumo: 'real-estate',
@@ -552,6 +553,16 @@ export const AFFILIATE_OFFERS: Record<AffiliateContext, AffiliateOffer[]> = {
       summary: 'これから家を買う人が、条件に合う銀行を無料で比べられるサービス。適用される金利は審査で決まります。',
       cta: '金利を比較する',
       offer: 'housingLoan',
+    },
+  ],
+  car: [
+    {
+      id: 'car-insurance',
+      tag: '自動車保険の比較',
+      title: 'インズウェブ',
+      summary: '同じ条件で、複数の保険会社の見積もりを取り寄せられます。補償の内容をそろえて比べます。',
+      cta: '見積もりを比べる',
+      offer: 'carInsurance',
     },
   ],
   'home-rent': [
