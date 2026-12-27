@@ -96,6 +96,8 @@ export const TOUSHI_PATH = '/tedori/toushi-zeikin/';
 export const HOUSING_LOAN_PATH = '/tedori/housing-loan/';
 /** 年収と手取りから考える住宅ローンの借入額と返済額 */
 export const HOME_BUDGET_PATH = '/tedori/jutaku-yosan/';
+/** 共働き・同棲の生活費を、手取りの比率で分ける */
+export const SEIKATSUHI_PATH = '/tedori/seikatsuhi/';
 export const CRYPTO_TAX_PATH = '/tedori/crypto-tax/';
 export const IRYOUHI_PATH = '/tedori/iryouhi-koujo/';
 export const KAKUTEI_PATH = '/tedori/kakutei-shinkoku/';

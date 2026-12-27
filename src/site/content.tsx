@@ -19,6 +19,7 @@ import { change2027Page, shienkinPage, IDECO_JOBS, idecoJobPage, taishokukinPage
 import { kinriPage, kinriBankPage, kinriRisokuPage, kinriLoanPage } from './content/kinri';
 import { hikakuHubPage, hikakuCardPage, hikakuFpPage, hikakuKaikeiPage, hikakuFurusatoPage, hikakuShokenPage, shindanPage, hikakuTenshokuPage, hikakuHousingPage, hikakuCryptoPage, hikakuFudosanPage } from './content/hikaku';
 import { chigaiPages } from './content/freelance-diff';
+import { seikatsuhiPages } from './content/seikatsuhi';
 import { sumaiPages } from './content/sumai';
 import { kurumaPages } from './content/kuruma';
 import { kurumaHokenPages } from './content/kuruma-hoken';
@@ -87,6 +88,7 @@ export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
   freelanceHubPage(),
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   ...chigaiPages(),
+  ...seikatsuhiPages(),
   ...sumaiPages(),
   ...kurumaPages(),
   ...kurumaHokenPages(),

@@ -63,6 +63,7 @@ export const AREAS: Area[] = [
           { path: '/tedori/gekkyu/', label: '月給から探す', text: '15万〜100万円', Icon: ReceiptText },
           { path: '/tedori/gyakusan/', label: 'ほしい手取りから逆算', text: '必要な月給を出す', Icon: Undo2 },
           { path: '/tedori/jikyu/', label: '時給から探す', text: '月収と、扶養内の時間', Icon: Clock },
+          { path: P.SEIKATSUHI_PATH, label: '2人の生活費の分け方', text: '手取りの比率で割る', Icon: Users },
           { path: '/tedori/kazoku/', label: '家族の人数で比べる', text: '独身・夫婦・子あり', Icon: Users },
           { path: '/tedori/prefecture/', label: '都道府県で比べる', text: '健康保険料率の地図', Icon: MapPinned },
         ],
