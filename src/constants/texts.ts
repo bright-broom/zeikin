@@ -347,6 +347,7 @@ export const texts = {
   },
   errors: {
     salary: '1以上の整数を入れてください',
+    salaryTooLarge: (maxMan: number) => `${maxMan.toLocaleString('ja-JP')}万円以下で入れてください`,
   },
   currency: {
     yen: '円',

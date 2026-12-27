@@ -71,9 +71,8 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
   const computed = useMemo((): { calc: Calculation | null; error: string | null } => {
     const raw = Number(inputs.salary);
     const maxInput = inputs.extra.inputMode === 'annual' ? MAX_SALARY_MAN * 12 : MAX_SALARY_MAN;
-    if (!inputs.salary || !Number.isInteger(raw) || raw < 1 || raw > maxInput) {
-      return { calc: null, error: texts.errors.salary };
-    }
+    if (!inputs.salary || !Number.isInteger(raw) || raw < 1) return { calc: null, error: texts.errors.salary };
+    if (raw > maxInput) return { calc: null, error: texts.errors.salaryTooLarge(maxInput) };
     const isFreelance = inputs.extra.workStyle === 'freelance';
     const bonusMan = isFreelance ? 0 : Math.min(Number(inputs.bonus) || 0, MAX_BONUS_MAN);
     const monthlySalary =
@@ -85,10 +84,11 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
   }, [inputs]);
 
   if (computed.calc) lastCalc.current = computed.calc;
-  const calc = computed.calc ?? lastCalc.current;
-  const result = calc?.result ?? null;
   // 空欄は打ち直しの途中なので、エラーとして責めない
   const salaryError = inputs.salary === '' ? null : computed.error;
+  // エラーを出しているあいだは、入れた額と合わない前の結果を見せない
+  const calc = computed.calc ?? (salaryError ? null : lastCalc.current);
+  const result = calc?.result ?? null;
 
   const handleChange = useCallback(<K extends keyof ConditionInputs>(key: K, value: ConditionInputs[K]) => {
     setInputs((prev) => ({ ...prev, [key]: value }));
