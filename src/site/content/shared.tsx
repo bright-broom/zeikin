@@ -388,6 +388,7 @@ export const ONESTOP_FAQ: Faq = {
 };
 
 const NTA_SOURCES = {
+  zoyoSeikatsuhi: { href: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm', label: '国税庁「No.4405 贈与税がかからない場合」' },
   bojPolicy: { href: 'https://www.boj.or.jp/mopo/mpmdeci/mpr_2026/k261218b.pdf', label: '日本銀行「金融市場調節方針の変更について」（2026年12月18日）' },
   bojDeposit: { href: 'https://www.boj.or.jp/statistics/dl/depo/tento/index.htm', label: '日本銀行「預金種類別店頭表示金利の平均年利率等」' },
   bojPrime: { href: 'https://www.boj.or.jp/statistics/dl/loan/prime/prime.htm', label: '日本銀行「長・短期プライムレート（主要行）の推移」' },

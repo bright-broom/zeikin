@@ -10,7 +10,7 @@
 - **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
-- **ページ数**: **全 500 ページ**（検索の対象は280。OGP 画像 477 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
+- **ページ数**: **全 501 ページ**（検索の対象は281。OGP 画像 477 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
 - **テスト**: 31 テストファイル / 261 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
@@ -39,7 +39,7 @@
 
 ---
 
-## 3. 主要機能・コンテンツ構成（500 ページ）
+## 3. 主要機能・コンテンツ構成（501 ページ）
 
 - **ページの組み立て**: トップ（入口）→ 9つの分野 → テーマ → くわしいページ。地図は `src/site/tree.ts`、分野のページは `areas.tsx`、長いページを分ける処理は `split.tsx`、図は `figures.tsx`、各ページの本文は `src/site/content/` 配下にドメイン別分割（`content.tsx` がファサード）。決まりは `docs/design.md`「入口から順にたどる作り」
 - **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 11 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`、フッターは `footer.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
@@ -49,6 +49,7 @@
 - **日本のすべての税金一覧**: `/zeikin/`（入口）、`/zeikin/ichiran/`（全52法定税目の絞り込み検索）、かかるもの別4ページ＋ 個別 52 税目詳細ページ `/zeikin/{slug}/`。所得税・法人税・酒税・たばこ税は税率表と計算例つき（`content.tsx` の `TAX_GUIDES`）。住民税のまとめは `/zeikin/juminzei/`
 - **18 種の個別税金シミュレーター**: 消費税・贈与税・相続税・印紙税・自動車税・固定資産税・退職金・株/新NISA・住宅ローン控除・不動産取得税・登録免許税・仮想通貨・医療費控除・確定申告30秒判定・iDeCo累計節税（職業別5ページ含む）・転職手取りアップ・税金クレカ納付損益
 - **手取りから考える住宅ローン**: `/tedori/jutaku-yosan/`（`src/domain/taxes/homeBudget.ts`。金利は仮の2%。契約先のサイトにも `home-budget` で置ける）
+- **2人の生活費の分け方**: `/tedori/seikatsuhi/`（`src/site/content/seikatsuhi.tsx`）。割り勘アプリ WARICA（同じ運営者）への案内を含む。アフィリエイトではないので PR 枠は使わず、運営者が同じことを文で書く
 - **フリーランスと会社員の違い**: `/jigyo/chigai/`（9ページ。`src/site/content/freelance-diff.tsx`）。税金・保険・給付・経費・契約・信用・必要な売上・手続き。金額は計算の関数から出す
 - **家を買う・売る・借りる**: `/sumai/nagare/`・`/sumai/hiyo/`・`/sumai/iji/`・`/sumai/uru/`・`/sumai/chintai/`（11ページ。`src/site/content/sumai.tsx`）。家探し・査定サイトの比較は `/hikaku/fudosan/`
 - **車の税金と保険**: `/kuruma/`（20ページ。税金は `src/site/content/kuruma.tsx`、保険は `kuruma-hoken.tsx`）。税額・自賠責保険料・等級の数字は `src/domain/taxes/car-costs.ts` と `property-car.ts`。自動車保険の比較の PR 枠は `/kuruma/hoken/hokenryo/` に1つだけ
