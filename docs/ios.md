@@ -24,6 +24,12 @@
 | 印刷・PDF | 印刷ボタン | 代わりに「共有」ボタン |
 | 計算方法・プライバシー・サポート | ページの足 | 画面の足から Safari で開く |
 
+## 消してはいけない設定
+
+- **`OTHER_LDFLAGS` の `-weak_framework SwiftUICore`**（App ターゲットの Debug・Release）：iOS 17 以前には SwiftUICore がない。Xcode 26 でビルドすると必須の部品として結び付き、外すと iOS 17 以前で起動した直後に落ちる。最新の iOS では落ちないので、出す前に iOS 17 のシミュレータでも起動を確かめる
+- **`ios/App/App/PrivacyInfo.xcprivacy`**：`@capacitor/filesystem` がファイルの日時の API を使うため、理由（C617.1）の申告が要る。部品を足したら、その部品の README の「Privacy Manifest」を見て足す
+- どちらも `src/ios-project.test.ts` で確かめている
+
 ## 一度だけやる準備
 
 1. **Apple Developer Program に登録する**（年 99 ドル、日本では円建て）。個人で登録すると、App Store の「販売元」に**戸籍上の氏名（ローマ字）がそのまま出ます**。屋号や別名は使えません。名前を出したくない場合は、法人（D-U-N-S 番号が要る）で登録するしかありません

@@ -11,7 +11,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 500 ページ**（検索の対象は280。OGP 画像 477 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 31 テストファイル / 261 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
+- **テスト**: 32 テストファイル / 263 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
 
@@ -84,7 +84,8 @@
    - マネーフォワード：A8.net の4プログラム（会計・確定申告・会社設立・開業届）は2026-12-31に終了。再開や他の ASP での提携が決まったら `VITE_AFF_MF_URL` を入れ直す。
    - freee：A8.net にあるのは代理店（Wiz）の案件だけで、問い合わせフォームに送る形のため見送り。freee 本体の案件は「もしもアフィリエイト」にある可能性がある（未確認・未登録）。
    - 広告主ごとの掲載ルール（アデコ・松井証券・三菱UFJ eスマート証券・タックスナップ・モゲチェックなど）は `docs/monetization.md` の3にある。広告枠や比較ページを直す前に読む。
-   - 問い合わせ先（`VITE_CONTACT_EMAIL`）：未設定。公開するアドレスが決まったら入れる。
+   - 問い合わせ先（`VITE_CONTACT_EMAIL`）：未設定。公開するアドレスが決まったら入れる。**iPhone アプリの申請前に必須**（審査でサポートページの連絡手段を見られる）。
+   - iPhone アプリ：申請の残りは、問い合わせ先の設定と、実機での書き出し・共有シートの確認（`docs/ios.md`）。
    - A8.net / アクセストレード / バリューコマース / 楽天アフィリエイト / Wise 等で発行した URL を Cloudflare Pages 本番環境変数（`VITE_AFF_*`）へ登録して再デプロイ。
 2. **AdSense 審査通過後の対応**
    - `brightbroom.dpdns.org` が `準備完了` になったら、管理画面で `zeikin.brightbroom.dpdns.org` をサブドメイン追加し、必要に応じてディスプレイ広告ユニットを作成して `VITE_ADSENSE_SLOT` に設定。
