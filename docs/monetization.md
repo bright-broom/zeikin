@@ -35,7 +35,7 @@ ZEIKIN の各ページには、ユーザーの計算目的に合わせたコン�
 
 ## 3. 本番反映の手順（Cloudflare Pages）
 
-1. 各 ASP にサイト（`https://zeikin.brightbroom.dpdns.org/` と `https://brightbroom.dpdns.org/`）を登録し、提携申請を行う。
+1. 各 ASP にサイト（`https://zeikin.bright-broom.com/`、移転前の `https://zeikin.brightbroom.dpdns.org/`、 `https://brightbroom.dpdns.org/`）を登録し、提携申請を行う。
 2. 発行されたアフィリエイト計測 URL を、Cloudflare Pages の **Settings → Environment variables** に上記キーで登録する。
 3. 値が `https://` で始まる URL のサービスは「提携済み」になり、紹介枠・比較表で先に並ぶ。1件だけの枠は、同じ種類（会計・証券・ふるさと納税・暗号資産の損益計算）の提携済みサービスに入れ替わる（`partneredFirst`・`pickOffer`）。このとき「提携があるサービスを先に表示」の注記も自動で出る。
    - **A8.net は URL だけを入れない**。広告コードの文言変更と、リンク部分だけの使用が規約で禁止されている。管理画面の「広告リンク作成」→ 広告タイプ「テキスト」→「通常広告用」のコード（`<a>` と `<img>` の全体）を、改行を除いて1行で同じキーに入れる。`parseA8Code` が読み、`PrAnchor` が文言と計測用画像をそのまま出す。URL だけの値は無視され、公式 URL のままになる。
