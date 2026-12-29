@@ -8,7 +8,7 @@ import { Breadcrumb, FaqList, Intro, Section, LinkList } from '../blocks';
 import type { Faq } from '../blocks';
 import { baseInput, calcNenshu, CRYPTO_TAX_PATH, FREELANCE_NENSHO_LIST, FREELANCE_PATH, freelanceNenshoPath, FUKUGYO_PATH, FURUSATO_PATH, FUKUGYO_SHOTOKU_LIST, KAKUTEI_HOUSING_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HUB_PATH, kakuteiFukugyoPath, aoiroPath, FUTSUCHOSHU_PATH, GENSEN_PATH, ONESTOP_PATH, HIKAKU_KAIKEI_PATH, HOUJINKA_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, IRYOUHI_PATH, KAKUTEI_PATH, neighbors, nenshuPath, TAX_CARD_PAY_PATH, taxDetailPath, CALC_PATH } from '../pages';
 import type { PageSpec } from './types';
-import { YEAR, breadcrumbLd, faqLd, toolAppLd, Premise, AffiliateSection, ONESTOP_FAQ, Sources, freelanceInputs } from './shared';
+import { FILING, breadcrumbLd, faqLd, toolAppLd, Premise, AffiliateSection, ONESTOP_FAQ, Sources, freelanceInputs } from './shared';
 
 const SLIP_COLUMNS = [
   { name: '支払金額', mean: '1年間の額面の給与と賞与。「年収」を聞かれたらこの額', use: '転職・ローン・ふるさと納税の年収' },
@@ -32,7 +32,7 @@ export const gensenPage = (): PageSpec => {
       a: '「支払金額」です。税金や社会保険料を引く前の、1年間の給与と賞与の合計です。手取りの額は源泉徴収票には載っていません。',
     },
     {
-      q: `${YEAR}分の源泉徴収票はいつもらえますか`,
+      q: `${FILING}分の源泉徴収票はいつもらえますか`,
       a: '勤務先は2027年2月1日（月）までに渡します。12月の給与明細と一緒に渡す会社もあります。年の途中で退職した人には、退職の日から1か月以内に渡されます。',
     },
     {
@@ -50,8 +50,8 @@ export const gensenPage = (): PageSpec => {
   ];
   return {
     path: GENSEN_PATH,
-    title: `源泉徴収票の見方と検算（${YEAR}分）｜年収・手取り・戻る税金が分かる｜${SITE_NAME}`,
-    description: `源泉徴収票の4つの金額を入れると、所得税が合っているか、手取り、翌年の住民税、ふるさと納税の上限が分かります。年収・所得はどの欄か、いつもらえるかも解説（${YEAR}分）。`,
+    title: `源泉徴収票の見方と検算（${FILING}分）｜年収・手取り・戻る税金が分かる｜${SITE_NAME}`,
+    description: `源泉徴収票の4つの金額を入れると、所得税が合っているか、手取り、翌年の住民税、ふるさと納税の上限が分かります。年収・所得はどの欄か、いつもらえるかも解説（${FILING}分）。`,
     jsonLd: [
       breadcrumbLd(crumbs),
       toolAppLd('ZEIKIN 源泉徴収票の検算', GENSEN_PATH, '源泉徴収票の金額から所得税の検算、手取り、住民税、ふるさと納税の上限を計算します。'),
@@ -62,7 +62,7 @@ export const gensenPage = (): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`源泉徴収票の見方と検算（${YEAR}分）`}>
+        <Intro title={`源泉徴収票の見方と検算（${FILING}分）`}>
           <p className="intro__lead">源泉徴収票の4つの金額を写すと、所得税の検算と、翌年の住民税・ふるさと納税の上限が出ます。金額は送信されません。</p>
         </Intro>
       </>
@@ -128,7 +128,7 @@ export const gensenPage = (): PageSpec => {
               医療費が年10万円（所得が200万円未満なら所得の5%）を超えた：<a href={IRYOUHI_PATH}>医療費控除で戻る額を計算する</a>
             </li>
             <li>
-              {YEAR}に家を買ってローンを組んだ：<a href={KAKUTEI_HOUSING_PATH}>住宅ローン控除1年目の確定申告</a>
+              {FILING}に家を買ってローンを組んだ：<a href={KAKUTEI_HOUSING_PATH}>住宅ローン控除1年目の確定申告</a>
             </li>
             <li>
               ふるさと納税でワンストップ特例を使わない、または間に合わない：<a href={ONESTOP_PATH}>ワンストップ特例の期限と、間に合わないとき</a>
@@ -142,7 +142,7 @@ export const gensenPage = (): PageSpec => {
           <LinkList
             items={[
               { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限・必要な人・やり方` },
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限額シミュレーター' },
               { href: CALC_PATH, label: '手取りを給与明細の形で計算する' },
             ]}
@@ -200,7 +200,7 @@ const sideMain = (man: number) => baseInput(Math.floor((man * MAN) / 12));
 export const kakuteiHubPage = (): PageSpec => {
   const faqs: Faq[] = [
     {
-      q: `${YEAR}分の確定申告はいつからいつまでですか`,
+      q: `${FILING}分の確定申告はいつからいつまでですか`,
       a: `所得税の確定申告と納付は2027年2月16日（火）から3月15日（月）までです。還付申告は2027年1月1日から提出でき、5年間さかのぼれます。個人事業者の消費税は3月31日（水）までです。`,
     },
     {
@@ -220,21 +220,21 @@ export const kakuteiHubPage = (): PageSpec => {
   const base = sideMain(SIDE_MAIN_BASE);
   return {
     path: KAKUTEI_HUB_PATH,
-    title: `確定申告（${YEAR}分）の期限・必要な人・やり方まとめ｜副業・フリーランス｜${SITE_NAME}`,
-    description: `${YEAR}分（令和8年分）の確定申告は2027年2月16日〜3月15日。必要な人の一覧、副業の所得別の税金、青色申告と白色申告の差、e-Taxでの進め方を表で整理。`,
+    title: `確定申告（${FILING}分）の期限・必要な人・やり方まとめ｜副業・フリーランス｜${SITE_NAME}`,
+    description: `${FILING}分（令和8年分）の確定申告は2027年2月16日〜3月15日。必要な人の一覧、副業の所得別の税金、青色申告と白色申告の差、e-Taxでの進め方を表で整理。`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.9,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
-        <Intro title={`確定申告（${YEAR}分）の期限と必要な人・やり方`}>
-          <p className="intro__lead">{YEAR}分は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>です。副業の所得が年20万円を超える会社員とフリーランスは申告が必要です。</p>
+        <Intro title={`確定申告（${FILING}分）の期限と必要な人・やり方`}>
+          <p className="intro__lead">{FILING}分は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>です。副業の所得が年20万円を超える会社員とフリーランスは申告が必要です。</p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
-        <Section title={`${YEAR}分の申告と納付の期限`}>
+        <Section title={`${FILING}分の申告と納付の期限`}>
           <div className="doc__scroll">
             <table className="doc__table tax-nonstat">
               <thead>
@@ -419,7 +419,7 @@ export const kakuteiHousingPage = (): PageSpec => {
       a: '1年目は会社員も確定申告が必要です。年末調整では受けられません。2年目からは、税務署から届く控除証明書などを勤務先に出せば年末調整で受けられます。',
     },
     {
-      q: `${YEAR}に入居した人の確定申告はいつからできますか`,
+      q: `${FILING}に入居した人の確定申告はいつからできますか`,
       a: '会社員が控除を受けるための還付申告は、2027年1月1日から5年間提出できます。副業の所得が20万円を超える人やフリーランスなど、確定申告の義務がある人は2027年3月15日（月）までです。',
     },
     {
@@ -437,15 +437,15 @@ export const kakuteiHousingPage = (): PageSpec => {
   ];
   return {
     path: KAKUTEI_HOUSING_PATH,
-    title: `住宅ローン控除1年目の確定申告（${YEAR}入居）｜必要書類・期限・やり方｜${SITE_NAME}`,
-    description: `${YEAR}に入居した人の住宅ローン控除1年目の確定申告を解説。対象になる条件、住宅の種類別の上限額、必要書類、年収別に戻る税金の目安、ふるさと納税の注意点。`,
+    title: `住宅ローン控除1年目の確定申告（${FILING}入居）｜必要書類・期限・やり方｜${SITE_NAME}`,
+    description: `${FILING}に入居した人の住宅ローン控除1年目の確定申告を解説。対象になる条件、住宅の種類別の上限額、必要書類、年収別に戻る税金の目安、ふるさと納税の注意点。`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.9,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`住宅ローン控除1年目の確定申告（${YEAR}入居）`}>
-          <p className="intro__lead">会社員でも<strong>1年目は確定申告が必要</strong>です。{YEAR}に入居した人は<strong className="num">2027年1月1日</strong>から申告できます。ふるさと納税のワンストップ特例は無効になります。</p>
+        <Intro title={`住宅ローン控除1年目の確定申告（${FILING}入居）`}>
+          <p className="intro__lead">会社員でも<strong>1年目は確定申告が必要</strong>です。{FILING}に入居した人は<strong className="num">2027年1月1日</strong>から申告できます。ふるさと納税のワンストップ特例は無効になります。</p>
         </Intro>
       </>
     ),
@@ -481,7 +481,7 @@ export const kakuteiHousingPage = (): PageSpec => {
             </table>
           </div>
         </Section>
-        <Section title={`住宅の種類別の上限額（${YEAR}入居）`}>
+        <Section title={`住宅の種類別の上限額（${FILING}入居）`}>
           <p>控除額は「年末のローン残高 × 0.7%」です。残高は、住宅の種類ごとの限度額まで数えます。</p>
           <div className="doc__scroll">
             <table className="doc__table">
@@ -598,7 +598,7 @@ export const kakuteiHousingPage = (): PageSpec => {
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
               { href: HOUSING_LOAN_PATH, label: '住宅ローン控除の13年間シミュレーター' },
               { href: HOME_BUDGET_PATH, label: '手取りから考える住宅ローンの借入額' },
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限とやり方` },
               { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
             ]}
           />
@@ -628,7 +628,7 @@ export const kakuteiFukugyoPage = (man: number): PageSpec => {
     {
       q: `副業で年${man}万円稼ぐと確定申告は必要ですか`,
       a: white.filingRequired
-        ? `副業の所得（売上−経費）が年${man}万円なら20万円を超えるので、所得税の確定申告が必要です。期限は2027年3月15日（月）です（${YEAR}分）。`
+        ? `副業の所得（売上−経費）が年${man}万円なら20万円を超えるので、所得税の確定申告が必要です。期限は2027年3月15日（月）です（${FILING}分）。`
         : `副業の所得が年20万円以下なので、ほかに申告する理由がなければ所得税の確定申告は要りません。ただし住民税の申告は市区町村に必要です。医療費控除やふるさと納税で確定申告をするときは、副業の所得も含めて申告します。`,
     },
     {
@@ -644,15 +644,15 @@ export const kakuteiFukugyoPage = (man: number): PageSpec => {
   const nearby = neighbors([...FUKUGYO_SHOTOKU_LIST], man);
   return {
     path,
-    title: `副業で年${man}万円稼ぐと税金はいくら？確定申告の要否と手元に残る額（${YEAR}）｜${SITE_NAME}`,
+    title: `副業で年${man}万円稼ぐと税金はいくら？確定申告の要否と手元に残る額（${FILING}分）｜${SITE_NAME}`,
     description: `会社員が副業で年${man}万円の所得を得ると、税金は所得税${yen(white.incomeTax)}円・住民税${yen(white.residentTax)}円の合計${yen(white.total)}円増（本業年収${SIDE_MAIN_BASE}万円）。確定申告は${white.filingRequired ? '必要' : '不要（住民税の申告は必要）'}。本業の年収別の表つき。`,
-    og: { kicker: `確定申告（${YEAR}分）`, title: `副業で年${man}万円稼いだときの税金`, figureLabel: '増える税金', figure: `${yen(white.total)}円`, note: `確定申告は${white.filingRequired ? '必要' : '不要（住民税の申告は必要）'}・本業 年収${SIDE_MAIN_BASE}万円` },
+    og: { kicker: `確定申告（${FILING}分）`, title: `副業で年${man}万円稼いだときの税金`, figureLabel: '増える税金', figure: `${yen(white.total)}円`, note: `確定申告は${white.filingRequired ? '必要' : '不要（住民税の申告は必要）'}・本業 年収${SIDE_MAIN_BASE}万円` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`副業で年${man}万円稼いだときの税金と確定申告（${YEAR}）`}>
+        <Intro title={`副業で年${man}万円稼いだときの税金と確定申告（${FILING}分）`}>
           <p className="intro__lead">年収{SIDE_MAIN_BASE}万円の会社員なら、税金は<strong className="num">{yen(white.total)}円</strong>増え、残るのは{yen(keep)}円。{white.filingRequired ? '所得税の申告が必要です（2027年3月15日まで）。' : '所得税の申告は不要、住民税の申告は必要です。'}</p>
         </Intro>
       </>
@@ -701,7 +701,7 @@ export const kakuteiFukugyoPage = (man: number): PageSpec => {
               <tbody>
                 <tr>
                   <th scope="row">所得税の確定申告</th>
-                  <td>副業の所得が年20万円を超えると必要。{YEAR}分は2027年2月16日〜3月15日。</td>
+                  <td>副業の所得が年20万円を超えると必要。{FILING}分は2027年2月16日〜3月15日。</td>
                 </tr>
                 <tr>
                   <th scope="row">住民税の申告</th>
@@ -726,7 +726,7 @@ export const kakuteiFukugyoPage = (man: number): PageSpec => {
           <LinkList
             items={[
               ...nearby.map((m) => ({ href: kakuteiFukugyoPath(m), label: `副業 年${m}万円の税金` })),
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限とやり方` },
               { href: FUKUGYO_PATH, label: '副業の税金と20万円ルール' },
               { href: FUTSUCHOSHU_PATH, label: '住民税を普通徴収（自分で納付）にした場合' },
               { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフトの比較' },
@@ -789,16 +789,16 @@ export const aoiroPage = (man: number): PageSpec => {
   const nearby = neighbors([...FREELANCE_NENSHO_LIST], man);
   return {
     path,
-    title: `年商${label}万円で青色申告65万円控除はいくら得？白色申告との差（${YEAR}）｜${SITE_NAME}`,
-    description: `フリーランス年商${label}万円（経費20%）で、青色申告65万円控除は白色申告より年${yen(gain)}円手取りが多い（${YEAR}）。10万・55万・65万円控除の条件と、所得税・住民税・国保の差を比較。`,
-    og: { kicker: `確定申告（${YEAR}分）`, title: `年商${label}万円 青色申告65万円控除の効果`, figureLabel: '白色申告より手取りが', figure: `+${yen(gain)}円`, note: `経費${exp}万円・東京都・独身` },
+    title: `年商${label}万円で青色申告65万円控除はいくら得？白色申告との差（${FILING}分）｜${SITE_NAME}`,
+    description: `フリーランス年商${label}万円（経費20%）で、青色申告65万円控除は白色申告より年${yen(gain)}円手取りが多い（${FILING}分）。10万・55万・65万円控除の条件と、所得税・住民税・国保の差を比較。`,
+    og: { kicker: `確定申告（${FILING}分）`, title: `年商${label}万円 青色申告65万円控除の効果`, figureLabel: '白色申告より手取りが', figure: `+${yen(gain)}円`, note: `経費${exp}万円・東京都・独身` },
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.7,
     app: freelanceInputs(man, exp),
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`年商${label}万円の青色申告と白色申告の差（${YEAR}）`}>
+        <Intro title={`年商${label}万円の青色申告と白色申告の差（${FILING}分）`}>
           <p className="intro__lead">年商{label}万円・経費{exp}万円なら、65万円控除で手取りが白色より年<strong className="num">{yen(gain)}円</strong>多くなります。</p>
         </Intro>
       </>
@@ -843,7 +843,7 @@ export const aoiroPage = (man: number): PageSpec => {
               ...nearby.map((m) => ({ href: aoiroPath(m), label: `年商${m.toLocaleString('ja-JP')}万円の青色申告の差` })),
               { href: freelanceNenshoPath(man), label: `フリーランス年商${label}万円の手取り` },
               { href: KAKUTEI_KOJIN_PATH, label: '個人事業主のはじめての確定申告（青色申告のやり方）' },
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限とやり方` },
               { href: HOUJINKA_PATH, label: '法人化（法人成り）したときの手取りの比較' },
               { href: HIKAKU_KAIKEI_PATH, label: '確定申告ソフトの比較' },
             ]}
@@ -914,28 +914,28 @@ export const kakuteiKojinPage = (): PageSpec => {
   ];
   return {
     path: KAKUTEI_KOJIN_PATH,
-    title: `個人事業主・フリーランスのはじめての確定申告（${YEAR}分）｜青色申告のやり方と必要書類｜${SITE_NAME}`,
-    description: `個人事業主・フリーランスのはじめての確定申告（${YEAR}分）を順番に解説。青色か白色かの判定、必要書類、12月までと3月15日までにやること、間違えやすい経費と売上。`,
+    title: `個人事業主・フリーランスのはじめての確定申告（${FILING}分）｜青色申告のやり方と必要書類｜${SITE_NAME}`,
+    description: `個人事業主・フリーランスのはじめての確定申告（${FILING}分）を順番に解説。青色か白色かの判定、必要書類、12月までと3月15日までにやること、間違えやすい経費と売上。`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.9,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`個人事業主・フリーランスのはじめての確定申告（${YEAR}分）`}>
-          <p className="intro__lead">{YEAR}分は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>です。青色申告には、期限までに出した承認申請書が必要です。</p>
+        <Intro title={`個人事業主・フリーランスのはじめての確定申告（${FILING}分）`}>
+          <p className="intro__lead">{FILING}分は<strong className="num">2027年2月16日（火）〜3月15日（月）</strong>です。青色申告には、期限までに出した承認申請書が必要です。</p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
-        <Section title={`${YEAR}分は青色申告か白色申告か`}>
+        <Section title={`${FILING}分は青色申告か白色申告か`}>
           <div className="doc__scroll">
             <table className="doc__table tax-nonstat">
               <caption>青色申告承認申請書の期限は、その年の3月15日。1月16日以後に開業した人は開業から2か月以内</caption>
               <thead>
                 <tr>
                   <th scope="col">届け出の状況</th>
-                  <th scope="col">{YEAR}分の申告</th>
+                  <th scope="col">{FILING}分の申告</th>
                   <th scope="col">やること</th>
                 </tr>
               </thead>
@@ -990,7 +990,7 @@ export const kakuteiKojinPage = (): PageSpec => {
         <Section title="申告までの流れ">
           <ol className="doc__steps">
             <li>12月31日まで：仕事用の口座・カードの明細と領収書を集める。商品や材料が残る仕事は、年末の在庫を数える</li>
-            <li>1月：{YEAR}の売上と経費を帳簿に入れる。マイナンバーカードと暗証番号を確かめる</li>
+            <li>1月：{FILING}の売上と経費を帳簿に入れる。マイナンバーカードと暗証番号を確かめる</li>
             <li>2月上旬まで：家賃や通信費を仕事の割合で分け、減価償却を計算し、決算書（白色は収支内訳書）を作る</li>
             <li>2月16日〜3月15日：控除を入力して申告書を作り、e-Tax で送信する</li>
             <li>3月15日まで：所得税を納める。振替納税なら4月23日（金）に引き落とし</li>
@@ -1057,7 +1057,7 @@ export const kakuteiKojinPage = (): PageSpec => {
         <Section title="関連ページ">
           <LinkList
             items={[
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限と必要な人` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限と必要な人` },
               { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の手取り計算' },
               { href: taxDetailPath('shohizei'), label: '消費税とインボイスの納税額の計算' },
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算' },
@@ -1084,7 +1084,7 @@ export const iryouhiPage = (): PageSpec => {
     },
     {
       q: '医療費控除は年末調整で手続きできますか',
-      a: `年末調整では手続きできないため、確定申告をします。還付だけの申告なら、${YEAR}分は2027年1月1日から5年間提出できます。`,
+      a: `年末調整では手続きできないため、確定申告をします。還付だけの申告なら、${FILING}分は2027年1月1日から5年間提出できます。`,
     },
     {
       q: '医療費の領収書は提出しますか',
@@ -1094,8 +1094,8 @@ export const iryouhiPage = (): PageSpec => {
   ];
   return {
     path: IRYOUHI_PATH,
-    title: `医療費控除いくら戻る？還付金シミュレーターと早見表（${YEAR}）｜${SITE_NAME}`,
-    description: `1年間の医療費と課税所得から、医療費控除で戻る所得税還付額と翌年住民税の減額合計を即計算（${YEAR}）。医療費15万〜100万円の早見表つき。`,
+    title: `医療費控除いくら戻る？還付金シミュレーターと早見表（${FILING}分）｜${SITE_NAME}`,
+    description: `1年間の医療費と課税所得から、医療費控除で戻る所得税還付額と翌年住民税の減額合計を即計算（${FILING}分）。医療費15万〜100万円の早見表つき。`,
     jsonLd: [
       breadcrumbLd(crumbs),
       toolAppLd('ZEIKIN 医療費控除シミュレーター', IRYOUHI_PATH, '医療費控除による所得税還付額と住民税減額を計算します。'),
@@ -1106,7 +1106,7 @@ export const iryouhiPage = (): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
-        <Intro title={`医療費控除の還付金シミュレーター（${YEAR}）`}>
+        <Intro title={`医療費控除の還付金シミュレーター（${FILING}分）`}>
           <p className="intro__lead">家族の医療費が年10万円を超えたら、申告で税金が戻ることがあります。通院の交通費や出産費用も含みます。</p>
         </Intro>
       </>
@@ -1172,7 +1172,7 @@ export const iryouhiPage = (): PageSpec => {
               </tbody>
             </table>
           </div>
-          <p className="doc__note">{YEAR}中に支払った分が対象です。治療が済んでいても、支払いが翌年なら翌年分になります。</p>
+          <p className="doc__note">{FILING}中に支払った分が対象です。治療が済んでいても、支払いが翌年なら翌年分になります。</p>
         </Section>
         <Section title="10万円に届かないときのセルフメディケーション税制">
           <div className="doc__scroll">
@@ -1212,7 +1212,7 @@ export const iryouhiPage = (): PageSpec => {
         <Section title="あわせて読む">
           <LinkList
             items={[
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限・必要な人・やり方` },
               { href: KAKUTEI_PATH, label: '確定申告が必要か30秒判定' },
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限の計算（医療費控除を入れると上限は下がる）' },
             ]}
@@ -1243,8 +1243,8 @@ export const kakuteiPage = (): PageSpec => {
   ];
   return {
     path: KAKUTEI_PATH,
-    title: `確定申告は必要？30秒セルフ判定チェックツール（${YEAR}）｜${SITE_NAME}`,
-    description: `会社員・フリーランス・副業・医療費控除・ふるさと納税・住宅ローン控除1年目など、確定申告が必要か還付されるかを10項目で即判定（${YEAR}）。`,
+    title: `確定申告は必要？30秒セルフ判定チェックツール（${FILING}分）｜${SITE_NAME}`,
+    description: `会社員・フリーランス・副業・医療費控除・ふるさと納税・住宅ローン控除1年目など、確定申告が必要か還付されるかを10項目で即判定（${FILING}分）。`,
     jsonLd: [
       breadcrumbLd(crumbs),
       toolAppLd('ZEIKIN 確定申告30秒判定ツール', KAKUTEI_PATH, '確定申告の義務や還付の可能性をチェックリストで判定します。'),
@@ -1255,7 +1255,7 @@ export const kakuteiPage = (): PageSpec => {
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
-        <Intro title={`確定申告は必要？30秒セルフ判定（${YEAR}）`}>
+        <Intro title={`確定申告は必要？30秒セルフ判定（${FILING}分）`}>
           <p className="intro__lead">当てはまるものを選ぶと、申告が必要か、税金が戻る見込みがあるかが分かります。</p>
         </Intro>
       </>
@@ -1268,7 +1268,7 @@ export const kakuteiPage = (): PageSpec => {
         <Section title="あわせて読む">
           <LinkList
             items={[
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限・必要な人・やり方` },
               ...FUKUGYO_SHOTOKU_LIST.filter((m) => m >= 20 && m <= 100).map((m) => ({ href: kakuteiFukugyoPath(m), label: `副業 年${m}万円の税金と確定申告` })),
             ]}
           />

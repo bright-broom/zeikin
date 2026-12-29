@@ -9,6 +9,7 @@ import type { IconType } from '@icons';
 export const TAX_ICON: Record<string, IconType> = {
   shotokuzei: Wallet,
   'fukko-tokubetsu-shotokuzei': RefreshCw,
+  'boei-tokubetsu-shotokuzei': Shield,
   hojinzei: Building2,
   'chiho-hojinzei': Map,
   'tokubetsu-hojin-jigyozei': BriefcaseBusiness,

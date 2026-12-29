@@ -2,7 +2,8 @@ import { memo, useId } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { ArrowRight, Gift } from '@icons';
 import { formatYen as yen } from '@utils';
-import { useFurusato2026Closed } from '../../../utils/season';
+import { TAX_YEAR } from '@domain/tax';
+import { useFurusatoClosed } from '../../../utils/season';
 import { PrAnchor } from '../../../site/PrAnchor';
 import { RakutenShelf } from '../../../site/RakutenShelf';
 import type { ExtraInputs } from '../inputs';
@@ -29,7 +30,7 @@ interface FurusatoPanelProps {
 /** ふるさと納税のページの主役。上限額・残り・家族の切り替え・寄附先への案内を 1か所にまとめる */
 export const FurusatoPanel = memo(({ limit, extra, onExtra }: FurusatoPanelProps) => {
   const givenId = useId();
-  const closed = useFurusato2026Closed();
+  const closed = useFurusatoClosed();
   const given = Number(extra.furusato) || 0;
   const left = limit - given;
   const safe = Math.floor((limit * 0.9) / 1000) * 1000;
@@ -103,8 +104,8 @@ export const FurusatoPanel = memo(({ limit, extra, onExtra }: FurusatoPanelProps
           <div className="furusato__go">
             <p>
               <span className="affiliate__pr">PR</span> {closed
-                ? 'いま寄附すると2027年分になり、上限は2027年の年収で決まります。この額は2026年の税制での目安です。'
-                : '2026年分は、12月31日（木）までの支払いが対象です。'}
+                ? `いま寄附すると${TAX_YEAR + 1}年分になり、上限は${TAX_YEAR + 1}年の年収で決まります。この額は${TAX_YEAR}年の税制での目安です。`
+                : `${TAX_YEAR}年分は、12月31日までの支払いが対象です。上限は${TAX_YEAR}年の年収で決まります。`}
               返礼品は寄附額の3割まで（上限までで{yen(Math.floor((left * 0.3) / 100) * 100)}円分ほど）。
             </p>
             <PrAnchor offer="rakutenFurusato" placement="furusato-result" cta="楽天ふるさと納税で返礼品を探す" />

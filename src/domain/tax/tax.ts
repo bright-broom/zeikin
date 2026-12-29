@@ -6,8 +6,8 @@ export type WorkStyle = 'employee' | 'freelance';
 /** 住民税の納め方（会社員）。special＝給与天引き（特別徴収）、ordinary＝自分で納付（普通徴収）、none＝なし（新卒1年目など） */
 export type ResidentTaxPayment = 'special' | 'ordinary' | 'none';
 
-/** 青色申告特別控除の区分（フリーランス） */
-export type BlueReturnDeduction = 650_000 | 550_000 | 100_000 | 0;
+/** 青色申告特別控除の区分（フリーランス）。2027年分からは 75万・65万・10万円。55万円は 2026年分の申告のページだけで使う */
+export type BlueReturnDeduction = 750_000 | 650_000 | 550_000 | 100_000 | 0;
 
 /** 個人事業税の税率（フリーランス）。5%（第1種・第3種）、4%（第2種）、3%（あん摩等）、0%（非課税業種） */
 export type BusinessTaxRate = 0.05 | 0.04 | 0.03 | 0;
@@ -16,7 +16,7 @@ export type BusinessTaxRate = 0.05 | 0.04 | 0.03 | 0;
 export interface FreelanceOptions {
   /** 年間の必要経費（円） */
   annualExpenses?: number;
-  /** 青色申告特別控除（65万・55万・10万・0） */
+  /** 青色申告特別控除（75万・65万・10万・0） */
   blueReturnDeduction?: BlueReturnDeduction;
   /** 個人事業税の税率（5%・4%・3%・0%） */
   businessTaxRate?: BusinessTaxRate;

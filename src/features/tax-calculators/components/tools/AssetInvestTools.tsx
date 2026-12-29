@@ -58,7 +58,7 @@ export const RetirementTool = () => {
         rows={[
           { label: `退職所得控除額（勤続${res.years}年）`, value: `−${yen(res.deduction)}円` },
           { label: '課税退職所得（控除後の1/2）', value: `${yen(res.taxableRetirementIncome)}円` },
-          { label: '所得税（復興特別所得税含む）', value: `${yen(res.incomeTax)}円` },
+          { label: '所得税（防衛・復興特別所得税含む）', value: `${yen(res.incomeTax)}円` },
           { label: '住民税（10%）', value: `${yen(res.residentTax)}円` },
           { label: '差引手取り額', value: `${yen(res.takeHome)}円`, total: true },
         ]}
@@ -102,7 +102,7 @@ export const InvestmentTool = () => {
           </>
         }
         rows={[
-          { label: '課税口座の所得税・復興税（15.315%）', value: `${yen(res.incomeTaxPart)}円` },
+          { label: '課税口座の所得税・防衛税・復興税（15.315%）', value: `${yen(res.incomeTaxPart)}円` },
           { label: '課税口座の住民税（5%）', value: `${yen(res.residentTaxPart)}円` },
           { label: '新NISAでの節税額合計', value: `${yen(res.nisaTaxSaved)}円`, total: true },
         ]}
@@ -248,7 +248,7 @@ export const CryptoTaxTool = () => {
           </>
         }
         rows={[
-          { label: '増加する所得税（復興特別所得税含む）', value: `${yen(res.additionalIncomeTax)}円` },
+          { label: '増加する所得税（防衛・復興特別所得税含む）', value: `${yen(res.additionalIncomeTax)}円` },
           { label: '増加する住民税（10%）', value: `${yen(res.additionalResidentTax)}円` },
           { label: '税引後の手残り利益', value: `${yen(res.netCryptoProfit)}円`, total: true },
         ]}

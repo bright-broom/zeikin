@@ -7,13 +7,13 @@ import { Breadcrumb, FaqList, Intro, Section, CompareCards, LinkList } from '../
 import type { Faq } from '../blocks';
 import { baseInput, calcFreelanceNensho, calcNenshu, FAMILY_NENSHU_LIST, familyNenshuPath, FREELANCE_NENSHO_LIST, FREELANCE_PATH, freelanceNenshoPath, FURUSATO_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HUB_PATH, aoiroPath, furusatoNenshuPath, FUTSUCHOSHU_PATH, GENSEN_PATH, ONESTOP_PATH, HIKAKU_FURUSATO_PATH, HIKAKU_KAIKEI_PATH, IDECO_PATH, IRYOUHI_PATH, KAKUTEI_PATH, neighbors, NENSHU_LIST, nenshuPath } from '../pages';
 import type { PageSpec } from './types';
-import { YEAR, manLabel, defaultInputs, breadcrumbLd, faqLd, Premise, PrOrderNote, AffiliateSection, FURUSATO_PORTALS, ONESTOP_FAQ, Sources, freelanceInputs } from './shared';
+import { FILING, YEAR, manLabel, defaultInputs, breadcrumbLd, faqLd, Premise, PrOrderNote, AffiliateSection, FURUSATO_PORTALS, ONESTOP_FAQ, Sources, freelanceInputs } from './shared';
 
 export const freelanceHubPage = (): PageSpec => {
   const faqs: Faq[] = [
     {
       q: 'フリーランスの手取りはどう計算しますか',
-      a: '年間売上から必要経費、所得税、住民税、個人事業税、国民健康保険料、国民年金保険料を差し引いた金額が手取り（可処分所得）です。青色申告特別控除（最大65万円）は所得から差し引かれ、税金と国保の負担を下げます。',
+      a: '年間売上から必要経費、所得税、住民税、個人事業税、国民健康保険料、国民年金保険料を差し引いた金額が手取り（可処分所得）です。青色申告特別控除（2027年分からは最大75万円）は所得から差し引かれ、税金と国保の負担を下げます。',
     },
     {
       q: '会社員と同じ年収でもフリーランスの方が手取りが変わるのはなぜですか',
@@ -97,7 +97,7 @@ export const freelanceHubPage = (): PageSpec => {
         <Section title="確定申告の準備">
           <LinkList
             items={[
-              { href: KAKUTEI_KOJIN_PATH, label: `はじめての確定申告（${YEAR}分）の流れと必要書類` },
+              { href: KAKUTEI_KOJIN_PATH, label: `はじめての確定申告（${FILING}分）の流れと必要書類` },
               { href: aoiroPath(500), label: '青色申告と白色申告の手取りの差（年商500万円）' },
               { href: HIKAKU_KAIKEI_PATH, label: 'クラウド会計ソフトの比較（PR）' },
             ]}
@@ -290,7 +290,7 @@ export const furusatoPage = (): PageSpec => {
     },
     {
       q: `${YEAR}分のふるさと納税はいつまでですか`,
-      a: `${YEAR}12月31日までに支払いが済んだ寄附が${YEAR}分の控除の対象です。ワンストップ特例を使うなら、申請書を2027年1月10日必着で寄附先の自治体に出します。`,
+      a: `${YEAR}12月31日までに支払いが済んだ寄附が${YEAR}分の控除の対象です。ワンストップ特例を使うなら、申請書を2028年1月10日必着で寄附先の自治体に出します。上限額は、${YEAR}の年収で決まります。`,
     },
     ONESTOP_FAQ,
   ];
@@ -370,17 +370,17 @@ export const furusatoPage = (): PageSpec => {
                 <tr>
                   <th scope="row">寄附（支払い）</th>
                   <td>全員</td>
-                  <td>{YEAR}12月31日</td>
+                  <td>{YEAR}12月31日（金）</td>
                 </tr>
                 <tr>
                   <th scope="row">ワンストップ特例</th>
                   <td>寄附先が5自治体以内で、確定申告をしない会社員</td>
-                  <td>2027年1月10日（日）必着</td>
+                  <td>2028年1月10日（月）必着</td>
                 </tr>
                 <tr>
                   <th scope="row">確定申告</th>
                   <td>6自治体以上に寄附した人、医療費控除や副業などで申告する人</td>
-                  <td>2027年3月15日（月）。還付だけなら1月1日から5年間</td>
+                  <td>2028年3月15日（水）。還付だけなら1月1日から5年間</td>
                 </tr>
               </tbody>
             </table>
@@ -419,7 +419,7 @@ export const onestopPage = (): PageSpec => {
   ];
   const faqs: Faq[] = [
     {
-      q: `${YEAR}分のワンストップ特例の期限はいつですか`,
+      q: `${FILING}分のワンストップ特例の期限はいつですか`,
       a: '2027年1月10日（日）です。紙の申請書は、この日までに寄附先に届いている必要があります。日曜日のため1月12日（火）まで受け付ける自治体もありますが、寄附先ごとに違うので、10日までに届くように出すのが確実です。',
     },
     {
@@ -438,15 +438,15 @@ export const onestopPage = (): PageSpec => {
   ];
   return {
     path: ONESTOP_PATH,
-    title: `ワンストップ特例の期限はいつまで（${YEAR}分）｜必要書類と間に合わないとき｜${SITE_NAME}`,
-    description: `ふるさと納税ワンストップ特例（${YEAR}分）の期限は2027年1月10日（日）。紙とオンラインの違い、必要書類、使えない人、間に合わなかったときに確定申告で控除を受ける手順。`,
+    title: `ワンストップ特例の期限はいつまで（${FILING}分）｜必要書類と間に合わないとき｜${SITE_NAME}`,
+    description: `ふるさと納税ワンストップ特例（${FILING}分）の期限は2027年1月10日（日）。紙とオンラインの違い、必要書類、使えない人、間に合わなかったときに確定申告で控除を受ける手順。`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
     top: (
       <>
         <Breadcrumb items={[crumbs[0], crumbs[1], { name: crumbs[2].name }]} />
-        <Intro title={`ワンストップ特例の期限と、間に合わないとき（${YEAR}分）`}>
-          <p className="intro__lead">{YEAR}の寄附は<strong className="num">2027年1月10日（日）</strong>までに寄附先へ必着です。間に合わなくても、確定申告で控除を受けられます。</p>
+        <Intro title={`ワンストップ特例の期限と、間に合わないとき（${FILING}分）`}>
+          <p className="intro__lead">{FILING}の寄附は<strong className="num">2027年1月10日（日）</strong>までに寄附先へ必着です。間に合わなくても、確定申告で控除を受けられます。</p>
         </Intro>
       </>
     ),
@@ -530,7 +530,7 @@ export const onestopPage = (): PageSpec => {
               { href: FURUSATO_PATH, label: 'ふるさと納税の上限額シミュレーター' },
               { href: GENSEN_PATH, label: '源泉徴収票から上限額と戻る税金を調べる' },
               { href: HIKAKU_FURUSATO_PATH, label: 'ふるさと納税サイト4社の比較（PR）' },
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限・必要な人・やり方` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限・必要な人・やり方` },
             ]}
           />
         </Section>
@@ -538,8 +538,6 @@ export const onestopPage = (): PageSpec => {
     ),
   };
 };
-
-/** 令和8年度税制改正で、2027年分（2028年に申告）から変わる事業者向けの制度 */
 
 const FURUSATO_PATTERNS: { label: string; overrides: Partial<TaxCalculationInput> }[] = [
   { label: '独身・共働き（扶養なし）', overrides: {} },
@@ -573,7 +571,7 @@ export const furusatoNenshuPage = (man: number): PageSpec => {
     },
     {
       q: `${YEAR}分のふるさと納税はいつまでに寄附すればよいですか`,
-      a: `${YEAR}分の控除の対象は、${YEAR}1月1日から12月31日までに決済した寄附です。ワンストップ特例は寄附先が5自治体以内で確定申告をしない給与所得者が使え、申請書は2027年1月10日必着です。`,
+      a: `${YEAR}分の控除の対象は、${YEAR}1月1日から12月31日までに決済した寄附です。ワンストップ特例は寄附先が5自治体以内で確定申告をしない給与所得者が使え、申請書は2028年1月10日必着です。`,
     },
     ONESTOP_FAQ,
     {

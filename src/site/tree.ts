@@ -82,7 +82,7 @@ export const AREAS: Area[] = [
     ],
   },
   {
-    path: P.TAXES_PATH, name: '税金の種類', short: '税金', text: '全52種', image: 'papers', Icon: Landmark,
+    path: P.TAXES_PATH, name: '税金の種類', short: '税金', text: '全53種', image: 'papers', Icon: Landmark,
     groups: [
       {
         title: '何にかかる税金かで選ぶ',

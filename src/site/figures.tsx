@@ -206,10 +206,10 @@ export const Timeline = ({ items, caption }: { items: TimelineItem[]; caption: s
 );
 
 export const DEADLINES: TimelineItem[] = [
-  { when: '12月31日', title: 'ふるさと納税の支払い', href: P.FURUSATO_PATH, Icon: Gift },
   { when: '1月10日', title: 'ワンストップ特例の申請', href: P.ONESTOP_PATH, Icon: Mailbox },
   { when: '2月16日〜3月15日', title: '確定申告', href: P.KAKUTEI_HUB_PATH, Icon: FilePen },
   { when: '4月1日', title: '食料品の消費税が1%に', href: P.CHANGE_2027_PATH, Icon: ShoppingBag },
+  { when: '12月31日', title: 'ふるさと納税の支払い', href: P.FURUSATO_PATH, Icon: Gift },
 ];
 
 /* ───────── 年収の壁 ───────── */

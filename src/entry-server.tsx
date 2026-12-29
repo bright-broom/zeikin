@@ -13,7 +13,7 @@ import { AREAS } from './site/tree';
 import { PAGE_DATE, PAGE_DATE_JA, pageLd } from './site/ld';
 import { NENSHU_LIST, POLICY_PATH } from './site/pages';
 import { buildUnlisted, listedAlternates } from './site/indexing';
-import { PREFECTURES } from '@domain/tax';
+import { PREFECTURES, TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
 import { DEMO_CLIENT, EMBED_TOOLS, embedHeaders, embedPath, parseEmbedClients } from './site/embeds';
 import { CalendarClock, ShieldCheck } from '@icons';
 import type { PageData } from './pageData';
@@ -105,7 +105,7 @@ const firstSentence = (text: string, lang: SiteLang) => {
 };
 
 const defaultOg = (title: string, description: string, lang: SiteLang): OgSpec => ({
-  kicker: lang === 'ja' ? '2026年（令和8年）の税制' : 'Japan Tax 2026',
+  kicker: lang === 'ja' ? `${TAX_YEAR_LABEL}の税制` : `Japan Tax ${TAX_YEAR}`,
   title: title.split(/[｜|]/)[0].trim(),
   note: firstSentence(description, lang),
 });

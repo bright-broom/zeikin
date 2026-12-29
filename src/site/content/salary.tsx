@@ -10,7 +10,7 @@ import type { Faq } from '../blocks';
 import { BASE_PREFECTURE, baseInput, BONUS_PATH, calcGekkyu, calcSalary, calcNenshu, calcNenshuWithBonus, EN_SALARY_LIST, enSalaryPath, FAMILY_NENSHU_LIST, familyNenshuPath, FREELANCE_PATH, FUKUGYO_PATH, BONUS_AMOUNT_LIST, bonusAmountPath, JIKYU_LIST, jikyuPath, KAKUTEI_HUB_PATH, kakuteiFukugyoPath, furusatoNenshuPath, FUTSUCHOSHU_PATH, CHANGE_2027_PATH, SHIENKIN_PATH, GEKKYU_LIST, gekkyuPath, HIKAKU_HOUSING_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, HUB_PATH, IDECO_PATH, KABE_PATH, koSalaryPath, neighbors, NENSHU_LIST, nenshuPath, prefecturePath, requiredSalaryFor, SHINSOTSU_LIST, SHINSOTSU_PATH, taxDetailPath, TEDORI_LIST, tedoriPath, TENSHOKU_PATH, zhSalaryPath, CALC_PATH } from '../pages';
 import { DATA_FILES } from '../data-files';
 import type { PageSpec } from './types';
-import { YEAR, manLabel, defaultInputs, annualInputs, NearbyTable, nearbyRows, breadcrumbLd, datasetLd, DataLink, faqLd, toolAppLd, Premise, BreakdownTable, PrefectureNote, AffiliateSection, HOME_BUDGET_RATE, homeBudgetAt, Sources, shienkinAt, shienkinCell } from './shared';
+import { FILING, YEAR, manLabel, defaultInputs, annualInputs, NearbyTable, nearbyRows, breadcrumbLd, datasetLd, DataLink, faqLd, toolAppLd, Premise, BreakdownTable, PrefectureNote, AffiliateSection, HOME_BUDGET_RATE, homeBudgetAt, Sources, shienkinAt, shienkinCell } from './shared';
 
 export const gekkyuPage = (man: number): PageSpec => {
   const r = calcGekkyu(man);
@@ -117,10 +117,10 @@ export const gekkyuPage = (man: number): PageSpec => {
             会社は額面のほかに、社会保険料などを毎月{yen(r.employer.total.monthly)}円払っています。合わせて毎月{yen(e.grossIncome.monthly + r.employer.total.monthly)}円です。
           </p>
         </Section>
-        <Section title="2027年1月から変わる天引き額">
+        <Section title="2027年1月に変わった天引き額">
           <p>
-            扶養なしの場合、月給{man}万円から天引きされる所得税は、2026年の{yen(change.withheld2026)}円から、2027年1月に
-            {yen(change.withheld2027)}円へ、{yen(change.withholdingCut)}円減ります。
+            扶養なしの場合、月給{man}万円から天引きされる所得税は、2026年の{yen(change.withheld2026)}円から、2027年1月の
+            {yen(change.withheld2027)}円へ、{yen(change.withholdingCut)}円減りました。
             {change.pensionIncrease > 0 && `9月分からは、厚生年金の上限が上がり、本人負担が月${yen(change.pensionIncrease)}円増えます。`}
           </p>
           <LinkList items={[{ href: CHANGE_2027_PATH, label: '2027年に手取りと食費がどう変わるかを計算する' }]} />
@@ -273,7 +273,7 @@ export const nenshuPage = (man: number): PageSpec => {
                 </tbody>
               </table>
             </div>
-            <p>2027年の秋から年1回、現金で振り込まれる新しい給付です。正式な額は年明け以降に決まります。</p>
+            <p>2027年の秋から年1回、現金で振り込まれる新しい給付です。正式な額はこれから政令で決まります。</p>
             <LinkList items={[{ href: SHIENKIN_PATH, label: '支援金の条件と、受け取るまでにすること' }]} />
           </Section>
         )}
@@ -512,8 +512,8 @@ export const hubPage = (): PageSpec => {
     description: `月給15万〜100万円、年収200万〜2000万円の手取りと、手取り12万〜60万円に必要な額面を一覧にしました（${YEAR}・${BASE_PREFECTURE}・40歳未満・扶養なし）。所得税・住民税・社会保険料を引いた後の金額と手取り率。`,
     jsonLd: [
       breadcrumbLd(crumbs),
-      datasetLd('年収別の手取り（2026年）', `年収200万〜2,000万円の会社員の手取り、所得税、住民税、社会保険料。${BASE_PREFECTURE}・40歳未満・扶養なし・賞与なし。`, HUB_PATH, DATA_FILES.nenshu, ['年収', '手取り', '所得税', '住民税', '社会保険料', '手取り率']),
-      datasetLd('月給別の手取り（2026年）', `月給15万〜100万円の会社員の手取り、所得税、住民税、社会保険料。${BASE_PREFECTURE}・40歳未満・扶養なし・賞与なし。`, HUB_PATH, DATA_FILES.gekkyu, ['月給', '手取り', '所得税', '住民税', '社会保険料', '手取り率']),
+      datasetLd(`年収別の手取り（${YEAR}）`, `年収200万〜2,000万円の会社員の手取り、所得税、住民税、社会保険料。${BASE_PREFECTURE}・40歳未満・扶養なし・賞与なし。`, HUB_PATH, DATA_FILES.nenshu, ['年収', '手取り', '所得税', '住民税', '社会保険料', '手取り率']),
+      datasetLd(`月給別の手取り（${YEAR}）`, `月給15万〜100万円の会社員の手取り、所得税、住民税、社会保険料。${BASE_PREFECTURE}・40歳未満・扶養なし・賞与なし。`, HUB_PATH, DATA_FILES.gekkyu, ['月給', '手取り', '所得税', '住民税', '社会保険料', '手取り率']),
     ],
     priority: 0.9,
     top: (
@@ -818,7 +818,7 @@ export const jikyuPage = (wage: number): PageSpec => {
     },
     {
       q: '所得税がかかるのは年収いくらからですか',
-      a: '令和8年分の所得税は、給与所得控除（最低74万円）と基礎控除（104万円）を合わせた年収178万円以下ならかかりません。住民税は、扶養する家族がいない人なら年収119万円（東京23区など）を超えるとかかります。',
+      a: '2026年分と2027年分の所得税は、給与所得控除（最低74万円）と基礎控除（104万円）を合わせた年収178万円以下ならかかりません。住民税は、扶養する家族がいない人なら年収119万円（東京23区など）を超えるとかかります。',
     },
   ];
   const nearby = neighbors([...JIKYU_LIST], wage);
@@ -892,7 +892,7 @@ export const jikyuPage = (wage: number): PageSpec => {
                   <td className="num">{WEEKLY20_MONTHLY}時間まで</td>
                 </tr>
                 <tr>
-                  <th scope="row">年119万円の壁（2026年の収入）</th>
+                  <th scope="row">年119万円の壁（{YEAR}の収入）</th>
                   <td>住民税がかかりはじめる（東京23区などの場合）</td>
                   <td className="num">{hoursUnder(Math.floor(1_190_000 / 12) + 1, wage)}時間まで</td>
                 </tr>
@@ -902,7 +902,7 @@ export const jikyuPage = (wage: number): PageSpec => {
                   <td className="num">{fusoku130}時間まで</td>
                 </tr>
                 <tr>
-                  <th scope="row">年178万円の壁（令和8年分）</th>
+                  <th scope="row">年178万円の壁（{YEAR}分）</th>
                   <td>所得税がかかりはじめる</td>
                   <td className="num">{hoursUnder(Math.floor(1_780_000 / 12) + 1, wage)}時間まで</td>
                 </tr>
@@ -1020,15 +1020,15 @@ export const bonusPage = (): PageSpec => {
 export const kabePage = (): PageSpec => {
   const walls = [
     { wall: '週20時間の壁（旧106万円の壁）', target: '社会保険（従業員51人以上の会社など）', detail: '週20時間以上働くと、年収に関係なく勤務先の健康保険・厚生年金に入る（学生などを除く）。月8.8万円以上という条件は2026年10月1日に撤廃。' },
-    { wall: '119万円の壁（2026年の収入）', target: '住民税', detail: '東京23区などで扶養する家族がいない人は、年収119万円を超えると住民税がかかる。地域によって約112万円から。' },
+    { wall: `119万円の壁（${YEAR}の収入）`, target: '住民税', detail: '東京23区などで扶養する家族がいない人は、年収119万円を超えると住民税がかかる。地域によって約112万円から。' },
     { wall: '130万円の壁', target: '社会保険（扶養）', detail: '配偶者などの社会保険の扶養から外れ、自身で国民健康保険・国民年金または勤務先の社会保険に加入。' },
-    { wall: '136万円の壁（2026年の収入）', target: '家族の税金（扶養控除・配偶者控除）', detail: '扶養されている人の年収が136万円を超えると、家族が受ける控除が変わる。配偶者は、超えても配偶者特別控除で段階的に減る。' },
-    { wall: '178万円の壁（令和8年分）', target: '所得税', detail: '給与所得控除（最低74万円）＋基礎控除（104万円）＝178万円以下は所得税が非課税。' },
+    { wall: `136万円の壁（${YEAR}の収入）`, target: '家族の税金（扶養控除・配偶者控除）', detail: '扶養されている人の年収が136万円を超えると、家族が受ける控除が変わる。配偶者は、超えても配偶者特別控除で段階的に減る。' },
+    { wall: `178万円の壁（${YEAR}分）`, target: '所得税', detail: '給与所得控除（最低74万円）＋基礎控除（104万円）＝178万円以下は所得税が非課税。' },
   ];
   const faqs: Faq[] = [
     {
-      q: '2026年（令和8年）の所得税の壁はいくらですか',
-      a: '令和8年分の所得税では、給与所得控除の最低額が74万円、基礎控除（合計所得489万円以下）が104万円となり、合計178万円以下であれば所得税がかかりません。',
+      q: `${TAX_YEAR_LABEL}の所得税の壁はいくらですか`,
+      a: '178万円です。給与所得控除の最低額74万円と、基礎控除104万円（合計所得489万円以下）を足した額で、2026年分と同じです。この額は2027年分までの特例を含みます。',
     },
     {
       q: '106万円の壁はなくなったのですか',
@@ -1042,7 +1042,7 @@ export const kabePage = (): PageSpec => {
   const crumbs = [
     { name: SITE_NAME, path: '/' },
     { name: '手取り早見表', path: HUB_PATH },
-    { name: '年収の壁（2026年）', path: KABE_PATH },
+    { name: `年収の壁（${YEAR}）`, path: KABE_PATH },
   ];
 
   return {
@@ -1062,7 +1062,7 @@ export const kabePage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="2026年（令和8年）の主な年収の壁一覧">
+        <Section title={`${TAX_YEAR_LABEL}の主な年収の壁一覧`}>
           <div className="doc__scroll">
             <table className="doc__table tax-nonstat">
               <caption>税金と社会保険の主な年収の壁</caption>
@@ -1176,7 +1176,7 @@ export const fukugyoPage = (): PageSpec => {
           </div>
           <LinkList
             items={[
-              { href: KAKUTEI_HUB_PATH, label: `確定申告（${YEAR}分）の期限とやり方` },
+              { href: KAKUTEI_HUB_PATH, label: `確定申告（${FILING}分）の期限とやり方` },
               { href: kakuteiFukugyoPath(50), label: '副業で年50万円稼いだときの税金' },
               { href: FUTSUCHOSHU_PATH, label: '住民税を普通徴収（別払い）にする場合' },
               { href: FREELANCE_PATH, label: 'フリーランス・個人事業主の税金計算' },

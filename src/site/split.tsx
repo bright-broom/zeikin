@@ -53,21 +53,21 @@ const bankSplit = (id: BankGroup): Split => {
 
 const SPLITS = (): Split[] => [
   {
-    path: '/tedori/nenshu/', from: P.HUB_PATH, title: '年収別の手取り早見表（2026年）｜200万〜2,000万円', h1: '年収から手取りを探す',
-    description: '年収200万〜2,000万円の、1年と1か月の手取り。税金と社会保険料、手取り率も並べています。年収を押すと、内訳とくわしい計算に進めます（2026年・東京都・40歳未満・扶養なし）。',
+    path: '/tedori/nenshu/', from: P.HUB_PATH, title: '年収別の手取り早見表（2027年）｜200万〜2,000万円', h1: '年収から手取りを探す',
+    description: '年収200万〜2,000万円の、1年と1か月の手取り。税金と社会保険料、手取り率も並べています。年収を押すと、内訳とくわしい計算に進めます（2027年・東京都・40歳未満・扶養なし）。',
     lead: <>年収500万円なら、手取りは年{yen(n500().annual)}円（月{yen(n500().monthly)}円）です。</>,
     sections: /^年収別の手取り/,
     figure: () => <Bars caption="年間の手取り（東京都・40歳未満・扶養なし・賞与なし）" rows={[300, 400, 500, 600, 800, 1000].map((m) => { const v = P.calcNenshu(m).employee.takeHome.annual; return { label: `年収${yen(m)}万円`, value: v, show: `${yen(Math.round(v / 10_000))}万円`, href: P.nenshuPath(m) }; })} />,
   },
   {
-    path: '/tedori/gekkyu/', from: P.HUB_PATH, title: '月給別の手取り早見表（2026年）｜15万〜100万円', h1: '月給から手取りを探す',
-    description: '月給15万〜100万円の手取りを、1万円ごとに一覧にしました。税金と社会保険料、手取り率も並べています（2026年・東京都・40歳未満・扶養なし・賞与のない月）。',
+    path: '/tedori/gekkyu/', from: P.HUB_PATH, title: '月給別の手取り早見表（2027年）｜15万〜100万円', h1: '月給から手取りを探す',
+    description: '月給15万〜100万円の手取りを、1万円ごとに一覧にしました。税金と社会保険料、手取り率も並べています（2027年・東京都・40歳未満・扶養なし・賞与のない月）。',
     lead: <>月給30万円なら、振り込まれるのは{yen(P.calcGekkyu(30).employee.takeHome.monthly)}円です。</>,
     sections: /^月給別の手取り/,
   },
   {
-    path: '/tedori/gyakusan/', from: P.HUB_PATH, title: '手取りから額面を逆算（2026年）｜手取り12万〜60万円に必要な月給', h1: 'ほしい手取りから月給を逆算する',
-    description: '毎月の手取り12万〜60万円に必要な、額面の月給と年収の一覧です。転職の希望額や、必要な収入を決めるときに使えます（2026年・東京都・40歳未満・扶養なし）。',
+    path: '/tedori/gyakusan/', from: P.HUB_PATH, title: '手取りから額面を逆算（2027年）｜手取り12万〜60万円に必要な月給', h1: 'ほしい手取りから月給を逆算する',
+    description: '毎月の手取り12万〜60万円に必要な、額面の月給と年収の一覧です。転職の希望額や、必要な収入を決めるときに使えます（2027年・東京都・40歳未満・扶養なし）。',
     lead: <>手取り25万円には、額面の月給が約{yen(P.requiredSalaryFor(250_000))}円が必要です。</>,
     sections: /^手取りから額面/,
   },

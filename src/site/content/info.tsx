@@ -241,7 +241,7 @@ export const qaPage = (): PageSpec => {
   ];
   return {
     path: QA_PATH,
-    title: `税金・手取り・金利のよくある質問${items.length}（${YEAR}12月）｜${SITE_NAME}`,
+    title: `税金・手取り・金利のよくある質問${items.length}（${YEAR}1月）｜${SITE_NAME}`,
     description: `年収別の手取り、年収の壁、税率、確定申告の期限、預金や住宅ローンの金利。よく聞かれる${items.length}の質問に、結論と条件を短く答えます。計算機と出典のあるページへのリンク付き。`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(items)],
     priority: 0.9,
@@ -249,7 +249,7 @@ export const qaPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title="税金・手取り・金利のよくある質問">
-          <p className="intro__lead">{items.length}の質問に、結論から短く答えます。2026年の制度の金額です。</p>
+          <p className="intro__lead">{items.length}の質問に、結論から短く答えます。{YEAR}の制度の金額です。</p>
         </Intro>
       </>
     ),
