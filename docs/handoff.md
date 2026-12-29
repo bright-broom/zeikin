@@ -78,7 +78,7 @@
 
 0. **ドメイン移転の残り**（2026-12-29 に `zeikin.bright-broom.com` へ移転）
    - A8.net の「広告掲載URL管理」に、新 URL の掲載ページを足す（別ウィンドウで開くため、運営者が手で行う）。登録サイトへの新 URL の追加は、A8.net（副サイト）・楽天（3位）とも2026-12-29 に完了。旧 URL の登録は消さない。
-   - AdSense：親のページ `https://bright-broom.com/` は2026-12-29 に公開済み（リポジトリは `bright-broom/bright-broom-com`。フッターからリンク）。新ドメインは、いまの審査の結果が出てから足す（親のページにも AdSense のコードと `ads.txt` が要る）。
+   - AdSense：親のページ `https://bright-broom.com/` は2026-12-29 に公開済み（リポジトリは `bright-broom/bright-broom-com`。フッターからリンク）。新ドメインを足すときは、親のページにも AdSense のコードと `ads.txt` を置く。足す時期は運営者に確かめる。
    - GA4 のデータ ストリームの URL と、GitHub・note・Zenn・Qiita に貼ったリンクを新 URL に直す（旧リンクも転送で開ける）。
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
