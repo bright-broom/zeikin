@@ -21,6 +21,7 @@ import { hikakuHubPage, hikakuCardPage, hikakuFpPage, hikakuKaikeiPage, hikakuFu
 import { chigaiPages } from './content/freelance-diff';
 import { seikatsuhiPages } from './content/seikatsuhi';
 import { sumaiPages } from './content/sumai';
+import { kaiseiPages } from './content/kaisei-2027';
 import { kurumaPages } from './content/kuruma';
 import { kurumaHokenPages } from './content/kuruma-hoken';
 import { enHomePage, enTaxesPage, enSalaryPage, zhHomePage, koHomePage, zhSalaryPage, koSalaryPage, viHomePage, ptHomePage } from './content/i18n';
@@ -90,6 +91,7 @@ export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
   ...chigaiPages(),
   ...seikatsuhiPages(),
   ...sumaiPages(),
+  ...kaiseiPages(),
   ...kurumaPages(),
   ...kurumaHokenPages(),
   futsuchoshuPage(),

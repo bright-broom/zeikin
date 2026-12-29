@@ -97,6 +97,10 @@ export const AREAS: Area[] = [
         title: '名前や場面から探す',
         items: [{ path: P.CATALOG_PATH, label: '税金の一覧と検索', text: '名前と場面で絞り込む', Icon: FileSearch }],
       },
+      {
+        title: 'これから変わる税金',
+        items: [{ path: P.KAISEI_2027_PATH, label: '2027年度の税制改正（案）', text: '住宅資金の贈与、家事代行、交際費', Icon: CalendarRange }],
+      },
     ],
   },
   {
