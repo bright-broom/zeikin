@@ -92,6 +92,7 @@ const FOOTER_LINKS = {
     { href: SUPPORT_PATH, label: 'お問い合わせ' },
     { href: SEISAKU_PATH, label: '計算ツールの制作' },
     { href: EMBED_PATH, label: '計算機の設置' },
+    { href: 'https://bright-broom.com/', label: '運営者のほかのサービス' },
     ...(APP_STORE_URL ? [{ href: APP_STORE_URL, label: 'iPhone アプリ' }] : []),
   ],
   en: [
