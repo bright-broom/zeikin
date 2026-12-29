@@ -2,7 +2,7 @@
 
 月給・年収・賞与（会社員）や売上・経費（フリーランス）からの手取り計算に加えて、**日本に存在するすべての税金一覧（全52種＋法定外税）**と**各種税金シミュレーター（消費税・贈与税・相続税・印紙税・自動車税・固定資産税）**を提供する Web アプリです。
 
-**https://zeikin.brightbroom.dpdns.org/**
+**https://zeikin.bright-broom.com/**
 
 | | |
 | --- | --- |
@@ -435,7 +435,7 @@ sequenceDiagram
 | `exp` / `br` / `bt` | フリーランスの経費（万円）・青色控除・個人事業税率 | `exp=120&br=55&bt=0` |
 | `fur` / `hl` / `med` / `sb` | ふるさと納税・住宅ローン控除・医療費・小規模企業共済（円） | `fur=50000&hl=200000` |
 
-例：`https://zeikin.brightbroom.dpdns.org/?s=30&b=60&pref=東京都`
+例：`https://zeikin.bright-broom.com/?s=30&b=60&pref=東京都`
 
 ### 書き出し
 

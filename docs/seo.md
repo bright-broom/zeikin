@@ -73,7 +73,7 @@ JSON-LD は実行されない `<script type="application/ld+json">` なので、
 
 ## Bing などへの通知（IndexNow）
 
-`public/<鍵>.txt` に IndexNow の鍵を置いています。公開した後に `npm run seo:indexnow` を動かすと、直近2日に本文が変わったページだけを Bing などに知らせます（全ページなら `npm run seo:indexnow -- --all`）。本番の URL で送るため、`VITE_SITE_URL=https://zeikin.brightbroom.dpdns.org` を付けてビルドしてから動かします。
+`public/<鍵>.txt` に IndexNow の鍵を置いています。公開した後に `npm run seo:indexnow` を動かすと、直近2日に本文が変わったページだけを Bing などに知らせます（全ページなら `npm run seo:indexnow -- --all`）。本番の URL で送るため、`VITE_SITE_URL=https://zeikin.bright-broom.com` を付けてビルドしてから動かします。
 
 ## AI の検索（ChatGPT・Copilot・Gemini・Perplexity・Claude など）
 

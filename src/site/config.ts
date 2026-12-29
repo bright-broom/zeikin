@@ -2,7 +2,7 @@
  * サイト全体の設定。独自ドメインに移ったら、Cloudflare Pages の環境変数 VITE_SITE_URL を変えるだけでよい
  * （canonical・OGP・サイトマップ・構造化データ・アプリから共有するリンクがすべてこれを使う）。
  */
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://zeikin.brightbroom.dpdns.org').replace(/\/$/, '');
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://zeikin.bright-broom.com').replace(/\/$/, '');
 
 export const SITE_NAME = 'ZEIKIN';
 

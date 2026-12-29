@@ -1,6 +1,6 @@
 /*
  * 契約先のサイトに貼る1行のコード。このスクリプトを置いた場所に、計算機の枠（iframe）を作る。
- *   <script async src="https://zeikin.brightbroom.dpdns.org/embed.js" data-calc="番号/計算機"></script>
+ *   <script async src="https://zeikin.bright-broom.com/embed.js" data-calc="番号/計算機"></script>
  * 高さは、枠の中（embed-frame.js）から届く値に合わせる。契約先のページの中身は読まない。
  */
 (function () {
