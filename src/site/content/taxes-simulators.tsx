@@ -6,7 +6,7 @@ import { formatYen as yen } from '@utils';
 import { SITE_NAME } from '../config';
 import { Breadcrumb, FaqList, Intro, Section, LinkList } from '../blocks';
 import type { Faq } from '../blocks';
-import { BASE_PREFECTURE, baseInput, calcNenshu, CRYPTO_TAX_PATH, FURUSATO_PATH, idecoJobPath, KAKUTEI_HOUSING_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HUB_PATH, FUTSUCHOSHU_PATH, CHANGE_2027_PATH, SHIENKIN_PATH, GENSEN_PATH, gekkyuPath, HIKAKU_CRYPTO_PATH, HIKAKU_FP_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, HUB_PATH, IDECO_PATH, KABE_PATH, KAKUTEI_PATH, NENSHU_LIST, nenshuPath, TAISHOKUKIN_PATH, TAX_CARD_PAY_PATH, taxDetailPath, TENSHOKU_PATH, TOUSHI_PATH, CALC_PATH } from '../pages';
+import { BASE_PREFECTURE, baseInput, calcNenshu, CRYPTO_TAX_PATH, FURUSATO_PATH, idecoJobPath, KAKUTEI_HOUSING_PATH, KAKUTEI_KOJIN_PATH, KAKUTEI_HUB_PATH, FUTSUCHOSHU_PATH, CHANGE_2027_PATH, KAISEI_2027_PATH, SHIENKIN_PATH, GENSEN_PATH, gekkyuPath, HIKAKU_CRYPTO_PATH, HIKAKU_FP_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, HUB_PATH, IDECO_PATH, KABE_PATH, KAKUTEI_PATH, NENSHU_LIST, nenshuPath, TAISHOKUKIN_PATH, TAX_CARD_PAY_PATH, taxDetailPath, TENSHOKU_PATH, TOUSHI_PATH, CALC_PATH } from '../pages';
 import type { IdecoJobSlug } from '../pages';
 import type { PageSpec } from './types';
 import { YEAR, breadcrumbLd, faqLd, toolAppLd, AffiliateSection, Sources, okuLabel, shienkinAt, shienkinCell } from './shared';
@@ -99,7 +99,7 @@ export const change2027Page = (): PageSpec => {
             </table>
           </div>
           <Sources keys={['kaisei2026', 'food1', 'shienkin', 'juminzei2027', 'pensionCap', 'shienkinAn', 'tekiyoKakudai']} />
-          <LinkList items={[{ href: SHIENKIN_PATH, label: '支援金がいくらもらえるかを年収で計算する' }]} />
+          <LinkList items={[{ href: SHIENKIN_PATH, label: '支援金がいくらもらえるかを年収で計算する' }, { href: KAISEI_2027_PATH, label: '2027年度の税制改正大綱で変わること（案）' }]} />
         </Section>
         <Section title="月給別の、1月からの天引き額の早見表">
           <div className="doc__scroll">

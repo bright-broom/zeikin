@@ -36,8 +36,8 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        // 単独のページ。フリーランスと会社員の違い、家の流れ・諸費用・維持費・売却・賃貸、家探しサイト、車の税金と保険（10）、2人の生活費の分け方を含む
-        74 +
+        // 単独のページ。フリーランスと会社員の違い、家の流れ・諸費用・維持費・売却・賃貸、家探しサイト、車の税金と保険（10）、2人の生活費の分け方、2027年度の税制改正大綱を含む
+        75 +
         CHAPTERS.length +
         // 計算機、分野の入口（6）、かかるもの別（4）、税金の一覧、早見表の入口（6）、社会保険料
         19,
@@ -94,6 +94,9 @@ describe('検索から来る人のためのページ', () => {
     expect(html('/kuruma/jidoshazei/juka/')).toContain('45,400円');
     expect(html('/kuruma/hoken/jibaiseki/')).toContain('18,560円');
     expect(html('/kuruma/2028/')).toContain('法律が成立するまでは');
+    const kaisei = html('/zeikin/kaisei-2027/');
+    for (const text of ['まだ案です', '1,500万円', '485,000円', '100,000円', '38万円以上', '900円', '1万2,000円以下', 'href="/kuruma/2028/"', '20261225taikou.pdf']) expect(kaisei).toContain(text);
+    expect(pages.find((p) => p.path === '/zeikin/kaisei-2027/')?.title).toContain('（案）');
     const consumptionTaxPage = pages.find((p) => p.path === taxDetailPath('shohizei'));
     expect(consumptionTaxPage?.tool).toBe('shohizei');
     expect(pages.find((p) => p.path === BONUS_PATH)).toBeDefined();

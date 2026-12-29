@@ -48,6 +48,8 @@ export const furusatoNenshuPath = (man: number) => `/tedori/furusato/nenshu-${ma
 export const ONESTOP_PATH = '/tedori/furusato/onestop/';
 /** 2027年の手取り・税金の変更 */
 export const CHANGE_2027_PATH = '/2027/';
+/** 2027年度（令和9年度）の税制改正大綱で変わること（法律の成立前の案） */
+export const KAISEI_2027_PATH = '/zeikin/kaisei-2027/';
 /** 就業者負担軽減支援金（給付付き税額控除の先行版） */
 export const SHIENKIN_PATH = '/shienkin/';
 /** 源泉徴収票の見方と検算 */
