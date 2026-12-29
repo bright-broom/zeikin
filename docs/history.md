@@ -84,3 +84,4 @@
 | 2026-12-29 | PR #138・Cloudflare・Search Console | 本番の URL を `zeikin.bright-broom.com` に移転。`VITE_SITE_URL` を変更、旧 URL から 301、Google にサイトマップの送信と「アドレス変更」、IndexNow に282件を通知 |
 | 2026-12-29 | PR #140・Bing・A8.net・楽天 | 新 URL を Bing に登録してサイトマップを送信（`public/BingSiteAuth.xml`）。A8.net の副サイトと楽天アフィリエイトの登録サイトに新 URL を追加 |
 | 2026-12-29 | フッター | 日本語のページのフッターに、運営者のトップページ（`https://bright-broom.com/`）へのリンクを追加 |
+| 2026-12-29 | A8.net の掲載URL | 掲載中の広告が出ている検索対象のページを、新 URL で「広告掲載URL管理」に登録。検索対象の282ページに、ZEIKIN の旧 URL が残っていないことも確認 |
