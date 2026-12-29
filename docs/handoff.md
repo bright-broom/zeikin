@@ -77,7 +77,7 @@
    - **計算機の設置の使い方**：Cloudflare Pages の本番の環境変数 `EMBED_CLIENTS` に、契約先の JSON の配列（`src/site/embeds.ts` の `EmbedClient`）を入れて再デプロイする。契約先には `<script async src="https://zeikin.bright-broom.com/embed.js" data-calc="番号/計算機"></script>` を渡す。`hosts` に入れたサイトにだけ表示される。広告・解析は入らない。`until`（試用の最終日）の翌日から自動で消える。契約が終わったら配列から外して再デプロイする（契約先のページに枠は残らない）。見本は `/embed/demo/housing-loan/`。
 
 0. **ドメイン移転の残り**（2026-12-29 に `zeikin.bright-broom.com` へ移転）
-   - A8.net の「広告掲載URL管理」に、新 URL の掲載ページを足す（別ウィンドウで開くため、運営者が手で行う）。登録サイトへの新 URL の追加は、A8.net（副サイト）・楽天（3位）とも2026-12-29 に完了。旧 URL の登録は消さない。
+   - A8.net の「広告掲載URL管理」：掲載中の広告について、広告が出ている検索対象のページを新 URL で登録済み（2026-12-29）。画面は `https://media-console.a8.net/ad-site-url-manager/detail?programId=プログラムID` を直接開けば、同じタブで操作できる。登録サイトへの新 URL の追加も、A8.net（副サイト）・楽天（3位）とも完了。旧 URL の登録は消さない。
    - AdSense：親のページ `https://bright-broom.com/` は2026-12-29 に公開済み（リポジトリは `bright-broom/bright-broom-com`。フッターからリンク）。新ドメインを足すときは、親のページにも AdSense のコードと `ads.txt` を置く。足す時期は運営者に確かめる。
    - GA4 のデータ ストリームの URL と、GitHub・note・Zenn・Qiita に貼ったリンクを新 URL に直す（旧リンクも転送で開ける）。
 
