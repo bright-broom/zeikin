@@ -19,16 +19,16 @@
 
 | 項目 | 状態 | 詳細 |
 | --- | --- | --- |
-| **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/`（Cloudflare Pages `zeikin-tedori` に CNAME 紐付け・HTTPS 有効） |
+| **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.bright-broom.com/`（2026-12-29 に移転。`bright-broom.com` は XServerドメインで取得し、DNS は Cloudflare。Pages `zeikin-tedori` のカスタムドメイン。期限は2027-12-29で、自動更新） |
 | **ルートドメイン** | 稼働中 | `https://brightbroom.dpdns.org/`（AdSense 審査用に Cloudflare Pages へ CNAME 紐付け・HTTP 200 配信） |
-| **旧 URL 正規化** | 稼働中 | `https://zeikin-tedori.pages.dev/*` → `https://zeikin.brightbroom.dpdns.org/:splat`（`public/_redirects` で 301 リダイレクト） |
+| **旧 URL の転送** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/*` → 新 URL の同じパスとクエリへ 301（Cloudflare の `brightbroom.dpdns.org` ゾーンのリダイレクトルール「ZEIKIN to zeikin.bright-broom.com」）。`/embed*`・`/assets/*`・Google の確認ファイル・`/33814f6d7a2f309195ba5dfcee62c84c.txt` は転送しない。消さずに残す。`zeikin-tedori.pages.dev` は200のまま（`_redirects` のドメイン単位の指定は効いていない。canonical は新 URL） |
 | **Cloudflare Pages 本番環境変数** | 設定済み（13種） | `VITE_SITE_URL`, `VITE_CONTACT_EMAIL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税のリンク10本。空白区切り）, `VITE_AFF_HIGH_REWARD_CARD_URL`（楽天カード）, `VITE_AFF_YAYOI_URL`・`VITE_AFF_HOUSING_LOAN_URL`（モゲチェック）・`VITE_AFF_MATSUI_IDECO_URL`・`VITE_AFF_YAYOI_KIGYO_URL`・`VITE_AFF_FREENANCE_URL`・`VITE_AFF_SUUMO_SURVEY_URL`（いずれも A8.net の広告コード全体。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
-| **Google Search Console** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出）** |
-| **Bing Webmaster Tools** | 認証済み・受理 | `https://zeikin.brightbroom.dpdns.org/` 登録済み、`/sitemap.xml` **成功（385 URL 検出・エラー 0）** |
-| **IndexNow** | 送信済み | 全 385 URL を HTTP 200 で受理済み（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
+| **Google Search Console** | 移行中 | `https://zeikin.bright-broom.com/` を登録し、`/sitemap.xml` を送信（2026-12-29）。旧サイトから「アドレス変更」を申請済み。旧サイトの登録も残す |
+| **Bing Webmaster Tools** | 新 URL は未登録 | 旧 URL `https://zeikin.brightbroom.dpdns.org/` だけ登録済み。新 URL の登録とサイトマップの送信が残っている（ログインが必要） |
+| **IndexNow** | 送信済み | 新 URL の282件を HTTP 200 で受理済み（2026-12-29）（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
 | **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
-| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`、副サイト `brightbroom.dpdns.org`。提携済み：弥生シリーズ・弥生の起業・開業ナビ・FREENANCE（この2件は2026-12-25に承認）・SUUMO購入者アンケート（2026-12-25に承認。`/sumai/nagare/` にバナーで掲載。受付は2027-03-16まで）・モゲチェック（借り入れ）・松井証券 iDeCo（2件は2026-12-24に承認・掲載。マネーフォワードは2026-12-31 18:00でプログラム終了のため、12-23に広告コードを外した）。審査中：税理士ドットコム・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・三菱UFJ eスマート証券・アデコ転職エージェント・タックスナップ（2026-12-23 申請）、ノムコム・ズバット引越し比較・スマララ マイホーム（旧 持ち家計画）・スマララ 不動産売却（旧 持ち家売却）・レオパレス21・ビレッジハウス・インズウェブ火災保険・Terass Offer・FASIOビジネスカード・エポスカード・GMOあおぞらネット銀行・クラウドワークス テック・リクルートカード（2026-12-25 申請）、インズウェブ自動車保険一括見積もり（2026-12-26 申請）。見送り：さとふる（2026-12-25 に未提携へ戻った） |
+| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`（旧 URL。新 URL の追加は未対応）、副サイト `brightbroom.dpdns.org`。提携済み：弥生シリーズ・弥生の起業・開業ナビ・FREENANCE（この2件は2026-12-25に承認）・SUUMO購入者アンケート（2026-12-25に承認。`/sumai/nagare/` にバナーで掲載。受付は2027-03-16まで）・モゲチェック（借り入れ）・松井証券 iDeCo（2件は2026-12-24に承認・掲載。マネーフォワードは2026-12-31 18:00でプログラム終了のため、12-23に広告コードを外した）。審査中：税理士ドットコム・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・三菱UFJ eスマート証券・アデコ転職エージェント・タックスナップ（2026-12-23 申請）、ノムコム・ズバット引越し比較・スマララ マイホーム（旧 持ち家計画）・スマララ 不動産売却（旧 持ち家売却）・レオパレス21・ビレッジハウス・インズウェブ火災保険・Terass Offer・FASIOビジネスカード・エポスカード・GMOあおぞらネット銀行・クラウドワークス テック・リクルートカード（2026-12-25 申請）、インズウェブ自動車保険一括見積もり（2026-12-26 申請）。見送り：さとふる（2026-12-25 に未提携へ戻った） |
 | **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
 
 ### AdSense 審査通過までの厳守事項（重要）
@@ -76,6 +76,12 @@
    - 計算機の設置（契約先のサイトに置く）：`/keisanki-setchi/` で公開済み（2026-12-24 に運営者が料金と利用条件を承認）。申し込みは `/seisaku/` と同じフォームで受ける。請求書の送付と入金の確認は運営者が行う。料金や利用条件を変えるときは、運営者の承認を取り、契約中の相手に2か月前までに知らせる。
    - **計算機の設置の使い方**：Cloudflare Pages の本番の環境変数 `EMBED_CLIENTS` に、契約先の JSON の配列（`src/site/embeds.ts` の `EmbedClient`）を入れて再デプロイする。契約先には `<script async src="https://zeikin.bright-broom.com/embed.js" data-calc="番号/計算機"></script>` を渡す。`hosts` に入れたサイトにだけ表示される。広告・解析は入らない。`until`（試用の最終日）の翌日から自動で消える。契約が終わったら配列から外して再デプロイする（契約先のページに枠は残らない）。見本は `/embed/demo/housing-loan/`。
 
+0. **ドメイン移転の残り**（2026-12-29 に `zeikin.bright-broom.com` へ移転）
+   - Bing Webmaster Tools に新 URL を登録し、サイトマップを送る。
+   - A8.net と楽天アフィリエイトの登録サイトに新 URL を足す（旧 URL の登録は消さない）。A8.net は「広告掲載URL管理」も新 URL にする。
+   - AdSense：`https://bright-broom.com/` にまだページがないため、新ドメインは足していない。親のページを用意してから足す。
+   - GA4 のデータ ストリームの URL と、GitHub・note・Zenn・Qiita に貼ったリンクを新 URL に直す（旧リンクも転送で開ける）。
+
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
    - A8.net：審査中の7件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_CRYPTO_TAX_URL`・`VITE_AFF_ADECCO_URL`・`VITE_AFF_TAXNAP_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する（`/hikaku/kaikei/`・`/hikaku/housing-loan/`・`/hikaku/shoken/` は登録済み）。
@@ -93,7 +99,7 @@
    - `brightbroom.dpdns.org` が `準備完了` になったら、管理画面で `zeikin.brightbroom.dpdns.org` をサブドメイン追加し、必要に応じてディスプレイ広告ユニットを作成して `VITE_ADSENSE_SLOT` に設定。
 3. **検索流入・CVR データ分析と改善サイクル**
    - 2026-12-24 の確認：Google の登録0件（17ページが「クロール済み - インデックス未登録」）、検索の表示0回。似た金額別・県別のページを検索の対象から外し、459ページ中239ページに絞った（`src/site/indexing.ts`。考え方は `docs/seo.md`「検索の対象にするページ」）。
-   - **有料ドメインへの移転が最優先**（運営者のドメイン購入待ち）。手順は `docs/seo.md`「独自ドメインに移るとき」。
+   - 有料ドメインへの移転：2026-12-29 に完了。残りは「優先タスク」の「ドメイン移転の残り」。
    - 1〜2週間後に Google Search Console・Bing Webmaster Tools・GA4・Cloudflare Web Analytics の実データを確認し、表示回数が伸びているクエリのタイトル/ディスクリプション改善・新規ロングテールページ追加・PR 導線の AB 改善を実施。
 4. **継続的な UI/UX・コンテンツ強化**
    - 計算機の使いやすさ改善、需要の高い追加シミュレーター・解説記事の拡充（`docs/design.md` と `src/design-lint.test.ts` の基準を厳守）。
