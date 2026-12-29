@@ -7,7 +7,7 @@
 
 ## 1. プロジェクト概要・現在の規模（2026-12-24 時点）
 
-- **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報を書かない**
+- **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報・広告の提携や審査の状況を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 502 ページ**（検索の対象は282。OGP 画像 479 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
@@ -28,8 +28,8 @@
 | **IndexNow** | 送信済み | 新 URL の282件を HTTP 200 で受理済み（2026-12-29）（再送信コマンド: `npm run seo:indexnow`、鍵ファイル: `public/8f3b2e7a9c1d4f6a0e5b8c2d7a4f1e9b.txt`） |
 | **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
-| **A8.net** | 登録済み | 主サイト `zeikin.brightbroom.dpdns.org`（旧 URL。新 URL の追加は未対応）、副サイト `brightbroom.dpdns.org`。提携済み：弥生シリーズ・弥生の起業・開業ナビ・FREENANCE（この2件は2026-12-25に承認）・SUUMO購入者アンケート（2026-12-25に承認。`/sumai/nagare/` にバナーで掲載。受付は2027-03-16まで）・モゲチェック（借り入れ）・松井証券 iDeCo（2件は2026-12-24に承認・掲載。マネーフォワードは2026-12-31 18:00でプログラム終了のため、12-23に広告コードを外した）。審査中：税理士ドットコム・クリプタクト・ほけんNaviせつやくん・保険見直しラボ・三菱UFJ eスマート証券・アデコ転職エージェント・タックスナップ（2026-12-23 申請）、ノムコム・ズバット引越し比較・スマララ マイホーム（旧 持ち家計画）・スマララ 不動産売却（旧 持ち家売却）・レオパレス21・ビレッジハウス・インズウェブ火災保険・Terass Offer・FASIOビジネスカード・エポスカード・GMOあおぞらネット銀行・クラウドワークス テック・リクルートカード（2026-12-25 申請）、インズウェブ自動車保険一括見積もり（2026-12-26 申請）。見送り：さとふる（2026-12-25 に未提携へ戻った） |
-| **Google AdSense** | **審査待ち** | サイト運営者 ID `ca-pub-4004123073679272`、`brightbroom.dpdns.org` でコード確認済み・`ads.txt` 配信済み・お支払いプロファイル送信済み・審査リクエスト提出済み（`準備中 / 審査待ち`） |
+| **A8.net** | 登録済み | 新 URL の追加は未対応。提携先・申請・審査の状況は、このリポジトリが公開のため非公開の `bright-broom/personal-notes` の `data/profile/zeikin-ads.md` に書く |
+| **Google AdSense** | 設定済み | `brightbroom.dpdns.org` にコードと `ads.txt` を配信中。審査の状況は非公開の `bright-broom/personal-notes` の `data/profile/zeikin-ads.md` に書く。下の厳守事項を守る |
 
 ### AdSense 審査通過までの厳守事項（重要）
 - `VITE_ADSENSE_CLIENT`（AdSense タグと `ads.txt` 自動生成）を消さない・壊さない。
@@ -84,13 +84,9 @@
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
-   - A8.net：審査中の7件が承認されたら、広告コードを `VITE_AFF_ZEIRISHI_URL`・`VITE_AFF_INHERITANCE_URL`・`VITE_AFF_CRYPTO_TAX_URL`・`VITE_AFF_ADECCO_URL`・`VITE_AFF_TAXNAP_URL` に入れる（入れ方は `docs/monetization.md` の3）。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する（`/hikaku/kaikei/`・`/hikaku/housing-loan/`・`/hikaku/shoken/` は登録済み）。
-   - 2026-12-25 に申請した13件（審査中）が承認されたら、`docs/monetization.md` の「家・独立・カードの広告」の環境変数に広告コードを入れる。
-   - インズウェブ自動車保険一括見積もり（2026-12-26 に申請、審査中）が承認されたら、運営者の承認を得て `VITE_AFF_CAR_INSURANCE_URL` に広告コードを入れる（火災保険とは別の広告）。
+   - A8.net：承認されたら、広告コードを `docs/monetization.md` の環境変数に入れる（入れ方は同じ文書の3）。申請中の広告と、どの環境変数に入れるかの一覧は非公開の `bright-broom/personal-notes` の `data/profile/zeikin-ads.md`。掲載後は A8.net の「広告掲載URL管理」に掲載ページを登録する。
    - SUUMO購入者アンケート：2027年3月17日以後に、次の回の応募要項を確かめて `src/site/content/sumai.tsx` の期限と条件を直す（直すまでは枠が出ない）。
-   - 独自の掲載基準がある広告（LIFULL HOME'S 住まいの窓口、レバテックフリーランス、ITプロパートナーズ）は未申請。基準を運営者が読んで承認してから申請する。
-   - マネーフォワード：A8.net の4プログラム（会計・確定申告・会社設立・開業届）は2026-12-31に終了。再開や他の ASP での提携が決まったら `VITE_AFF_MF_URL` を入れ直す。
-   - freee：A8.net にあるのは代理店（Wiz）の案件だけで、問い合わせフォームに送る形のため見送り。freee 本体の案件は「もしもアフィリエイト」にある可能性がある（未確認・未登録）。
+   - 独自の掲載基準がある広告は、基準を運営者が読んで承認してから申請する。
    - 広告主ごとの掲載ルール（アデコ・松井証券・三菱UFJ eスマート証券・タックスナップ・モゲチェックなど）は `docs/monetization.md` の3にある。広告枠や比較ページを直す前に読む。
    - 問い合わせ先（`VITE_CONTACT_EMAIL`）：2026-12-27 に本番へ設定済み。サポートページに出る。アドレスはリポジトリに書かない。
    - iPhone アプリ：申請の残りは、実機での書き出し・共有シートの確認と、App Store Connect への登録（`docs/ios.md`）。
