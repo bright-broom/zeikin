@@ -10,7 +10,7 @@ import { CALC_PATH, calcNenshu, SEIKATSUHI_PATH } from '../pages';
 import type { PageSpec } from './types';
 import { Sources } from './shared';
 
-const WARICA_URL = 'https://warica.brightbroom.dpdns.org';
+const WARICA_URL = 'https://warica.bright-broom.com';
 /** 例に使う、2人で1か月に使う生活費 */
 const COST = 250_000;
 const monthly = (man: number) => Math.round(calcNenshu(man).employee.takeHome.annual / 12 / 1_000) * 1_000;
