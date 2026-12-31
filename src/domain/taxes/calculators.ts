@@ -3,7 +3,11 @@
  * カテゴリ別のサブモジュールから再エクスポートする。
  */
 
+/** 休んだとき・辞めたときのお金と、残業代の計算機。困っている人が使うので、PR を出さない */
+export type BenefitToolId = 'shitsugyo' | 'ikukyu' | 'shobyo' | 'shussan' | 'zangyo';
+
 export type TaxToolId =
+  | BenefitToolId
   | 'shohizei'
   | 'zoyozei'
   | 'sozokuzei'

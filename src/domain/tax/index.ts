@@ -26,3 +26,7 @@ export { BLUE_RETURN_MAX, SIDE_JOB_FILING_THRESHOLD, sideJobTax } from './side-j
 export type { SideJobTaxResult } from './side-job';
 export { bonusPayment } from './bonus';
 export type { BonusPaymentResult } from './bonus';
+/* 休んだとき・辞めたときのお金（src/site/content/hataraku.tsx）で使う */
+export { salaryIncome } from './income-tax';
+export { calculateFreelancePremiums, standardMonthly } from './premiums';
+export { STANDARD_MONTHLY_GRADES } from './rates';
