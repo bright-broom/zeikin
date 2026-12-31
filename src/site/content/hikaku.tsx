@@ -774,8 +774,8 @@ export const hikakuCryptoPage = (): PageSpec => {
     {
       name: 'クリプタクト',
       type: '損益計算ツール',
-      support: '196の取引所・ブロックチェーン（DeFi・NFTを含む）',
-      cost: '無料プランあり（結果の表示は年50取引まで）。有料は年6,600円から',
+      support: '198の取引所・ブロックチェーン（DeFi・NFTを含む）',
+      cost: '無料プランあり（結果の表示は年50取引まで）。有料は年6,600円からで、1年ごとに自動更新',
       strength: '取引履歴を取り込み、総平均法と移動平均法のどちらでも損益を計算する。Gtaxは2026年10月に統合された。',
       offer: 'cryptoTax' as AffKey,
     },
@@ -863,7 +863,7 @@ export const hikakuCryptoPage = (): PageSpec => {
         <Section title="損益計算ツールと取引所（PR）">
           <CompareCards rows={rows} specs={[{ label: '区分', key: 'type' }, { label: '対応範囲', key: 'support' }, { label: '費用', key: 'cost' }]} />
           <PrOrderNote />
-          <p className="doc__note">各社の公式サイトの内容です（2026年12月24日に確認）。暗号資産は価格が変動し、損をすることがあります。</p>
+          <p className="doc__note">各社の公式サイトの内容です（クリプタクトは2026年12月31日、GMOコインは2026年12月24日に確認）。暗号資産は価格が変動し、損をすることがあります。</p>
           <Sources keys={['cryptact', 'gtaxMerged', 'gmoCoin']} />
         </Section>
         <Section title="約20%の分離課税はいつからか">
