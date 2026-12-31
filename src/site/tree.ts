@@ -7,7 +7,7 @@ import {
   CreditCard, FileSearch, FilePen, FileSpreadsheet, Gift, GraduationCap, HandCoins, HeartPulse, House, KeyRound, Landmark, Laptop, LineChart,
   MapPinned, MessagesSquare, Mailbox, PiggyBank, ReceiptText, RefreshCw, Rocket, Scale, ScrollText, ShoppingBag, Signature, Sofa, Sprout, Store, Table2,
   TrafficCone, TrendingUp, Undo2, Search, ListOrdered, Hammer, Users, Wallet, ChartPie, Hourglass, BadgePercent, Layers, Fence, Umbrella, Snowflake, Building2, Mountain, Castle, Sailboat, TreePalm,
-  Baby, Bike, Car, Fuel, HandHeart, ShieldCheck, Weight, Zap, FileText, TrendingDown,
+  Signpost, Baby, Bike, Car, Fuel, HandHeart, ShieldCheck, Weight, Zap, FileText, TrendingDown,
 } from '@icons';
 import type { IconType } from '@icons';
 import { JAPAN_TAXES } from '@domain/taxes';
@@ -427,6 +427,7 @@ export const CHAPTERS: Chapter[] = [
 /** 上のどれにも入らない、サイトの案内のページ */
 const INFO: { path: string; label: string; Icon: IconType }[] = [
   { path: P.QA_PATH, label: 'よくある質問', Icon: CircleHelp },
+  { path: P.NAVI_PATH, label: '状況から探す', Icon: Signpost },
   { path: P.SHINDAN_PATH, label: '節税の条件診断', Icon: ClipboardCheck },
 ];
 

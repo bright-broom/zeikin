@@ -54,6 +54,7 @@ const entryOf = {
   'tax-catalog': 'src/features/tax-catalog/index.ts',
   'tax-tool': 'src/features/tax-calculators/index.ts',
   'tax-diagnosis': 'src/features/tax-diagnosis/index.ts',
+  'situation-guide': 'src/features/situation-guide/index.ts',
 };
 const filesFor = (key, seen = new Set()) => {
   const chunk = manifest[key];

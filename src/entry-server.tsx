@@ -3,6 +3,7 @@ import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import App from './App.tsx';
 import { TaxCatalog } from '@features/tax-catalog';
 import { MultiTaxCalculator } from '@features/tax-calculators';
+import { SituationGuide } from '@features/situation-guide';
 import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
@@ -330,6 +331,14 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
         </StrictMode>,
       );
       app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
+    } else if (page.navi) {
+      const data: PageData = { kind: 'situation-guide' };
+      const html = renderToString(
+        <StrictMode>
+          <SituationGuide />
+        </StrictMode>,
+      );
+      app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
     }
 
     return {
@@ -340,7 +349,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       priority: page.priority,
       head,
       body: `<div class="site">${top}${app}${labelCells(lang === 'ja' ? addToc(bottom, page.path) : bottom)}</div>`,
-      hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis),
+      hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis || page.navi),
       og,
       ogImage,
     };

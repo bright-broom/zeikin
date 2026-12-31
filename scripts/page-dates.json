@@ -1,5 +1,5 @@
 {
-  "/": {"hash":"0c7d888eb09d","date":"2026-12-26"},
+  "/": {"hash":"82ef58d37228","date":"2026-12-31"},
   "/keisan/": {"hash":"ebb64e9c485e","date":"2026-12-25"},
   "/kyuyo/": {"hash":"4a3474fd8617","date":"2026-12-31"},
   "/shinkoku/": {"hash":"a51e9d5275ed","date":"2026-12-31"},
@@ -473,6 +473,7 @@
   "/hikaku/crypto/": {"hash":"8fd137263226","date":"2026-12-25"},
   "/hikaku/fudosan/": {"hash":"2e7550c4880d","date":"2026-12-25"},
   "/shindan/": {"hash":"a25169e37b6e","date":"2026-12-25"},
+  "/navi/": {"hash":"4e66d4c202f3","date":"2026-12-31"},
   "/shitsumon/": {"hash":"1f08c02df964","date":"2026-12-26"},
   "/keisan-houhou/": {"hash":"b8792a2dc6d3","date":"2026-12-27"},
   "/unei/": {"hash":"7dcd3049e03a","date":"2026-12-25"},

@@ -1,0 +1,178 @@
+/* 状況別ナビ（/navi/）。質問と答えの記録、次の質問、期限つきの「確かめること」 */
+
+.navi {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 46rem;
+}
+
+.navi__talk,
+.navi__result {
+  padding: var(--panel-pad);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-l);
+}
+
+.navi__q {
+  margin: 0;
+  font-size: var(--fs-l);
+  line-height: 1.5;
+}
+
+.navi__q:focus {
+  outline: none;
+}
+
+.navi__hint {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.navi__log {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  padding: 0 0 1.25rem;
+  border-bottom: 1px solid var(--rule-faint);
+  list-style: none;
+}
+
+.navi__log li {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.navi__asked {
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.navi__answer {
+  justify-self: end;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-l) var(--radius-l) 0 var(--radius-l);
+  background: var(--ai-tint);
+  color: var(--ink);
+  font-size: var(--fs-s);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.navi__situations,
+.navi__options {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.navi__situation,
+.navi__option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.navi__situation svg {
+  flex: none;
+  color: var(--ai);
+}
+
+.navi__answer[data-hovered],
+.navi__situation[data-hovered],
+.navi__option[data-hovered],
+.navi__reset[data-hovered] {
+  border-color: var(--ink);
+}
+
+.navi__answer[data-focus-visible],
+.navi__situation[data-focus-visible],
+.navi__option[data-focus-visible],
+.navi__reset[data-focus-visible] {
+  outline: 3px solid var(--ai);
+  outline-offset: 2px;
+}
+
+.navi__todos {
+  display: grid;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navi__todos li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.navi__when {
+  color: var(--ai);
+  font-size: var(--fs-s);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.navi__title {
+  margin: 0;
+  font-size: var(--fs-m);
+  line-height: 1.5;
+}
+
+.navi__text {
+  margin: 0.25rem 0 0;
+  font-size: var(--fs-s);
+}
+
+.navi__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.navi__ask {
+  padding: 1.1rem 0;
+}
+
+.navi__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--control-h);
+  padding: 0 var(--control-px);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-s);
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .navi__situations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .navi__todos li {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
