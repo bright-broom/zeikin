@@ -2,9 +2,10 @@
  * 働く人が調べるお金。標準報酬月額の表、給与明細の見方、平均年収、残業代と、休んだとき・辞めたときのお金（/kyuyo/ の下）。
  * 金額は src/domain/benefits.ts と手取りの計算の関数から出す。雇用保険の上限額は毎年8月1日に変わる。
  */
-import { calculateFreelancePremiums, MAN, salaryIncome, STANDARD_MONTHLY_GRADES, standardMonthly, HEALTH_INSURANCE_RATES, CHILD_SUPPORT_RATE } from '@domain/tax';
+import { MAN, salaryIncome, STANDARD_MONTHLY_GRADES, standardMonthly, HEALTH_INSURANCE_RATES, CHILD_SUPPORT_RATE } from '@domain/tax';
 import type { TaxToolId } from '@domain/taxes';
 import { CHILDCARE_WAGE, childcareBenefit, COMPANY_DAYS, MATERNITY_DAYS, overtimePay, OWN_DAYS, sicknessDaily, unemploymentDailyFromSalary } from '@domain/benefits';
+import { kokuho as kokuhoOf } from '@domain/household';
 import { formatYen as yen } from '@utils';
 import { LinkList, Section } from '../blocks';
 import type { Faq } from '../blocks';
@@ -223,6 +224,7 @@ const shobyo = (): PageSpec => {
           </ul>
           <LinkList items={[
             { href: P.HYOJUN_PATH, label: '標準報酬月額の表' },
+            { href: P.KOGAKU_PATH, label: '高額療養費の計算' },
             { href: P.IRYOUHI_PATH, label: '医療費控除で戻る額' },
             { href: P.SHITSUGYO_PATH, label: '辞めたときの失業保険' },
           ]} />
@@ -344,12 +346,9 @@ const zangyo = (): PageSpec => {
 const taishoku = (): PageSpec => {
   const rate = HEALTH_INSURANCE_RATES['東京都'] + CHILD_SUPPORT_RATE;
   const nini = (man: number) => Math.floor(Math.min(320_000, standardMonthly((man * MAN) / 12)) * rate);
-  const kokuho = (man: number, cut = 1) => {
-    const p = calculateFreelancePremiums(P.baseInput(0), Math.floor(salaryIncome(man * MAN) * cut));
-    return Math.round((p.healthInsurance.annual + (p.childSupport?.annual ?? 0)) / 12);
-  };
+  const kokuho = (man: number, laidOff = false) => kokuhoOf({ income: salaryIncome(man * MAN), members: 1, care: 0, earnerCare: false, laidOff }).monthly;
   const faqs: Faq[] = [
-    { q: '任意継続と国民健康保険は、どちらが安いですか', a: `前の年の年収400万円で東京23区に住む人の目安は、任意継続が月${Y(nini(400))}、国民健康保険が月${Y(kokuho(400))}です。会社都合で辞めた人は、国民健康保険が月${Y(kokuho(400, 0.3))}ほどに下がります。扶養する家族が多い人は、家族の分の保険料が増えない任意継続が安くなりやすくなります。` },
+    { q: '任意継続と国民健康保険は、どちらが安いですか', a: `前の年の年収400万円で東京23区に住む人の目安は、任意継続が月${Y(nini(400))}、国民健康保険が月${Y(kokuho(400))}です。会社都合で辞めた人は、国民健康保険が月${Y(kokuho(400, true))}ほどに下がります。扶養する家族が多い人は、家族の分の保険料が増えない任意継続が安くなりやすくなります。` },
     { q: '任意継続は途中でやめられますか', a: 'やめられます。申し出ると、受け付けられた月の翌月1日に抜けます。1年目は任意継続、前の年の収入が下がった2年目は国民健康保険、という選び方ができます。' },
     { q: '届け出が14日を過ぎたら、どうなりますか', a: '国民健康保険には、過ぎても入れます。保険料は、会社の健康保険が切れた日までさかのぼってかかります。届け出までにかかった医療費は、いったん全額を払うことがあります。' },
     { q: '最後の給料が少ないのは、なぜですか', a: '1月から5月に辞めると、5月までの住民税がまとめて引かれるためです。月末に辞めると、その月の社会保険料もかかり、2か月分が引かれることがあります。' },
@@ -373,8 +372,8 @@ const taishoku = (): PageSpec => {
           <Src keys={['niniJoken', 'kokuho']} />
         </Section>
         <Section title="年収別の保険料の比較">
-          <NumTable caption="1か月あたりの目安。東京23区・協会けんぽ・40歳未満・1人・賞与なし" head={['前の年の年収', '任意継続', '国民健康保険', '国民健康保険（会社都合）']} rows={[250, 300, 350, 400, 500, 600, 800].map((m) => [`${m}万円`, Y(nini(m)), Y(kokuho(m)), Y(kokuho(m, 0.3))])} />
-          <p>任意継続は、標準報酬月額32万円（2026年度、協会けんぽ）が上限なので、それより給料が高くても増えません。国民健康保険は市区町村で大きく違います。所得が低い世帯の軽減は入れていないので、これより下がることがあります。</p>
+          <NumTable caption="1か月あたりの目安。東京23区・協会けんぽ・40歳未満・1人・賞与なし" head={['前の年の年収', '任意継続', '国民健康保険', '国民健康保険（会社都合）']} rows={[250, 300, 350, 400, 500, 600, 800].map((m) => [`${m}万円`, Y(nini(m)), Y(kokuho(m)), Y(kokuho(m, true))])} />
+          <p>任意継続は、標準報酬月額32万円（2026年度、協会けんぽ）が上限なので、それより給料が高くても増えません。国民健康保険は市区町村で大きく違います。所得が低い世帯の軽減（7割・5割・2割）を入れて計算しています。</p>
           <p>倒産、解雇、契約の更新がなかったときなどは、前の年の給与所得を30%とみなして国民健康保険料を計算します。辞めた翌年度の末まで続きます。市区町村への届け出が要ります。</p>
           <Src keys={['niniHoken']} />
           <Sources keys={['niniJogen']} />
@@ -386,7 +385,7 @@ const taishoku = (): PageSpec => {
             ['次の会社が決まっている', '前の会社が届けを出すと、新しい会社で天引きを続けられる'],
           ]} />
           <p>住民税は前の年の所得にかかります。辞めて収入がなくなっても、翌年の5月までは、働いていた年の分を払います。</p>
-          <LinkList items={[{ href: `${P.JUMINZEI_PATH}itsukara/`, label: '住民税はいつから、どう納めるか' }]} />
+          <LinkList items={[{ href: `${P.JUMINZEI_PATH}itsukara/`, label: '住民税はいつから、どう納めるか' }, { href: P.KOKUHO_PATH, label: '国民健康保険料の計算（家族の人数ごと）' }]} />
         </Section>
         <Section title="辞めた後の手続きの順番">
           <Steps items={[
@@ -398,7 +397,7 @@ const taishoku = (): PageSpec => {
           <LinkList items={[
             { href: P.SHITSUGYO_PATH, label: '失業保険の計算' },
             { href: P.TAISHOKUKIN_PATH, label: '退職金の手取り' },
-            { href: `${P.KAKUTEI_HUB_PATH}hitsuyo/`, label: '確定申告が必要な人・戻る人' },
+            { href: P.KANPU_PATH, label: '年の途中で辞めた人の還付申告' },
           ]} />
         </Section>
       </>

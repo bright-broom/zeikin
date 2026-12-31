@@ -26,9 +26,20 @@ const lateTax = (amount: number, days: number): number => {
   return raw < 1_000 ? 0 : Math.floor(raw / 100) * 100;
 };
 
-export const EXTRA: Record<string, () => ReactNode> = {
+const OWN: Record<string, () => ReactNode> = {
   ...TAX_EXTRA,
   ...AMOUNT_EXTRA,
+  [P.FUKUGYO_PATH]: () => (
+    <S title="副業は会社に分かるか（住民税と会社の決まり）">
+      <T head={['副業の種類', '会社に伝わるしくみ']} rows={[
+        ['フリーランスの仕事・フリマなど（給料でない）', '確定申告で、住民税を「自分で納付」にすると、副業の分の通知は自宅に届く。選ばないと、会社の給料から引く住民税に合算される'],
+        ['アルバイトなど（給料）', '2つの給料の住民税は、原則として本業の会社でまとめて引く。別に納められるかは市区町村による'],
+        ['社会保険に入る働き方が2か所', '両方の会社に、合計の保険料が通知される'],
+      ]} />
+      <p>住民税の額だけで副業と決まるわけではありませんが、気付かれる理由になります。会社に届け出や許可の決まりがあるかを、先に就業規則で確かめてください。申告をしないことは、隠す方法にはなりません。無申告は、加算税と延滞税の対象です。</p>
+      <LinkList items={[{ href: P.KIGENGO_PATH, label: '申告を忘れたときの税金' }, { href: P.FUTSUCHOSHU_PATH, label: '住民税を自分で納めるとき' }, { href: P.FURIMA_PATH, label: 'フリマアプリの売上と申告' }]} />
+    </S>
+  ),
   [P.HIKAKU_FP_PATH]: () => (
     <>
       <S title="怪しいと言われる理由と、確かめ方">
@@ -517,4 +528,27 @@ export const EXTRA: Record<string, () => ReactNode> = {
       <p>NISA は年360万円まで（つみたて投資枠120万円、成長投資枠240万円）、生涯で1,800万円まで買えます。売った分の枠は、翌年に戻ります。NISA で出た損は、ほかの口座の利益と相殺できません。元本が減る可能性もあります。</p>
     </S>
   ),
+};
+
+/** 前からあるページから、あとで足したページへの案内。[行き先, 文字] */
+const RELATED: Record<string, [string, string][]> = {
+  [P.IRYOUHI_PATH]: [[P.KOGAKU_PATH, '先に引く高額療養費の計算'], [P.KANPU_PATH, '還付申告の期限とやり方'], [P.SHUSSAN_PATH, '出産手当金の計算']],
+  [P.KABE_PATH]: [[P.HAIGUSHA_PATH, '配偶者控除・配偶者特別控除の早見表'], [P.GAKUSEI_PATH, '学生のアルバイトは年収いくらまで'], [P.KOKUHO_PATH, '扶養から外れたときの国民健康保険料']],
+  [P.KAKUTEI_HUB_PATH]: [[P.KANPU_PATH, '1月から出せる還付申告'], [P.KIGENGO_PATH, '期限に間に合わないとき・忘れたとき'], [P.NENKIN_PATH, '年金の手取りと確定申告'], [P.FURIMA_PATH, 'フリマアプリの売上と申告']],
+  [P.KAKUTEI_PATH]: [[P.KANPU_PATH, '申告すると税金が戻る人'], [P.KIGENGO_PATH, '申告を忘れたとき']],
+  [P.GENSEN_PATH]: [[P.KANPU_PATH, '年末調整を受けていない人の還付申告'], [P.MODORU_PATH, '控除でいくら戻るかの早見表'], [P.HAIGUSHA_PATH, '配偶者控除の早見表']],
+  [P.FREELANCE_PATH]: [[P.KOKUHO_PATH, '国民健康保険料の計算'], [P.INVOICE_PATH, 'インボイスの2割特例・3割特例']],
+  [P.KAKUTEI_KOJIN_PATH]: [[P.INVOICE_PATH, '消費税の2割特例・3割特例・簡易課税'], [P.KIGENGO_PATH, '期限に遅れたときの加算税と延滞税']],
+  [P.taxDetailPath('kokumin-kenko-hokenzei')]: [[P.KOKUHO_PATH, '年収別・人数別の保険料の早見表'], [P.TAISHOKU_PATH, '退職したときの任意継続との比べ']],
+  [P.taxDetailPath('shohizei')]: [[P.INVOICE_PATH, 'インボイスに登録した人の消費税の計算']],
+  [P.taxDetailPath('shotokuzei')]: [[P.KANPU_PATH, '払いすぎた所得税を取り戻す還付申告'], [P.MODORU_PATH, '控除で減る税金の早見表'], [P.NENKIN_PATH, '年金にかかる所得税']],
+  [P.IDECO_PATH]: [[P.MODORU_PATH, 'ほかの控除で減る税金'], [P.NENKIN_PATH, '年金の手取りの早見表']],
+  [P.TAISHOKUKIN_PATH]: [[P.TAISHOKU_PATH, '退職後の健康保険と住民税'], [P.SHITSUGYO_PATH, '失業保険の計算'], [P.NENKIN_PATH, '年金の手取りの早見表'], [P.ZAISHOKU_PATH, '働きながらもらう年金']],
+  [P.SHAKAIHOKEN_PATH]: [[P.KOGAKU_PATH, '高額療養費の計算'], [P.ZAISHOKU_PATH, '働きながらもらう年金']],
+};
+const related = (items: [string, string][]) => <S title="あわせて確かめる計算"><LinkList items={items.map(([href, label]) => ({ href, label }))} /></S>;
+
+export const EXTRA: Record<string, () => ReactNode> = {
+  ...OWN,
+  ...Object.fromEntries(Object.entries(RELATED).map(([path, items]) => [path, () => <>{OWN[path]?.()}{related(items)}</>])),
 };

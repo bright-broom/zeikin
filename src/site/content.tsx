@@ -22,6 +22,7 @@ import { hikakuHubPage, hikakuCardPage, hikakuFpPage, hikakuKaikeiPage, hikakuFu
 import { chigaiPages } from './content/freelance-diff';
 import { seikatsuhiPages } from './content/seikatsuhi';
 import { hatarakuPages } from './content/hataraku';
+import { kurashiPages } from './content/kurashi';
 import { sumaiPages } from './content/sumai';
 import { kaiseiPages } from './content/kaisei-2027';
 import { kurumaPages } from './content/kuruma';
@@ -95,6 +96,7 @@ export const buildPages = (text: TextSources): PageSpec[] => withTitles(arrangeP
   ...chigaiPages(),
   ...seikatsuhiPages(),
   ...hatarakuPages(),
+  ...kurashiPages(),
   ...sumaiPages(),
   ...kaiseiPages(),
   ...kurumaPages(),
