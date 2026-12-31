@@ -10,6 +10,7 @@ import { LinkList, Section } from './blocks';
 import { Bars } from './figures';
 import { NumTable, Steps, TextTable } from './guide';
 import { TAX_EXTRA } from './extra-taxes';
+import { AMOUNT_EXTRA } from './extra-amounts';
 import * as P from './pages';
 import { Sources } from './content/shared';
 
@@ -27,6 +28,34 @@ const lateTax = (amount: number, days: number): number => {
 
 export const EXTRA: Record<string, () => ReactNode> = {
   ...TAX_EXTRA,
+  ...AMOUNT_EXTRA,
+  [P.HIKAKU_FP_PATH]: () => (
+    <>
+      <S title="怪しいと言われる理由と、確かめ方">
+        <T head={['心配なこと', '確かめ方']} rows={[
+          ['保険を勧められるのではないか', '収入のもとが保険の手数料なら、保険の話は出る。予約のときに「家計だけ相談したい」と伝える'],
+          ['特定の会社の商品だけではないか', '扱っている保険会社の数と、比べた資料を見せてもらえるかを聞く'],
+          ['資格のある人か', 'FP技能士（国家資格）や、AFP・CFPの資格を名刺や自己紹介で確かめる'],
+          ['個人情報がほかに渡らないか', '申し込みの前に、個人情報の渡し先を読む'],
+        ]} />
+      </S>
+      <S title="断り方と、契約した後に取り消すとき">
+        <ul>
+          <li>その場で決めない。「家族と相談してから決めます」で終わりにできる</li>
+          <li>連絡が続くときは「契約しません。今後の連絡は不要です」と、はっきり伝える</li>
+          <li>生命保険などの契約は、書類を受け取った日か申し込んだ日の遅いほうから8日以内なら、書面やメールなどで取り消せることが多い（対象外の契約もある）</li>
+          <li>困ったときは、消費者ホットライン「188」に相談できる</li>
+        </ul>
+      </S>
+      <S title="オンラインと対面の違い">
+        <T head={['比べること', 'オンライン', '対面']} rows={[
+          ['場所', '家から。画面で資料を見る', '自宅、店、近くの喫茶店など'],
+          ['向いている人', '短い時間で一度聞いてみたい人', '書類を一緒に見てほしい人'],
+          ['気をつけること', '画面を録画しているかを聞く', '自宅に来てもらうなら、時間の終わりを先に決める'],
+        ]} />
+      </S>
+    </>
+  ),
   [P.taxDetailPath('jidoshazei-shubetsuwari')]: () => (
     <S title="場面ごとに、もっと知る">
       <LinkList
@@ -153,7 +182,7 @@ export const EXTRA: Record<string, () => ReactNode> = {
           ['65歳になる', '老齢基礎年金と老齢厚生年金'],
         ]} />
         <Sources keys={['shobyo', 'ikujiKyufu', 'kihonTeate', 'shogaiKosei']} />
-        <LinkList items={[{ href: `${P.CHIGAI_PATH}kyufu/`, label: 'フリーランスだと受けられないもの' }]} />
+        <LinkList items={[{ href: P.HYOJUN_PATH, label: '標準報酬月額の表と保険料' }, { href: P.SHOBYO_PATH, label: '傷病手当金の計算' }, { href: P.IKUKYU_PATH, label: '育休手当の計算' }, { href: P.SHITSUGYO_PATH, label: '失業保険の計算' }, { href: `${P.CHIGAI_PATH}kyufu/`, label: 'フリーランスだと受けられないもの' }]} />
       </S>
     </>
   ),
@@ -188,6 +217,7 @@ export const EXTRA: Record<string, () => ReactNode> = {
         ['亡くなった', '1月1日より後なら、その年度の分を相続する人が納める'],
       ]} />
       <p>収入が大きく減って納めるのが難しいときは、市区町村に、分けて納める方法や減免を相談できます。</p>
+      <LinkList items={[{ href: P.TAISHOKU_PATH, label: '退職後の健康保険と住民税' }]} />
     </S>
   ),
   [`${P.JUMINZEI_PATH}keisan/`]: () => (

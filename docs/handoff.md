@@ -5,13 +5,13 @@
 
 ---
 
-## 1. プロジェクト概要・現在の規模（2026-12-24 時点）
+## 1. プロジェクト概要・現在の規模（2026-12-31 時点）
 
 - **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報・広告の提携や審査の状況を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
-- **ページ数**: **全 503 ページ**（検索の対象は283。OGP 画像 480 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 33 テストファイル / 266 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
+- **ページ数**: **全 512 ページ**（検索の対象は292。OGP 画像 489 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
+- **テスト**: 34 テストファイル / 273 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
 
@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.bright-broom.com/`（2026-12-29 に移転。`bright-broom.com` は XServerドメインで取得し、DNS は Cloudflare。Pages `zeikin-tedori` のカスタムドメイン。期限は2027-12-29で、自動更新） |
 | **ルートドメイン** | 稼働中 | `https://brightbroom.dpdns.org/`（AdSense 審査用に Cloudflare Pages へ CNAME 紐付け・HTTP 200 配信） |
-| **旧 URL の転送** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/*` → 新 URL の同じパスとクエリへ 301（Cloudflare の `brightbroom.dpdns.org` ゾーンのリダイレクトルール「ZEIKIN to zeikin.bright-broom.com」）。`/embed*`・`/assets/*`・Google の確認ファイル・`/33814f6d7a2f309195ba5dfcee62c84c.txt` は転送しない。消さずに残す。`zeikin-tedori.pages.dev` は200のまま（`_redirects` のドメイン単位の指定は効いていない。canonical は新 URL） |
+| **旧 URL の転送** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/*` → 新 URL の同じパスとクエリへ 301（Cloudflare の `brightbroom.dpdns.org` ゾーンのリダイレクトルール「ZEIKIN to zeikin.bright-broom.com」）。`/embed*`・`/assets/*`・Google の確認ファイル・`/33814f6d7a2f309195ba5dfcee62c84c.txt` は転送しない。消さずに残す。`zeikin-tedori.pages.dev/*` も、2026-12-31 から新 URL の同じパスへ 301（Cloudflare の「一括リダイレクト」のルール「zeikin-tedori.pages.dev to zeikin.bright-broom.com」。消さない。Google が pages.dev を正規 URL に選び、新 URL が登録されないページがあったため） |
 | **Cloudflare Pages 本番環境変数** | 設定済み（13種） | `VITE_SITE_URL`, `VITE_CONTACT_EMAIL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税のリンク10本。空白区切り）, `VITE_AFF_HIGH_REWARD_CARD_URL`（楽天カード）, `VITE_AFF_YAYOI_URL`・`VITE_AFF_HOUSING_LOAN_URL`（モゲチェック）・`VITE_AFF_MATSUI_IDECO_URL`・`VITE_AFF_YAYOI_KIGYO_URL`・`VITE_AFF_FREENANCE_URL`・`VITE_AFF_SUUMO_SURVEY_URL`（いずれも A8.net の広告コード全体。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
 | **Google Search Console** | 移行中 | `https://zeikin.bright-broom.com/` を登録し、`/sitemap.xml` を送信（2026-12-29）。旧サイトから「アドレス変更」を申請済み。旧サイトの登録も残す |
 | **Bing Webmaster Tools** | 認証済み・処理中 | `https://zeikin.bright-broom.com/` を登録し、`/sitemap.xml` を送信（2026-12-29）。確認ファイルは `public/BingSiteAuth.xml`（消さない）。旧 URL の登録も残す |
@@ -39,7 +39,7 @@
 
 ---
 
-## 3. 主要機能・コンテンツ構成（503 ページ）
+## 3. 主要機能・コンテンツ構成（512 ページ）
 
 - **ページの組み立て**: トップ（入口）→ 9つの分野 → テーマ → くわしいページ。地図は `src/site/tree.ts`、分野のページは `areas.tsx`、長いページを分ける処理は `split.tsx`、図は `figures.tsx`、各ページの本文は `src/site/content/` 配下にドメイン別分割（`content.tsx` がファサード）。決まりは `docs/design.md`「入口から順にたどる作り」
 - **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 11 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`、フッターは `footer.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
@@ -49,6 +49,8 @@
 - **日本のすべての税金一覧**: `/zeikin/`（入口）、`/zeikin/ichiran/`（全53法定税目の絞り込み検索）、かかるもの別4ページ＋ 個別 53 税目詳細ページ `/zeikin/{slug}/`。所得税・法人税・酒税・たばこ税は税率表と計算例つき（`content.tsx` の `TAX_GUIDES`）。住民税のまとめは `/zeikin/juminzei/`
 - **18 種の個別税金シミュレーター**: 消費税・贈与税・相続税・印紙税・自動車税・固定資産税・退職金・株/新NISA・住宅ローン控除・不動産取得税・登録免許税・仮想通貨・医療費控除・確定申告30秒判定・iDeCo累計節税（職業別5ページ含む）・転職手取りアップ・税金クレカ納付損益
 - **手取りから考える住宅ローン**: `/tedori/jutaku-yosan/`（`src/domain/taxes/homeBudget.ts`。金利は仮の2%。契約先のサイトにも `home-budget` で置ける）
+- **働く人のお金**: `/kyuyo/` の下の9ページ（`src/site/content/hataraku.tsx`）。失業保険・育休手当・傷病手当金・出産手当金・残業代は計算機つき（計算は `src/domain/benefits.ts`）。退職後の保険と住民税、標準報酬月額の表、給与明細の見方、平均年収。困っている人が読むので PR を出さない。月給・年収の全ページに出る「時給・家賃と、休んだとき・辞めたときの額」は `src/site/extra-amounts.tsx`
+- **検索の言葉に合わせた題名**: `src/site/titles.ts`。税目などの題名はここで決まる。題名に書いた数字は、税率を変えたら一緒に直す
 - **2人の生活費の分け方**: `/tedori/seikatsuhi/`（`src/site/content/seikatsuhi.tsx`）。割り勘アプリ WARICA（同じ運営者）への案内を含む。アフィリエイトではないので PR 枠は使わず、運営者が同じことを文で書く
 - **フリーランスと会社員の違い**: `/jigyo/chigai/`（9ページ。`src/site/content/freelance-diff.tsx`）。税金・保険・給付・経費・契約・信用・必要な売上・手続き。金額は計算の関数から出す
 - **家を買う・売る・借りる**: `/sumai/nagare/`・`/sumai/hiyo/`・`/sumai/iji/`・`/sumai/uru/`・`/sumai/chintai/`（11ページ。`src/site/content/sumai.tsx`）。家探し・査定サイトの比較は `/hikaku/fudosan/`
@@ -109,6 +111,8 @@
    - 公式ページの数字を確かめられなかった銀行は `null`（画面では「公式で確認」）。比較サイトの数字で埋めない。モゲチェックの広告は、特定の銀行の金利と並べない。
 
 7. **制度改正への追随（未対応）**
+   - **毎年8月1日**：雇用保険の上限額（`src/domain/benefits.ts` の賃金日額・育休の賃金月額・上乗せの上限）と、`hataraku.tsx` に直接書いた上限額（7,450円など）を直す。毎年3〜4月は、協会けんぽの平均（32万円）と任意継続の上限。毎年9月末は、国税庁の平均給与（`BY_AGE`・`AVERAGE`・`CLASSES` と題名の「2026年発表」）。
+   - 会社都合の失業保険の日数の特例（一部の離職者）は、2027年3月31日までの離職が対象。延長されるか確かめる。
    - 2027年1月中旬：就業者負担軽減支援金の正式な額と、内閣府の計算ツール（https://futankeigen-shienkin.go.jp/ ）が出たら、`shienkin.ts` の数字と `/shienkin/` の「決まっていることと、まだ案のこと」を直す。
    - 2027年2〜3月：協会けんぽの料率、子ども・子育て支援金率、雇用保険料率が決まったら `rates.ts` と `/2027/` の表・FAQ を更新する。
    - **年分の切り替え**：計算と給料のページは `TAX_YEAR`（2027）、確定申告・源泉徴収票・医療費控除・ワンストップ特例のページは `FILING_YEAR`（2026）を見る。2027年の秋に、`FILING_YEAR` を2027にし、`filing.tsx`・`split.tsx`・`qa.ts`・`FilingWorkTools.tsx` とワンストップ特例のページに直接書いた期限（曜日つき）を2028年の暦に直す。2027年末に `TAX_YEAR` を2028にする（基礎控除と給与所得控除の上乗せの特例は2027年分までなので、金額も直す）。

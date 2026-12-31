@@ -57,6 +57,7 @@ export type {
   StampDocType,
   StampDutyResult,
   TaxCardPayResult,
+  BenefitToolId,
   TaxToolId,
 } from './calculators';
 export {

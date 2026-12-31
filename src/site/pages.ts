@@ -60,6 +60,17 @@ export const CALC_PATH = '/keisan/';
 export const CATALOG_PATH = '/zeikin/ichiran/';
 /** 社会保険料のしくみ */
 export const SHAKAIHOKEN_PATH = '/kyuyo/shakaihoken/';
+/** 標準報酬月額の表、給与明細の見方、平均年収、残業代 */
+export const HYOJUN_PATH = '/kyuyo/hyojun-hoshu/';
+export const MEISAI_PATH = '/kyuyo/meisai/';
+export const HEIKIN_PATH = '/kyuyo/heikin-nenshu/';
+export const ZANGYO_PATH = '/kyuyo/zangyo/';
+/** 休んだとき・辞めたときのお金（基本手当、育休、傷病手当金、出産手当金、退職後の保険と住民税） */
+export const SHITSUGYO_PATH = '/kyuyo/shitsugyo-hoken/';
+export const IKUKYU_PATH = '/kyuyo/ikukyu/';
+export const SHOBYO_PATH = '/kyuyo/shobyo-teate/';
+export const SHUSSAN_PATH = '/kyuyo/shussan-teate/';
+export const TAISHOKU_PATH = '/kyuyo/taishoku/';
 export const HUB_PATH = '/tedori/';
 export const TAXES_PATH = '/zeikin/';
 export const taxDetailPath = (slug: string) => `/zeikin/${slug}/`;
