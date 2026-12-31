@@ -71,6 +71,18 @@ export const IKUKYU_PATH = '/kyuyo/ikukyu/';
 export const SHOBYO_PATH = '/kyuyo/shobyo-teate/';
 export const SHUSSAN_PATH = '/kyuyo/shussan-teate/';
 export const TAISHOKU_PATH = '/kyuyo/taishoku/';
+/** 申告と控除・年金・医療費・国民健康保険（src/site/content/kurashi.tsx） */
+export const KANPU_PATH = '/shinkoku/kanpu/';
+export const KIGENGO_PATH = '/shinkoku/kigengo/';
+export const HAIGUSHA_PATH = '/shinkoku/haigusha/';
+export const GAKUSEI_PATH = '/shinkoku/gakusei/';
+export const MODORU_PATH = '/shinkoku/ikura-modoru/';
+export const FURIMA_PATH = '/shinkoku/furima/';
+export const NENKIN_PATH = '/shinkoku/nenkin/';
+export const KOGAKU_PATH = '/kyuyo/kogaku-ryoyohi/';
+export const ZAISHOKU_PATH = '/kyuyo/zaishoku-rorei/';
+export const INVOICE_PATH = '/jigyo/invoice-tokurei/';
+export const KOKUHO_PATH = '/jigyo/kokuho/';
 export const HUB_PATH = '/tedori/';
 export const TAXES_PATH = '/zeikin/';
 export const taxDetailPath = (slug: string) => `/zeikin/${slug}/`;
