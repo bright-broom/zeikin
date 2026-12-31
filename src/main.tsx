@@ -30,6 +30,10 @@ const loadView = async (page: PageData | null): Promise<ReactElement> => {
     const { TaxDiagnosis } = await import('@features/tax-diagnosis');
     return <TaxDiagnosis />;
   }
+  if (page?.kind === 'situation-guide') {
+    const { SituationGuide } = await import('@features/situation-guide');
+    return <SituationGuide />;
+  }
   const { default: App } = await import('./App.tsx');
   return <App initial={page?.initial} embedded={page?.embedded} focus={page?.focus} />;
 };

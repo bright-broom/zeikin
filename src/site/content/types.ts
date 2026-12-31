@@ -36,6 +36,8 @@ export interface PageSpec {
   tool?: TaxToolId;
   /** 条件別の節税診断を置くページ */
   diagnosis?: boolean;
+  /** 状況別ナビ（質問に答えて、することを確かめる）を置くページ */
+  navi?: boolean;
   /** サイトマップでの重み */
   priority: number;
 }
