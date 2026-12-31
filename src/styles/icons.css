@@ -14,17 +14,11 @@
   gap: 0.6rem;
 }
 
-.rows__icon,
 .compare__icon {
   width: auto;
   height: auto;
   border-radius: 0;
   background: none;
-}
-
-.rows a {
-  min-height: 4.75rem;
-  padding: 0.75rem 1rem;
 }
 
 .cards svg {
@@ -216,26 +210,6 @@
   }
 
   /* 入口は2列に並べ、絵と名前だけで選べるようにする */
-  .doc--home .rows {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .doc--home .rows a {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.35rem;
-    padding: 1rem 0.5rem;
-    text-align: center;
-  }
-
-  .doc--home .rows__body {
-    flex: none;
-  }
-
-  .doc--home .rows__body > span,
-  .doc--home .rows__arrow {
-    display: none;
-  }
 
   .readnext {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -281,8 +281,8 @@ export const hikakuKaikeiPage = (): PageSpec => {
         <Section title="あわせて読む">
           <TopicCards
             items={[
-              { href: KAKUTEI_KOJIN_PATH, title: 'はじめての確定申告', text: '書類と流れを順番に確かめる', image: 'papers' },
-              { href: FREELANCE_PATH, title: 'フリーランスの手取り', text: '青色と白色の差を計算する', image: 'salary' },
+              { href: KAKUTEI_KOJIN_PATH, title: 'はじめての確定申告', text: '書類と流れを順番に確かめる' },
+              { href: FREELANCE_PATH, title: 'フリーランスの手取り', text: '青色と白色の差を計算する' },
               { href: IDECO_PATH, title: 'iDeCo', text: '掛金で減る税金を計算する' },
               { href: FURUSATO_PATH, title: 'ふるさと納税', text: '上限額を計算する' },
             ]}

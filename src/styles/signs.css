@@ -1,0 +1,1019 @@
+/* ───────── 案内表示（2026-12-31） ─────────
+ * 駅や役所の案内表示を手本にする。行き先は大きな絵で示し、いまいる場所と隣の行き先をいつも見せる。
+ *   絵の色：線は濃紺、面は水色。計算できるページだけ、面が金色
+ *   入口：枠で囲まない。絵と名前だけを並べ、指すと白い紙になる
+ *   移動：頭の絵のメニュー（スマホは下）、検索、本文の横の「隣のページ」と目次
+ */
+
+:root {
+  --sign-line: #0a3d66;
+  --sign-fill: #8ecdec;
+  --bar-h: 4.75rem;
+  --tab-h: 3.9rem;
+}
+
+/* ───── 絵 ───── */
+.pic {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  color: var(--sign-line);
+}
+
+.pic path[opacity] {
+  fill: var(--sign-fill);
+  opacity: 1;
+}
+
+.pic--calc path[opacity] {
+  fill: var(--gold);
+}
+
+.doc__icon {
+  color: var(--sign-line);
+}
+
+.doc__icon path[opacity],
+.rowicon path[opacity] {
+  fill: var(--sign-fill);
+  opacity: 1;
+}
+
+/* ───── 入口の並び ───── */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.25rem;
+  margin: 0 -1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.doc .tiles > li,
+.doc .tiles > li + li {
+  margin: 0;
+}
+
+.tiles a {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: start;
+  height: 100%;
+  padding: 1rem;
+  border-radius: var(--radius-l);
+  color: var(--ink);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.tiles .pic {
+  margin: 0 0 0.6rem -0.2rem;
+}
+
+.tiles strong {
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.tiles__text {
+  margin-top: 0.15rem;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.tiles a:hover {
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.tiles a:hover strong,
+.directory a:hover {
+  color: var(--ai);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.tiles a:active .pic {
+  transform: scale(0.94);
+}
+
+/* 分野のページ。左に見出し、右に入口 */
+@media (min-width: 960px) {
+  .doc__section--signs {
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 0 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .doc__section--signs > .doc__title {
+    align-self: start;
+    margin: 0.75rem 0 0;
+  }
+
+  .doc__section--signs > :not(.doc__title) {
+    grid-column: 2;
+  }
+
+  .doc .doc__section--signs + .doc__section--signs {
+    margin-top: 2rem;
+  }
+}
+
+/* トップは見出しを上に置き、6個ずつ並べる */
+@media (min-width: 960px) {
+  .doc--home .doc__section--signs {
+    display: block;
+    padding-top: 0;
+    border: 0;
+  }
+
+  .doc--home .doc__section--signs > .doc__title {
+    margin: 0 0 1rem;
+  }
+
+  .doc--home .doc__section--signs > .directory {
+    margin-top: 1.75rem;
+  }
+
+  .doc--home .tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .doc--home .tiles .pic svg {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.5rem 0 3rem;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+/* ───── ページの頭 ───── */
+.lede {
+  position: relative;
+}
+
+.lede .intro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.75rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.lede .intro:not(:has(> .pic)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lede .intro__body {
+  max-width: 50rem;
+}
+
+.intro > .pic {
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.intro > .pic svg {
+  width: 4.75rem;
+  height: 4.75rem;
+}
+
+@media (min-width: 760px) {
+  .lede .page-date {
+    position: absolute;
+    top: 1.75rem;
+    right: 0;
+  }
+
+  .lede .crumbs {
+    padding-right: 20rem;
+  }
+}
+
+/* ───── 本文と、横の案内 ───── */
+#root ~ .read {
+  margin-top: 4.5rem;
+}
+
+
+.read > .readnext-side p,
+.read > .toc p {
+  margin: 0 0 0.6rem;
+  font-size: var(--fs-s);
+  font-weight: 700;
+}
+
+.readnext-side ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.readnext-side a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.9rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--fs-s);
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.readnext-side a:hover {
+  background: var(--paper);
+  color: var(--ai);
+}
+
+.readnext-side a[aria-current] {
+  background: var(--band-tint);
+  font-weight: 700;
+}
+
+@media (min-width: 1160px) {
+  .read:has(> .readnext-side),
+  .read:has(> .toc) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15.5rem;
+    grid-template-rows: auto 1fr;
+    gap: 0 3.5rem;
+  }
+
+  .read > .doc {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    min-width: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .read > .readnext-side {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0 -0.75rem 2.5rem;
+  }
+
+  .read > .readnext-side p {
+    padding: 0 0.75rem;
+  }
+
+  .read > .toc {
+    position: sticky;
+    top: calc(var(--bar-h) + 1.5rem);
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+    max-height: calc(100vh - var(--bar-h) - 3rem);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 0;
+    background: none;
+  }
+
+  .read > .toc ol {
+    display: block;
+    border-left: 2px solid var(--rule);
+  }
+
+  .read > .toc a {
+    margin-left: -2px;
+    padding: 0.35rem 0 0.35rem 1rem;
+    border-left: 2px solid transparent;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .read > .toc a:hover {
+    color: var(--ai);
+    text-decoration: underline;
+  }
+
+  .read > .toc a[data-now] {
+    border-color: var(--ai);
+    color: var(--ink);
+    font-weight: 700;
+  }
+}
+
+/* 横に案内があるときは、入口の見出しを上に置く */
+@media (min-width: 960px) {
+  .read:has(> .readnext-side) .doc__section--signs {
+    display: block;
+    padding-top: 0;
+    border: 0;
+  }
+
+  .read:has(> .readnext-side) .doc__section--signs > .doc__title {
+    margin: 0 0 0.75rem;
+  }
+}
+
+@media (max-width: 1159px) {
+  .read > .readnext-side {
+    margin-top: 4rem;
+  }
+
+  .read > .readnext-side ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.25rem 1rem;
+  }
+}
+
+/* ───── 表の行の絵 ───── */
+.rowhead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rowicon {
+  flex: none;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  color: var(--sign-line);
+}
+
+/* ───── 税金の一覧 ───── */
+.catalog__name-cell > .pic {
+  float: left;
+  margin: 0 0.75rem 0.5rem 0;
+}
+
+.catalog__row--muted .pic {
+  opacity: 0.5;
+}
+
+@media (max-width: 760px) {
+  /* 1つの税目を、絵・名前・ひとこと・税率の4行に収める */
+  .catalog__table tr {
+    display: grid;
+    grid-template-columns: repeat(3, auto) 1fr;
+    gap: 0 0.6rem;
+    padding: 1rem;
+  }
+
+  .catalog__table tbody th,
+  .catalog__table .catalog__desc-cell {
+    grid-column: 1 / -1;
+  }
+
+  .catalog__table tbody .catalog__meta-cell {
+    width: auto;
+    padding-left: 0.1rem;
+    font-size: var(--fs-xs);
+  }
+
+  .catalog__meta-cell::before,
+  .catalog__name-cell .catalog__kana {
+    display: none;
+  }
+
+  .catalog__name-cell {
+    display: flex !important;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .catalog__name-cell > .pic {
+    margin: 0;
+  }
+
+  .catalog__name-cell .catalog__tags {
+    margin: 0 0 0 auto;
+  }
+}
+
+/* スマホの文章の表は、項目名と中身を横に並べて短くする */
+@media (max-width: 640px) {
+  .doc__table.tax-nonstat tbody td[data-label] {
+    display: table;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .tax-nonstat td[data-label]::before {
+    display: table-cell;
+    width: 6.75rem;
+    padding-right: 0.75rem;
+    line-height: 1.6;
+  }
+}
+
+/* ───── 分野から探す ───── */
+.directory,
+.directory ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+  gap: 2.25rem 2rem;
+}
+
+.doc .directory li + li {
+  margin: 0;
+}
+
+.directory__area {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-left: -0.2rem;
+  color: var(--ink);
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.directory ul {
+  margin: 0.5rem 0 0 calc(52px + 0.65rem);
+}
+
+.directory ul a {
+  display: block;
+  padding: 0.3rem 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+  line-height: 1.55;
+  text-decoration: none;
+}
+
+/* ───── 検索 ───── */
+.searchbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem 0 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--desk);
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+  text-decoration: none;
+}
+
+.searchbar:hover {
+  border-color: var(--ai);
+  color: var(--ai);
+}
+
+.searchbar kbd {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  font-family: var(--font-num);
+  font-size: 0.8125rem;
+}
+
+.find {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: min(42rem, calc(100dvh - 8rem));
+  margin: 4.5rem auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.find[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.find::backdrop {
+  background: rgba(10, 61, 102, 0.6);
+}
+
+.find__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.find__input {
+  flex: 1;
+  min-width: 0;
+  height: 4rem;
+  padding: 0 0 0 1.4rem;
+  border: 0;
+  background: none;
+  font-size: 1.125rem;
+  appearance: none;
+}
+
+.find__input:focus-visible {
+  outline: none;
+}
+
+.find__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.find__input::placeholder {
+  color: var(--ink-faint);
+}
+
+.find__close {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.find__status {
+  margin: 0;
+  padding: 1.25rem 1.4rem;
+  color: var(--ink-soft);
+}
+
+.find__status:empty {
+  display: none;
+}
+
+.find__list {
+  margin: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.find__group {
+  padding: 0.9rem 0.9rem 0.35rem;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+}
+
+.find__list a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.find__list a:hover,
+.find__list .is-on {
+  background: var(--ai-tint);
+}
+
+.find__name {
+  display: grid;
+  min-width: 0;
+}
+
+.find__name span {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .find {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+  }
+}
+
+/* ───── 頭 ───── */
+.masthead--ja {
+  z-index: 25;
+}
+
+.masthead__sheet,
+.masthead__more,
+.tabbar {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .site > .masthead--ja {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: stretch;
+    gap: 0 1rem;
+    height: var(--bar-h);
+    padding: 0;
+  }
+
+  /* 罫線は画面の端まで引く */
+  .masthead--ja::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: var(--rule);
+    /* 影の写しで左右へ延ばす。幅を広げると、横に送れるようになってしまう */
+    box-shadow: 55rem 0 0 var(--rule), -55rem 0 0 var(--rule), 110rem 0 0 var(--rule), -110rem 0 0 var(--rule);
+  }
+
+  .masthead--ja .masthead__nav[popover] {
+    margin: 0;
+  }
+
+  .masthead--ja .masthead__nav ul {
+    flex-wrap: nowrap;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .masthead--ja .masthead__link {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    height: 100%;
+    padding: 0 clamp(0.35rem, 0.85vw, 0.8rem);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .masthead--ja .masthead__link .pic svg {
+    display: block;
+  }
+
+  .masthead--ja .masthead__link:hover {
+    background: var(--desk);
+    text-decoration: none;
+  }
+
+  .masthead--ja .masthead__link--active {
+    text-decoration: none;
+  }
+
+  .masthead--ja .masthead__link--active::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: var(--ai);
+  }
+
+  .masthead--ja .searchbar,
+  .masthead__globe {
+    align-self: center;
+  }
+
+  .masthead__globe {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--ink);
+  }
+
+  .conditions {
+    top: calc(var(--bar-h) + 1rem);
+    max-height: calc(100vh - var(--bar-h) - 2rem);
+  }
+
+  .doc__section[id],
+  .directory {
+    scroll-margin-top: calc(var(--bar-h) + 1.5rem);
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1159px) {
+  .masthead--ja .searchbar span,
+  .masthead--ja .searchbar kbd {
+    display: none;
+  }
+
+  .masthead--ja .searchbar {
+    padding: 0 0.7rem;
+  }
+}
+
+@media (max-width: 959px) {
+  .site > .masthead--ja {
+    flex-wrap: nowrap;
+  }
+
+  .masthead__globe,
+  .masthead--ja .searchbar kbd {
+    display: none;
+  }
+
+  .masthead--ja .searchbar {
+    min-width: 9.5rem;
+    padding: 0 1rem;
+  }
+
+  @supports selector(:popover-open) {
+    /* 分野の一覧は、下から出る紙にする */
+    .masthead--ja .masthead__nav[popover] {
+      position: fixed;
+      inset: auto 0 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0.5rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+      border: 0;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .masthead--ja .masthead__sheet {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 0.25rem 0.5rem;
+    }
+
+    .masthead__sheet button {
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .masthead--ja .masthead__nav ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.25rem;
+    }
+
+    .masthead--ja .masthead__nav li:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .masthead--ja .masthead__link {
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 5.75rem;
+      padding: 0.5rem 0.25rem;
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      text-align: center;
+    }
+
+    .masthead--ja li:first-child .masthead__link {
+      flex-direction: row;
+      gap: 0.75rem;
+      min-height: 3.75rem;
+      background: var(--gold);
+      font-size: var(--fs-m);
+      font-weight: 700;
+    }
+
+    .masthead--ja li:first-child .pic path[opacity] {
+      fill: var(--paper);
+    }
+
+    .masthead--ja .masthead__link .pic svg {
+      width: 2.4rem;
+      height: 2.4rem;
+      color: var(--sign-line);
+    }
+
+    .masthead--ja .masthead__link--active {
+      background: var(--band-tint);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .masthead__more {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin: 0.75rem 0 0;
+      font-size: var(--fs-s);
+    }
+
+    /* 下の固定メニュー */
+    .tabbar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+      display: block;
+      padding-bottom: env(safe-area-inset-bottom);
+      border-top: 1px solid var(--rule);
+      background: var(--paper);
+      transition: transform 0.2s;
+    }
+
+    .tabbar ul {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tabbar a,
+    .tabbar button {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 0.1rem;
+      width: 100%;
+      height: var(--tab-h);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ink-soft);
+      font-size: 0.75rem;
+      line-height: 1.4;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .tabbar [aria-current] {
+      color: var(--ai);
+      font-weight: 700;
+    }
+
+    .is-reading .tabbar {
+      transform: translateY(100%);
+    }
+
+    /* 計算機の手取りの帯は、下のメニューの上に重ねる */
+    .site:has(.tabbar) .dock {
+      bottom: calc(var(--tab-h) + env(safe-area-inset-bottom));
+      padding-bottom: 0.7rem;
+      transition: bottom 0.2s;
+    }
+
+    .is-reading .site .dock {
+      bottom: 0;
+      padding-bottom: calc(0.7rem + env(safe-area-inset-bottom));
+    }
+
+    .site:has(.tabbar) .site-footer__end {
+      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .quick__examples {
+    gap: 0 0.6rem;
+    letter-spacing: 0;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem 0;
+    margin: 0 -0.5rem;
+  }
+
+  .tiles a {
+    justify-items: center;
+    padding: 0.75rem 0.3rem;
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .tiles .pic {
+    margin: 0 0 0.4rem;
+  }
+
+  .tiles__text {
+    display: none;
+  }
+
+  .lede .intro:not(.intro--slim) {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.9rem 1rem;
+    margin: 0.75rem 0 0.75rem;
+  }
+
+  .lede .intro:not(.intro--slim) .intro__title {
+    grid-area: 1 / 2;
+  }
+
+  .lede .intro:not(:has(> .pic)):not(.intro--slim) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lede .intro:not(:has(> .pic)):not(.intro--slim) .intro__title {
+    grid-area: auto;
+  }
+
+  .quick__examples a:last-child {
+    display: none;
+  }
+
+  .intro > .pic {
+    grid-area: 1 / 1;
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+
+  .intro > .pic svg {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .directory {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .directory ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+  }
+
+  .readnext-side ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .readnext-side a {
+    padding: 0.3rem 0.4rem;
+    gap: 0.6rem;
+  }
+}
+
+@media print {
+  .tabbar,
+  .searchbar,
+  .masthead__globe,
+  .readnext-side {
+    display: none !important;
+  }
+}
+
+/* ───── 画面の切り替え ─────
+ * 次のページへ移るとき、頭と下のメニューは動かさず、押した絵だけを題名の絵へ動かす（public/site.js）
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .masthead--ja {
+    view-transition-name: masthead;
+  }
+
+  .tabbar {
+    view-transition-name: tabbar;
+  }
+
+  .intro > .pic {
+    view-transition-name: page-pic;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.16s;
+  }
+
+  ::view-transition-group(page-pic) {
+    animation-duration: 0.32s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}

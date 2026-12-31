@@ -55,7 +55,7 @@ export const taxesCatalogPage = (): PageSpec => {
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
         <Intro title={`日本に存在するすべての税金一覧（${YEAR}）`}>
           <p className="intro__lead">国税<strong className="num">{stats.byAuthority.national}種</strong>・地方税<strong className="num">{localTotal}種</strong>の計<strong className="num">{stats.total}種</strong>（課税停止中{stats.suspended}種、2026年3月末に廃止の{stats.abolished}種を含む）。</p>
-          <p className="intro__note">「計算する」が付いた税目は、金額を試算できます。</p>
+          <p className="intro__note">絵が金色の税目は、金額を計算できます。</p>
         </Intro>
       </>
     ),

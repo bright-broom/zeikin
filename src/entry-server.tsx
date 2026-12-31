@@ -8,8 +8,9 @@ import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
-import { PathContext, ReadNext, TopicContext } from './site/blocks';
-import { topicOf } from './site/areas';
+import { CalcContext, PathContext, ReadNext, Siblings } from './site/blocks';
+import { rowIcon } from './site/rowIcons';
+import { renderSearchIndex } from './site/search-index';
 import { AREAS } from './site/tree';
 import { PAGE_DATE, PAGE_DATE_JA, pageLd } from './site/ld';
 import { NENSHU_LIST, POLICY_PATH } from './site/pages';
@@ -37,25 +38,39 @@ const attrText = (html: string) =>
     .join('')
     .replace(/"/g, '&quot;');
 
+/** 行の見出しに付ける絵。半分ほどしか付かない表や、同じ絵が続く表には付けない */
+const rowIconsFor = (body: string): string[] | null => {
+  const labels = [...body.matchAll(/<th scope="row"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => attrText(m[1]));
+  const icons = labels.map(rowIcon);
+  const found = icons.filter((i) => i !== null);
+  if (labels.length < 3 || found.length < labels.length * 0.6 || new Set(found).size < found.length * 0.7) return null;
+  return icons.map((Icon) => `<span class="rowicon">${Icon ? renderToStaticMarkup(<Icon size={30} aria-hidden="true" />) : ''}</span>`);
+};
+
 /** 文章の表は、スマホで1行ずつのカードにする（app.css）。列の名前をマスごとに持たせておく */
 const labelCells = (html: string) =>
   html.replace(/<table class="doc__table tax-nonstat">[\s\S]*?<\/table>/g, (table) => {
     const heads = [...table.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => attrText(m[1]));
-    return table.replace(/<tbody>[\s\S]*<\/tbody>/, (body) =>
-      body.replace(/<tr[^>]*>[\s\S]*?<\/tr>/g, (row) => {
+    return table.replace(/<tbody>[\s\S]*<\/tbody>/, (raw) => {
+      const icons = rowIconsFor(raw);
+      let n = 0;
+      const body = icons ? raw.replace(/<th scope="row"([^>]*)>([\s\S]*?)<\/th>/g, (_, attrs: string, inner: string) => `<th scope="row"${attrs}><span class="rowhead">${icons[n++]}<span>${inner}</span></span></th>`) : raw;
+      return body.replace(/<tr[^>]*>[\s\S]*?<\/tr>/g, (row) => {
         let i = 0;
         return row.replace(/<(th|td)(?=[ >])/g, (tag, name: string) => {
           const label = heads[i++];
-          return name === 'td' && label ? `${tag} data-label="${label}"` : tag;
+          return name === 'td' && label && !row.includes(`${tag} data-label=`) ? `${tag} data-label="${label}"` : tag;
         });
-      }),
-    );
+      });
+    });
   });
 
-/** 見出しが4つ以上あるページは、本文の初めに目次を置く。章の並びがあるページと入口のページには付けない */
+/** 見出しが3つ以上あるページに目次を置く。パソコンは本文の横、スマホは本文の前（signs.css）。入口のページには付けない */
 const addToc = (html: string, path: string): string => {
   const heads = [...html.matchAll(/<h2 class="doc__title">[\s\S]*?<\/h2>/g)];
-  if (heads.length < 4 || path === '/' || AREAS.some((a) => a.path === path) || html.includes('<nav class="chapters')) return html;
+  // 入口が並ぶだけのページは、絵がそのまま目次になる
+  const signs = html.split('doc__section--signs').length - 1;
+  if (heads.length < 3 || signs >= heads.length / 2 || path === '/' || AREAS.some((a) => a.path === path)) return html;
   const items: { id: string; label: string }[] = [];
   // id は、見出しの入った区画に付ける。区画にすでに id があれば、それを使う
   const body = html.replace(/<section class="([^"]*)"(?: id="([^"]*)")?>((?:(?!<section)[\s\S])*?<h2 class="doc__title">)([\s\S]*?)(<\/h2>)/g, (_, cls: string, own: string | undefined, before: string, title: string, close: string) => {
@@ -63,9 +78,9 @@ const addToc = (html: string, path: string): string => {
     items.push({ id, label: attrText(title).trim() });
     return `<section class="${cls}" id="${id}">${before}${title}${close}`;
   });
-  if (items.length < 4) return html;
+  if (items.length < 3) return html;
   const toc = `<nav class="toc" aria-label="このページの内容"><p>このページの内容</p><ol>${items.map((i) => `<li><a href="#${i.id}">${i.label}</a></li>`).join('')}</ol></nav>`;
-  return body.replace(/<article class="doc[^"]*">/, (tag) => tag + toc);
+  return body.replace('<div class="read">', (tag) => tag + toc);
 };
 
 export type SiteLang = 'ja' | 'en' | 'zh-Hans' | 'ko' | 'vi' | 'pt';
@@ -198,8 +213,19 @@ const pageDate = (lang: SiteLang) => (
 
 const UNLISTED = buildUnlisted(NENSHU_LIST, PREFECTURES);
 
-export const renderPages = (text: TextSources): RenderedPage[] =>
-  buildPages(text).map((page) => {
+/** 金額を計算できるページ。入口の絵の面を金色にする */
+const calcPaths = (pages: ReturnType<typeof buildPages>) => new Set(pages.filter((p) => p.app || p.tool || p.diagnosis).map((p) => p.path));
+
+/** サイト内の検索が読む一覧（/search.json） */
+export const renderSearch = (text: TextSources): string => {
+  const pages = buildPages(text);
+  return renderSearchIndex(pages, calcPaths(pages));
+};
+
+export const renderPages = (text: TextSources): RenderedPage[] => {
+  const all = buildPages(text);
+  const calc = calcPaths(all);
+  return all.map((page) => {
     const lang: SiteLang = page.lang ?? 'ja';
     const url = absoluteUrl(page.path);
     const listed = !UNLISTED.has(page.path);
@@ -229,17 +255,21 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
           `<link rel="alternate" hreflang="x-default" href="${url}" />`,
         ];
     const bottom = renderToStaticMarkup(
-      <>
-        <PathContext.Provider value={page.path}>{page.bottom}</PathContext.Provider>
+      <CalcContext.Provider value={calc}>
+        <PathContext.Provider value={page.path}>
+          {page.path === '/' ? page.bottom : <div className="read">{page.bottom}{lang === 'ja' && <Siblings path={page.path} />}</div>}
+        </PathContext.Provider>
         {lang === 'ja' && page.path !== '/' && <ReadNext path={page.path} />}
         <SiteFooter currentPath={page.path} lang={lang} />
-      </>,
+      </CalcContext.Provider>,
     );
     const head = [
       `<title>${escapeAttr(page.title)}</title>`,
       `<meta name="description" content="${escapeAttr(page.description)}" />`,
       `<meta name="robots" content="${listed ? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' : 'noindex,follow'}" />`,
       `<link rel="canonical" href="${url}" />`,
+      // 検索、下のメニュー、画面の切り替え
+      '<script defer src="/site.js?v=1"></script>',
       // 以前はトップが計算機だった。条件の付いた古いリンクは、計算機のページへ送る
       ...(page.path === '/' ? ['<script src="/home.js?v=2"></script>'] : []),
       ...altLinks,
@@ -283,19 +313,17 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
     ].join('\n    ');
 
     const top = renderToStaticMarkup(
-      <>
+      <CalcContext.Provider value={calc}>
         <SiteHeader
           currentPath={page.path}
           lang={lang}
           alternateHref={page.alternates ? (lang === 'ja' ? page.alternates.en : page.alternates.ja) : undefined}
         />
         <div className={page.path === '/' ? 'lede lede--home' : 'lede'}>
-          <PathContext.Provider value={lang === 'ja' ? page.path : null}>
-            <TopicContext.Provider value={topicOf(page.path)}>{page.top}</TopicContext.Provider>
-          </PathContext.Provider>
+          <PathContext.Provider value={lang === 'ja' ? page.path : null}>{page.top}</PathContext.Provider>
           {page.path !== '/' && pageDate(lang)}
         </div>
-      </>,
+      </CalcContext.Provider>,
     );
 
     let app = '';
@@ -354,6 +382,7 @@ export const renderPages = (text: TextSources): RenderedPage[] =>
       ogImage,
     };
   });
+};
 export { SITE_URL } from './site/config';
 export { renderDataFiles, renderLlms } from './site/data-files';
 export { PAGE_DATE, PAGE_DATE_JA } from './site/ld';

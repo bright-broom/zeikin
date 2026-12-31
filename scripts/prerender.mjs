@@ -16,10 +16,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const ssrDir = join(root, 'dist-ssr');
 
-const { renderPages, renderEmbeds, renderDataFiles, renderLlms, PAGE_DATE, PAGE_DATE_JA, SITE_URL } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
+const { renderPages, renderEmbeds, renderDataFiles, renderLlms, renderSearch, PAGE_DATE, PAGE_DATE_JA, SITE_URL } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
 const md = (name) => marked.parse(readFileSync(join(root, 'content', `${name}.md`), 'utf8'), { async: false });
-const pages = renderPages({ method: md('keisan-houhou'), policy: md('unei'), privacy: md('privacy'), support: md('support') });
+const texts = { method: md('keisan-houhou'), policy: md('unei'), privacy: md('privacy'), support: md('support') };
+const pages = renderPages(texts);
+writeFileSync(join(dist, 'search.json'), renderSearch(texts));
 
 // 最終更新日。本文が前の記録と違うページだけ、今日の日付にする（scripts/page-dates.mjs）
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
@@ -178,8 +180,12 @@ writeFileSync(join(dist, 'llms-full.txt'), llms.full);
 const notFoundHead = [
   '<title>ページが見つかりません｜ZEIKIN</title>',
   '<meta name="robots" content="noindex,follow" />',
+  '<script defer src="/site.js?v=1"></script>',
 ].join('\n    ');
-const notFoundBody = `<div class="site"><header class="masthead"><div class="masthead__top"><a class="masthead__name" href="/">ZEIKIN</a></div></header><main class="doc"><section class="doc__section"><h1 class="intro__title">ページが見つかりません</h1><p>お探しのページは移動または削除された可能性があります。</p><ul class="links"><li><a href="/">給与・手取り計算トップ</a></li><li><a href="/zeikin/">日本のすべての税金一覧</a></li><li><a href="/tedori/">手取り早見表</a></li></ul></section></main></div>`;
+// 頭と下のメニューは、ほかのページと同じものを使う（検索でそのまま探せるようにするため）
+const sample = pages.find((p) => p.path === '/unei/').body;
+const chrome = sample.slice(sample.indexOf('<header'), sample.indexOf('<div class="lede'));
+const notFoundBody = `<div class="site">${chrome}<main class="doc"><section class="doc__section"><h1 class="intro__title">ページが見つかりません</h1><p>ページが移動したか、なくなった可能性があります。上の「さがす」に言葉を入れると、近いページが見つかります。</p><ul class="links"><li><a href="/">給与・手取り計算トップ</a></li><li><a href="/zeikin/">日本のすべての税金一覧</a></li><li><a href="/tedori/">手取り早見表</a></li></ul></section></main></div>`;
 const notFoundHtml = template
   .replace(/<!--head:start-->[\s\S]*?<!--head:end-->/, notFoundHead)
   .replace('<div id="root"></div>', notFoundBody)

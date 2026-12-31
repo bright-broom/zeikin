@@ -1,8 +1,79 @@
-import { BookOpen, Calculator, Globe, Menu, Table2 } from '@icons';
+import { BookOpen, Calculator, Globe, House, LayoutGrid, Menu, Search, Signpost, Table2, X } from '@icons';
 import { ZeikinMascot } from '../../components/ZeikinMascot';
+import { Pic } from '../blocks';
 import { APP_STORE_URL, SITE_NAME } from '../config';
-import { EN_HOME_PATH, EN_TAXES_PATH, enSalaryPath, SEISAKU_PATH, EMBED_PATH, KO_HOME_PATH, METHOD_PATH, PRIVACY_PATH, PT_HOME_PATH, SUPPORT_PATH, VI_HOME_PATH, ZH_HOME_PATH, POLICY_PATH, QA_PATH, CALC_PATH } from '../pages';
+import { EN_HOME_PATH, EN_TAXES_PATH, enSalaryPath, SEISAKU_PATH, EMBED_PATH, KO_HOME_PATH, METHOD_PATH, PRIVACY_PATH, PT_HOME_PATH, SUPPORT_PATH, VI_HOME_PATH, ZH_HOME_PATH, POLICY_PATH, QA_PATH, CALC_PATH, NAVI_PATH } from '../pages';
 import { areaOf, AREAS } from '../tree';
+
+interface NavItem { href: string; label: string; full: string; active: boolean; Icon: typeof Calculator }
+
+/** 検索を開くボタン。JavaScript が動かないときは、トップの「分野から探す」へ進む */
+const SearchButton = () => (
+  <a className="searchbar" href="/#areas" data-search role="button" aria-haspopup="dialog">
+    <Search size={20} aria-hidden="true" />
+    <span>さがす</span>
+    <kbd aria-hidden="true">/</kbd>
+  </a>
+);
+
+/**
+ * 日本語のページの頭。パソコンは、絵と名前の案内表示を1行に並べて画面の上に残す。
+ * スマホは、ロゴと検索だけを上に置き、よく使う行き先を画面の下に置く（親指が届く場所）。
+ */
+const JaHeader = ({ currentPath, navItems }: { currentPath: string; navItems: NavItem[] }) => {
+  const tabs = [
+    { href: '/', label: 'トップ', Icon: House, active: currentPath === '/' },
+    { href: CALC_PATH, label: '計算', Icon: Calculator, active: currentPath === CALC_PATH },
+    { href: '/#areas', label: 'さがす', Icon: Search, active: false, search: true },
+    { href: NAVI_PATH, label: '困ったとき', Icon: Signpost, active: currentPath === NAVI_PATH },
+  ];
+  return (
+    <>
+    <header className="masthead masthead--ja">
+      <a className="masthead__brand" href="/">
+        <ZeikinMascot variant="icon" size={34} className="masthead__mascot" />
+        <span className="masthead__name">{SITE_NAME}</span>
+      </a>
+      <nav className="masthead__nav" id="site-menu" popover="auto" aria-label="主なページ">
+        <p className="masthead__sheet">
+          <strong>メニュー</strong>
+          <button type="button" popoverTarget="site-menu" popoverTargetAction="hide" aria-label="閉じる"><X size={20} aria-hidden="true" /></button>
+        </p>
+        <ul>
+          {navItems.map(({ href, label, full, active, Icon }) => (
+            <li key={href}>
+              <a href={href} className={active ? 'masthead__link masthead__link--active' : 'masthead__link'} aria-current={active ? 'page' : undefined}>
+                <Pic to={href} Icon={Icon} size={28} />
+                <span className="masthead__short">{label}</span>
+                <span className="masthead__full">{full}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="masthead__more">
+          <a href={QA_PATH}>よくある質問</a>
+          <a href={EN_HOME_PATH} hrefLang="en" lang="en">English</a>
+        </p>
+      </nav>
+      <SearchButton />
+      <a className="masthead__globe" href={EN_HOME_PATH} hrefLang="en" aria-label="English"><Globe size={24} aria-hidden="true" /></a>
+    </header>
+    {/* 頭は端を切り取っているので（color.css）、画面の下に固定するものは外に置く */}
+    <nav className="tabbar" aria-label="よく使うページ">
+      <ul>
+        {tabs.map(({ href, label, Icon, active, search }) => (
+          <li key={label}>
+            <a href={href} aria-current={active ? 'page' : undefined} {...(search ? { 'data-search': true, role: 'button', 'aria-haspopup': 'dialog' as const } : {})}>
+              <Icon size={26} aria-hidden="true" /><span>{label}</span>
+            </a>
+          </li>
+        ))}
+        <li><button type="button" popoverTarget="site-menu"><LayoutGrid size={26} aria-hidden="true" /><span>分野</span></button></li>
+      </ul>
+    </nav>
+    </>
+  );
+};
 
 export const SiteHeader = ({
   currentPath = '',
@@ -26,6 +97,8 @@ export const SiteHeader = ({
       ];
 
   const switchHref = alternateHref ?? (isEn ? '/' : EN_HOME_PATH);
+
+  if (!isEn) return <JaHeader currentPath={currentPath} navItems={navItems} />;
 
   return (
     <header className="masthead">

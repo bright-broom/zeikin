@@ -32,6 +32,8 @@ const ICONS = {
   Table: 'table', Table2: 'table', TicketsPlane: 'airplane-takeoff', TrafficCone: 'traffic-cone', TreePalm: 'tree-palm', Trees: 'tree-evergreen', TrendingDown: 'trend-down',
   TrendingUp: 'trend-up', Truck: 'truck', Umbrella: 'umbrella', Undo2: 'arrow-u-up-left', User: 'user', UserCheck: 'user-check', Users: 'users-three',
   Volleyball: 'golf', Wallet: 'wallet', Warehouse: 'warehouse', Waves: 'waves', Weight: 'barbell', Wind: 'wind', Zap: 'lightning',
+  Basket: 'basket', Books: 'books', DoorOpen: 'door-open', FirstAid: 'first-aid-kit', Handshake: 'handshake', IdCard: 'identification-card', Percent: 'percent', Pill: 'pill',
+  Stethoscope: 'stethoscope', Warning: 'warning', Wheelchair: 'wheelchair', Newspaper: 'newspaper', Timer: 'timer', Wrench: 'wrench',
 };
 
 /** 押す・開く・進むを表す小さな記号は、太い線だけ */
