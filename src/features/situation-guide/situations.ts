@@ -1,4 +1,4 @@
-import { Baby, BriefcaseBusiness, HandHeart, HeartPulse, House, Store } from '@icons';
+import { Baby, DoorOpen, HandHeart, HeartPulse, House, Store } from '@icons';
 import type { IconType } from '@icons';
 import * as P from '../../site/pages';
 
@@ -43,7 +43,7 @@ const YES_NO_UNSURE: Option[] = [...YES_NO, { id: 'unsure', label: 'まだ分か
 const taishoku: Situation = {
   id: 'taishoku',
   label: '会社を辞めた・辞める',
-  Icon: BriefcaseBusiness,
+  Icon: DoorOpen,
   questions: (a) => [
     {
       id: 'next', q: '次の仕事はどうしますか',

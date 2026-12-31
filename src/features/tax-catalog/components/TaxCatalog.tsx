@@ -35,6 +35,7 @@ import {
   PURPOSE_LABELS,
   TAXPAYER_LABELS,
 } from '@domain/taxes';
+import { TAX_ICON } from '../../../site/taxIcons';
 import type { TaxAuthority, TaxCategory, TaxItem, Taxpayer } from '@domain/taxes';
 
 type AuthorityFilter = 'all' | TaxAuthority;
@@ -325,6 +326,7 @@ export const TaxCatalog = () => {
                   const AuthIcon = AUTHORITY_ICON[item.authority];
                   const CatIcon = CATEGORY_ICON[item.category];
                   const PayerIcon = TAXPAYER_ICON[item.taxpayer];
+                  const OwnIcon = TAX_ICON[item.slug] ?? AuthIcon;
                   return (
                     <tr
                       key={item.slug}
@@ -332,6 +334,7 @@ export const TaxCatalog = () => {
                       className={item.status !== 'active' ? 'catalog__row--muted' : undefined}
                     >
                       <th scope="row" className="catalog__name-cell">
+                        <span className={item.calculatorPath ? 'pic pic--calc' : 'pic'}><OwnIcon size={40} aria-hidden="true" /></span>
                         <a className="catalog__name" href={`/zeikin/${item.slug}/`}>
                           {item.name}
                         </a>
