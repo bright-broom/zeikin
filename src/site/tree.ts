@@ -76,6 +76,8 @@ export const AREAS: Area[] = [
           { path: P.IKUKYU_PATH, label: '育休手当の計算', text: '67%と50%、手取りとの比べ', Icon: Baby },
           { path: P.SHOBYO_PATH, label: '傷病手当金の計算', text: '病気で4日以上休んだとき', Icon: HeartPulse },
           { path: P.SHUSSAN_PATH, label: '出産手当金の計算', text: '産前42日と産後56日', Icon: HandHeart },
+          { path: P.KOGAKU_PATH, label: '高額療養費の計算', text: '1か月の医療費の上限と、戻る額', Icon: ShieldCheck },
+          { path: P.ZAISHOKU_PATH, label: '働きながらもらう年金', text: '減らない給料の上限', Icon: Hammer },
           { path: P.TAISHOKU_PATH, label: '退職後の保険と住民税', text: '任意継続と国保の比べ', Icon: Umbrella },
         ],
       },
@@ -130,6 +132,18 @@ export const AREAS: Area[] = [
         ],
       },
       {
+        title: '自分の場合を調べる',
+        items: [
+          { path: P.KANPU_PATH, label: '還付申告', text: '1月から出せる、税金が戻る申告', Icon: Undo2 },
+          { path: P.KIGENGO_PATH, label: '申告を忘れたとき', text: '加算税と延滞税の額', Icon: Hourglass },
+          { path: P.NENKIN_PATH, label: '年金の手取りと税金', text: '年金額ごとの早見表', Icon: Wallet },
+          { path: P.HAIGUSHA_PATH, label: '配偶者控除の早見表', text: '配偶者の年収ごとの控除額', Icon: Users },
+          { path: P.GAKUSEI_PATH, label: '学生のアルバイト', text: '本人と親の税金、扶養', Icon: GraduationCap },
+          { path: P.FURIMA_PATH, label: 'フリマアプリの売上', text: '申告が要るとき、要らないとき', Icon: ShoppingBag },
+          { path: P.MODORU_PATH, label: '控除でいくら戻るか', text: '保険料・扶養・障害者など', Icon: BadgePercent },
+        ],
+      },
+      {
         title: '払う税金を減らす',
         items: [
           { path: P.FURUSATO_PATH, label: 'ふるさと納税の上限', text: '年収と家族で変わる額', Icon: Gift },
@@ -156,6 +170,8 @@ export const AREAS: Area[] = [
         items: [
           { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '売上から残る額', Icon: Laptop },
           { path: P.FUKUGYO_PATH, label: '副業の税金', text: '20万円ルールと住民税', Icon: Store },
+          { path: P.KOKUHO_PATH, label: '国民健康保険料の計算', text: '所得と人数で変わる額', Icon: Umbrella },
+          { path: P.INVOICE_PATH, label: 'インボイスの消費税', text: '2割特例・3割特例・簡易課税', Icon: ReceiptText },
           { path: P.HOUJINKA_PATH, label: '会社にすると変わる税金', text: '個人と法人の比べ', Icon: Building },
         ],
       },

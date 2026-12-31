@@ -28,5 +28,5 @@ export { bonusPayment } from './bonus';
 export type { BonusPaymentResult } from './bonus';
 /* 休んだとき・辞めたときのお金（src/site/content/hataraku.tsx）で使う */
 export { salaryIncome } from './income-tax';
-export { calculateFreelancePremiums, standardMonthly } from './premiums';
-export { STANDARD_MONTHLY_GRADES } from './rates';
+export { standardMonthly } from './premiums';
+export { SPOUSE_DEDUCTION, STANDARD_MONTHLY_GRADES } from './rates';

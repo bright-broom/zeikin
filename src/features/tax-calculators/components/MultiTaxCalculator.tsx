@@ -8,9 +8,11 @@ import { HomeBudgetTool, HousingLoanTool, RealEstateAcqTool, RegistrationTaxTool
 import { CryptoTaxTool, DepositInterestTool, IdecoTool, InvestmentTool, RetirementTool } from './tools/AssetInvestTools';
 import { CardPayTool, MedicalTool, SlipTool, TaxFilingCheckerTool, TenshokuTool } from './tools/FilingWorkTools';
 import { Change2027Tool, ShienkinTool } from './tools/PolicyTools';
+import { HealthCostTool, InvoiceTool, KokuhoTool, PensionTool, WorkingPensionTool } from './tools/HouseholdTools';
 import { ChildcareTool, MaternityTool, OvertimeTool, SicknessTool, UnemploymentTool } from './tools/BenefitTools';
 
 const TOOL_PR: Partial<Record<TaxToolId, { tag: string; text: string; cta: string; offer: AffKey }>> & Record<Exclude<TaxToolId, BenefitToolId>, object> = {
+  invoice: { tag: '消費税の申告', text: '2割特例・3割特例・簡易課税の申告書を作れるクラウド会計', cta: 'freee会計を見る', offer: 'freee' },
   shohizei: { tag: 'インボイス・確定申告', text: '消費税申告・2割特例を自動計算するクラウド会計', cta: 'freee会計を見る', offer: 'freee' },
   zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', offer: 'inheritance' },
   sozokuzei: { tag: '相続税対策', text: '土地評価・小規模宅地特例で相続税を下げる専門家比較', cta: '相続税理士を比較', offer: 'inheritance' },
@@ -68,6 +70,11 @@ export const MultiTaxCalculator = ({ tool, plain = false }: { tool: TaxToolId; p
       {tool === 'shobyo' && <SicknessTool />}
       {tool === 'shussan' && <MaternityTool />}
       {tool === 'zangyo' && <OvertimeTool />}
+      {tool === 'kogaku' && <HealthCostTool />}
+      {tool === 'kokuho' && <KokuhoTool />}
+      {tool === 'nenkin' && <PensionTool />}
+      {tool === 'zaishoku' && <WorkingPensionTool />}
+      {tool === 'invoice' && <InvoiceTool />}
       {!plain && pr && (
         <aside className="tool-pr" aria-label="関連サービス（PR）">
           <div className="tool-pr__body">
