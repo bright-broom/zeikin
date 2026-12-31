@@ -429,7 +429,7 @@ const sozoku: Situation = {
     if (a.house !== 'no') {
       list.push({
         when: '知った日から3年以内', title: '家や土地の名義を変える',
-        text: '相続の登記は義務です。正当な理由がないまま過ぎると、10万円以下の過料の対象になります。',
+        text: '相続の登記は義務です。正当な理由がないまま過ぎると、10万円以下の過料の対象になります。2024年3月までの相続は、原則2027年3月31日までです。',
         href: P.taxDetailPath('toroku-menkyozei'), link: '登録免許税を計算',
       });
     }

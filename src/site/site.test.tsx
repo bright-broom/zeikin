@@ -37,7 +37,7 @@ describe('検索から来る人のためのページ', () => {
         EN_SALARY_LIST.length * 3 +
         FAMILY_NENSHU_LIST.length +
         PREFECTURES.length +
-        // 単独のページ。フリーランスと会社員の違い、家の流れ・諸費用・維持費・売却・賃貸、家探しサイト、車の税金と保険（10）、2人の生活費の分け方、2027年度の税制改正大綱、働く人のお金（9）、申告・年金・医療費など（11）、状況別ナビ（試作）を含む
+        // 単独のページ。フリーランスと会社員の違い、家の流れ・諸費用・維持費・売却・賃貸、家探しサイト、車の税金と保険（10）、2人の生活費の分け方、2027年度の税制改正大綱、働く人のお金（9）、申告・年金・医療費など（11）、状況別ナビを含む
         96 +
         CHAPTERS.length +
         // 計算機、分野の入口（6）、かかるもの別（4）、税金の一覧、早見表の入口（6）、社会保険料
@@ -160,8 +160,7 @@ describe('検索から来る人のためのページ', () => {
     const paths = new Set(pages.map((p) => p.path));
     for (const path of unlisted) {
       expect(paths.has(path), path).toBe(true);
-      // 状況別ナビは試作なので、公開を決めるまで外しておく
-      if (path !== '/navi/') expect(path).toMatch(/\d|\/prefecture\//);
+      expect(path).toMatch(/\d|\/prefecture\//);
     }
     expect(unlisted.has('/tedori/nenshu-500man/')).toBe(false);
     expect(unlisted.has('/tedori/prefecture/')).toBe(false);
@@ -258,7 +257,7 @@ describe('ページの地図（tree.ts）', () => {
   });
 
   it('日本語のページは、案内のページを除いて、トップまでたどれる', () => {
-    const info = ['/', '/keisan-houhou/', '/unei/', '/privacy/', '/support/', '/seisaku/', '/keisanki-setchi/', '/navi/'];
+    const info = ['/', '/keisan-houhou/', '/unei/', '/privacy/', '/support/', '/seisaku/', '/keisanki-setchi/'];
     const lost = ja.filter((p) => !info.includes(p.path) && trailFor(p.path, 'x')?.[0].path !== '/').map((p) => p.path);
     expect(lost).toEqual([]);
   });

@@ -1,7 +1,7 @@
 /*
  * 入口のページ。トップ → 分野 → テーマ の順に進む。中身の並びは tree.ts から出す。
  */
-import { HandTap, Building, Calculator, Clock, Fence, Gift, House, Laptop, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from '@icons';
+import { BriefcaseBusiness, Store, HandTap, Building, Calculator, Clock, Fence, Gift, House, Laptop, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from '@icons';
 import type { ReactNode } from 'react';
 import { furusatoLimitFor, MAN, PREFECTURES, TAX_YEAR } from '@domain/tax';
 import { formatYen as yen } from '@utils';
@@ -82,6 +82,18 @@ export const homePage = (websiteLd: object): PageSpec => ({
   ),
   bottom: (
     <article className="doc doc--home">
+      <Section title="こんなとき、どうする">
+        <RowLinks
+          items={[
+            { path: `${P.NAVI_PATH}#taishoku`, label: '会社を辞めた・辞める', text: '保険・年金・住民税', Icon: BriefcaseBusiness },
+            { path: `${P.NAVI_PATH}#fukugyo`, label: '副業を始めた', text: '申告が要るか', Icon: Store },
+            { path: `${P.NAVI_PATH}#ie`, label: '家を買った', text: '控除と、届く税金', Icon: House },
+            { path: `${P.NAVI_PATH}#kodomo`, label: '子どもが生まれた', text: '手当と一時金', Icon: Baby },
+            { path: `${P.NAVI_PATH}#iryohi`, label: '医療費が多くかかった', text: '戻るお金', Icon: HeartPulse },
+            { path: `${P.NAVI_PATH}#sozoku`, label: '家族が亡くなった', text: '期限の順に確かめる', Icon: HandHeart },
+          ]}
+        />
+      </Section>
       <Section title="目的に合わせて計算する">
         <RowLinks
           items={[

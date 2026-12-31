@@ -2,7 +2,7 @@ import { embedPath } from '../embeds';
 import { SITE_NAME } from '../config';
 import { Breadcrumb, FaqList, Intro, Section, LinkList } from '../blocks';
 import type { Faq } from '../blocks';
-import { SHIENKIN_PATH, SEISAKU_PATH, EMBED_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, METHOD_PATH, TENSHOKU_PATH, POLICY_PATH, QA_PATH, CALC_PATH, NAVI_PATH } from '../pages';
+import { SHIENKIN_PATH, SEISAKU_PATH, EMBED_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, METHOD_PATH, TENSHOKU_PATH, POLICY_PATH, QA_PATH, CALC_PATH, NAVI_PATH, TAISHOKU_PATH, KAKUTEI_HUB_PATH, KAKUTEI_HOUSING_PATH, KOGAKU_PATH, taxDetailPath } from '../pages';
 import { qaGroups } from '../qa';
 import type { PageSpec } from './types';
 import { YEAR, breadcrumbLd, faqLd } from './shared';
@@ -303,13 +303,13 @@ export const textPage = (path: string, name: string, title: string, description:
   };
 };
 
-/** 状況別ナビ（試作） */
+/** 状況別ナビ。質問と答えの文は src/features/situation-guide/situations.ts */
 export const naviPage = (): PageSpec => ({
   path: NAVI_PATH,
   title: `こんなとき、どうする｜状況から探す税金と手続き｜${SITE_NAME}`,
   description: '会社を辞めた、副業を始めた、家を買ったなど、いまの状況を選んで質問に答えると、確かめる手続きと期限、くわしいページが出ます。',
   jsonLd: [breadcrumbLd([{ name: SITE_NAME, path: '/' }, { name: '状況から探す', path: NAVI_PATH }])],
-  priority: 0.5,
+  priority: 0.9,
   navi: true,
   top: (
     <>
@@ -321,6 +321,27 @@ export const naviPage = (): PageSpec => ({
   ),
   bottom: (
     <article className="doc">
+      <Section title="状況ごとの、早い期限">
+        <div className="doc__scroll">
+          <table className="doc__table tax-nonstat">
+            <thead><tr><th scope="col">状況</th><th scope="col">早い期限</th><th scope="col">すること</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">会社を辞めた</th><td>14日以内</td><td><a href={TAISHOKU_PATH}>国民健康保険と国民年金の手続き</a>（任意継続は20日以内）</td></tr>
+              <tr><th scope="row">副業を始めた</th><td>翌年3月15日</td><td><a href={KAKUTEI_HUB_PATH}>所得税の確定申告</a>（所得が年20万円を超えたとき）</td></tr>
+              <tr><th scope="row">家を買った</th><td>翌年1月1日から</td><td><a href={KAKUTEI_HOUSING_PATH}>住宅ローン控除の1年目の申告</a></td></tr>
+              <tr><th scope="row">子どもが生まれた</th><td>翌日から15日以内</td><td>児童手当の申請（市区町村。公務員は勤務先）</td></tr>
+              <tr><th scope="row">医療費が多くかかった</th><td>翌月1日から2年以内</td><td><a href={KOGAKU_PATH}>高額療養費の申請</a></td></tr>
+              <tr><th scope="row">家族が亡くなった</th><td>3か月以内</td><td>相続するか、放棄するかを決める（<a href={taxDetailPath('sozokuzei')}>相続税</a>は10か月以内）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="doc__note">
+          出典：<a href="https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai" target="_blank" rel="noopener noreferrer">こども家庭庁「児童手当制度のご案内」</a>、
+          <a href="https://www.courts.go.jp/saiban/syurui/syurui_kazi/kazi_06_13/index.html" target="_blank" rel="noopener noreferrer">裁判所「相続の放棄の申述」</a>、
+          <a href="https://houmukyoku.moj.go.jp/tokyo/page000275.html" target="_blank" rel="noopener noreferrer">東京法務局「相続登記が義務化されました」</a>、
+          <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2022.htm" target="_blank" rel="noopener noreferrer">国税庁 No.2022 準確定申告</a>。ほかは、各ページに出典があります。
+        </p>
+      </Section>
       <Section title="この案内について">
         <ul>
           <li>一般的な制度の案内です。あなたの税額や、申告が必要かどうかを判断するものではありません。</li>

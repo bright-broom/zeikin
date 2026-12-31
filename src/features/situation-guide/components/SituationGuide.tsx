@@ -24,6 +24,12 @@ export const SituationGuide = () => {
     heading.current?.scrollIntoView({ block: 'nearest' });
   }, [situationId, current?.id]);
 
+  // トップなどから /navi/#taishoku で来たら、その状況の質問から始める
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (SITUATIONS.some((s) => s.id === id)) setSituationId(id);
+  }, []);
+
   const choose = (id: string | null) => { touched.current = true; setSituationId(id); setAnswers({}); };
   const answer = (id: string, value: string) => { touched.current = true; setAnswers({ ...answers, [id]: value }); };
   /** 選び直すと、その質問より後の答えは消す（後の質問は、前の答えで変わるため） */
