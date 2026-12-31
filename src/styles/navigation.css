@@ -154,57 +154,6 @@
 .slipmap__net:hover { background: var(--ink); }
 
 /* 入口の並び（アイコン・名前・ひとこと） */
-.rows {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 640px) {
-  .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (min-width: 1000px) {
-  .rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-.rows a {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  height: 100%;
-  min-height: 5rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-l);
-  background: var(--paper);
-  color: var(--ink);
-  line-height: 1.5;
-  text-decoration: none;
-}
-
-.rows a:hover {
-  border-color: var(--ai);
-  color: var(--ai);
-}
-
-.rows__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: var(--radius);
-  background: var(--ai-tint);
-  color: var(--ai);
-}
-
-.rows__body { flex: 1; min-width: 0; }
-.rows__body strong { display: block; }
-.rows__body > span { display: block; color: var(--ink-soft); font-size: var(--fs-xs); }
-.rows__arrow { flex: none; color: var(--ink-faint); }
 
 /* テーマの中の行き来 */
 .chapters {
@@ -274,27 +223,6 @@
 }
 
 /* 税目の絵 */
-.intro__icon {
-  order: 2;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 11rem;
-  height: 9rem;
-  border-radius: var(--radius-l);
-  background: var(--ai-tint);
-  color: var(--ai);
-}
-
-@media (max-width: 640px) {
-  .intro__icon {
-    float: right;
-    width: 5.5rem;
-    height: 5.5rem;
-    margin: 0 0 0.5rem 1rem;
-  }
-  .intro__icon svg { width: 3rem; height: 3rem; }
-}
 
 /* 計算機の結果のタブ */
 .tabs__list {

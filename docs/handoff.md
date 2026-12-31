@@ -11,7 +11,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 523 ページ**（検索の対象は303。OGP 画像 500 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 35 テストファイル / 285 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
+- **テスト**: 36 テストファイル / 290 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
 
@@ -42,7 +42,7 @@
 ## 3. 主要機能・コンテンツ構成（523 ページ）
 
 - **ページの組み立て**: トップ（入口）→ 9つの分野 → テーマ → くわしいページ。地図は `src/site/tree.ts`、分野のページは `areas.tsx`、長いページを分ける処理は `split.tsx`、図は `figures.tsx`、各ページの本文は `src/site/content/` 配下にドメイン別分割（`content.tsx` がファサード）。決まりは `docs/design.md`「入口から順にたどる作り」
-- **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 11 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`、フッターは `footer.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
+- **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 11 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`、フッターは `footer.css`、入口と移動は `signs.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
 - **給与明細の計算機**: `/keisan/`（以前はトップ）
 
 - **給与・フリーランス手取り計算機**: 月給54・年収27・手取り逆算33・47都道府県別・家族構成別10・時給別15・ボーナス別18・副業/確定申告/青色申告21・ふるさと納税年収別28・法人化・新卒・年収の壁
@@ -61,6 +61,7 @@
 - **2027年度の税制改正（案）**: `/zeikin/kaisei-2027/`（`src/site/content/kaisei-2027.tsx`）。車の税金は書かず、`/kuruma/2028/` へのリンクだけにする
 - **金利**: `/kinri/`・`/kinri/ginko/`（全国の銀行の預金金利）・`/kinri/risoku/`（利息の計算機）・`/kinri/jutaku-loan/`。数字は `src/domain/banks/` の `banks.ts`（銀行ごとの値・時点・出典）と `rates.ts`（政策金利・国債・フラット35・延滞税など）
 - **AI の検索への対応**：一問一答 `/shitsumon/`、運営と編集の方針 `/unei/`、最終更新日、構造化データ、CSV、llms.txt。仕組みと守ることは `docs/seo.md`「AI の検索」。`npm run build` が書き直す `scripts/page-dates.json` は、変更と一緒にコミットする
+- **サイト内検索と移動**: `public/site.js`（検索、下のメニュー、画面の切り替え）、`src/site/search-index.tsx`（`/search.json`）、`src/site/pageIcon.ts`（ページの絵）。`site.js` を変えたら、`entry-server.tsx` と `prerender.mjs` の `?v=` を上げる。決まりは `docs/design.md` の「案内表示の見直し」
 - **状況別ナビ**: `/navi/`（会社を辞めた・副業・家・子ども・医療費・家族が亡くなった）。質問に答えると、確かめることが期限つきで出る。文はすべて `src/features/situation-guide/situations.ts` に先に書く（AI にその場で答えさせない。税額や申告の要否の個別の判断もしない）。`/navi/#taishoku` のように状況の id を付けると、その質問から始まる（トップの「こんなとき、どうする」が使う）。期限や額の決まりが変わったら、この文も直す
 - **条件別節税診断**: `/shindan/`（働き方・年収帯・目的の3問で優先項目とPR・計算機へ誘導）
 - **高 CVR サービス比較ページ（8本＋ハブ）**: `/hikaku/`・`kaikei`・`furusato`・`shoken`・`card`・`fp`・`tenshoku`・`housing-loan`・`crypto`

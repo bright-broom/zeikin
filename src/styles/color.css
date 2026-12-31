@@ -55,11 +55,6 @@
   color: var(--ink-soft);
 }
 
-.intro__icon {
-  background: var(--paper);
-  color: var(--ai);
-}
-
 .lede + .doc {
   margin-top: 0;
 }
@@ -163,14 +158,8 @@
 }
 
 /* 見出しの印と入口の絵 */
-.doc__icon,
-.rows__icon {
+.doc__icon {
   background: var(--ai-tint);
-  color: var(--ai);
-}
-
-.rows a:hover {
-  border-color: var(--ai);
   color: var(--ai);
 }
 

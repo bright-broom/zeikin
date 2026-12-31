@@ -18,7 +18,7 @@ import { qaGroups } from './qa';
 import * as P from './pages';
 import { AREAS, chaptersOf, trailFor } from './tree';
 import { absoluteUrl } from './config';
-import { BadgePercent, CalendarClock, ClipboardCheck, FilePen, Laptop, Mailbox, ReceiptText, Send, Wallet, FolderOpen, Calculator, HandCoins } from '@icons';
+import { BookOpen, BadgePercent, CalendarClock, ClipboardCheck, FilePen, Laptop, Mailbox, ReceiptText, Send, Wallet, FolderOpen, Calculator, HandCoins } from '@icons';
 
 const yen = (n: number) => n.toLocaleString('ja-JP');
 
@@ -276,7 +276,7 @@ const tidy = (page: PageSpec): PageSpec => {
   if (folded.length > 0) {
     kept.splice(at < 0 ? kept.length : at, 0, (
       <Section key="more" title="もっとくわしく">
-        {folded.map((s) => <Fold key={s.props.title} title={s.props.title!} icon={headingIcon(s.props.title!)}>{s.props.children}</Fold>)}
+        {folded.map((s) => <Fold key={s.props.title} title={s.props.title!} icon={headingIcon(s.props.title!) ?? BookOpen}>{s.props.children}</Fold>)}
       </Section>
     ));
   }

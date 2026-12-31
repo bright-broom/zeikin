@@ -18,8 +18,6 @@ body {
 h1,
 h2,
 h3,
-.rows__body strong,
-.topics__body strong,
 .links a,
 .readnext strong,
 .masthead__full,
@@ -32,8 +30,6 @@ h3,
 .doc li,
 .intro__lead,
 .compare__text,
-.rows__body > span,
-.topics__body > span,
 .field__hint,
 .faq__item > p {
   text-wrap: pretty;
@@ -47,10 +43,6 @@ h3,
 .doc__note,
 .fig figcaption {
   line-height: 1.75;
-}
-
-.rows__body strong {
-  margin-bottom: 0.1rem;
 }
 
 /* 強調した金額は、数字と「円」を離さない */
@@ -213,10 +205,6 @@ h3,
   font-size: var(--fs-xs);
 }
 
-.topics__photo {
-  aspect-ratio: 3 / 2;
-}
-
 @media (max-width: 640px) {
   /* 計算機のまわりの余白が二重にならないようにし、見出しと入力欄の左端をそろえる */
   .page--embedded {
@@ -233,15 +221,6 @@ h3,
 
   .intro:not(.intro--slim) .intro__body {
     display: contents;
-  }
-
-  .intro .intro__photo,
-  .intro .intro__icon {
-    grid-area: 1 / 2;
-    float: none;
-    width: 5rem;
-    height: 5rem;
-    margin: 0;
   }
 
   .intro:not(.intro--slim) .intro__title {

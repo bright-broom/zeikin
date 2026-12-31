@@ -33,7 +33,6 @@ import {
   ChevronDown,
   ChevronRight,
   CircleHelp,
-  ClipboardList,
   Compass,
   Coins,
   CreditCard,
@@ -60,12 +59,11 @@ import {
 import type { IconType } from '@icons';
 import { partneredFirst } from './affiliates';
 import type { AffKey, PrPlacement } from './affiliates';
-import { offerImage, topicFor } from './images';
+import { offerImage } from './images';
+import { iconOf } from './pageIcon';
 import type { TopicImage } from './images';
 import { PrAnchor } from './PrAnchor';
-import { TopicPhoto } from './TopicPhoto';
-import { TAX_ICON } from './taxIcons';
-import { CHAPTERS, chaptersOf, neighborsOf, parentOf, trailFor } from './tree';
+import { CHAPTERS, chaptersOf, neighborsOf, parentOf, siblingsOf, trailFor } from './tree';
 
 export interface Faq {
   q: string;
@@ -76,9 +74,15 @@ export interface Faq {
  * 文章のページで使う、絵とアイコンの部品。見出しとリンクのアイコンは、言葉と URL から自動で決める。
  */
 
-/** いま書き出しているページの分野。entry-server.tsx が渡す */
-export const TopicContext = createContext<TopicImage>('salary');
-const useTopic = () => useContext(TopicContext);
+/** 金額を計算できるページの URL。entry-server.tsx が、計算機を置いたページから作って渡す */
+export const CalcContext = createContext<ReadonlySet<string>>(new Set());
+
+/** 入口の絵。線は濃紺、面は水色。計算できるページだけ、面を金色にする（signs.css） */
+export const Pic = ({ to, Icon, size = 48 }: { to: string; Icon?: IconType; size?: number }) => {
+  const calc = useContext(CalcContext).has(to.split(/[#?]/)[0]);
+  const Shape = Icon ?? iconOf(to);
+  return <span className={calc ? 'pic pic--calc' : 'pic'}><Shape size={size} aria-hidden="true" /></span>;
+};
 
 const TOPIC_ICON: Record<TopicImage, IconType> = {
   salary: Wallet,
@@ -140,13 +144,14 @@ const HEADING_ICONS: readonly [RegExp, IconType][] = [
   [/早見表|内訳|ごとの|別の|別に|別 |一覧|Table|조견표|速查/, Table2],
 ];
 
-export const headingIcon = (title: string): IconType => HEADING_ICONS.find(([re]) => re.test(title))?.[1] ?? ClipboardList;
+/** 合う絵がない見出しには付けない。意味のない絵を並べると、絵が目印にならなくなるため */
+export const headingIcon = (title: string): IconType | null => HEADING_ICONS.find(([re]) => re.test(title))?.[1] ?? null;
 
 export const HeadingIcon = ({ title }: { title: string }) => {
   const Icon = headingIcon(title);
-  return (
+  return Icon && (
     <span className="doc__icon">
-      <Icon size={30} aria-hidden="true" />
+      <Icon size={34} aria-hidden="true" />
     </span>
   );
 };
@@ -157,16 +162,16 @@ export const LinkList = ({ items }: { items: { href: string; label: string; Icon
   const tiles = !plain && items.length >= 6 && items.every((item) => item.label.length <= 16);
   // 6文字を超える名前は、スマホで3列にすると途中で折れるので2列にする
   const wide = items.some((item) => item.label.length > 6);
+  if (tiles) return <RowLinks items={items.map((item) => ({ path: item.href, label: item.label, text: '', Icon: item.Icon }))} />;
   return (
-    <ul className={plain ? `links links--plain${wide ? ' links--wide' : ''}` : tiles ? 'links links--tiles' : 'links'}>
+    <ul className={plain ? `links links--plain${wide ? ' links--wide' : ''}` : 'links'}>
       {items.map((item) => {
-        const Icon = item.Icon ?? TOPIC_ICON[topicFor(item.href)];
         return (
           <li key={item.href}>
             <a href={item.href}>
-              {!plain && <Icon size={tiles ? 26 : 18} aria-hidden="true" className="links__icon" />}
+              {!plain && <Pic to={item.href} Icon={item.Icon} size={28} />}
               <span>{item.label}</span>
-              {!plain && !tiles && <ChevronRight size={16} aria-hidden="true" className="links__arrow" />}
+              {!plain && <ChevronRight size={16} aria-hidden="true" className="links__arrow" />}
             </a>
           </li>
         );
@@ -191,40 +196,42 @@ export interface TopicCard {
   href: string;
   title: string;
   text: string;
-  image?: TopicImage;
 }
 
-/** 写真つきの入り口 */
-export const TopicCards = ({ items }: { items: TopicCard[] }) => (
-  <ul className="topics">
-    {items.map((item) => (
-      <li key={item.href}>
-        <a href={item.href} className="topics__card">
-          <TopicPhoto name={item.image ?? topicFor(item.href)} className="topics__photo" />
-          <span className="topics__body">
-            <strong>{item.title}</strong>
-            <span>{item.text}</span>
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
-);
-
-/** アイコンと短い説明の付いた入口の並び。分野のページと、章のあるページで使う */
-export const RowLinks = ({ items }: { items: { path: string; label: string; text: string; Icon: IconType }[] }) => (
-  <ul className="rows">
+/** 入口の並び。1ページを1つの絵で示す。スマホでは絵と名前だけにして3列に並べる */
+export const RowLinks = ({ items }: { items: { path: string; label: string; text: string; Icon?: IconType }[] }) => (
+  <ul className="tiles">
     {items.map(({ path, label, text, Icon }) => (
       <li key={path}>
         <a href={path}>
-          <span className="rows__icon"><Icon size={36} aria-hidden="true" /></span>
-          <span className="rows__body"><strong>{label}</strong>{text && <span>{text}</span>}</span>
-          <ChevronRight size={18} aria-hidden="true" className="rows__arrow" />
+          <Pic to={path} Icon={Icon} />
+          <strong>{label}</strong>
+          {text && <span className="tiles__text">{text}</span>}
         </a>
       </li>
     ))}
   </ul>
 );
+
+export const TopicCards = ({ items }: { items: TopicCard[] }) => <RowLinks items={items.map((i) => ({ path: i.href, label: i.title, text: i.text }))} />;
+
+/** 同じまとまりのページ。パソコンは本文の横、スマホは本文の後に出す。class は page-dates.mjs が本文から外すのに使う */
+export const Siblings = ({ path }: { path: string }) => {
+  const group = siblingsOf(path);
+  if (!group || group.items.length < 2) return null;
+  return (
+    <nav className="readnext-side" aria-label={`${group.title}のページ`}>
+      <p>{group.title}</p>
+      <ul>
+        {group.items.map((i) => (
+          <li key={i.path}>
+            <a href={i.path} aria-current={i.path === path ? 'page' : undefined}><Pic to={i.path} size={30} /><span>{i.label}</span></a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+};
 
 /** 章のあいだを行き来する並び。最初は親のページ */
 export const ChapterNav = ({ path }: { path: string }) => {
@@ -357,32 +364,25 @@ export const Breadcrumb = ({ items: own }: { items: { name: string; path?: strin
   );
 };
 
-/** 税目のページは、写真の代わりに税目の絵を置く */
-const IntroVisual = () => {
+/** 題名の横の絵。入口で押した絵と同じものを大きく出す */
+export const Intro = ({ title, children }: { title: string; children?: ReactNode }) => {
   const path = useContext(PathContext);
-  const topic = useTopic();
-  const Icon = TAX_ICON[/^\/zeikin\/([^/]+)\/$/.exec(path ?? '')?.[1] ?? ''];
-  return Icon ? (
-    <span className="intro__icon"><Icon size={64} aria-hidden="true" /></span>
-  ) : (
-    <TopicPhoto name={topic} className="intro__photo" eager />
+  return (
+    <div className="intro">
+      {path && <Pic to={path} size={88} />}
+      <div className="intro__body">
+        <h1 className="intro__title">{title}</h1>
+        {children}
+      </div>
+    </div>
   );
 };
 
-export const Intro = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <div className="intro">
-    <IntroVisual />
-    <div className="intro__body">
-      <h1 className="intro__title">{title}</h1>
-      {children}
-    </div>
-  </div>
-);
-
-export const Section = ({ title, children, id }: { title: string; children: ReactNode; id?: string }) => (
-  <section className="doc__section" id={id}>
+/** plain：見出しに絵を付けない（すぐ下に絵の入口が並ぶとき） */
+export const Section = ({ title, children, id, plain = false }: { title: string; children: ReactNode; id?: string; plain?: boolean }) => (
+  <section className={plain ? 'doc__section doc__section--signs' : 'doc__section'} id={id}>
     <h2 className="doc__title">
-      <HeadingIcon title={title} />
+      {!plain && <HeadingIcon title={title} />}
       <span>{title}</span>
     </h2>
     {children}

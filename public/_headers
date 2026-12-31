@@ -1,5 +1,6 @@
 /*
   X-Content-Type-Options: nosniff
+  Speculation-Rules: "/speculation.json"
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Cross-Origin-Opener-Policy: same-origin-allow-popups
@@ -17,6 +18,16 @@
 
 /zk.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/site.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/search.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/speculation.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=86400
 
 /home.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

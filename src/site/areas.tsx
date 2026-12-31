@@ -1,22 +1,21 @@
 /*
  * 入口のページ。トップ → 分野 → テーマ の順に進む。中身の並びは tree.ts から出す。
  */
-import { BriefcaseBusiness, Store, HandTap, Building, Calculator, Clock, Fence, Gift, House, Laptop, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from '@icons';
+import { DoorOpen, Store, HandTap, Calculator, Clock, House, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from '@icons';
 import type { ReactNode } from 'react';
 import { furusatoLimitFor, MAN, PREFECTURES, TAX_YEAR } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import { getTaxCatalogStats, JAPAN_TAXES } from '@domain/taxes';
 import type { TaxCategory } from '@domain/taxes';
-import { Breadcrumb, FaqList, Intro, LinkList, RowLinks, Section, TopicCards } from './blocks';
+import { Breadcrumb, FaqList, Intro, LinkList, Pic, RowLinks, Section } from './blocks';
 import type { Faq } from './blocks';
 import type { PageSpec } from './content/types';
 import { SITE_NAME } from './config';
 import { Bars, BankMap, CarTimeline, DEADLINES, FurusatoFlow, HealthRateMap, healthRateOf, HouseTimeline, PaySplit, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
 import * as P from './pages';
 import { TAX_ICON } from './taxIcons';
-import { areaOf, AREAS, CATEGORY_PATH } from './tree';
+import { AREAS, CATEGORY_PATH } from './tree';
 import type { Area } from './tree';
-import { topicFor } from './images';
 
 const YEAR = `${TAX_YEAR}年`;
 
@@ -82,10 +81,10 @@ export const homePage = (websiteLd: object): PageSpec => ({
   ),
   bottom: (
     <article className="doc doc--home">
-      <Section title="こんなとき、どうする">
+      <Section title="こんなとき、どうする" plain>
         <RowLinks
           items={[
-            { path: `${P.NAVI_PATH}#taishoku`, label: '会社を辞めた・辞める', text: '保険・年金・住民税', Icon: BriefcaseBusiness },
+            { path: `${P.NAVI_PATH}#taishoku`, label: '会社を辞めた・辞める', text: '保険・年金・住民税', Icon: DoorOpen },
             { path: `${P.NAVI_PATH}#fukugyo`, label: '副業を始めた', text: '申告が要るか', Icon: Store },
             { path: `${P.NAVI_PATH}#ie`, label: '家を買った', text: '控除と、届く税金', Icon: House },
             { path: `${P.NAVI_PATH}#kodomo`, label: '子どもが生まれた', text: '手当と一時金', Icon: Baby },
@@ -94,20 +93,35 @@ export const homePage = (websiteLd: object): PageSpec => ({
           ]}
         />
       </Section>
-      <Section title="目的に合わせて計算する">
+      <Section title="金額を計算する" plain>
         <RowLinks
           items={[
-            { path: P.FURUSATO_PATH, label: 'ふるさと納税の上限', text: '寄附できる額', Icon: Gift },
-            { path: P.KAKUTEI_PATH, label: '確定申告の判定', text: '必要か、戻るか', Icon: ClipboardCheck },
-            { path: P.KABE_PATH, label: '年収の壁', text: 'パートと扶養の境目', Icon: Fence },
-            { path: P.HOME_BUDGET_PATH, label: '住宅ローンの借入額', text: '手取りから計算', Icon: House },
-            { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '売上から残る額', Icon: Laptop },
-            { path: P.HOUJINKA_PATH, label: '会社にすると変わる税金', text: '個人と法人の差', Icon: Building },
+            { path: P.FURUSATO_PATH, label: 'ふるさと納税の上限', text: '寄附できる額' },
+            { path: P.KAKUTEI_PATH, label: '確定申告の判定', text: '必要か、戻るか' },
+            { path: P.IRYOUHI_PATH, label: '医療費控除', text: '戻る税金' },
+            { path: P.HOME_BUDGET_PATH, label: '住宅ローンの借入額', text: '手取りから計算' },
+            { path: P.HOUSING_LOAN_PATH, label: '住宅ローン控除', text: '13年間で減る額' },
+            { path: P.SHITSUGYO_PATH, label: '失業保険', text: '1日の額と日数' },
+            { path: P.IKUKYU_PATH, label: '育休手当', text: '休んだ月の額' },
+            { path: P.FREELANCE_PATH, label: 'フリーランスの手取り', text: '売上から残る額' },
+            { path: P.HOUJINKA_PATH, label: '会社にすると変わる税金', text: '個人と法人の差' },
+            { path: P.taxDetailPath('sozokuzei'), label: '相続税', text: '財産と家族から' },
+            { path: P.taxDetailPath('zoyozei'), label: '贈与税', text: 'もらった額から' },
+            { path: P.taxDetailPath('jidoshazei-shubetsuwari'), label: '自動車税', text: '排気量から' },
           ]}
         />
       </Section>
-      <Section title="知りたいことから選ぶ">
-        <TopicCards items={AREAS.map((a) => ({ href: a.path, title: a.name, text: a.text, image: a.image }))} />
+      <Section title="分野から探す" id="areas" plain>
+        <ul className="directory">
+          {AREAS.map((a) => (
+            <li key={a.path}>
+              <a href={a.path} className="directory__area"><Pic to={a.path} Icon={a.Icon} size={52} /><strong>{a.name}</strong></a>
+              <ul>
+                {a.groups.flatMap((g) => g.items).slice(0, 4).map((i) => <li key={i.path}><a href={i.path}>{i.label}</a></li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
       </Section>
       <Section title="これから近い期限と変更">
         <Timeline items={DEADLINES} caption="2026年の年末から、2027年4月まで" />
@@ -217,8 +231,9 @@ const areaPage = (area: Area): PageSpec => {
     body: (
       <>
         <section className="doc__section">{c.figure()}</section>
+        <p className="legend"><span className="pic pic--calc"><Calculator size={28} aria-hidden="true" /></span>金色の絵は、金額を計算できるページ</p>
         {area.groups.map((g) => (
-          <Section key={g.title} title={g.title}><RowLinks items={g.items} /></Section>
+          <Section key={g.title} title={g.title} plain><RowLinks items={g.items} /></Section>
         ))}
       </>
     ),
@@ -240,8 +255,8 @@ const zeikinHub = (): PageSpec => {
     body: (
       <>
         <section className="doc__section"><TaxTree /></section>
-        {area.groups.map((g) => <Section key={g.title} title={g.title}><RowLinks items={g.items} /></Section>)}
-        <Section title="よく調べられる税金">
+        {area.groups.map((g) => <Section key={g.title} title={g.title} plain><RowLinks items={g.items} /></Section>)}
+        <Section title="よく調べられる税金" plain>
           <RowLinks
             items={['shotokuzei', 'shohizei', 'sozokuzei', 'zoyozei', 'koteishisanzei', 'jidoshazei-shubetsuwari'].map((slug) => {
               const t = JAPAN_TAXES.find((x) => x.slug === slug)!;
@@ -287,7 +302,7 @@ const categoryPages = (): PageSpec[] =>
       body: (
         <>
           {c === 'income' && (
-            <Section title="給料から引かれる2つの税金">
+            <Section title="給料から引かれる2つの税金" plain>
               <RowLinks
                 items={[
                   { path: P.taxDetailPath('shotokuzei'), label: '所得税', text: '5%から45%の7段階', Icon: TAX_ICON.shotokuzei },
@@ -296,8 +311,8 @@ const categoryPages = (): PageSpec[] =>
               />
             </Section>
           )}
-          {levels.map((l) => <Section key={l.title} title={l.title}><RowLinks items={l.items.map(row)} /></Section>)}
-          {ended.length > 0 && <Section title="いまはかかっていない税金"><RowLinks items={ended.map(row)} /></Section>}
+          {levels.map((l) => <Section key={l.title} title={l.title} plain><RowLinks items={l.items.map(row)} /></Section>)}
+          {ended.length > 0 && <Section title="いまはかかっていない税金" plain><RowLinks items={ended.map(row)} /></Section>}
         </>
       ),
     });
@@ -431,8 +446,4 @@ export const LEAD_FIGURES: Record<string, () => ReactNode> = {
   [P.KINRI_BANK_PATH]: () => <BankMap />,
   [`${P.KINRI_PATH}seisaku/`]: () => <PolicyChart />,
   [P.FURUSATO_PATH]: () => <FurusatoFlow limit={furusatoLimitFor(P.baseInput(Math.floor((500 * MAN) / 12)))} />,
-};
-export const topicOf = (path: string) => {
-  const area = areaOf(path);
-  return area && area.path === path ? area.image : topicFor(path);
 };
