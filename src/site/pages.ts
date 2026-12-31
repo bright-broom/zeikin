@@ -116,6 +116,8 @@ export const HIKAKU_HOUSING_PATH = '/hikaku/housing-loan/';
 export const HIKAKU_CRYPTO_PATH = '/hikaku/crypto/';
 export const HIKAKU_FUDOSAN_PATH = '/hikaku/fudosan/';
 export const SHINDAN_PATH = '/shindan/';
+/** 状況別ナビ（試作。どこからもリンクせず、検索の対象にもしない） */
+export const NAVI_PATH = '/navi/';
 export const TAISHOKUKIN_PATH = '/tedori/taishokukin/';
 export const TOUSHI_PATH = '/tedori/toushi-zeikin/';
 export const HOUSING_LOAN_PATH = '/tedori/housing-loan/';

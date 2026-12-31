@@ -23,6 +23,8 @@ const PREFECTURES: Prefecture[] = ['北海道', '東京都', '神奈川県', '�
 
 export const buildUnlisted = (furusatoList: readonly number[], prefectures: readonly Prefecture[]): Set<string> =>
   new Set([
+    // 試作のページ。公開を決めたら、ここから外して tree.ts に足す
+    P.NAVI_PATH,
     ...among(P.GEKKYU_LIST, GEKKYU).map(P.gekkyuPath),
     ...among(P.NENSHU_LIST, NENSHU).map(P.nenshuPath),
     ...among(P.TEDORI_LIST, TEDORI).map(P.tedoriPath),

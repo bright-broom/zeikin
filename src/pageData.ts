@@ -21,6 +21,9 @@ export type PageData =
     }
   | {
       kind: 'tax-diagnosis';
+    }
+  | {
+      kind: 'situation-guide';
     };
 
 const PAGE_DATA_ATTR = 'data-page';

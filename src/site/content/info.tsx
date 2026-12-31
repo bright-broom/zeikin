@@ -2,7 +2,7 @@ import { embedPath } from '../embeds';
 import { SITE_NAME } from '../config';
 import { Breadcrumb, FaqList, Intro, Section, LinkList } from '../blocks';
 import type { Faq } from '../blocks';
-import { SHIENKIN_PATH, SEISAKU_PATH, EMBED_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, METHOD_PATH, TENSHOKU_PATH, POLICY_PATH, QA_PATH, CALC_PATH } from '../pages';
+import { SHIENKIN_PATH, SEISAKU_PATH, EMBED_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, METHOD_PATH, TENSHOKU_PATH, POLICY_PATH, QA_PATH, CALC_PATH, NAVI_PATH } from '../pages';
 import { qaGroups } from '../qa';
 import type { PageSpec } from './types';
 import { YEAR, breadcrumbLd, faqLd } from './shared';
@@ -302,3 +302,31 @@ export const textPage = (path: string, name: string, title: string, description:
     bottom: <article className="doc doc--text" dangerouslySetInnerHTML={{ __html: html }} />,
   };
 };
+
+/** 状況別ナビ（試作） */
+export const naviPage = (): PageSpec => ({
+  path: NAVI_PATH,
+  title: `こんなとき、どうする｜状況から探す税金と手続き｜${SITE_NAME}`,
+  description: '会社を辞めた、副業を始めた、家を買ったなど、いまの状況を選んで質問に答えると、確かめる手続きと期限、くわしいページが出ます。',
+  jsonLd: [breadcrumbLd([{ name: SITE_NAME, path: '/' }, { name: '状況から探す', path: NAVI_PATH }])],
+  priority: 0.5,
+  navi: true,
+  top: (
+    <>
+      <Breadcrumb items={[{ name: SITE_NAME, path: '/' }, { name: '状況から探す' }]} />
+      <Intro title="こんなとき、どうする">
+        <p className="intro__lead">状況を選んで質問に答えると、確かめることと期限が出ます。</p>
+      </Intro>
+    </>
+  ),
+  bottom: (
+    <article className="doc">
+      <Section title="この案内について">
+        <ul>
+          <li>一般的な制度の案内です。あなたの税額や、申告が必要かどうかを判断するものではありません。</li>
+          <li>答えは画面の中だけで使います。送信も保存もしません。</li>
+        </ul>
+      </Section>
+    </article>
+  ),
+});
