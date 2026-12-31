@@ -9,6 +9,7 @@ import {
 } from './pages';
 import { areaPages, calcPage, homePage } from './areas';
 import { arrangePages } from './split';
+import { TITLES } from './titles';
 import type { PageSpec, TextSources } from './content/types';
 import { defaultInputs, faqLd, appLd, websiteLd, Sources, homeFaqs } from './content/shared';
 import { gekkyuPage, nenshuPage, tedoriPage, shinsotsuPage, hubPage, bonusAmountPage, jikyuPage, bonusPage, kabePage, fukugyoPage, prefecturePage, houjinkaPage, homeBudgetPage, familyNenshuPage } from './content/salary';
@@ -20,6 +21,7 @@ import { kinriPage, kinriBankPage, kinriRisokuPage, kinriLoanPage } from './cont
 import { hikakuHubPage, hikakuCardPage, hikakuFpPage, hikakuKaikeiPage, hikakuFurusatoPage, hikakuShokenPage, shindanPage, hikakuTenshokuPage, hikakuHousingPage, hikakuCryptoPage, hikakuFudosanPage } from './content/hikaku';
 import { chigaiPages } from './content/freelance-diff';
 import { seikatsuhiPages } from './content/seikatsuhi';
+import { hatarakuPages } from './content/hataraku';
 import { sumaiPages } from './content/sumai';
 import { kaiseiPages } from './content/kaisei-2027';
 import { kurumaPages } from './content/kuruma';
@@ -30,7 +32,9 @@ import { seisakuPage, embedPage, qaPage, textPage } from './content/info';
 export type { OgSpec, PageSpec, TextSources } from './content/types';
 export { SiteFooter, SiteHeader } from './content/layout';
 
-export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
+const withTitles = (pages: PageSpec[]) => pages.map((p) => (TITLES[p.path] ? { ...p, title: `${TITLES[p.path]}｜${SITE_NAME}` } : p));
+
+export const buildPages = (text: TextSources): PageSpec[] => withTitles(arrangePages([
   homePage(websiteLd()),
   calcPage(
     {
@@ -90,6 +94,7 @@ export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
   ...FREELANCE_NENSHO_LIST.map(freelanceNenshoPage),
   ...chigaiPages(),
   ...seikatsuhiPages(),
+  ...hatarakuPages(),
   ...sumaiPages(),
   ...kaiseiPages(),
   ...kurumaPages(),
@@ -136,4 +141,4 @@ export const buildPages = (text: TextSources): PageSpec[] => arrangePages([
         : '<p>お問い合わせ先は準備中です。</p>',
     ),
   ),
-]);
+]));

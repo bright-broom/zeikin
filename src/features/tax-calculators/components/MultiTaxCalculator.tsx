@@ -1,4 +1,4 @@
-import type { TaxToolId } from '@domain/taxes';
+import type { BenefitToolId, TaxToolId } from '@domain/taxes';
 import { pickOffer } from '../../../site/affiliates';
 import { PrAnchor } from '../../../site/PrAnchor';
 import type { AffKey } from '../../../site/affiliates';
@@ -8,8 +8,9 @@ import { HomeBudgetTool, HousingLoanTool, RealEstateAcqTool, RegistrationTaxTool
 import { CryptoTaxTool, DepositInterestTool, IdecoTool, InvestmentTool, RetirementTool } from './tools/AssetInvestTools';
 import { CardPayTool, MedicalTool, SlipTool, TaxFilingCheckerTool, TenshokuTool } from './tools/FilingWorkTools';
 import { Change2027Tool, ShienkinTool } from './tools/PolicyTools';
+import { ChildcareTool, MaternityTool, OvertimeTool, SicknessTool, UnemploymentTool } from './tools/BenefitTools';
 
-const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer: AffKey }> = {
+const TOOL_PR: Partial<Record<TaxToolId, { tag: string; text: string; cta: string; offer: AffKey }>> & Record<Exclude<TaxToolId, BenefitToolId>, object> = {
   shohizei: { tag: 'インボイス・確定申告', text: '消費税申告・2割特例を自動計算するクラウド会計', cta: 'freee会計を見る', offer: 'freee' },
   zoyozei: { tag: '贈与・節税相談', text: '生前贈与の非課税設計を相続専門の税理士に無料相談', cta: '税理士に相談', offer: 'inheritance' },
   sozokuzei: { tag: '相続税対策', text: '土地評価・小規模宅地特例で相続税を下げる専門家比較', cta: '相続税理士を比較', offer: 'inheritance' },
@@ -36,7 +37,8 @@ const TOOL_PR: Record<TaxToolId, { tag: string; text: string; cta: string; offer
 
 /** plain は、契約先のサイトに置くとき。ほかの計算機への案内と PR を出さない */
 export const MultiTaxCalculator = ({ tool, plain = false }: { tool: TaxToolId; plain?: boolean }) => {
-  const pr = { ...TOOL_PR[tool], ...pickOffer(TOOL_PR[tool].offer, TOOL_PR[tool].cta) };
+  const own = TOOL_PR[tool];
+  const pr = own && { ...own, ...pickOffer(own.offer, own.cta) };
   return (
     <div className="tax-tool">
       {tool === 'shohizei' && <ConsumptionTool />}
@@ -61,7 +63,12 @@ export const MultiTaxCalculator = ({ tool, plain = false }: { tool: TaxToolId; p
       {tool === 'gensen' && <SlipTool />}
       {tool === 'change-2027' && <Change2027Tool />}
       {tool === 'shienkin' && <ShienkinTool />}
-      {!plain && (
+      {tool === 'shitsugyo' && <UnemploymentTool />}
+      {tool === 'ikukyu' && <ChildcareTool />}
+      {tool === 'shobyo' && <SicknessTool />}
+      {tool === 'shussan' && <MaternityTool />}
+      {tool === 'zangyo' && <OvertimeTool />}
+      {!plain && pr && (
         <aside className="tool-pr" aria-label="関連サービス（PR）">
           <div className="tool-pr__body">
             <span className="affiliate__pr">PR</span>

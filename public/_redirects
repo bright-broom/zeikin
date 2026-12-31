@@ -1,2 +1,2 @@
-# Consolidate default pages.dev subdomain to primary custom domain for SEO
-https://zeikin-tedori.pages.dev/* https://zeikin.bright-broom.com/:splat 301
+# zeikin-tedori.pages.dev から本番への301は、Cloudflare の「一括リダイレクト」（ルール名：zeikin-tedori.pages.dev to zeikin.bright-broom.com）で行う。
+# Pages の _redirects は、ドメインを指定した行に対応していない。

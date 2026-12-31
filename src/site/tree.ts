@@ -7,7 +7,7 @@ import {
   CreditCard, FileSearch, FilePen, FileSpreadsheet, Gift, GraduationCap, HandCoins, HeartPulse, House, KeyRound, Landmark, Laptop, LineChart,
   MapPinned, MessagesSquare, Mailbox, PiggyBank, ReceiptText, RefreshCw, Rocket, Scale, ScrollText, ShoppingBag, Signature, Sofa, Sprout, Store, Table2,
   TrafficCone, TrendingUp, Undo2, Search, ListOrdered, Hammer, Users, Wallet, ChartPie, Hourglass, BadgePercent, Layers, Fence, Umbrella, Snowflake, Building2, Mountain, Castle, Sailboat, TreePalm,
-  Bike, Car, Fuel, ShieldCheck, Weight, Zap, FileText, TrendingDown,
+  Baby, Bike, Car, Fuel, HandHeart, ShieldCheck, Weight, Zap, FileText, TrendingDown,
 } from '@icons';
 import type { IconType } from '@icons';
 import { JAPAN_TAXES } from '@domain/taxes';
@@ -51,6 +51,7 @@ export const AREAS: Area[] = [
           { path: P.CALC_PATH, label: '給与明細の計算', text: '月給・年収から', Icon: Calculator },
           { path: P.BONUS_PATH, label: 'ボーナスの手取り', text: '引かれるものと、残る額', Icon: Gift },
           { path: P.SHINSOTSU_PATH, label: '新卒1年目の手取り', text: '2年目に住民税が始まる', Icon: GraduationCap },
+          { path: P.ZANGYO_PATH, label: '残業代の計算', text: '1時間の額と、増える手取り', Icon: Clock },
           { path: P.TENSHOKU_PATH, label: '転職後の手取り', text: '年収が上がると増える額', Icon: Rocket },
           { path: P.TAISHOKUKIN_PATH, label: '退職金の手取り', text: '勤続年数で変わる控除', Icon: Sofa },
         ],
@@ -69,10 +70,23 @@ export const AREAS: Area[] = [
         ],
       },
       {
+        title: '休んだとき・辞めたとき',
+        items: [
+          { path: P.SHITSUGYO_PATH, label: '失業保険の計算', text: '1日分の額と、受け取れる日数', Icon: BriefcaseBusiness },
+          { path: P.IKUKYU_PATH, label: '育休手当の計算', text: '67%と50%、手取りとの比べ', Icon: Baby },
+          { path: P.SHOBYO_PATH, label: '傷病手当金の計算', text: '病気で4日以上休んだとき', Icon: HeartPulse },
+          { path: P.SHUSSAN_PATH, label: '出産手当金の計算', text: '産前42日と産後56日', Icon: HandHeart },
+          { path: P.TAISHOKU_PATH, label: '退職後の保険と住民税', text: '任意継続と国保の比べ', Icon: Umbrella },
+        ],
+      },
+      {
         title: 'しくみと、これからの変更',
         items: [
           { path: P.KABE_PATH, label: '年収の壁', text: '119万・130万・178万円', Icon: Fence },
           { path: P.SHAKAIHOKEN_PATH, label: '社会保険料のしくみ', text: '健康保険・厚生年金・雇用保険', Icon: Umbrella },
+          { path: P.HYOJUN_PATH, label: '標準報酬月額の表', text: '50等級と、等級ごとの保険料', Icon: Table2 },
+          { path: P.MEISAI_PATH, label: '給与明細の見方', text: '項目ごとの意味と検算', Icon: ReceiptText },
+          { path: P.HEIKIN_PATH, label: '平均年収と手取り', text: '年代別・男女別', Icon: ChartNoAxesColumn },
           { path: P.GENSEN_PATH, label: '源泉徴収票の見方', text: '4つの金額で検算する', Icon: FileSearch },
           { path: P.CHANGE_2027_PATH, label: '2027年に変わること', text: '天引きと、食料品の消費税', Icon: CalendarRange },
           { path: P.SHIENKIN_PATH, label: '働く人への支援金', text: '年収480万円まで', Icon: HandCoins },
