@@ -319,7 +319,7 @@
   "/tedori/housing-loan/": {"hash":"b7b949d1daf9","date":"2026-12-25"},
   "/tedori/jutaku-yosan/": {"hash":"d9facbb31d79","date":"2026-12-25"},
   "/kinri/": {"hash":"b15166290fb6","date":"2026-12-25"},
-  "/kinri/ginko/": {"hash":"f028ef28415a","date":"2026-12-25"},
+  "/kinri/ginko/": {"hash":"5aa60c70b4a9","date":"2027-01-01"},
   "/kinri/risoku/": {"hash":"0d2be732e071","date":"2026-12-25"},
   "/kinri/jutaku-loan/": {"hash":"15e5b1794154","date":"2026-12-25"},
   "/tedori/crypto-tax/": {"hash":"42eca686090e","date":"2026-12-25"},
@@ -489,10 +489,10 @@
   "/tedori/jutaku-yosan/kikan/": {"hash":"26e5541ca9ec","date":"2026-12-25"},
   "/tedori/jutaku-yosan/shohi/": {"hash":"41eb579f09fa","date":"2026-12-25"},
   "/kinri/seisaku/": {"hash":"82fb30b46052","date":"2026-12-25"},
-  "/kinri/yotei/": {"hash":"3c2436dd4b63","date":"2026-12-25"},
+  "/kinri/yotei/": {"hash":"a73dc6b91e8c","date":"2027-01-01"},
   "/kinri/nozei/": {"hash":"5bb5ac717ff8","date":"2026-12-25"},
   "/kinri/ginko/city/": {"hash":"582de613542b","date":"2026-12-25"},
-  "/kinri/ginko/net/": {"hash":"2a1cb6cd7188","date":"2026-12-25"},
+  "/kinri/ginko/net/": {"hash":"c1aa7010aadb","date":"2027-01-01"},
   "/kinri/ginko/trust/": {"hash":"97392b197f58","date":"2026-12-25"},
   "/kinri/ginko/hokkaido-tohoku/": {"hash":"038a35cd630c","date":"2026-12-25"},
   "/kinri/ginko/kanto/": {"hash":"8b7683c879f6","date":"2026-12-25"},
@@ -521,5 +521,5 @@
   "/shitsumon/kabe/": {"hash":"ba403e251ab7","date":"2026-12-25"},
   "/shitsumon/zeikin/": {"hash":"e81e78c724bb","date":"2026-12-26"},
   "/shitsumon/shinkoku/": {"hash":"8dfaa6efc9c2","date":"2026-12-25"},
-  "/shitsumon/kinri/": {"hash":"64069c70f83c","date":"2026-12-25"}
+  "/shitsumon/kinri/": {"hash":"c77fa0fc7fdd","date":"2027-01-01"}
 }
