@@ -26,7 +26,7 @@ export const enHomePage = (): PageSpec => {
   const taxStats = getTaxCatalogStats();
   const faqs: Faq[] = [
     {
-      q: 'How much take-home pay do you get on a 5 million JPY salary in Japan (2026)?',
+      q: 'How much take-home pay do you get on a 5 million JPY salary in Japan (2027)?',
       a: `For a single employee under age 40 in Tokyo with no bonus, an annual salary of 5,000,000 JPY yields approximately ${yen(calcNenshu(500).employee.takeHome.annual)} JPY per year (about ${yen(calcNenshu(500).employee.takeHome.monthly)} JPY/month), or ${takeHomeRate(calcNenshu(500).employee.takeHome.annual, calcNenshu(500).employee.grossIncome.annual)}% of gross pay.`,
     },
     {
@@ -43,7 +43,7 @@ export const enHomePage = (): PageSpec => {
     },
   ];
 
-  const desc = `Free 2026 Japan salary, take-home pay & income tax calculator for expats and employees. Exact 47-prefecture social insurance, resident tax, and all ${taxStats.total} Japanese taxes.`;
+  const desc = `Free 2027 Japan salary, take-home pay & income tax calculator for expats and employees. Exact 47-prefecture social insurance, resident tax, and all ${taxStats.total} Japanese taxes.`;
 
   return {
     path: EN_HOME_PATH,
@@ -71,7 +71,7 @@ export const enHomePage = (): PageSpec => {
     top: (
       <Intro title={`Japan Salary & Take-Home Pay Calculator (${YEAR_NUM})`}>
         <p className="intro__lead">
-          Calculate your 2026 Japanese take-home pay, income tax, resident tax, and social insurance (Tokyo & all 47
+          Calculate your 2027 Japanese take-home pay, income tax, resident tax, and social insurance (Tokyo & all 47
           prefectures). The numbers you enter are calculated in your browser and never sent to our servers.
         </p>
         <p className="intro__note">
@@ -82,14 +82,14 @@ export const enHomePage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="Japan Annual Salary Take-Home Pay Table (2026, Tokyo)">
+        <Section title="Japan Annual Salary Take-Home Pay Table (2027, Tokyo)">
           <p>
             Single employee under age 40, Kyokai Kenpo (Tokyo), no dependents, paid equally over 12 months. Click any
             salary for the full tax and social insurance breakdown.
           </p>
           <div className="doc__scroll">
             <table className="doc__table">
-              <caption>2026 Japan net salary reference (JPY)</caption>
+              <caption>2027 Japan net salary reference (JPY)</caption>
               <thead>
                 <tr>
                   <th scope="col">Annual Gross</th>
@@ -187,7 +187,7 @@ export const enTaxesPage = (): PageSpec => {
         <Section title="All Statutory Taxes in Japan">
           <div className="doc__scroll">
             <table className="doc__table tax-nonstat">
-              <caption>National, Prefectural, and Municipal Taxes in Japan (2026)</caption>
+              <caption>National, Prefectural, and Municipal Taxes in Japan (2027)</caption>
               <thead>
                 <tr>
                   <th scope="col">Tax Name (JP / Slug)</th>
@@ -237,7 +237,7 @@ export const enSalaryPage = (million: number): PageSpec => {
   ];
   const faqs: Faq[] = [
     {
-      q: `What is the take-home pay for a ${million} million yen salary in Japan in 2026?`,
+      q: `What is the take-home pay for a ${million} million yen salary in Japan in 2027?`,
       a: `For a single employee under 40 in Tokyo with no bonus, a ${million},000,000 JPY annual salary yields ${yen(e.takeHome.annual)} JPY net per year (${yen(e.takeHome.monthly)} JPY per month), which is ${rate}% of gross pay.`,
     },
     {
@@ -272,7 +272,7 @@ export const enSalaryPage = (million: number): PageSpec => {
         <Section title={`Annual & Monthly Breakdown (${million}M JPY)`}>
           <div className="doc__scroll">
             <table className="doc__table">
-              <caption>Tokyo, under 40, Kyokai Kenpo, 2026 tax rates (JPY)</caption>
+              <caption>Tokyo, under 40, Kyokai Kenpo, 2027 tax rates (JPY)</caption>
               <thead>
                 <tr>
                   <th scope="col">Item</th>
@@ -347,7 +347,7 @@ export const zhHomePage = (): PageSpec => {
   const taxStats = getTaxCatalogStats();
   const faqs: Faq[] = [
     {
-      q: '2026年在日本年薪500万日元，税后到手大约多少钱？',
+      q: '2027年在日本年薪500万日元，税后到手大约多少钱？',
       a: `以东京都40岁以下单身会社员（无奖金）为例，年薪500万日元的年税后到手约${yen(calcNenshu(500).employee.takeHome.annual)}日元（每月约${yen(calcNenshu(500).employee.takeHome.monthly)}日元），到手率約${takeHomeRate(calcNenshu(500).employee.takeHome.annual, calcNenshu(500).employee.grossIncome.annual)}%。`,
     },
     {
@@ -355,7 +355,7 @@ export const zhHomePage = (): PageSpec => {
       a: '不需要。日本住民税按上一年度所得计算，来日工作第一年免缴住民税，从第二年6月开始从工资中扣除。',
     },
   ];
-  const desc = `2026年最新日本工资税后计算器（个税・住民税・社保・47都道府县）。支持年薪300万〜2000万日元到手速查与日本全${taxStats.total}种税金一览。`;
+  const desc = `2027年最新日本工资税后计算器（个税・住民税・社保・47都道府县）。支持年薪300万〜2000万日元到手速查与日本全${taxStats.total}种税金一览。`;
   return {
     path: ZH_HOME_PATH,
     lang: 'zh-Hans',
@@ -366,15 +366,15 @@ export const zhHomePage = (): PageSpec => {
     priority: 0.9,
     app: defaultInputs(42),
     top: (
-      <Intro title={`日本工资税后计算器（${YEAR}・令和8年最新税率）`}>
+      <Intro title={`日本工资税后计算器（${YEAR}・令和9年最新税率）`}>
         <p className="intro__lead">
-          即时计算日本2026年所得税、住民税、健康保险（47都道府县）、厚生年金与雇用保险，精准测算每月与年度实际到手金额。
+          即时计算日本2027年所得税、住民税、健康保险（47都道府县）、厚生年金与雇用保险，精准测算每月与年度实际到手金额。
         </p>
       </Intro>
     ),
     bottom: (
       <article className="doc">
-        <Section title="日本年薪税后到手速查表（2026年・东京都）">
+        <Section title="日本年薪税后到手速查表（2027年・东京都）">
           <div className="doc__scroll">
             <table className="doc__table">
               <caption>东京都・40岁以下单身会社员（年薪均分12个月）</caption>
@@ -417,7 +417,7 @@ export const koHomePage = (): PageSpec => {
   const taxStats = getTaxCatalogStats();
   const faqs: Faq[] = [
     {
-      q: '2026년 일본 연봉 500만엔의 실수령액은 얼마인가요?',
+      q: '2027년 일본 연봉 500만엔의 실수령액은 얼마인가요?',
       a: `도쿄 40세 미만 미혼 직장인(상여금 없음) 기준 연봉 500만엔의 연간 실수령액은 약 ${yen(calcNenshu(500).employee.takeHome.annual)}엔(월 약 ${yen(calcNenshu(500).employee.takeHome.monthly)}엔, 실수령률 ${takeHomeRate(calcNenshu(500).employee.takeHome.annual, calcNenshu(500).employee.grossIncome.annual)}%)입니다.`,
     },
     {
@@ -425,7 +425,7 @@ export const koHomePage = (): PageSpec => {
       a: '아니요. 일본 주민세는 전년도 소득 기준으로 부과되므로 1년차에는 공제되지 않고 2년차 6월부터 급여에서 공제됩니다.',
     },
   ];
-  const desc = `2026년 최신 일본 연봉 실수령액 계산기(소득세・주민세・건강보험・후생연금・47개 도도부현). 연봉 300만~2000만엔 실수령액표 및 일본 전체 ${taxStats.total}종 세금 안내.`;
+  const desc = `2027년 최신 일본 연봉 실수령액 계산기(소득세・주민세・건강보험・후생연금・47개 도도부현). 연봉 300만~2000만엔 실수령액표 및 일본 전체 ${taxStats.total}종 세금 안내.`;
   return {
     path: KO_HOME_PATH,
     lang: 'ko',
@@ -438,13 +438,13 @@ export const koHomePage = (): PageSpec => {
     top: (
       <Intro title={`일본 연봉 실수령액 계산기 (${YEAR_NUM}년 최신 세율)`}>
         <p className="intro__lead">
-          2026년 일본 소득세, 주민세, 건강보험(47개 도도부현), 후생연금, 고용보험을 반영하여 월별・연간 실수령액을 즉시 계산합니다.
+          2027년 일본 소득세, 주민세, 건강보험(47개 도도부현), 후생연금, 고용보험을 반영하여 월별・연간 실수령액을 즉시 계산합니다.
         </p>
       </Intro>
     ),
     bottom: (
       <article className="doc">
-        <Section title="일본 연봉별 실수령액 조견표 (2026년・도쿄 기준)">
+        <Section title="일본 연봉별 실수령액 조견표 (2027년・도쿄 기준)">
           <div className="doc__scroll">
             <table className="doc__table">
               <caption>도쿄・40세 미만 미혼 직장인 (12개월 균등 지급)</caption>
@@ -498,7 +498,7 @@ export const zhSalaryPage = (million: number): PageSpec => {
     lang: 'zh-Hans',
     alternates: { ja: nenshuPath(man), en: enSalaryPath(million), 'zh-Hans': path, ko: koSalaryPath(million) },
     title: `日本年薪${man}万日元税后到手多少？（${YEAR}・东京都）｜${SITE_NAME}`,
-    description: `2026年日本年薪${man}万日元（东京都・单身・40岁以下）：年度税后到手${yen(e.takeHome.annual)}日元（每月${yen(e.takeHome.monthly)}日元・到手率${rate}%）。含所得税・住民税・社保明细。`,
+    description: `2027年日本年薪${man}万日元（东京都・单身・40岁以下）：年度税后到手${yen(e.takeHome.annual)}日元（每月${yen(e.takeHome.monthly)}日元・到手率${rate}%）。含所得税・住民税・社保明细。`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.7,
     app: annualInputs(man),
@@ -544,7 +544,7 @@ export const koSalaryPage = (million: number): PageSpec => {
     lang: 'ko',
     alternates: { ja: nenshuPath(man), en: enSalaryPath(million), 'zh-Hans': zhSalaryPath(million), ko: path },
     title: `일본 연봉 ${man}만엔 실수령액은 얼마? (${YEAR_NUM}년・도쿄 기준)｜${SITE_NAME}`,
-    description: `2026년 일본 연봉 ${man}만엔(도쿄・40세 미만 미혼): 연간 실수령액 ${yen(e.takeHome.annual)}엔(월 ${yen(e.takeHome.monthly)}엔・실수령률 ${rate}%). 소득세・주민세・사회보험 상세 내역.`,
+    description: `2027년 일본 연봉 ${man}만엔(도쿄・40세 미만 미혼): 연간 실수령액 ${yen(e.takeHome.annual)}엔(월 ${yen(e.takeHome.monthly)}엔・실수령률 ${rate}%). 소득세・주민세・사회보험 상세 내역.`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.7,
     app: annualInputs(man),
@@ -579,7 +579,7 @@ export const viHomePage = (): PageSpec => {
   const taxStats = getTaxCatalogStats();
   const faqs: Faq[] = [
     {
-      q: 'Lương 5 triệu yên/năm tại Nhật Bản năm 2026 thực nhận bao nhiêu?',
+      q: 'Lương 5 triệu yên/năm tại Nhật Bản năm 2027 thực nhận bao nhiêu?',
       a: `Với nhân viên độc thân dưới 40 tuổi tại Tokyo (không thưởng), lương 5.000.000 JPY/năm thực nhận khoảng ${yen(calcNenshu(500).employee.takeHome.annual)} JPY/năm (khoảng ${yen(calcNenshu(500).employee.takeHome.monthly)} JPY/tháng).`,
     },
     {
@@ -587,7 +587,7 @@ export const viHomePage = (): PageSpec => {
       a: 'Không. Thuế thị dân Nhật Bản tính theo thu nhập năm trước đó, nên năm đầu tiên đến Nhật được miễn và bắt đầu khấu trừ từ tháng 6 năm thứ hai.',
     },
   ];
-  const desc = `Công cụ tính lương thực nhận (Tedori), thuế thu nhập, thuế thị dân và bảo hiểm xã hội tại Nhật Bản 2026 (47 tỉnh thành, ${taxStats.total} loại thuế).`;
+  const desc = `Công cụ tính lương thực nhận (Tedori), thuế thu nhập, thuế thị dân và bảo hiểm xã hội tại Nhật Bản 2027 (47 tỉnh thành, ${taxStats.total} loại thuế).`;
   return {
     path: VI_HOME_PATH,
     lang: 'vi',
@@ -600,13 +600,13 @@ export const viHomePage = (): PageSpec => {
     top: (
       <Intro title={`Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR_NUM})`}>
         <p className="intro__lead">
-          Tính nhanh lương thực nhận (手取り), thuế thu nhập, thuế thị dân và bảo hiểm xã hội (47 tỉnh thành) theo mức thuế mới nhất năm 2026.
+          Tính nhanh lương thực nhận (手取り), thuế thu nhập, thuế thị dân và bảo hiểm xã hội (47 tỉnh thành) theo mức thuế mới nhất năm 2027.
         </p>
       </Intro>
     ),
     bottom: (
       <article className="doc">
-        <Section title="Bảng tra cứu lương thực nhận tại Nhật (2026, Tokyo)">
+        <Section title="Bảng tra cứu lương thực nhận tại Nhật (2027, Tokyo)">
           <div className="doc__scroll">
             <table className="doc__table">
               <caption>Nhân viên độc thân dưới 40 tuổi tại Tokyo (chia đều 12 tháng)</caption>
@@ -647,7 +647,7 @@ export const ptHomePage = (): PageSpec => {
   const taxStats = getTaxCatalogStats();
   const faqs: Faq[] = [
     {
-      q: 'Quanto é o salário líquido no Japão para 5 milhões de ienes em 2026?',
+      q: 'Quanto é o salário líquido no Japão para 5 milhões de ienes em 2027?',
       a: `Para um funcionário solteiro com menos de 40 anos em Tóquio (sem bônus), 5.000.000 JPY/ano resulta em cerca de ${yen(calcNenshu(500).employee.takeHome.annual)} JPY líquidos por ano (aprox. ${yen(calcNenshu(500).employee.takeHome.monthly)} JPY/mês).`,
     },
     {
@@ -655,7 +655,7 @@ export const ptHomePage = (): PageSpec => {
       a: 'Não. O imposto residencial japonês é calculado sobre a renda do ano anterior, começando a ser cobrado em junho do segundo ano.',
     },
   ];
-  const desc = `Calculadora de salário líquido, imposto de renda, imposto residencial e seguro social no Japão 2026 (47 províncias e lista dos ${taxStats.total} impostos).`;
+  const desc = `Calculadora de salário líquido, imposto de renda, imposto residencial e seguro social no Japão 2027 (47 províncias e lista dos ${taxStats.total} impostos).`;
   return {
     path: PT_HOME_PATH,
     lang: 'pt',
@@ -674,7 +674,7 @@ export const ptHomePage = (): PageSpec => {
     ),
     bottom: (
       <article className="doc">
-        <Section title="Tabela de Salário Líquido no Japão (2026, Tóquio)">
+        <Section title="Tabela de Salário Líquido no Japão (2027, Tóquio)">
           <div className="doc__scroll">
             <table className="doc__table">
               <caption>Funcionário solteiro, menor de 40 anos, Tóquio (12 meses)</caption>

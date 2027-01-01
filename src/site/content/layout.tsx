@@ -88,7 +88,7 @@ export const SiteHeader = ({
   const navItems = isEn
     ? [
         { href: EN_HOME_PATH, label: 'Salary Calculator', full: 'Salary Calculator', active: currentPath === EN_HOME_PATH, Icon: Calculator },
-        { href: EN_TAXES_PATH, label: 'All 52 Taxes', full: 'All 52 Taxes', active: currentPath === EN_TAXES_PATH, Icon: BookOpen },
+        { href: EN_TAXES_PATH, label: 'All 53 Taxes', full: 'All 53 Taxes', active: currentPath === EN_TAXES_PATH, Icon: BookOpen },
         { href: enSalaryPath(5), label: '5M JPY Net', full: '5M JPY Net', active: currentPath.startsWith('/en/salary-'), Icon: Table2 },
       ]
     : [
@@ -169,7 +169,7 @@ const FOOTER_LINKS = {
     ...(APP_STORE_URL ? [{ href: APP_STORE_URL, label: 'iPhone アプリ' }] : []),
   ],
   en: [
-    { href: EN_TAXES_PATH, label: 'All 52 Taxes' },
+    { href: EN_TAXES_PATH, label: 'All 53 Taxes' },
     { href: PRIVACY_PATH, label: 'Privacy' },
   ],
 };
@@ -224,7 +224,7 @@ export const SiteFooter = ({ currentPath = '', lang = 'ja' }: { currentPath?: st
           <p className="site-footer__note">
             {isJa
               ? '計算は目安です。一部に広告（PR）があります。'
-              : 'Estimates based on 2026 Japanese tax and social insurance rates. Some links are sponsored (marked PR).'}
+              : 'Estimates based on 2027 Japanese tax and social insurance rates. Some links are sponsored (marked PR).'}
           </p>
         </div>
       </div>

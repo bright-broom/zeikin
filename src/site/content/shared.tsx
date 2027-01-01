@@ -1,4 +1,4 @@
-import { calculatePay, MAN, PREFECTURES, TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
+import { calculatePay, FILING_YEAR, MAN, PREFECTURES, TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
 import type { TaxCalculationResult } from '@domain/tax';
 import { calculateHomeBudget, calculateShienkin, JAPAN_TAXES } from '@domain/taxes';
 import type { ShienkinPhase } from '@domain/taxes';
@@ -17,6 +17,9 @@ import { BASE_PREFECTURE, calcNenshu, METHOD_PATH, neighbors, taxDetailPath, POL
 import { ORG_ID, PAGE_DATE, WEBSITE_ID } from '../ld';
 
 export const YEAR = `${TAX_YEAR}年`;
+
+/** 確定申告・源泉徴収票・ワンストップ特例のページの年分。1〜3月に申告するのは前の年の分 */
+export const FILING = `${FILING_YEAR}年`;
 
 /** 日本語・中国語以外のページで使う年（「年」の字を付けない） */
 export const YEAR_NUM = String(TAX_YEAR);
@@ -146,7 +149,7 @@ export const appLd = () => ({
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
   description:
-    '月給・年収・賞与から、所得税・住民税・健康保険・厚生年金・雇用保険と手取りを給与明細の形で計算します。2026年（令和8年）の税率・協会けんぽ47都道府県・住民税の普通徴収・フリーランス（個人事業主）・ふるさと納税上限・住宅ローン控除に対応。',
+    `月給・年収・賞与から、所得税・住民税・健康保険・厚生年金・雇用保険と手取りを給与明細の形で計算します。${TAX_YEAR_LABEL}の税率・協会けんぽ47都道府県・住民税の普通徴収・フリーランス（個人事業主）・ふるさと納税上限・住宅ローン控除に対応。`,
   featureList: [
     '月給・年収・賞与から手取りを計算',
     'フリーランス（個人事業主）の手取り・国民健康保険・国民年金・個人事業税・青色申告特別控除',
@@ -573,7 +576,7 @@ export const homeFaqs: Faq[] = [
   },
   {
     q: '何年の税率で計算していますか',
-    a: `${TAX_YEAR_LABEL}の所得税（令和8年分）、その所得にかかる住民税、協会けんぽの令和8年度の都道府県別の健康保険料率、介護保険、2026年4月から始まった子ども・子育て支援金で計算しています。`,
+    a: `${TAX_YEAR_LABEL}の所得税、その所得にかかる住民税、協会けんぽの令和8年度の都道府県別の健康保険料率、介護保険、2026年4月から始まった子ども・子育て支援金で計算しています。`,
   },
   {
     q: '入れた金額はどこかに送られますか',

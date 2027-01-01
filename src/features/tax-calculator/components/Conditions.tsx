@@ -51,8 +51,8 @@ const AGES = Object.keys(texts.form.age.options) as AgeGroup[];
 const INDUSTRIES = Object.keys(texts.form.industry.options) as Industry[];
 const RESIDENT_PAYMENTS = Object.keys(texts.form.residentTaxPayment.options) as ResidentTaxPayment[];
 const BLUE_RETURNS: [string, string][] = [
+  ['750000', texts.form.blueReturn.options['750000']],
   ['650000', texts.form.blueReturn.options['650000']],
-  ['550000', texts.form.blueReturn.options['550000']],
   ['100000', texts.form.blueReturn.options['100000']],
   ['0', texts.form.blueReturn.options['0']],
 ];

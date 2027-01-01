@@ -31,7 +31,7 @@ const nenshu = (man: number): QaItem => {
   const tax = e.incomeTax.annual + e.residentTax.annual;
   return {
     q: `年収${yen(man)}万円の手取りはいくらですか`,
-    a: `2026年の制度では、年${yen(e.takeHome.annual)}円、月にすると${yen(e.takeHome.monthly)}円です。税金が年${yen(tax)}円、社会保険料が年${yen(e.totalTax.annual - tax)}円引かれます。${WHO}の場合です。`,
+    a: `2027年の制度では、年${yen(e.takeHome.annual)}円、月にすると${yen(e.takeHome.monthly)}円です。税金が年${yen(tax)}円、社会保険料が年${yen(e.totalTax.annual - tax)}円引かれます。${WHO}の場合です。`,
     href: nenshuPath(man),
     more: `年収${yen(man)}万円の内訳`,
   };
@@ -41,7 +41,7 @@ const gekkyu = (man: number): QaItem => {
   const e = calcGekkyu(man).employee;
   return {
     q: `月給${man}万円の手取りはいくらですか`,
-    a: `2026年の制度では、${yen(e.takeHome.monthly)}円です。引かれるのは、所得税${yen(e.incomeTax.monthly)}円、住民税${yen(e.residentTax.monthly)}円、社会保険料${yen(e.totalTax.monthly - e.incomeTax.monthly - e.residentTax.monthly)}円です。${WHO}の場合です。`,
+    a: `2027年の制度では、${yen(e.takeHome.monthly)}円です。引かれるのは、所得税${yen(e.incomeTax.monthly)}円、住民税${yen(e.residentTax.monthly)}円、社会保険料${yen(e.totalTax.monthly - e.incomeTax.monthly - e.residentTax.monthly)}円です。${WHO}の場合です。`,
     href: gekkyuPath(man),
     more: `月給${man}万円の内訳`,
   };
@@ -51,7 +51,7 @@ const tedori = (man: number): QaItem => {
   const salary = requiredSalaryFor(man * MAN);
   return {
     q: `手取り${man}万円をもらうには、額面でいくら必要ですか`,
-    a: `月給で約${yen(salary)}円です。賞与がなければ、年収は約${yen(Math.round((salary * 12) / MAN))}万円になります。${WHO}で、2026年の制度で計算しています。`,
+    a: `月給で約${yen(salary)}円です。賞与がなければ、年収は約${yen(Math.round((salary * 12) / MAN))}万円になります。${WHO}で、2027年の制度で計算しています。`,
     href: tedoriPath(man),
     more: `手取り${man}万円の額面`,
   };
@@ -94,7 +94,7 @@ export const qaGroups = (): QaGroup[] => {
       items: [
         {
           q: '所得税は、年収いくらからかかりますか',
-          a: '給与だけの人は、2026年分は年収178万円を超えるとかかります。給与所得控除の最低額74万円と、基礎控除104万円を足した額です。2027年分も同じです。',
+          a: '給与だけの人は、2027年分は年収178万円を超えるとかかります。給与所得控除の最低額74万円と、基礎控除104万円を足した額です。2026年分も同じです。',
           href: KABE_PATH,
           more: '年収の壁の一覧',
         },
@@ -136,7 +136,7 @@ export const qaGroups = (): QaGroup[] => {
         },
         {
           q: '所得税の税率は何%ですか',
-          a: '5%から45%までの7段階です。年収ではなく、控除を引いた後の「課税所得」に対する率で、高い率は超えた部分だけにかかります。2026年分は、所得税額の2.1%の復興特別所得税も加わります。',
+          a: '5%から45%までの7段階です。年収ではなく、控除を引いた後の「課税所得」に対する率で、高い率は超えた部分だけにかかります。2027年分からは、所得税額の1%の防衛特別所得税と、1.1%の復興特別所得税も加わります。',
           href: taxDetailPath('shotokuzei'),
           more: '所得税の税率と計算',
         },
@@ -257,7 +257,7 @@ export const qaGroups = (): QaGroup[] => {
         },
         {
           q: '税金の納付が遅れると、延滞税は何%ですか',
-          a: `納期限の翌日から2か月までは年${TAX_INTEREST[0].y2026}%、その後は年${TAX_INTEREST[1].y2026}%です。2027年は、${TAX_INTEREST[0].y2027}%と${TAX_INTEREST[1].y2027}%に上がります。`,
+          a: `納期限の翌日から2か月までは年${TAX_INTEREST[0].y2027}%、その後は年${TAX_INTEREST[1].y2027}%です。2026年の${TAX_INTEREST[0].y2026}%と${TAX_INTEREST[1].y2026}%から上がりました。`,
           href: KINRI_PATH,
           more: '延滞税と利子税の割合',
         },

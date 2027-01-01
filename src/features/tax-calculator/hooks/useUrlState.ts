@@ -19,7 +19,7 @@ const INDUSTRY_CODES: Record<Industry, string> = { general: '', agriculture: 'a'
 const DISABILITY_CODES: Record<ExtraInputs['disability'], string> = { none: '', normal: '1', special: '2' };
 const FAMILY_CODES: Record<ExtraInputs['family'], string> = { none: '', widow: 'w', singleParentMother: 'm', singleParentFather: 'f' };
 const RESIDENT_PAY_CODES: Record<ResidentTaxPayment, string> = { special: '', ordinary: 'o', none: 'n' };
-const BLUE_RETURN_CODES: Record<BlueReturnDeduction, string> = { 650_000: '', 550_000: '55', 100_000: '10', 0: '0' };
+const BLUE_RETURN_CODES: Record<BlueReturnDeduction, string> = { 750_000: '75', 650_000: '', 550_000: '10', 100_000: '10', 0: '0' };
 const BUSINESS_TAX_CODES: Record<BusinessTaxRate, string> = { 0.05: '', 0.04: '4', 0.03: '3', 0: '0' };
 
 /** 細かい条件の URL の名前と、文字の値の検査 */
@@ -92,8 +92,9 @@ export const readInputsFromUrl = (fallback: ConditionInputs): ConditionInputs =>
   if (q.has('ei')) extra.hasEmploymentInsurance = q.get('ei') !== '0';
   extra.residentTaxPayment = decode(RESIDENT_PAY_CODES, q.get('rt'), fx.residentTaxPayment);
   const br = q.get('br');
-  if (br === '55') extra.blueReturnDeduction = 550_000;
-  else if (br === '10') extra.blueReturnDeduction = 100_000;
+  if (br === '75') extra.blueReturnDeduction = 750_000;
+  // 55万円（複式簿記・書面で提出）は、2027年分から10万円になる。前の URL はそう読む
+  else if (br === '55' || br === '10') extra.blueReturnDeduction = 100_000;
   else if (br === '0') extra.blueReturnDeduction = 0;
   const bt = q.get('bt');
   if (bt === '4') extra.businessTaxRate = 0.04;

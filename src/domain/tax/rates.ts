@@ -1,14 +1,20 @@
-// 2026年（令和8年）の税率・保険料率。数字は下記の一次情報で確かめたもの（2026年11月確認）。
-// 年度が変わったら、このファイルだけを直す。
+// 2027年（令和9年）の税率と、2026年度（令和8年度）の保険料率。数字は下記の一次情報で確かめたもの（2026年12月確認）。
+// 保険料率は3〜4月に年度が変わるので、決まったらこのファイルを直す。
 
 /** 所得税・住民税の対象年（西暦） */
-export const TAX_YEAR = 2026;
+export const TAX_YEAR = 2027;
 
-/** 所得税・住民税の対象年。所得税は令和8年分、住民税はその所得にかかる令和9年度分 */
+/**
+ * 確定申告・源泉徴収票・ワンストップ特例のページが扱う年分（西暦）。1〜3月に申告するのは前の年の分なので、TAX_YEAR と分ける。
+ * 申告のページの期限（曜日）と一緒に、秋に次の年分へ進める
+ */
+export const FILING_YEAR = 2026;
+
+/** 所得税・住民税の対象年。所得税は令和9年分、住民税はその所得にかかる令和10年度分 */
 export const TAX_YEAR_LABEL = `${TAX_YEAR}年（令和${TAX_YEAR - 2018}年）`;
 
 /**
- * 給与所得控除（令和8年分）。財務省「令和8年度税制改正」、TKC 事務所通信 令和8年分の改正表。
+ * 給与所得控除（令和8・9年分）。財務省「令和8年度税制改正」、TKC 事務所通信 令和8年分の改正表。
  * 最低保障額は 65万円 → 69万円（物価連動）＋5万円（令和8・9年分の特例）＝ 74万円。
  */
 export const SALARY_DEDUCTION = {
@@ -31,7 +37,7 @@ export const BASIC_DEDUCTION_INCOME_TAX: readonly { upTo: number; amount: number
   { upTo: Number.POSITIVE_INFINITY, amount: 0 },
 ];
 
-/** 所得税の速算表（国税庁 No.2260。令和8年分も同じ） */
+/** 所得税の速算表（国税庁 No.2260。令和9年分も同じ） */
 export const INCOME_TAX_BRACKETS: readonly { upTo: number; rate: number; deduction: number }[] = [
   { upTo: 1_949_000, rate: 0.05, deduction: 0 },
   { upTo: 3_299_000, rate: 0.1, deduction: 97_500 },
@@ -42,7 +48,7 @@ export const INCOME_TAX_BRACKETS: readonly { upTo: number; rate: number; deducti
   { upTo: Number.POSITIVE_INFINITY, rate: 0.45, deduction: 4_796_000 },
 ];
 
-/** 復興特別所得税（基準所得税額の 2.1%。2027年分から 1.1% に下がり、防衛特別所得税 1% と合わせて 2.1%。復興分は 2047年分まで） */
+/** 基準所得税額に足す 2.1%。2027年分からは防衛特別所得税 1% と復興特別所得税 1.1% の合計（2026年分までは復興特別所得税だけで 2.1%） */
 export const RECONSTRUCTION_TAX_RATE = 0.021;
 
 /**
@@ -84,7 +90,7 @@ export const RESIDENT_EXEMPT = {
 } as const;
 
 /**
- * 人的控除（所得税・住民税）。国税庁タックスアンサー、各自治体の「人的控除額の差」（令和8年分・令和9年度分）。
+ * 人的控除（所得税・住民税）。国税庁タックスアンサー、各自治体の「人的控除額の差」（令和9年分・令和10年度分）。
  * diff は住民税の調整控除に使う「人的控除額の差」
  */
 export const PERSONAL_DEDUCTIONS = {
@@ -95,17 +101,17 @@ export const PERSONAL_DEDUCTIONS = {
   disability: { incomeTax: 270_000, residentTax: 260_000, diff: 10_000 },
   disabilitySpecial: { incomeTax: 400_000, residentTax: 300_000, diff: 100_000 },
   widow: { incomeTax: 270_000, residentTax: 260_000, diff: 10_000 },
-  /** ひとり親（令和8年分の所得税は 35万円。38万円になるのは令和9年分から） */
-  singleParentMother: { incomeTax: 350_000, residentTax: 300_000, diff: 50_000 },
-  singleParentFather: { incomeTax: 350_000, residentTax: 300_000, diff: 10_000 },
+  /** ひとり親（所得税は令和9年分から 38万円、住民税は令和10年度分から 33万円。財務省「令和8年度税制改正の大綱」） */
+  singleParentMother: { incomeTax: 380_000, residentTax: 330_000, diff: 50_000 },
+  singleParentFather: { incomeTax: 380_000, residentTax: 330_000, diff: 10_000 },
   workingStudent: { incomeTax: 270_000, residentTax: 260_000, diff: 10_000 },
 } as const;
 
-/** 寡婦・ひとり親控除の本人の所得要件（合計所得 500万円以下）、勤労学生（令和8年分 89万円以下） */
+/** 寡婦・ひとり親控除の本人の所得要件（合計所得 500万円以下）、勤労学生（令和8・9年分 89万円以下） */
 export const STATUS_INCOME_LIMIT = { widowOrSingleParent: 5_000_000, workingStudent: 890_000 } as const;
 
 /**
- * 配偶者控除・配偶者特別控除（令和8年分の所得税、令和9年度分の住民税）。国税庁 No.1191・No.1195、神戸市の一覧表。
+ * 配偶者控除・配偶者特別控除（令和9年分の所得税、令和10年度分の住民税）。国税庁 No.1191・No.1195、神戸市の一覧表。
  * 本人の合計所得で列（900万円以下／950万円以下／1,000万円以下）、配偶者の合計所得で行が決まる。
  * 配偶者控除は配偶者の合計所得 62万円以下、配偶者特別控除は 62万円超 133万円以下
  */
@@ -261,6 +267,9 @@ export const NHI_2026 = {
 
 /** 個人事業税の事業主控除（年間290万円）。青色申告特別控除は差し引かない */
 export const BUSINESS_TAX_DEDUCTION = 2_900_000;
+
+/** ふるさと納税の特例控除の上限（住民税）。所得割の 20% と、2027年の寄附からは 193万円の低いほう。総務省「令和8年度地方税制改正（案）について」 */
+export const FURUSATO_SPECIAL_CAP = { rate: 0.2, max: 1_930_000 } as const;
 
 /** 住宅ローン控除のうち、所得税から引ききれなかった分を住民税から引くときの上限（課税総所得の 5%、最大 97,500円） */
 export const HOUSING_LOAN_RESIDENT_CAP = { rate: 0.05, max: 97_500 } as const;

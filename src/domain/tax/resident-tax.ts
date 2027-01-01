@@ -1,5 +1,6 @@
 import {
   BASIC_DEDUCTION_RESIDENT_TAX,
+  FURUSATO_SPECIAL_CAP,
   HOUSING_LOAN_RESIDENT_CAP,
   RECONSTRUCTION_TAX_RATE,
   RESIDENT_EXEMPT,
@@ -100,14 +101,14 @@ export const residentTaxFor = (totalIncome: number, socialInsurance: number, opt
   const cityAfterHousing = Math.max(0, cityBefore - housingLoanUsed * 0.6);
   const prefAfterHousing = Math.max(0, prefBefore - housingLoanUsed * 0.4);
 
-  // ふるさと納税の税額控除（基本控除 10% ＋ 特例控除、特例控除の上限は調整控除後所得割の 20%）
+  // ふるさと納税の税額控除（基本控除 10% ＋ 特例控除、特例控除の上限は調整控除後所得割の 20%、最大 193万円）
   const donation = Math.max(0, Math.floor(furusato));
   let furusatoCredit = 0;
   if (donation > 2_000 && cityAfterHousing + prefAfterHousing > 0) {
     const baseTarget = Math.max(0, Math.min(donation, Math.floor(totalIncome * 0.3)) - 2_000);
     const basicCredit = baseTarget * 0.1;
     const specialRate = Math.max(0, 0.9 - marginalRate * (1 + RECONSTRUCTION_TAX_RATE));
-    const specialCap = incomePartBeforeCredits * 0.2;
+    const specialCap = Math.min(FURUSATO_SPECIAL_CAP.max, incomePartBeforeCredits * FURUSATO_SPECIAL_CAP.rate);
     const specialCredit = Math.min(specialCap, Math.max(0, donation - 2_000) * specialRate);
     furusatoCredit = Math.min(Math.floor(cityAfterHousing + prefAfterHousing), Math.floor(basicCredit + specialCredit));
   }
@@ -129,11 +130,11 @@ export const residentTaxMonthly = (annual: number) => floorTo(annual / 12, 100);
 
 /**
  * ふるさと納税の控除上限額の目安（円、千円未満切り捨て）。
- * 住民税所得割額 × 20% ÷ (90% − 所得税の限界税率 × 1.021) ＋ 2,000円。
+ * 住民税所得割額 × 20%（最大 193万円）÷ (90% − 所得税の限界税率 × 1.021) ＋ 2,000円。
  */
 export const estimateFurusatoLimit = (residentIncomePart: number, marginalRate: number) => {
   if (residentIncomePart <= 0) return 0;
   const denom = 0.9 - marginalRate * (1 + RECONSTRUCTION_TAX_RATE);
   if (denom <= 0) return 0;
-  return floorTo((residentIncomePart * 0.2) / denom + 2_000, 1_000);
+  return floorTo(Math.min(FURUSATO_SPECIAL_CAP.max, residentIncomePart * FURUSATO_SPECIAL_CAP.rate) / denom + 2_000, 1_000);
 };

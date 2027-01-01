@@ -2,6 +2,7 @@
  * 検索でよく使われる言葉に合わせた題名。書いてあるページは、本文の側で作った題名の代わりにこちらを使う。
  * 言葉は Google の検索候補（「入湯税 いくら」「森林環境税 いつから」など）から選んだ（2026-12-31）。
  * 題名に書くのは、そのページに答えがあることだけにする。税率を変えたら、ここの数字も直す。
+ * 自動車税・軽自動車税の「2026年度」は、毎年4月に直す（年が明けても、3月までは前の年度のため YEAR を使わない）。
  */
 import { YEAR } from './content/shared';
 import * as P from './pages';
@@ -41,7 +42,7 @@ export const TITLES: Record<string, string> = {
   [T('kyodo-shisetsuzei')]: '共同施設税とは？地方税法にあるが、いまは課税されていない税金',
   [T('takuchi-kaihatsuzei')]: '宅地開発税とは？開発する事業者への税金と、いまの扱い',
   [T('tokubetsu-tochi-hoyuzei')]: '特別土地保有税とは？2003年度から課税停止｜対象だった土地',
-  [T('keijidoshazei-shubetsuwari')]: `軽自動車税はいくら？軽自動車・原付・バイクの年額と13年超の重課（${YEAR}度）`,
+  [T('keijidoshazei-shubetsuwari')]: `軽自動車税はいくら？軽自動車・原付・バイクの年額と13年超の重課（2026年度）`,
   [T('jigyoshozei')]: '事業所税とは？対象になる会社・免税点・広さと給与ごとの計算例',
   [T('kokumin-kenko-hokenzei')]: '国民健康保険税とは？国民健康保険料との違いと、額の決まり方',
   [T('sozokuzei')]: `相続税はいくらからかかる？基礎控除・税率の早見表と計算（${YEAR}）`,
@@ -51,7 +52,7 @@ export const TITLES: Record<string, string> = {
   [T('toroku-menkyozei')]: `登録免許税の計算（${YEAR}）｜土地・建物・会社設立の税率と軽減措置`,
   [T('inshizei')]: `印紙税の一覧と計算（${YEAR}）｜領収書・契約書に貼る収入印紙はいくらか`,
   [T('fudosan-shutokuzei')]: `不動産取得税の計算（${YEAR}）｜いくら払うか、住宅の軽減とかからない場合`,
-  [T('jidoshazei-shubetsuwari')]: `自動車税はいくら？排気量別の一覧と計算（${YEAR}度）｜13年超の車`,
+  [T('jidoshazei-shubetsuwari')]: `自動車税はいくら？排気量別の一覧と計算（2026年度）｜13年超の車`,
   [T('koteishisanzei')]: `固定資産税の計算（${YEAR}）｜評価額別の早見表と、住宅用地で6分の1になるしくみ`,
   [T('toshikeikakuzei')]: `都市計画税の計算（${YEAR}）｜固定資産税との違いと、かかる場所`,
   [P.HIKAKU_FP_PATH]: `FPの無料相談はなぜ無料？怪しいと言われる理由・断り方・選び方（${YEAR}・PR）`,

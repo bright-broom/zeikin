@@ -10,8 +10,8 @@
 - **収益の方針**: 目標・柱・料金の考え方は、claude.ai のプロジェクト「ZEIKIN」の資料「収益の方針」にある。**このリポジトリは公開なので、目標額・未公開の料金・契約先の情報・広告の提携や審査の状況を書かない**
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
-- **ページ数**: **全 523 ページ**（検索の対象は303。OGP 画像 500 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 36 テストファイル / 290 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
+- **ページ数**: **全 524 ページ**（検索の対象は304。OGP 画像 501 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
+- **テスト**: 37 テストファイル / 293 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
 
@@ -39,14 +39,14 @@
 
 ---
 
-## 3. 主要機能・コンテンツ構成（523 ページ）
+## 3. 主要機能・コンテンツ構成（524 ページ）
 
 - **ページの組み立て**: トップ（入口）→ 9つの分野 → テーマ → くわしいページ。地図は `src/site/tree.ts`、分野のページは `areas.tsx`、長いページを分ける処理は `split.tsx`、図は `figures.tsx`、各ページの本文は `src/site/content/` 配下にドメイン別分割（`content.tsx` がファサード）。決まりは `docs/design.md`「入口から順にたどる作り」
 - **スタイル・計算機の分割構成**: CSS は `src/styles/` 配下に 11 分割（頭は `header.css`、文字組みと余白は `rhythm.css`、配色は `color.css`、アイコンは `icons.css`、フッターは `footer.css`、入口と移動は `signs.css`）（`app.css` が `@import` で読み込み順を管理）、各種税金計算ロジックは `src/domain/taxes/`（`consumption-gift.ts`・`property-car.ts`・`income-asset.ts` 等）、計算機 UI は `src/features/tax-calculators/components/tools/` にカテゴリ別分割
 - **給与明細の計算機**: `/keisan/`（以前はトップ）
 
 - **給与・フリーランス手取り計算機**: 月給54・年収27・手取り逆算33・47都道府県別・家族構成別10・時給別15・ボーナス別18・副業/確定申告/青色申告21・ふるさと納税年収別28・法人化・新卒・年収の壁
-- **日本のすべての税金一覧**: `/zeikin/`（入口）、`/zeikin/ichiran/`（全52法定税目の絞り込み検索）、かかるもの別4ページ＋ 個別 52 税目詳細ページ `/zeikin/{slug}/`。所得税・法人税・酒税・たばこ税は税率表と計算例つき（`content.tsx` の `TAX_GUIDES`）。住民税のまとめは `/zeikin/juminzei/`
+- **日本のすべての税金一覧**: `/zeikin/`（入口）、`/zeikin/ichiran/`（全53法定税目の絞り込み検索）、かかるもの別4ページ＋ 個別 53 税目詳細ページ `/zeikin/{slug}/`。所得税・法人税・酒税・たばこ税は税率表と計算例つき（`content.tsx` の `TAX_GUIDES`）。住民税のまとめは `/zeikin/juminzei/`
 - **18 種の個別税金シミュレーター**: 消費税・贈与税・相続税・印紙税・自動車税・固定資産税・退職金・株/新NISA・住宅ローン控除・不動産取得税・登録免許税・仮想通貨・医療費控除・確定申告30秒判定・iDeCo累計節税（職業別5ページ含む）・転職手取りアップ・税金クレカ納付損益
 - **手取りから考える住宅ローン**: `/tedori/jutaku-yosan/`（`src/domain/taxes/homeBudget.ts`。金利は仮の2%。契約先のサイトにも `home-budget` で置ける）
 - **働く人のお金**: `/kyuyo/` の下の9ページ（`src/site/content/hataraku.tsx`）。失業保険・育休手当・傷病手当金・出産手当金・残業代は計算機つき（計算は `src/domain/benefits.ts`）。退職後の保険と住民税、標準報酬月額の表、給与明細の見方、平均年収。困っている人が読むので PR を出さない。月給・年収の全ページに出る「時給・家賃と、休んだとき・辞めたときの額」は `src/site/extra-amounts.tsx`
@@ -120,10 +120,9 @@
    - 会社都合の失業保険の日数の特例（一部の離職者）は、2027年3月31日までの離職が対象。延長されるか確かめる。
    - 2027年1月中旬：就業者負担軽減支援金の正式な額と、内閣府の計算ツール（https://futankeigen-shienkin.go.jp/ ）が出たら、`shienkin.ts` の数字と `/shienkin/` の「決まっていることと、まだ案のこと」を直す。
    - 2027年2〜3月：協会けんぽの料率、子ども・子育て支援金率、雇用保険料率が決まったら `rates.ts` と `/2027/` の表・FAQ を更新する。
-   - 2027年1月以後：サイト全体の「2026年」（`YEAR`・`TAX_YEAR_LABEL`）を2027年分に切り替える。所得税の年額の計算は同じ、月々の天引きは `WITHHOLDING_2027`。
-   - 2027年1月1日以後：`/hikaku/furusato/`・`/tedori/furusato/` の年末の締め切りの表を2027年分に直す（計算機と PR 枠の文は自動で切り替わる）。
+   - **年分の切り替え**：計算と給料のページは `TAX_YEAR`（2027）、確定申告・源泉徴収票・医療費控除・ワンストップ特例のページは `FILING_YEAR`（2026）を見る。2027年の秋に、`FILING_YEAR` を2027にし、`filing.tsx`・`split.tsx`・`qa.ts`・`FilingWorkTools.tsx` とワンストップ特例のページに直接書いた期限（曜日つき）を2028年の暦に直す。2027年末に `TAX_YEAR` を2028にする（基礎控除と給与所得控除の上乗せの特例は2027年分までなので、金額も直す）。
+   - 2027年12月：`/hikaku/furusato/` の年末の締め切りの表に、楽天ふるさと納税などの2027年末の銀行振込の期間を入れる（いまは2026年末の実績）。
    - 金融商品取引法の改正法の施行日が決まったら、`/tedori/crypto-tax/` と `/hikaku/crypto/` の分離課税の開始時期（いまは「2027年中に施行されれば2028年1月から」）を直す。
    - 2026年12月18日の与党「令和9年度税制改正大綱」：法人税の軽減税率の延長だけ `/zeikin/hojinzei/` に反映済み。住宅資金の贈与、家事代行・ベビーシッター代の控除、海外の親族の扶養控除、ふるさと納税の仲介の費用、交際費は `/zeikin/kaisei-2027/` に「案」として反映済み（`src/site/content/kaisei-2027.tsx`。交際費の1,000万円と1万2,000円は、大綱に始まる日の記載がないので、成立後に足す）。減価償却（少額の資産の基準）などは未反映。大綱は2026年12月25日に閣議決定された（https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/20261225taikou.pdf ）。車の税金は `/kuruma/2028/` に「案」として反映済み。法律の成立（例年は3月末）を確かめてから、関係するページを直す。
    - **車のページの見直し**：2027年3月末に `/kuruma/2028/` の「案」の表示、4月に軽自動車税・自動車税の年度と13年の重課の年度、2027年5月にエコカー減税の25%軽減の条件（85%以上）、延滞金の割合（毎年1月）。自賠責保険料は、改定が届け出られたら `car-costs.ts` の表を直す（基準は契約の日ではなく、保険の始まる日）。任意保険の参考純率は毎年6月ごろ。
-   - 2027年1月以後：税金一覧に防衛特別所得税を足す（52種の数え方も直す）。たばこ税は4月、社会保険の36人以上は10月に、`/zeikin/tabakozei/` と `/tedori/nenshu-no-kabe/` を直す。
-   - 2027年分の計算に切り替えるとき、青色申告特別控除（75万・65万・10万円）と消費税の3割特例を反映する。
+   - たばこ税は2027年4月、社会保険の36人以上は10月に、`/zeikin/tabakozei/` と `/tedori/nenshu-no-kabe/` を直す。

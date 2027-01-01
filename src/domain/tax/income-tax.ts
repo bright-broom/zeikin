@@ -2,7 +2,7 @@ import { BASIC_DEDUCTION_INCOME_TAX, INCOME_TAX_BRACKETS, RECONSTRUCTION_TAX_RAT
 import { floorTo } from './rounding';
 
 /**
- * 給与所得の金額（所得税法 28条、別表第五）。令和8年分の給与所得控除で計算する。
+ * 給与所得の金額（所得税法 28条、別表第五）。令和8・9年分の給与所得控除で計算する。
  * 660万円未満は、収入を 4,000円単位に切り捨ててから率を掛ける（別表第五の作り方に合わせる）。
  * 住民税もこの金額を使う。
  */
@@ -29,7 +29,7 @@ export const marginalIncomeTaxRate = (taxableIncome: number) => {
   return bracket.rate;
 };
 
-/** 基準所得税額（復興特別所得税を掛ける前） */
+/** 基準所得税額（防衛特別所得税・復興特別所得税を掛ける前） */
 const baseIncomeTaxFor = (taxableIncome: number) => {
   const taxable = floorTo(Math.max(0, taxableIncome), 1_000);
   if (taxable === 0) return 0;
@@ -37,7 +37,7 @@ const baseIncomeTaxFor = (taxableIncome: number) => {
   return Math.max(0, taxable * bracket.rate - bracket.deduction);
 };
 
-/** 年税額（所得税＋復興特別所得税）。課税所得は千円未満、税額は百円未満を切り捨てる */
+/** 年税額（所得税＋防衛特別所得税・復興特別所得税）。課税所得は千円未満、税額は百円未満を切り捨てる */
 export const incomeTaxFor = (taxableIncome: number, taxCredit = 0) => {
   const base = baseIncomeTaxFor(taxableIncome);
   const afterCredit = Math.max(0, base - Math.max(0, Math.floor(taxCredit)));

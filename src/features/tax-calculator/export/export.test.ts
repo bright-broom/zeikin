@@ -197,14 +197,14 @@ describe('Excel（.xlsx）', () => {
 describe('ファイル名', () => {
   it('条件が入り、形式ごとの拡張子になる', () => {
     const doc = docFor();
-    expect(fileNameFor(doc, 'csv')).toBe('給与明細_2026_月給30万円_賞与60万円_東京都.csv');
+    expect(fileNameFor(doc, 'csv')).toBe('給与明細_2027_月給30万円_賞与60万円_東京都.csv');
     expect(fileNameFor(doc, 'xlsx')).toMatch(/\.xlsx$/);
     expect(fileNameFor(doc, 'markdown')).toMatch(/\.md$/);
   });
 
   it('万円で割り切れない金額は円で書く', () => {
     expect(fileNameFor(docFor({ monthlySalary: 305_500, annualBonus: 0 }), 'json')).toBe(
-      '給与明細_2026_月給305,500円_賞与0万円_東京都.json',
+      '給与明細_2027_月給305,500円_賞与0万円_東京都.json',
     );
   });
 });

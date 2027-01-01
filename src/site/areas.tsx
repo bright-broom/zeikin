@@ -3,7 +3,7 @@
  */
 import { DoorOpen, Store, HandTap, Calculator, Clock, House, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from '@icons';
 import type { ReactNode } from 'react';
-import { furusatoLimitFor, MAN, PREFECTURES, TAX_YEAR } from '@domain/tax';
+import { furusatoLimitFor, MAN, PREFECTURES, TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import { getTaxCatalogStats, JAPAN_TAXES } from '@domain/taxes';
 import type { TaxCategory } from '@domain/taxes';
@@ -62,8 +62,8 @@ const QuickForm = () => (
 export const homePage = (websiteLd: object): PageSpec => ({
   path: '/',
   title: `${SITE_NAME}｜手取り計算と、税金・金利のしくみが分かるサイト（${YEAR}）`,
-  description: '給料から引かれる税金と社会保険料、確定申告、住宅ローン、銀行の金利。知りたいことから順にたどれて、自分の金額で計算できます。2026年の制度に対応。',
-  og: { kicker: '2026年（令和8年）の制度', title: '手取りと税金と金利', note: '知りたいことから順にたどれて、自分の金額で計算できます' },
+  description: '給料から引かれる税金と社会保険料、確定申告、住宅ローン、銀行の金利。知りたいことから順にたどれて、自分の金額で計算できます。2027年の制度に対応。',
+  og: { kicker: `${TAX_YEAR_LABEL}の制度`, title: '手取りと税金と金利', note: '知りたいことから順にたどれて、自分の金額で計算できます' },
   jsonLd: [websiteLd],
   priority: 1,
   top: (
@@ -124,7 +124,7 @@ export const homePage = (websiteLd: object): PageSpec => ({
         </ul>
       </Section>
       <Section title="これから近い期限と変更">
-        <Timeline items={DEADLINES} caption="2026年の年末から、2027年4月まで" />
+        <Timeline items={DEADLINES} caption="2027年の主な期限" />
       </Section>
       <Section title="迷ったときは">
         <RowLinks
@@ -177,7 +177,7 @@ const AREA_COPY: Record<string, { title: string; description: string; lead: stri
     title: '確定申告と控除のまとめ｜必要な人・期限・減らせる税金',
     description: '確定申告が必要な人、期限、やり方と、ふるさと納税・医療費控除・住宅ローン控除・iDeCoで減る税金。知りたい手続きへ進めます。',
     lead: '多くの会社員は年末調整で終わりますが、申告で税金が戻る人もいます。',
-    figure: () => <Timeline items={DEADLINES.slice(0, 3)} caption="2026年分の手続きの期限" />,
+    figure: () => <Timeline items={DEADLINES.slice(0, 2)} caption="2026年分の手続きの期限" />,
   },
   '/jigyo/': {
     title: 'フリーランスと副業の税金のまとめ｜手取り・申告・法人化',

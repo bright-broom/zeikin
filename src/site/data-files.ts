@@ -21,7 +21,7 @@ const csv = (rows: (string | number | null | undefined)[][]) => `\uFEFF${rows.ma
 const payHead = (label: string, unit: string) => [
   label, `手取り（${unit}・円）`, `所得税（${unit}・円）`, `住民税（${unit}・円）`, `社会保険料（${unit}・円）`, '手取り率（%）', '条件', 'ページ',
 ];
-const PAY_CONDITION = '2026年・東京都・協会けんぽ・40歳未満・扶養なし・賞与なし';
+const PAY_CONDITION = '2027年・東京都・協会けんぽ・40歳未満・扶養なし・賞与なし';
 
 const payRow = (label: number, e: TaxCalculationResult['employee'], key: 'monthly' | 'annual', path: string) => {
   const tax = e.incomeTax[key] + e.residentTax[key];
@@ -108,7 +108,7 @@ const about = (updated: string): string[] => {
   return [
     `# ${SITE_NAME}`,
     '',
-    '> 日本の税金・手取り・金利を、計算機と一覧で調べられる無料の日本語サイト。2026年（令和8年）の制度に対応し、数字に出典と時点を付けている。運営は BrightBroom。',
+    '> 日本の税金・手取り・金利を、計算機と一覧で調べられる無料の日本語サイト。2027年（令和9年）の制度に対応し、数字に出典と時点を付けている。運営は BrightBroom。',
     '',
     `- 最終更新: ${updated}`,
     `- 手取りの前提: ${PAY_CONDITION}の会社員。条件が違うと金額が変わる`,

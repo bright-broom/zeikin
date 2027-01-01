@@ -2,7 +2,8 @@ import { memo } from 'react';
 import { ArrowRight, FileText, TrendingUp } from '@icons';
 import type { TaxCalculationInput, TaxCalculationResult } from '@domain/tax';
 import { formatYen as yen } from '@utils';
-import { useFurusato2026Closed } from '../../../utils/season';
+import { TAX_YEAR } from '@domain/tax';
+import { useFurusatoClosed } from '../../../utils/season';
 import { pickOffer } from '../../../site/affiliates';
 import { offerImages } from '../../../site/images';
 import { TopicPhoto } from '../../../site/TopicPhoto';
@@ -42,7 +43,7 @@ interface ActionItem {
 
 export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato = false }: NextActionCardProps) => {
   const isFreelance = input.workStyle === 'freelance';
-  const furusatoClosed = useFurusato2026Closed();
+  const furusatoClosed = useFurusatoClosed();
   const annualGross = result.employee.grossIncome.annual;
   const taxable = result.basis.taxableIncome;
   const combinedRate = marginalIncomeRate(taxable) + (result.basis.residentTaxableIncome > 0 ? 0.1 : 0);
@@ -113,7 +114,7 @@ export const NextActionCard = memo(({ input, result, furusatoLimit, hideFurusato
                 id: 'furusato',
                 tag: 'ふるさと納税',
                 metric: `上限目安 ${yen(furusatoLimit)}円`,
-                title: `自己負担2,000円。${furusatoClosed ? 'いま寄附すると2027年分' : '今年分は12月31日までの支払い'}`,
+                title: `自己負担2,000円。${furusatoClosed ? `いま寄附すると${TAX_YEAR + 1}年分` : '今年分は12月31日までの支払い'}`,
                 cta: '返礼品を探す',
                 offer: 'rakutenFurusato' as AffKey,
                 compareHref: '/hikaku/furusato/',
