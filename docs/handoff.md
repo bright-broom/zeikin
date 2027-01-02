@@ -20,7 +20,7 @@
 | 項目 | 状態 | 詳細 |
 | --- | --- | --- |
 | **本番 URL（プライマリ）** | 稼働中 | `https://zeikin.bright-broom.com/`（2026-12-29 に移転。`bright-broom.com` は XServerドメインで取得し、DNS は Cloudflare。Pages `zeikin-tedori` のカスタムドメイン。期限は2027-12-29で、自動更新） |
-| **ルートドメイン** | 稼働中 | `https://brightbroom.dpdns.org/`（AdSense 審査用に Cloudflare Pages へ CNAME 紐付け・HTTP 200 配信） |
+| **旧ルートドメイン** | 転送中 | `https://brightbroom.dpdns.org/*` → 新 URL の同じパスとクエリへ 301（2027-01-02 から。Cloudflare のリダイレクトルール「root to zeikin.bright-broom.com」）。Google・Bing の確認ファイルと `/33814f6d7a2f309195ba5dfcee62c84c.txt` は転送しない。WARICA などのサブドメインには影響しない |
 | **旧 URL の転送** | 稼働中 | `https://zeikin.brightbroom.dpdns.org/*` → 新 URL の同じパスとクエリへ 301（Cloudflare の `brightbroom.dpdns.org` ゾーンのリダイレクトルール「ZEIKIN to zeikin.bright-broom.com」）。`/embed*`・`/assets/*`・Google の確認ファイル・`/33814f6d7a2f309195ba5dfcee62c84c.txt` は転送しない。消さずに残す。`zeikin-tedori.pages.dev/*` も、2026-12-31 から新 URL の同じパスへ 301（Cloudflare の「一括リダイレクト」のルール「zeikin-tedori.pages.dev to zeikin.bright-broom.com」。消さない。Google が pages.dev を正規 URL に選び、新 URL が登録されないページがあったため） |
 | **Cloudflare Pages 本番環境変数** | 設定済み（13種） | `VITE_SITE_URL`, `VITE_CONTACT_EMAIL`, `VITE_CF_ANALYTICS_TOKEN`, `VITE_GA4_ID`, `VITE_ADSENSE_CLIENT`, `VITE_AFF_FURUSATO_URL`（楽天ふるさと納税のリンク10本。空白区切り）, `VITE_AFF_HIGH_REWARD_CARD_URL`（楽天カード）, `VITE_AFF_YAYOI_URL`・`VITE_AFF_HOUSING_LOAN_URL`（モゲチェック）・`VITE_AFF_MATSUI_IDECO_URL`・`VITE_AFF_YAYOI_KIGYO_URL`・`VITE_AFF_FREENANCE_URL`・`VITE_AFF_SUUMO_SURVEY_URL`（いずれも A8.net の広告コード全体。ほかの `VITE_AFF_*` は未設定・公式 URL へ遷移） |
 | **Google Search Console** | 移行中 | `https://zeikin.bright-broom.com/` を登録し、`/sitemap.xml` を送信（2026-12-29）。旧サイトから「アドレス変更」を申請済み。旧サイトの登録も残す |
@@ -29,13 +29,14 @@
 | **Google Analytics 4 (GA4)** | 本番稼働中 | プロパティ `ZEIKIN` / 測定 ID `G-5CE5K7H8QZ`（本番 HTML 配信確認済み・PR クリック計測 `public/zk.js` 連携） |
 | **Cloudflare Web Analytics** | 本番稼働中 | `brightbroom.dpdns.org` ゾーン RUM + `VITE_CF_ANALYTICS_TOKEN` で稼働中 |
 | **A8.net** | 登録済み | 登録サイトに新 URL を追加済み（2026-12-29）。提携先・申請・審査の状況は、このリポジトリが公開のため非公開の `bright-broom/personal-notes` の `data/profile/zeikin-ads.md` に書く |
-| **Google AdSense** | 設定済み | `brightbroom.dpdns.org` にコードと `ads.txt` を配信中。審査の状況は非公開の `bright-broom/personal-notes` の `data/profile/zeikin-ads.md` に書く。下の厳守事項を守る |
+| **Google AdSense** | 設定済み | 登録サイトは親の `bright-broom.com`（2027-01-02 に旧ドメインから切り替え）。親には確認用の meta タグと `ads.txt` だけを置き、広告のプログラムは読み込まない（`bright-broom/bright-broom-com` の `index.html`・`public/ads.txt`）。ZEIKIN にはコードと `ads.txt` を配信中。審査の状況は非公開の `bright-broom/personal-notes` の `data/profile/zeikin-ads.md` に書く。下の厳守事項を守る |
 
 ### AdSense 審査通過までの厳守事項（重要）
 - `VITE_ADSENSE_CLIENT`（AdSense タグと `ads.txt` 自動生成）を消さない・壊さない。
-- `https://brightbroom.dpdns.org/` をリダイレクトや 404/500 にしない（HTTP 200 で本体を返し続ける）。
+- 親の `https://bright-broom.com/` の meta タグ `google-adsense-account` と `ads.txt` を消さない。
+- `https://brightbroom.dpdns.org/` の 301 を 200 に戻さない（同じ中身が2つの URL で開くと、複製とみなされるため）。
 - 過剰な広告枠・ポップアップ・煽り表現を追加しない（UI/UX 改善・ツール/解説追加・自然な PR リンク差し替えは OK）。
-- 審査通過（`準備完了`）後、AdSense 管理画面の「サイト → `brightbroom.dpdns.org`」からサブドメイン `zeikin.brightbroom.dpdns.org` を追加し、必要に応じて `VITE_ADSENSE_SLOT` を設定する。
+- 審査通過（`準備完了`）後は、運営者に報告してから、必要に応じて `VITE_ADSENSE_SLOT` を設定する。広告枠は勝手に増やさない。
 
 ---
 
@@ -86,7 +87,7 @@
 
 0. **ドメイン移転の残り**（2026-12-29 に `zeikin.bright-broom.com` へ移転）
    - A8.net の「広告掲載URL管理」：掲載中の広告について、広告が出ている検索対象のページを新 URL で登録済み（2026-12-29）。画面は `https://media-console.a8.net/ad-site-url-manager/detail?programId=プログラムID` を直接開けば、同じタブで操作できる。登録サイトへの新 URL の追加も、A8.net（副サイト）・楽天（3位）とも完了。旧 URL の登録は消さない。
-   - AdSense：親のページ `https://bright-broom.com/` は2026-12-29 に公開済み（リポジトリは `bright-broom/bright-broom-com`。フッターからリンク）。新ドメインを足すときは、親のページにも AdSense のコードと `ads.txt` を置く。足す時期は運営者に確かめる。
+   - AdSense：登録サイトの切り替えと旧ルートドメインの転送は、2027-01-02 に完了。
    - 貼ったリンクの差し替え：GA4 のデータ ストリームの URL と note の12本は完了（2026-12-29）。残りは、Zenn の記事（`bright-broom/zenn-content` の `articles/take-home-pay-steps-typescript.md`）、Qiita の記事（持ち主の `@brightbroom` でログインして編集する）、GitHub のこのリポジトリの「About」のリンク。旧リンクも転送で開ける。
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
@@ -99,7 +100,7 @@
    - iPhone アプリ：申請の残りは、実機での書き出し・共有シートの確認と、App Store Connect への登録（`docs/ios.md`）。
    - A8.net / アクセストレード / バリューコマース / 楽天アフィリエイト / Wise 等で発行した URL を Cloudflare Pages 本番環境変数（`VITE_AFF_*`）へ登録して再デプロイ。
 2. **AdSense 審査通過後の対応**
-   - `brightbroom.dpdns.org` が `準備完了` になったら、管理画面で `zeikin.brightbroom.dpdns.org` をサブドメイン追加し、必要に応じてディスプレイ広告ユニットを作成して `VITE_ADSENSE_SLOT` に設定。
+   - `bright-broom.com` が `準備完了` になったら、運営者に報告し、必要に応じてディスプレイ広告ユニットを作成して `VITE_ADSENSE_SLOT` に設定。
 3. **検索流入・CVR データ分析と改善サイクル**
    - 2026-12-24 の確認：Google の登録0件（17ページが「クロール済み - インデックス未登録」）、検索の表示0回。似た金額別・県別のページを検索の対象から外し、459ページ中239ページに絞った（`src/site/indexing.ts`。考え方は `docs/seo.md`「検索の対象にするページ」）。
    - 有料ドメインへの移転：2026-12-29 に完了。残りは「優先タスク」の「ドメイン移転の残り」。

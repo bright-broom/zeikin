@@ -64,7 +64,7 @@ JSON-LD は実行されない `<script type="application/ld+json">` なので、
 
 ## 検索の言葉を増やす考え方（2026-12-31）
 
-1. **まず登録されること**：同じ中身が別のドメインで200を返すと、Google がそちらを正規 URL に選ぶことがある。Search Console の「重複しています」を開き、「Google が選択した正規 URL」を見る。`brightbroom.dpdns.org` だけは AdSense の審査のために200で残している
+1. **まず登録されること**：同じ中身が別のドメインで200を返すと、Google がそちらを正規 URL に選ぶことがある。Search Console の「重複しています」を開き、「Google が選択した正規 URL」を見る。`brightbroom.dpdns.org` も、2027-01-02 から新 URL へ301にした
 2. **検索候補から言葉を選ぶ**：Google の検索候補（「失業保険 計算 手取り20万」など）にある言葉のうち、計算か公式資料で答えられるものだけをページにする。候補の言葉は、題名（`titles.ts`）、見出し、よくある質問に使い、本文に答えを書く
 3. **新しいページは少しずつ**：登録が進む前に似たページを増やさない。2026-12-31 に2回に分けて20ページを足した。次は、登録と表示の結果を見てから決める（候補：予定納税、児童手当、相続の手続き、住宅ローン控除の確定申告の書き方）
 4. **1〜2週間ごとに見直す**：表示が出た言葉のうち、11〜30位のページの本文と題名を先に直す
@@ -78,7 +78,7 @@ JSON-LD は実行されない `<script type="application/ld+json">` なので、
 1. Cloudflare Pages の `zeikin-tedori` に、新しいドメインをカスタムドメインとして足す
 2. 本番の環境変数 `VITE_SITE_URL` を新しい URL にして再デプロイする（canonical・OGP・サイトマップ・構造化データが変わる）
 3. `zeikin.brightbroom.dpdns.org` から、同じパスへ 301 を返す（Cloudflare のリダイレクトルール）。`public/_redirects` の行き先も直す
-4. `brightbroom.dpdns.org` は AdSense の審査が終わるまで200のまま残す（canonical は新しい URL を指す）。新しいドメインは AdSense にもサイトとして足す
+4. `brightbroom.dpdns.org` も新 URL へ 301 を返す（2027-01-02 に完了）。AdSense には親の `bright-broom.com` を登録する
 5. Search Console と Bing に新しいサイトを登録し、サイトマップを送る。Search Console の「アドレス変更」も行う。IndexNow は `npm run seo:indexnow -- --all`
 6. A8.net・楽天アフィリエイトの登録サイトに新しい URL を足す（足すまでは旧 URL の登録を消さない）
 7. `public/embed.js` の説明、契約先に渡すコード、GitHub・note・Zenn・Qiita のリンクを直す。契約先の埋め込みが301の後も動くか確かめる
