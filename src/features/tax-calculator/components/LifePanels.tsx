@@ -144,7 +144,7 @@ RaisePanel.displayName = 'RaisePanel';
 const MAX_SHARE = Math.max(...classShares.map((c) => c.share));
 
 /** 給与の分布の中で、いまの年収がどこにあるか */
-export const RankPanel = memo(({ result }: { result: TaxCalculationResult }) => {
+export const RankPanel = memo(({ result, embedded }: { result: TaxCalculationResult; embedded: boolean }) => {
   const annual = result.employee.grossIncome.annual;
   const rank = salaryRank(annual);
   const diff = Math.round(annual / 10_000) - AVERAGE_SALARY.all;
@@ -171,6 +171,11 @@ export const RankPanel = memo(({ result }: { result: TaxCalculationResult }) => 
           </li>
         ))}
       </ol>
+      {embedded && (
+        <div className="panel__links">
+          <PanelLink href={`/kyuyo/heikin-nenshu/#n=${Math.round(annual / 10_000)}`}>100人の中での順位を見る</PanelLink>
+        </div>
+      )}
       <p className="panel__note">
         1年を通じて勤務した給与所得者（パートなどを含む）の分布。正社員の平均は{AVERAGE_SALARY.regular}万円。出典：
         <a href={SALARY_SURVEY.href} target="_blank" rel="noopener noreferrer">

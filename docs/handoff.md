@@ -11,7 +11,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 524 ページ**（検索の対象は304。OGP 画像 501 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 38 テストファイル / 300 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
+- **テスト**: 40 テストファイル / 307 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
 
@@ -49,11 +49,12 @@
 - **給与・フリーランス手取り計算機**: 月給54・年収27・手取り逆算33・47都道府県別・家族構成別10・時給別15・ボーナス別18・副業/確定申告/青色申告21・ふるさと納税年収別28・法人化・新卒・年収の壁
 - **日本のすべての税金一覧**: `/zeikin/`（入口）、`/zeikin/ichiran/`（全53法定税目の絞り込み検索）、かかるもの別4ページ＋ 個別 53 税目詳細ページ `/zeikin/{slug}/`。所得税・法人税・酒税・たばこ税は税率表と計算例つき（`content.tsx` の `TAX_GUIDES`）。住民税のまとめは `/zeikin/juminzei/`
 - **18 種の個別税金シミュレーター**: 消費税・贈与税・相続税・印紙税・自動車税・固定資産税・退職金・株/新NISA・住宅ローン控除・不動産取得税・登録免許税・仮想通貨・医療費控除・確定申告30秒判定・iDeCo累計節税（職業別5ページ含む）・転職手取りアップ・税金クレカ納付損益
-- **手取りから考える住宅ローン**: `/tedori/jutaku-yosan/`（`src/domain/taxes/homeBudget.ts`。金利は仮の2%。契約先のサイトにも `home-budget` で置ける）
+- **手取りから考える住宅ローン**: `/tedori/jutaku-yosan/`（`src/domain/taxes/homeBudget.ts`。金利は仮の2%。「年収から」と「毎月の返済から」を切り替えられる。契約先のサイトにも `home-budget` で置ける）
 - **働く人のお金**: `/kyuyo/` の下の9ページ（`src/site/content/hataraku.tsx`）。失業保険・育休手当・傷病手当金・出産手当金・残業代は計算機つき（計算は `src/domain/benefits.ts`）。退職後の保険と住民税、標準報酬月額の表、給与明細の見方、平均年収。困っている人が読むので PR を出さない。月給・年収の全ページに出る「時給・家賃と、休んだとき・辞めたときの額」は `src/site/extra-amounts.tsx`
 - **申告・年金・医療費・国民健康保険**: 11ページ（`src/site/content/kurashi.tsx`。計算は `src/domain/household.ts`）。`/shinkoku/` の還付申告・申告を忘れたとき・年金の手取り・配偶者控除の早見表・学生のアルバイト・フリマ・控除で戻る額、`/kyuyo/` の高額療養費・在職老齢年金、`/jigyo/` の国民健康保険料・インボイスの特例。計算機は5つ
 - **確定申告書の記入例**: `src/site/extra-filing.tsx`（医療費控除・住宅ローン控除1年目・副業・フリマ・年の途中の退職）。額は `src/domain/return-lines.ts`。欄の番号は国税庁の「令和8年分以降用」の様式で確かめた。`FILING_YEAR` を切り替えるときは、様式の番号と手引きの URL を確かめ直す
 - **都道府県別の手取りランキング**: `/tedori/prefecture/`（`areas.tsx` の `prefecturePage`、CSV は `data-files.ts` の `prefectureRanking`）。健康保険料率（`rates.ts`）を直すと、順位と文の数字も変わる。文の年度と出典の URL は手で直す
+- **年収の順位チェック**: `/kyuyo/heikin-nenshu/`（`SalaryRankTool.tsx`。計算と統計の値は `src/domain/income-rank.ts` で、毎年9月末にここだけ直す）。100人の列で位置を見せ、順位だけを共有できる（年収の額は共有の文に入れない。`platform/index.ts` の `shareResult`）。`#n=500` を付けると、その年収で始まる
 - **前からあるページから新しいページへの案内**: `src/site/extra.tsx` の `RELATED`
 - **検索の言葉に合わせた題名**: `src/site/titles.ts`。税目などの題名はここで決まる。題名に書いた数字は、税率を変えたら一緒に直す
 - **2人の生活費の分け方**: `/tedori/seikatsuhi/`（`src/site/content/seikatsuhi.tsx`）。割り勘アプリ WARICA（同じ運営者）への案内を含む。アフィリエイトではないので PR 枠は使わず、運営者が同じことを文で書く
@@ -118,7 +119,7 @@
    - 公式ページの数字を確かめられなかった銀行は `null`（画面では「公式で確認」）。比較サイトの数字で埋めない。モゲチェックの広告は、特定の銀行の金利と並べない。
 
 7. **制度改正への追随（未対応）**
-   - **毎年8月1日**：雇用保険の上限額（`src/domain/benefits.ts` の賃金日額・育休の賃金月額・上乗せの上限）と、`hataraku.tsx` に直接書いた上限額（7,450円など）を直す。毎年3〜4月は、協会けんぽの平均（32万円）と任意継続の上限。毎年9月末は、国税庁の平均給与（`BY_AGE`・`AVERAGE`・`CLASSES` と題名の「2026年発表」）。
+   - **毎年8月1日**：雇用保険の上限額（`src/domain/benefits.ts` の賃金日額・育休の賃金月額・上乗せの上限）と、`hataraku.tsx` に直接書いた上限額（7,450円など）を直す。毎年3〜4月は、協会けんぽの平均（32万円）と任意継続の上限。毎年9月末は、国税庁の平均給与（`income-rank.ts` と、`hataraku.tsx` の `CLASSES`・題名の「2026年発表」）。
    - **`household.ts` と `kurashi.tsx` の見直し**：毎年4月に在職老齢年金の基準額（65万円）・国民健康保険の料率と軽減の基準・介護保険料の基準額（2027年度から第10期）、2027年8月に高額療養費（`CARE_LIMITS_2026` を `CARE_LIMITS_2027` に切り替える）、秋に「2026年分」の期限と加算税・延滞税の年を次の年分へ。
    - 会社都合の失業保険の日数の特例（一部の離職者）は、2027年3月31日までの離職が対象。延長されるか確かめる。
    - 2027年1月中旬：就業者負担軽減支援金の正式な額と、内閣府の計算ツール（https://futankeigen-shienkin.go.jp/ ）が出たら、`shienkin.ts` の数字と `/shienkin/` の「決まっていることと、まだ案のこと」を直す。

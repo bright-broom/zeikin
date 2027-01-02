@@ -87,7 +87,7 @@ export const AREAS: Area[] = [
           { path: P.SHAKAIHOKEN_PATH, label: '社会保険料のしくみ', text: '健康保険・厚生年金・雇用保険', Icon: ShieldCheck },
           { path: P.HYOJUN_PATH, label: '標準報酬月額の表', text: '50等級と、等級ごとの保険料', Icon: Table2 },
           { path: P.MEISAI_PATH, label: '給与明細の見方', text: '項目ごとの意味と検算', Icon: ReceiptText },
-          { path: P.HEIKIN_PATH, label: '平均年収と手取り', text: '年代別・男女別', Icon: ChartNoAxesColumn },
+          { path: P.HEIKIN_PATH, label: '年収の順位と平均', text: '上位何%か、年代別の平均', Icon: ChartNoAxesColumn },
           { path: P.GENSEN_PATH, label: '源泉徴収票の見方', text: '4つの金額で検算する', Icon: FileSearch },
           { path: P.CHANGE_2027_PATH, label: '2027年に変わること', text: '天引きと、食料品の消費税', Icon: CalendarRange },
           { path: P.SHIENKIN_PATH, label: '働く人への支援金', text: '年収480万円まで', Icon: HandCoins },

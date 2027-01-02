@@ -1017,3 +1017,27 @@
     animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
+
+/* 年収の順位：100人の列。自分だけ大きく、金色にする */
+.crowd { display: block; width: 100%; max-width: 30rem; margin: 1rem auto 0; }
+.crowd__ahead { fill: #fff; }
+.crowd__behind { fill: #fff; opacity: 0.35; }
+.crowd__me { fill: var(--gold); stroke: var(--ink); stroke-width: 1.2; }
+
+.rank-share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; padding: 0 1rem 1.25rem; }
+.rank-share p { margin: 0; color: var(--ink-soft); font-size: var(--fs-xs); }
+.rank-share__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ai);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ai);
+  font-size: var(--fs-s);
+  font-weight: 700;
+  cursor: pointer;
+}
+.rank-share__button[data-hovered] { background: var(--ai); color: #fff; }

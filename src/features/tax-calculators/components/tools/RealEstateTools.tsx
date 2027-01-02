@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Building, FileSignature, Home, KeyRound } from '@icons';
 import { Choice, Toggle } from '@/components/FormPrimitives';
 import { calculatePay, MAN } from '@domain/tax';
-import { calculateHomeBudget, calculateHousingLoanCredit, calculateRealEstateAcquisitionTax, calculateRegistrationTax } from '@domain/taxes';
+import { borrowableFor, calculateHomeBudget, calculateHousingLoanCredit, calculateRealEstateAcquisitionTax, calculateRegistrationTax, flat35IncomeFor, incomeForRepayment, monthlyRepayment } from '@domain/taxes';
 import type { HousingType } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import { ToolAmountField, ToolResultSlip, ToolSegment } from './ToolFields';
@@ -81,7 +81,14 @@ export const HousingLoanTool = () => {
 
 /* ───────── 9-2. 手取りから考える住宅ローン ───────── */
 
+const annualTakeHome = (gross: number) =>
+  gross < 12
+    ? 0
+    : calculatePay({ monthlySalary: Math.floor(gross / 12), annualBonus: 0, prefecture: '東京都', hasSocialInsurance: true, isCareInsured: false }).employee.takeHome.annual;
+
 export const HomeBudgetTool = () => {
+  const [from, setFrom] = useState<'income' | 'repayment'>('income');
+  const [repayMan, setRepayMan] = useState('10');
   const [incomeMan, setIncomeMan] = useState('500');
   const [rate, setRate] = useState('2');
   const [years, setYears] = useState('35');
@@ -90,10 +97,7 @@ export const HomeBudgetTool = () => {
 
   const res = useMemo(() => {
     const grossAnnual = Math.min(10_000, Number(incomeMan) || 0) * MAN;
-    const takeHomeAnnual =
-      grossAnnual === 0
-        ? 0
-        : calculatePay({ monthlySalary: Math.floor(grossAnnual / 12), annualBonus: 0, prefecture: '東京都', hasSocialInsurance: true, isCareInsured: false }).employee.takeHome.annual;
+    const takeHomeAnnual = annualTakeHome(grossAnnual);
     return {
       takeHomeMonthly: Math.floor(takeHomeAnnual / 12),
       ...calculateHomeBudget({
@@ -107,18 +111,55 @@ export const HomeBudgetTool = () => {
     };
   }, [incomeMan, rate, years, share, otherMan]);
 
+  const back = useMemo(() => {
+    const monthly = Math.round(Math.min(200, Number(repayMan) || 0) * MAN);
+    const other = (Number(otherMan) || 0) * MAN;
+    const r = Math.min(10, Number(rate) || 0);
+    const income = incomeForRepayment(monthly, Number(share) / 100, other, annualTakeHome);
+    const principal = borrowableFor(monthly, r, Number(years));
+    return {
+      monthly,
+      income,
+      principal,
+      takeHomeMonthly: income === null ? 0 : Math.floor(annualTakeHome(income * MAN) / 12),
+      interest: Math.max(0, monthlyRepayment(principal, r, Number(years)) * Number(years) * 12 - principal),
+      flat35: Math.ceil(flat35IncomeFor(monthly, other) / MAN),
+    };
+  }, [repayMan, otherMan, rate, years, share]);
+
   return (
     <div className="layout tax-tool__layout">
       <section className="conditions" aria-label="住宅ローンの条件">
-        <ToolAmountField
-          label="年収（額面）"
-          value={incomeMan}
-          onValue={setIncomeMan}
-          unit="万円"
-          large
-          presetsLabel="年収の候補"
-          presets={[400, 500, 600, 700, 800, 1000].map((v) => [String(v), `${v}万`])}
+        <ToolSegment
+          label="どちらから計算するか"
+          ariaLabel="どちらから計算するか"
+          value={from}
+          onValue={setFrom}
+          options={[['income', '年収から'], ['repayment', '毎月の返済から']]}
         />
+
+        {from === 'income' ? (
+          <ToolAmountField
+            label="年収（額面）"
+            value={incomeMan}
+            onValue={setIncomeMan}
+            unit="万円"
+            large
+            presetsLabel="年収の候補"
+            presets={[400, 500, 600, 700, 800, 1000].map((v) => [String(v), `${v}万`])}
+          />
+        ) : (
+          <ToolAmountField
+            label="毎月の返済"
+            value={repayMan}
+            onValue={setRepayMan}
+            unit="万円"
+            large
+            decimal
+            presetsLabel="毎月の返済の候補"
+            presets={[6, 8, 10, 12, 15, 20].map((v) => [String(v), `${v}万`])}
+          />
+        )}
 
         <ToolSegment
           label="手取りのうち返済に回す割合"
@@ -157,26 +198,52 @@ export const HomeBudgetTool = () => {
         />
       </section>
 
-      <ToolResultSlip
-        ariaLabel="住宅ローンの計算結果"
-        icon={<Home size={18} aria-hidden="true" />}
-        title={`手取りの${share}%で返せる借入額`}
-        netLabel="借入額の目安"
-        amount={yen(res.principal / MAN)}
-        unit="万円"
-        rate={
-          <>
-            毎月の返済 <span className="num">{yen(res.monthly)}円</span>（毎月の手取り{' '}
-            <span className="num">{yen(res.takeHomeMonthly)}円</span>）
-          </>
-        }
-        rows={[
-          { label: `${years}年間に払う利息`, value: `${yen(res.totalInterest)}円` },
-          { label: '金利が1%高いと、毎月の返済は', value: `+${yen(res.risePerMonth)}円` },
-          { label: `フラット35の基準（年収の${Math.round(res.ceiling.ratio * 100)}%）まで借りると`, value: `${yen(res.ceiling.principal / MAN)}万円` },
-          { label: 'そのとき、返済が手取りに占める割合（ほかの借入れも含む）', value: `${Math.round(res.ceiling.shareOfTakeHome * 100)}%`, total: true },
-        ]}
-      />
+      {from === 'income' ? (
+        <ToolResultSlip
+          ariaLabel="住宅ローンの計算結果"
+          icon={<Home size={18} aria-hidden="true" />}
+          title={`手取りの${share}%で返せる借入額`}
+          netLabel="借入額の目安"
+          amount={yen(res.principal / MAN)}
+          unit="万円"
+          rate={
+            <>
+              毎月の返済 <span className="num">{yen(res.monthly)}円</span>（毎月の手取り{' '}
+              <span className="num">{yen(res.takeHomeMonthly)}円</span>）
+            </>
+          }
+          rows={[
+            { label: `${years}年間に払う利息`, value: `${yen(res.totalInterest)}円` },
+            { label: '金利が1%高いと、毎月の返済は', value: `+${yen(res.risePerMonth)}円` },
+            { label: `フラット35の基準（年収の${Math.round(res.ceiling.ratio * 100)}%）まで借りると`, value: `${yen(res.ceiling.principal / MAN)}万円` },
+            { label: 'そのとき、返済が手取りに占める割合（ほかの借入れも含む）', value: `${Math.round(res.ceiling.shareOfTakeHome * 100)}%`, total: true },
+          ]}
+        />
+      ) : (
+        <ToolResultSlip
+          ariaLabel="住宅ローンの計算結果"
+          icon={<Home size={18} aria-hidden="true" />}
+          title={`返済を手取りの${share}%に収めるには`}
+          netLabel="必要な年収（額面）の目安"
+          amount={back.income === null ? '—' : yen(back.income)}
+          unit="万円"
+          rate={
+            back.income === null ? (
+              '毎月の返済を、1万円以上で入れてください。高すぎる場合も計算できません。'
+            ) : (
+              <>
+                毎月の手取りで <span className="num">{yen(back.takeHomeMonthly)}円</span>
+              </>
+            )
+          }
+          rows={[
+            { label: `毎月${yen(back.monthly)}円で借りられる額（${years}年）`, value: `${yen(back.principal / MAN)}万円` },
+            { label: `${years}年間に払う利息`, value: `${yen(back.interest)}円` },
+            { label: 'フラット35の基準だけで見た、必要な年収', value: `${yen(back.flat35)}万円`, total: true },
+          ]}
+          note="基準の年収ぎりぎりで借りると、手取りに占める返済の割合は高くなります。"
+        />
+      )}
     </div>
   );
 };

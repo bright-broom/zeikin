@@ -63,3 +63,27 @@ export const calculateHomeBudget = ({ grossAnnual, takeHomeAnnual, share, rate, 
     ceiling: { ratio, principal: max, monthly: maxMonthly, shareOfTakeHome: takeHomeAnnual > 0 ? ((maxMonthly + otherMonthly) * 12) / takeHomeAnnual : 0 },
   };
 };
+
+/**
+ * 毎月の返済から逆に求める、必要な年収（万円）。takeHome は、年収（円）から1年の手取り（円）を出す関数。
+ * 手取りは社会保険料の等級の境目で少し下がることがあるので、10万円ずつ上げて届いた所から、1万円ずつ詰める。
+ */
+export const incomeForRepayment = (monthly: number, share: number, otherMonthly: number, takeHome: (gross: number) => number): number | null => {
+  const need = monthly + otherMonthly;
+  if (need <= 0 || share <= 0) return null;
+  const enough = (man: number) => Math.floor((takeHome(man * 10_000) / 12) * share) >= need;
+  for (let man = 100; man <= 10_000; man += 10) {
+    if (!enough(man)) continue;
+    let low = man;
+    while (low > man - 10 && low > 1 && enough(low - 1)) low -= 1;
+    return low;
+  }
+  return null;
+};
+
+/** フラット35の基準で、この返済に必要な年収（円）。400万円を境に割合が変わる */
+export const flat35IncomeFor = (monthly: number, otherMonthly: number): number => {
+  const annual = (monthly + otherMonthly) * 12;
+  const low = Math.ceil(annual / 0.3);
+  return low < 4_000_000 ? low : Math.max(4_000_000, Math.ceil(annual / 0.35));
+};

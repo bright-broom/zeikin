@@ -126,7 +126,7 @@ export const TaxCalculator = ({ initial = INITIAL, embedded = false, focus }: Ta
             ? []
             : [
                 { id: 'raise', label: '昇給', Icon: TrendingUp, panel: <RaisePanel input={calc.input} embedded={embedded} /> },
-                { id: 'rank', label: '順位', Icon: ChartNoAxesColumn, panel: <RankPanel result={result} /> },
+                { id: 'rank', label: '順位', Icon: ChartNoAxesColumn, panel: <RankPanel result={result} embedded={embedded} /> },
               ]),
           ...(isFurusato ? [] : [{ id: 'curve', label: 'グラフ', Icon: ChartArea, panel: <Curve salary={salaryMan} base={curveBase} onSelect={handleSelectSalary} /> }]),
           ...(isFreelance || isFurusato ? [] : [{ id: 'employer', label: '会社負担', Icon: Building2, panel: <EmployerCost result={result} period={period} /> }]),
