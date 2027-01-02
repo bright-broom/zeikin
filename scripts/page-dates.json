@@ -1,7 +1,7 @@
 {
   "/": {"hash":"32fb9a35e9ac","date":"2027-01-01"},
   "/keisan/": {"hash":"0e6ba87ea60f","date":"2027-01-01"},
-  "/kyuyo/": {"hash":"0ab04ddd429d","date":"2027-01-02"},
+  "/kyuyo/": {"hash":"0696b842c9d8","date":"2027-01-02"},
   "/shinkoku/": {"hash":"d7aab6ba8b99","date":"2027-01-01"},
   "/jigyo/": {"hash":"ed5c223fcabb","date":"2026-12-31"},
   "/sumai/": {"hash":"2fa02b6124d6","date":"2026-12-31"},
@@ -384,7 +384,7 @@
   "/kyuyo/shussan-teate/": {"hash":"87961b9c2540","date":"2026-12-31"},
   "/kyuyo/taishoku/": {"hash":"cd5e09a73de4","date":"2026-12-31"},
   "/kyuyo/hyojun-hoshu/": {"hash":"95771190c28a","date":"2026-12-31"},
-  "/kyuyo/meisai/": {"hash":"670febc72977","date":"2026-12-31"},
+  "/kyuyo/meisai/": {"hash":"3a8c696f006b","date":"2027-01-02"},
   "/kyuyo/heikin-nenshu/": {"hash":"dcc2106c0f56","date":"2027-01-02"},
   "/shinkoku/kanpu/": {"hash":"60e598fba31d","date":"2027-01-02"},
   "/shinkoku/kigengo/": {"hash":"e9152b0cd042","date":"2026-12-31"},
