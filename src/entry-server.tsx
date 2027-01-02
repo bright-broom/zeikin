@@ -8,13 +8,13 @@ import { TaxDiagnosis } from '@features/tax-diagnosis';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
-import { CalcContext, PathContext, ReadNext, Siblings } from './site/blocks';
+import { CalcContext, PathContext, Peers, ReadNext, Siblings } from './site/blocks';
 import { rowIcon } from './site/rowIcons';
 import { renderSearchIndex } from './site/search-index';
 import { AREAS } from './site/tree';
 import { PAGE_DATE, PAGE_DATE_JA, pageLd } from './site/ld';
 import { NENSHU_LIST, POLICY_PATH } from './site/pages';
-import { buildUnlisted, listedAlternates } from './site/indexing';
+import { buildPeers, buildUnlisted, listedAlternates } from './site/indexing';
 import { PREFECTURES, TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
 import { DEMO_CLIENT, EMBED_TOOLS, embedHeaders, embedPath, parseEmbedClients } from './site/embeds';
 import { CalendarClock, ShieldCheck } from '@icons';
@@ -212,6 +212,7 @@ const pageDate = (lang: SiteLang) => (
 );
 
 const UNLISTED = buildUnlisted(NENSHU_LIST, PREFECTURES);
+const PEERS = buildPeers(NENSHU_LIST, PREFECTURES);
 
 /** 金額を計算できるページ。入口の絵の面を金色にする */
 const calcPaths = (pages: ReturnType<typeof buildPages>) => new Set(pages.filter((p) => p.app || p.tool || p.diagnosis).map((p) => p.path));
@@ -254,11 +255,13 @@ export const renderPages = (text: TextSources): RenderedPage[] => {
           `<link rel="alternate" hreflang="${lang}" href="${url}" />`,
           `<link rel="alternate" hreflang="x-default" href="${url}" />`,
         ];
+    const peers = PEERS.get(page.path);
     const bottom = renderToStaticMarkup(
       <CalcContext.Provider value={calc}>
         <PathContext.Provider value={page.path}>
           {page.path === '/' ? page.bottom : <div className="read">{page.bottom}{lang === 'ja' && <Siblings path={page.path} />}</div>}
         </PathContext.Provider>
+        {peers && <Peers {...peers} />}
         {lang === 'ja' && page.path !== '/' && <ReadNext path={page.path} />}
         <SiteFooter currentPath={page.path} lang={lang} />
       </CalcContext.Provider>,
