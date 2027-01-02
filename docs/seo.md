@@ -73,7 +73,7 @@ JSON-LD は実行されない `<script type="application/ld+json">` なので、
 
 **2026-12-29 に `zeikin.bright-broom.com` へ移った（手順1〜3と、5、6の登録サイトの追加は完了）。残りは `docs/handoff.md` の「ドメイン移転の残り」。**
 
-いまの `dpdns.org` は無料で配られるドメインで、スパムが多い環境にあるため、Google に良いサイトと見分けてもらいにくい（Google の John Mueller が2026年1月に、同じサービスの利用者へ回答）。有料のドメインを取ったら、次の順で移す。
+移転前の `dpdns.org` は無料で配られるドメインで、スパムが多い環境にあるため、Google に良いサイトと見分けてもらいにくかった（Google の John Mueller が2026年1月に、同じサービスの利用者へ回答）。ZEIKIN では、いまは新 URL への転送にだけ使う。移した手順は次のとおり。
 
 1. Cloudflare Pages の `zeikin-tedori` に、新しいドメインをカスタムドメインとして足す
 2. 本番の環境変数 `VITE_SITE_URL` を新しい URL にして再デプロイする（canonical・OGP・サイトマップ・構造化データが変わる）

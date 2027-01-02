@@ -90,7 +90,7 @@
 0. **ドメイン移転の残り**（2026-12-29 に `zeikin.bright-broom.com` へ移転）
    - A8.net の「広告掲載URL管理」：掲載中の広告について、広告が出ている検索対象のページを新 URL で登録済み（2026-12-29）。画面は `https://media-console.a8.net/ad-site-url-manager/detail?programId=プログラムID` を直接開けば、同じタブで操作できる。登録サイトへの新 URL の追加も、A8.net（副サイト）・楽天（3位）とも完了。旧 URL の登録は消さない。
    - AdSense：登録サイトの切り替えと旧ルートドメインの転送は、2027-01-02 に完了。
-   - 貼ったリンクの差し替え：GA4 のデータ ストリームの URL と note の12本は完了（2026-12-29）。残りは、Zenn の記事（`bright-broom/zenn-content` の `articles/take-home-pay-steps-typescript.md`）、Qiita の記事（持ち主の `@brightbroom` でログインして編集する）、GitHub のこのリポジトリの「About」のリンク。旧リンクも転送で開ける。
+   - 貼ったリンクの差し替え：GA4 のデータ ストリームの URL、note の12本、Zenn の記事、GitHub の「About」は完了（2027-01-02 に確認）。残りは Qiita の記事だけ（編集リクエストを送信済み。持ち主の `@brightbroom` でログインして採用する）。旧リンクも転送で開ける。
 
 1. **ASP アフィリエイト提携＆計測 URL 設定**（`docs/monetization.md` 参照）
    - 楽天アフィリエイト：稼働中（`VITE_AFF_FURUSATO_URL`）。リンクを載せるサイトを増やすときは、楽天の「サイト情報の登録」にも追加する。
