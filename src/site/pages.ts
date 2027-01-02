@@ -99,6 +99,12 @@ export const ZH_HOME_PATH = '/zh/';
 export const KO_HOME_PATH = '/ko/';
 export const VI_HOME_PATH = '/vi/';
 export const PT_HOME_PATH = '/pt/';
+/** 脱退一時金（日本を出る外国人が受け取る、年金の払い戻し） */
+export const DATTAI_PATH = '/kyuyo/dattai-ichijikin/';
+export const EN_REFUND_PATH = '/en/pension-refund/';
+export const ZH_REFUND_PATH = '/zh/nenkin/';
+export const VI_REFUND_PATH = '/vi/nenkin/';
+export const PT_REFUND_PATH = '/pt/nenkin/';
 export const EN_SALARY_LIST = [3, 4, 5, 6, 7, 8, 10, 12, 15, 20] as const;
 export const enSalaryPath = (million: number) => `/en/salary-${million}m/`;
 export const zhSalaryPath = (million: number) => `/zh/salary-${million}m/`;

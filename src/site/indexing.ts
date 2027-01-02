@@ -17,6 +17,7 @@ const JIKYU = [1000, 1200, 1500, 2000];
 const FAMILY = [500, 1000];
 const FREELANCE = [500, 1000];
 const FUKUGYO = [20, 50, 100];
+const EN_SALARY: readonly number[] = [4, 5, 6, 8, 10];
 const PREFECTURES: Prefecture[] = ['北海道', '東京都', '神奈川県', '埼玉県', '千葉県', '愛知県', '大阪府', '兵庫県', '福岡県'];
 
 interface Group {
@@ -55,8 +56,8 @@ export const buildUnlisted = (furusatoList: readonly number[], prefectures: read
       const keep = new Set(g.listed.map((l) => l.href));
       return g.all.filter((path) => !keep.has(path));
     }),
-    // 外国語の金額別ページは、計算機の表示がまだ日本語のまま。各言語の入口だけを登録の対象にする
-    ...P.EN_SALARY_LIST.flatMap((n) => [P.enSalaryPath(n), P.zhSalaryPath(n), P.koSalaryPath(n)]),
+    // 外国語の金額別ページは、計算機をその言語にした（2027-01-02）。まず英語の代表だけを登録の対象にする
+    ...P.EN_SALARY_LIST.flatMap((n) => [...(EN_SALARY.includes(n) ? [] : [P.enSalaryPath(n)]), P.zhSalaryPath(n), P.koSalaryPath(n)]),
   ]);
 
 /**

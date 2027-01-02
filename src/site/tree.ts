@@ -3,7 +3,7 @@
  * パンくず・上のメニュー・分野のページ・「次に読む」は、すべてこの表から出す。ページを足したら、ここに1行足す。
  */
 import {
-  Basket, DoorOpen, FirstAid, Handshake, Pill, Stethoscope,
+  Basket, DoorOpen, Plane, FirstAid, Handshake, Pill, Stethoscope,
   Banknote, BriefcaseBusiness, Building, Calculator, CalendarClock, CalendarRange, ChartNoAxesColumn, CircleHelp, ClipboardCheck, Clock, Coins,
   CreditCard, FileSearch, FilePen, FileSpreadsheet, Gift, GraduationCap, HandCoins, HeartPulse, House, KeyRound, Landmark, Laptop, LineChart,
   MapPinned, MessagesSquare, Mailbox, PiggyBank, ReceiptText, RefreshCw, Rocket, Scale, ScrollText, ShoppingBag, Signature, Sofa, Sprout, Store, Table2,
@@ -77,6 +77,7 @@ export const AREAS: Area[] = [
           { path: P.SHUSSAN_PATH, label: '出産手当金の計算', text: '産前42日と産後56日', Icon: HandHeart },
           { path: P.KOGAKU_PATH, label: '高額療養費の計算', text: '1か月の医療費の上限と、戻る額', Icon: Pill },
           { path: P.ZAISHOKU_PATH, label: '働きながらもらう年金', text: '減らない給料の上限', Icon: Hammer },
+          { path: P.DATTAI_PATH, label: '脱退一時金の計算', text: '日本を出る外国人が戻せる年金', Icon: Plane },
           { path: P.TAISHOKU_PATH, label: '退職後の保険と住民税', text: '任意継続と国保の比べ', Icon: DoorOpen },
         ],
       },

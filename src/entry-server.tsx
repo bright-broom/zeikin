@@ -5,6 +5,7 @@ import { TaxCatalog } from '@features/tax-catalog';
 import { MultiTaxCalculator } from '@features/tax-calculators';
 import { SituationGuide } from '@features/situation-guide';
 import { TaxDiagnosis } from '@features/tax-diagnosis';
+import { WorldTools } from '@features/world-tools';
 import { buildPages, SiteFooter, SiteHeader } from './site/content';
 import type { OgSpec, TextSources } from './site/content';
 import { absoluteUrl, ADSENSE_CLIENT, ADSENSE_SLOT, APP_STORE_ID, BING_VERIFICATION, CF_ANALYTICS_TOKEN, GA4_ID, GSC_VERIFICATION, SITE_NAME, SITE_URL } from './site/config';
@@ -215,7 +216,7 @@ const UNLISTED = buildUnlisted(NENSHU_LIST, PREFECTURES);
 const PEERS = buildPeers(NENSHU_LIST, PREFECTURES);
 
 /** 金額を計算できるページ。入口の絵の面を金色にする */
-const calcPaths = (pages: ReturnType<typeof buildPages>) => new Set(pages.filter((p) => p.app || p.tool || p.diagnosis).map((p) => p.path));
+const calcPaths = (pages: ReturnType<typeof buildPages>) => new Set(pages.filter((p) => p.app || p.tool || p.diagnosis || p.world).map((p) => p.path));
 
 /** サイト内の検索が読む一覧（/search.json） */
 export const renderSearch = (text: TextSources): string => {
@@ -372,6 +373,16 @@ export const renderPages = (text: TextSources): RenderedPage[] => {
       app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
     }
 
+    if (page.world) {
+      const data: PageData = { kind: 'world', world: page.world };
+      const html = renderToString(
+        <StrictMode>
+          <WorldTools {...page.world} />
+        </StrictMode>,
+      );
+      app = `<div id="root" data-page="${escapeAttr(JSON.stringify(data))}">${html}</div>`;
+    }
+
     return {
       path: page.path,
       lang,
@@ -380,7 +391,7 @@ export const renderPages = (text: TextSources): RenderedPage[] => {
       priority: page.priority,
       head,
       body: `<div class="site">${top}${app}${labelCells(lang === 'ja' ? addToc(bottom, page.path) : bottom)}</div>`,
-      hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis || page.navi),
+      hasApp: Boolean(page.app || page.catalog || page.tool || page.diagnosis || page.navi || page.world),
       og,
       ogImage,
     };

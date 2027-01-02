@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TaxToolId } from '@domain/taxes';
 import type { ConditionInputs } from '@features/tax-calculator';
+import type { WorldTool } from '@features/world-tools';
 
 /** ページ別の OGP 画像（scripts/og.mjs が 1200×630 の PNG にする） */
 export interface OgSpec {
@@ -38,6 +39,8 @@ export interface PageSpec {
   diagnosis?: boolean;
   /** 状況別ナビ（質問に答えて、することを確かめる）を置くページ */
   navi?: boolean;
+  /** 日本語以外の計算機と、脱退一時金の計算機を置くページ */
+  world?: WorldTool;
   /** サイトマップでの重み */
   priority: number;
 }

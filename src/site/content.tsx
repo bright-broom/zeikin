@@ -28,6 +28,7 @@ import { kaiseiPages } from './content/kaisei-2027';
 import { kurumaPages } from './content/kuruma';
 import { kurumaHokenPages } from './content/kuruma-hoken';
 import { enHomePage, enTaxesPage, enSalaryPage, zhHomePage, koHomePage, zhSalaryPage, koSalaryPage, viHomePage, ptHomePage } from './content/i18n';
+import { refundPages } from './content/pension-refund';
 import { seisakuPage, embedPage, naviPage, qaPage, textPage } from './content/info';
 
 export type { OgSpec, PageSpec, TextSources } from './content/types';
@@ -97,6 +98,7 @@ export const buildPages = (text: TextSources): PageSpec[] => withTitles(arrangeP
   ...seikatsuhiPages(),
   ...hatarakuPages(),
   ...kurashiPages(),
+  ...refundPages(),
   ...sumaiPages(),
   ...kaiseiPages(),
   ...kurumaPages(),

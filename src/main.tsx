@@ -34,6 +34,10 @@ const loadView = async (page: PageData | null): Promise<ReactElement> => {
     const { SituationGuide } = await import('@features/situation-guide');
     return <SituationGuide />;
   }
+  if (page?.kind === 'world') {
+    const { WorldTools } = await import('@features/world-tools');
+    return <WorldTools {...page.world} />;
+  }
   const { default: App } = await import('./App.tsx');
   return <App initial={page?.initial} embedded={page?.embedded} focus={page?.focus} />;
 };

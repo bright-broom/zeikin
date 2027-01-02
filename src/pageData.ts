@@ -1,5 +1,6 @@
 import type { ConditionInputs } from '@features/tax-calculator';
 import type { TaxToolId } from '@domain/taxes';
+import type { WorldTool } from '@features/world-tools';
 
 /** 書き出し済みのページが root の data-page 属性に入れておく値 */
 export type PageData =
@@ -24,6 +25,10 @@ export type PageData =
     }
   | {
       kind: 'situation-guide';
+    }
+  | {
+      kind: 'world';
+      world: WorldTool;
     };
 
 const PAGE_DATA_ATTR = 'data-page';
