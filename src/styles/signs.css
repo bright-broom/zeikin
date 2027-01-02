@@ -6,7 +6,7 @@
  */
 
 :root {
-  --sign-line: #0a3d66;
+  --sign-line: #0a3763;
   --sign-fill: #9bcfe8;
   --bar-h: 4.75rem;
   --tab-h: 3.9rem;
@@ -508,7 +508,7 @@
 }
 
 .find::backdrop {
-  background: rgba(10, 61, 102, 0.6);
+  background: rgba(8, 44, 80, 0.6);
 }
 
 .find__bar {

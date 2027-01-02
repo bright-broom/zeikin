@@ -35,7 +35,7 @@
   gap: 0.5rem;
   padding: 0.45rem 0.75rem 0.4rem;
   background: var(--paper);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field);
   border-bottom: 2px solid var(--ink);
   border-radius: var(--radius);
   transition: border-color 0.14s ease, background-color 0.14s ease;
@@ -60,7 +60,7 @@
 }
 
 .amount__input::placeholder {
-  color: var(--rule);
+  color: var(--hint);
 }
 
 .amount__input:focus-visible {
@@ -140,7 +140,24 @@
 .ra-select__trigger:hover,
 .ra-select__trigger[data-hovered] {
   border-color: var(--ai);
+}
+
+.preset[data-pressed],
+.period button[data-pressed],
+.action[data-pressed],
+.action:active,
+.export__button[data-pressed] {
+  border-color: var(--ai);
+  background: var(--ai-press);
+}
+
+.ra-select__trigger[data-pressed] {
   background: var(--ai-tint);
+}
+
+.select,
+.ra-select__trigger {
+  border-color: var(--field);
 }
 
 .preset[aria-pressed='true'],
@@ -148,8 +165,9 @@
 .period button[aria-pressed='true'],
 .period button[data-selected] {
   border-color: var(--ai);
-  background: var(--ai);
-  color: #fff;
+  background: var(--ai-tint);
+  box-shadow: inset 0 0 0 1px var(--ai);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -400,11 +418,11 @@
 }
 
 .budget__rent {
-  background: var(--ink-soft);
+  background: var(--mat-deep);
 }
 
 .budget__saving {
-  background: var(--ai);
+  background: var(--step-4);
 }
 
 .budget__list,
@@ -437,13 +455,13 @@
 }
 
 .budget__item--rent dt::before {
-  border-color: var(--ink-soft);
-  background: var(--ink-soft);
+  border-color: var(--mat-deep);
+  background: var(--mat-deep);
 }
 
 .budget__item--saving dt::before {
-  border-color: var(--ai);
-  background: var(--ai);
+  border-color: var(--step-4);
+  background: var(--step-4);
 }
 
 .budget__list dd,
@@ -599,7 +617,7 @@
   display: block;
   width: 100%;
   height: 6px;
-  background: var(--rule);
+  background: var(--step-2);
   border-radius: 999px;
 }
 
@@ -713,7 +731,7 @@
   position: relative;
   width: 3.1rem;
   height: 1.75rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field);
   border-radius: 1rem;
   background: var(--rule-faint);
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -727,7 +745,7 @@
   height: 1.35rem;
   border-radius: 50%;
   background: var(--paper);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field);
   transition: transform 0.15s ease;
 }
 
@@ -900,7 +918,7 @@
   width: 3.25rem;
   height: 1.85rem;
   margin: 0;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field);
   border-radius: 1rem;
   background: var(--rule-faint);
   cursor: pointer;

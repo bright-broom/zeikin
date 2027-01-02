@@ -41,12 +41,20 @@ describe('配色', () => {
   it('文字は、置かれる地との明るさの差が4.5以上ある', () => {
     const pairs: [string, string][] = [
       ['ink', 'desk'], ['ink-soft', 'desk'], ['ink-soft', 'band-tint'], ['ink-faint', 'desk'], ['ink-faint', 'paper'], ['ai', 'desk'], ['ai', 'band-tint'], ['ai', 'ai-tint'],
-      ['paper', 'ai'], ['paper', 'mat'], ['paper', 'mat-deep'], ['mat-soft', 'mat'], ['mat-soft', 'mat-deep'], ['ink', 'gold'], ['ink', 'gold-deep'], ['shu', 'paper'], ['shu', 'desk'], ['shu', 'shu-tint'],
+      ['paper', 'ai'], ['paper', 'mat'], ['paper', 'mat-deep'], ['mat-soft', 'mat'], ['mat-soft', 'mat-deep'], ['ink', 'gold'], ['ink', 'gold-deep'], ['ink', 'gold-press'], ['gold', 'mat'], ['ink', 'ai-tint'], ['ink', 'ai-press'], ['hint', 'paper'], ['ink', 'step-2'], ['ink', 'step-3'], ['paper', 'step-4'], ['paper', 'nibi'], ['shu', 'paper'], ['shu', 'desk'], ['shu', 'shu-tint'],
     ];
     for (const [text, ground] of pairs) expect(contrast(text, ground), `${text} / ${ground}`).toBeGreaterThanOrEqual(4.5);
   });
   it('図の色は、白い紙との差が3以上ある', () => {
     for (const name of ['ai', 'tsuchi', 'mizu', 'nibi']) expect(contrast(name, 'paper'), name).toBeGreaterThanOrEqual(3);
+  });
+  it('入力欄の枠は、地との差が3以上ある', () => {
+    for (const ground of ['paper', 'desk']) expect(contrast('field', ground), ground).toBeGreaterThanOrEqual(3);
+  });
+  it('青の面は、紺・濃い青・青の順に明るく、段がはっきり分かれる', () => {
+    const [deep, mat, ai] = ['mat-deep', 'mat', 'ai'].map((name) => oklab(linear(token(name)))[0]);
+    expect(mat - deep).toBeGreaterThan(0.07);
+    expect(ai - mat).toBeGreaterThan(0.07);
   });
   it('手取り・税金・社会保険は、どの色の見え方でも見分けられ、この順に明るくなる', () => {
     const parts = ['ai', 'tsuchi', 'mizu'];

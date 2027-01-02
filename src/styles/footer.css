@@ -81,6 +81,10 @@
   color: var(--ink);
 }
 
+.site-footer .site-footer__cta:active {
+  background: var(--gold-press);
+}
+
 /* 分野。1枚の板を細い線で9つに区切る */
 .site-footer__areas ul {
   display: grid;

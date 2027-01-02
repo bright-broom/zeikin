@@ -6,33 +6,43 @@
  */
 
 :root {
-  /* 水色の地に白い紙。青はひとつの色相で、濃さだけを変える。手取り＝青、税金＝赤土、社会保険＝水色、会社負担＝鈍色の順に明るくなる（根拠は docs/design.md「色の根拠」） */
-  --desk: #f6f9fb;
+  /* 水色の地に白い紙。青はひとつの色相で、紺・濃い青・青・淡い青の段をはっきり分ける。手取り＝青、税金＝赤土、社会保険＝水色、会社負担＝鈍色の順に明るくなる（根拠は docs/design.md「色の根拠」） */
+  --desk: #f5f9fc;
   --paper: #ffffff;
   --rule: #c6dae6;
   --rule-faint: #e0ecf3;
-  --ink: #10283a;
-  --ink-soft: #3f5a6c;
-  --ink-faint: #4d6678;
-  --ai: #0a5891;
-  --ai-tint: #e2eff7;
-  --tsuchi: #a35a2b; /* 税金。赤にすると損や警告に見えるので、落ち着いた赤土にする */
+  --ink: #0f2638;
+  --ink-soft: #3c576a;
+  --ink-faint: #4a6376;
+  --hint: #5f7788; /* 入力例。入れた数字より薄いが、読める濃さ */
+  --field: #7590a2; /* 入力欄とスイッチの枠。白との差は3以上 */
+  --ai: #075c9e; /* リンク、選択中の枠、次へ進む */
+  --ai-tint: #e0eff9; /* 選択中の地、表の頭 */
+  --ai-press: #bfdcee; /* 押しているあいだの地 */
+  --tsuchi: #ab5c26; /* 税金。赤にすると損や警告に見えるので、落ち着いた赤土にする */
   --shu: #b3261e; /* 入力の誤りだけ */
   --shu-tint: #fbeae8;
-  --mizu: #3f97c3;
+  --mizu: #3d98c8;
   --mizu-tint: #e8f3f9;
   --nibi: #62737f;
 
   /* 大きな面。帯の水色、結果の欄の青、フッターの紺 */
-  --band-tint: #d9ebf5;
-  --mat: #0a4e80;
-  --mat-deep: #0a3d66;
-  --mat-soft: #cfe6f2;
+  --band-tint: #d6eaf6;
+  --mat: #0a4273;
+  --mat-deep: #082c50;
+  --mat-soft: #cfe6f4;
   --mat-rule: #3a78a1;
+
+  /* 地図とグラフの濃淡。淡いほうから（この上は --ai、--mat-deep） */
+  --step-1: #dff1f9;
+  --step-2: #a9d8ee;
+  --step-3: #62b1d8;
+  --step-4: #2b78a8;
 
   /* 濃い金は「次に押すところ」だけ。計算できるページの絵は、ボタンと競わない薄い金 */
   --gold: #ffc940;
   --gold-deep: #f2b41c;
+  --gold-press: #dc9c0c;
   --gold-soft: #ffe08c;
 
   --font-text: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
