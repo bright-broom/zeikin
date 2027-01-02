@@ -11,14 +11,14 @@ import { Resvg } from '@resvg/resvg-js';
 const W = 1200;
 const H = 630;
 const C = {
-  bg: '#d3ecf7',
+  bg: '#d9ebf5',
   paper: '#ffffff',
   ink: '#10283a',
-  muted: '#456072',
+  muted: '#3f5a6c',
   rule: '#10283a',
-  takeHome: '#0b639f',
-  tax: '#c8452f',
-  insurance: '#52aed6',
+  takeHome: '#0a5891',
+  tax: '#a35a2b',
+  insurance: '#3f97c3',
 };
 
 /**
@@ -95,7 +95,7 @@ const tree = (og, family) => {
     const seg = (v, color) => h('div', { width: `${(v / total) * 100}%`, height: '100%', backgroundColor: color }, '');
     body.push(
       h('div', { display: 'flex', marginTop: 'auto', flexDirection: 'column' }, [
-        h('div', { display: 'flex', height: 30, border: `1px solid ${C.rule}` }, [seg(takeHome, C.takeHome), seg(tax, C.tax), seg(insurance, C.insurance)]),
+        h('div', { display: 'flex', gap: 3, height: 30 }, [seg(takeHome, C.takeHome), seg(tax, C.tax), seg(insurance, C.insurance)]),
         h('div', { display: 'flex', marginTop: 14, fontSize: 20, color: C.muted }, [
           ['手取り', C.takeHome, takeHome],
           ['税金', C.tax, tax],

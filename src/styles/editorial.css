@@ -388,17 +388,9 @@
 .next-action__item:first-child .affiliate__cta {
   min-height: 3.25rem;
   padding: 0.5rem 1rem;
-  background: var(--shu);
-  color: #fff;
   font-size: var(--fs-m);
   line-height: 1.45;
   text-align: center;
-}
-
-.affiliate__cta:hover,
-.next-action__item:first-child .affiliate__cta:hover {
-  border-color: var(--shu);
-  background: var(--shu);
 }
 
 .affiliate__head {

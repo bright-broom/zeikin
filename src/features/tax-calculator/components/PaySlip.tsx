@@ -19,7 +19,7 @@ interface PaySlipProps {
 // 内訳の色。CSS の --ai / --shu / --mizu / --ink-faint と同じ
 const COLOR = {
   takeHome: 'var(--ai)',
-  tax: 'var(--shu)',
+  tax: 'var(--tsuchi)',
   insurance: 'var(--mizu)',
   expenses: 'var(--ink-faint)',
 } as const;
