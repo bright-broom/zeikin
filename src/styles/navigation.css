@@ -192,6 +192,8 @@
   margin-top: 4.5rem;
 }
 
+.readnext-peers { margin-top: 4.5rem; }
+
 .readnext > span { display: none; }
 
 .readnext a {

@@ -233,6 +233,16 @@ export const Siblings = ({ path }: { path: string }) => {
   );
 };
 
+/** 金額・都道府県のページの終わりに置く、同じ種類でよく調べられるページの並び（indexing.ts の buildPeers） */
+export const Peers = ({ title, listed }: { title: string; listed: { href: string; label: string }[] }) =>
+  listed.length === 0 ? null : (
+    <nav className="readnext-peers" aria-label={title}>
+      <Section title={title}>
+        <LinkList items={listed} />
+      </Section>
+    </nav>
+  );
+
 /** 章のあいだを行き来する並び。最初は親のページ */
 export const ChapterNav = ({ path }: { path: string }) => {
   const parent = CHAPTERS.find((c) => c.path === path)?.parent ?? path;

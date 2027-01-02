@@ -7,7 +7,7 @@ import { renderDataFiles, renderLlms } from './data-files';
 import { pageLd } from './ld';
 import { calcNenshu } from './pages';
 import { qaGroups } from './qa';
-import { buildUnlisted, listedAlternates } from './indexing';
+import { buildPeers, buildUnlisted, listedAlternates } from './indexing';
 import { EXTRA } from './extra';
 import { TITLES } from './titles';
 import { AREAS, CHAPTERS, neighborsOf, parentOf, trailFor, treePaths } from './tree';
@@ -153,6 +153,20 @@ describe('検索から来る人のためのページ', () => {
     const homeBottomHtml = renderToStaticMarkup(<>{home.bottom}</>);
     for (const a of AREAS) expect(homeBottomHtml).toContain(`href="${a.path}"`);
     expect(homeBottomHtml).toContain(TAXES_PATH);
+  });
+
+  it('金額・都道府県のページの終わりに、登録の対象の代表だけを並べる', () => {
+    const unlisted = buildUnlisted(NENSHU_LIST, PREFECTURES);
+    const paths = new Set(pages.map((p) => p.path));
+    for (const [path, { listed }] of buildPeers(NENSHU_LIST, PREFECTURES)) {
+      expect(paths.has(path), path).toBe(true);
+      for (const { href, label } of listed) {
+        expect(href).not.toBe(path);
+        expect(paths.has(href), href).toBe(true);
+        expect(unlisted.has(href), href).toBe(false);
+        expect(label.length).toBeLessThanOrEqual(9);
+      }
+    }
   });
 
   it('検索の対象から外すページは実在し、分野の入口や単独のページを含まない', () => {
