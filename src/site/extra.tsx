@@ -11,6 +11,7 @@ import { Bars } from './figures';
 import { NumTable, Steps, TextTable } from './guide';
 import { TAX_EXTRA } from './extra-taxes';
 import { AMOUNT_EXTRA } from './extra-amounts';
+import { FILING_EXTRA } from './extra-filing';
 import * as P from './pages';
 import { Sources } from './content/shared';
 
@@ -548,7 +549,12 @@ const RELATED: Record<string, [string, string][]> = {
 };
 const related = (items: [string, string][]) => <S title="あわせて確かめる計算"><LinkList items={items.map(([href, label]) => ({ href, label }))} /></S>;
 
-export const EXTRA: Record<string, () => ReactNode> = {
+const withRelated: Record<string, () => ReactNode> = {
   ...OWN,
   ...Object.fromEntries(Object.entries(RELATED).map(([path, items]) => [path, () => <>{OWN[path]?.()}{related(items)}</>])),
+};
+/** 申告書の記入例は、ほかの説明より先に出す */
+export const EXTRA: Record<string, () => ReactNode> = {
+  ...withRelated,
+  ...Object.fromEntries(Object.entries(FILING_EXTRA).map(([path, form]) => [path, () => <>{form()}{withRelated[path]?.()}</>])),
 };

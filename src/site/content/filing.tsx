@@ -1094,7 +1094,7 @@ export const iryouhiPage = (): PageSpec => {
   ];
   return {
     path: IRYOUHI_PATH,
-    title: `医療費控除いくら戻る？還付金シミュレーターと早見表（${FILING}分）｜${SITE_NAME}`,
+    title: `医療費控除いくら戻る？早見表と申告書の記入例（${FILING}分）｜${SITE_NAME}`,
     description: `1年間の医療費と課税所得から、医療費控除で戻る所得税還付額と翌年住民税の減額合計を即計算（${FILING}分）。医療費15万〜100万円の早見表つき。`,
     jsonLd: [
       breadcrumbLd(crumbs),

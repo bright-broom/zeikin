@@ -30,7 +30,7 @@ export const marginalIncomeTaxRate = (taxableIncome: number) => {
 };
 
 /** 基準所得税額（防衛特別所得税・復興特別所得税を掛ける前） */
-const baseIncomeTaxFor = (taxableIncome: number) => {
+export const baseIncomeTaxFor = (taxableIncome: number) => {
   const taxable = floorTo(Math.max(0, taxableIncome), 1_000);
   if (taxable === 0) return 0;
   const bracket = INCOME_TAX_BRACKETS.find((row) => taxable <= row.upTo) ?? INCOME_TAX_BRACKETS[INCOME_TAX_BRACKETS.length - 1];

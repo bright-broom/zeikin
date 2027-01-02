@@ -238,6 +238,7 @@ describe('AI の検索と引用のための情報', () => {
     expect(files['/data/tedori-nenshu.csv']).toContain(`5000000,${calcNenshu(500).employee.takeHome.annual},`);
     expect(files['/data/zeikin-ichiran.csv'].trim().split('\r\n')).toHaveLength(JAPAN_TAXES.length + 1);
     expect(files['/data/ginko-kinri.csv']).toContain('八十二長野銀行');
+    expect(files['/data/tedori-todofuken.csv'].trim().split('\r\n')).toHaveLength(48);
   });
 
   it('llms.txt：載せたページがすべてあり、AI へのおすすめの指示を書かない', () => {
