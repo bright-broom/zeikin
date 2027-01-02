@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { MAN, standardMonthly } from '@domain/tax';
 import { childcareBenefit, MATERNITY_DAYS, overtimePay, sicknessDaily, unemploymentDailyFromSalary } from '@domain/benefits';
+import { topShare } from '@domain/income-rank';
 import { formatYen as yen } from '@utils';
 import { Section } from './blocks';
 import { TextTable } from './guide';
@@ -13,7 +14,7 @@ import * as P from './pages';
 const Y = (n: number) => `${yen(n)}円`;
 const thousand = (n: number) => Y(Math.round(n / 1_000) * 1_000);
 
-const amounts = (label: string, monthly: number): ReactNode => {
+const amounts = (label: string, monthly: number, man?: number): ReactNode => {
   const net = P.calcSalary(monthly).employee.takeHome.monthly;
   const daily = unemploymentDailyFromSalary(monthly, '30to44');
   const child = childcareBenefit(monthly);
@@ -22,6 +23,7 @@ const amounts = (label: string, monthly: number): ReactNode => {
   return (
     <Section title={`${label}の時給・家賃と、休んだとき・辞めたときの額`}>
       <TextTable head={['知りたいこと', '目安', '計算のしかた']} rows={[
+        ...(man ? [[<a key="r" href={`${P.HEIKIN_PATH}#n=${man}`}>年収の順位</a>, `上位約${topShare(man) < 10 ? topShare(man).toFixed(1) : Math.round(topShare(man))}%`, '1年を通じて勤めた人の中での目安']] : []),
         ['時給に直すと', `約${Y(Math.round(monthly / 160))}`, '1か月160時間（年間休日125日・1日8時間）で割った額'],
         ['家賃の目安', `${thousand(net * 0.25)}〜${thousand(net * 0.3)}`, `手取り月${Y(net)}の25〜30%`],
         [<L key="z" to={P.ZANGYO_PATH}>残業20時間の残業代</L>, Y(overtimePay({ salary: monthly, hours: 160, overtime: 20 }).total), '1時間の額の1.25倍。引かれる前の額'],
@@ -37,5 +39,5 @@ const amounts = (label: string, monthly: number): ReactNode => {
 
 export const AMOUNT_EXTRA: Record<string, () => ReactNode> = Object.fromEntries([
   ...P.GEKKYU_LIST.map((m) => [P.gekkyuPath(m), () => amounts(`月給${m}万円`, m * MAN)] as const),
-  ...P.NENSHU_LIST.map((m) => [P.nenshuPath(m), () => amounts(`年収${yen(m)}万円`, Math.floor((m * MAN) / 12))] as const),
+  ...P.NENSHU_LIST.map((m) => [P.nenshuPath(m), () => amounts(`年収${yen(m)}万円`, Math.floor((m * MAN) / 12), m)] as const),
 ]);

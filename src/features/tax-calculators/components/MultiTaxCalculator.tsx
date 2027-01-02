@@ -9,6 +9,7 @@ import { CryptoTaxTool, DepositInterestTool, IdecoTool, InvestmentTool, Retireme
 import { CardPayTool, MedicalTool, SlipTool, TaxFilingCheckerTool, TenshokuTool } from './tools/FilingWorkTools';
 import { Change2027Tool, ShienkinTool } from './tools/PolicyTools';
 import { HealthCostTool, InvoiceTool, KokuhoTool, PensionTool, WorkingPensionTool } from './tools/HouseholdTools';
+import { SalaryRankTool } from './tools/SalaryRankTool';
 import { ChildcareTool, MaternityTool, OvertimeTool, SicknessTool, UnemploymentTool } from './tools/BenefitTools';
 
 const TOOL_PR: Partial<Record<TaxToolId, { tag: string; text: string; cta: string; offer: AffKey }>> & Record<Exclude<TaxToolId, BenefitToolId>, object> = {
@@ -74,6 +75,7 @@ export const MultiTaxCalculator = ({ tool, plain = false }: { tool: TaxToolId; p
       {tool === 'kokuho' && <KokuhoTool />}
       {tool === 'nenkin' && <PensionTool />}
       {tool === 'zaishoku' && <WorkingPensionTool />}
+      {tool === 'nenshu-rank' && <SalaryRankTool />}
       {tool === 'invoice' && <InvoiceTool />}
       {!plain && pr && (
         <aside className="tool-pr" aria-label="関連サービス（PR）">

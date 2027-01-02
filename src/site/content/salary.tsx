@@ -1,6 +1,6 @@
 import { bonusPayment, calculatePay, furusatoLimitFor, MAN, PREFECTURES, splitDeductions, takeHomeRate, TAX_YEAR_LABEL } from '@domain/tax';
 import type { Prefecture, TaxCalculationResult } from '@domain/tax';
-import { monthlyRepayment, calculateChange2027, shienkinLimit } from '@domain/taxes';
+import { borrowableFor, incomeForRepayment, monthlyRepayment, calculateChange2027, shienkinLimit } from '@domain/taxes';
 import { formatYen as yen } from '@utils';
 import { DEFAULT_EXTRA } from '@features/tax-calculator/inputs';
 import { SITE_NAME } from '../config';
@@ -9,6 +9,7 @@ import { Breadcrumb, FaqList, Intro, Section, LinkList } from '../blocks';
 import type { Faq } from '../blocks';
 import { BASE_PREFECTURE, baseInput, BONUS_PATH, calcGekkyu, calcSalary, calcNenshu, calcNenshuWithBonus, EN_SALARY_LIST, enSalaryPath, FAMILY_NENSHU_LIST, familyNenshuPath, FREELANCE_PATH, FUKUGYO_PATH, BONUS_AMOUNT_LIST, bonusAmountPath, JIKYU_LIST, jikyuPath, KAKUTEI_HUB_PATH, kakuteiFukugyoPath, furusatoNenshuPath, FUTSUCHOSHU_PATH, CHANGE_2027_PATH, SHIENKIN_PATH, GEKKYU_LIST, gekkyuPath, HIKAKU_HOUSING_PATH, HIKAKU_SHOKEN_PATH, HIKAKU_TENSHOKU_PATH, HOUJINKA_PATH, HOME_BUDGET_PATH, HOUSING_LOAN_PATH, HUB_PATH, IDECO_PATH, KABE_PATH, koSalaryPath, neighbors, NENSHU_LIST, nenshuPath, prefecturePath, requiredSalaryFor, SHINSOTSU_LIST, SHINSOTSU_PATH, taxDetailPath, TEDORI_LIST, tedoriPath, TENSHOKU_PATH, zhSalaryPath, CALC_PATH } from '../pages';
 import { DATA_FILES } from '../data-files';
+import { NumTable } from '../guide';
 import type { PageSpec } from './types';
 import { FILING, YEAR, manLabel, defaultInputs, annualInputs, NearbyTable, nearbyRows, breadcrumbLd, datasetLd, DataLink, faqLd, toolAppLd, Premise, BreakdownTable, PrefectureNote, AffiliateSection, HOME_BUDGET_RATE, homeBudgetAt, Sources, shienkinAt, shienkinCell } from './shared';
 
@@ -1370,7 +1371,15 @@ export const houjinkaPage = (): PageSpec => {
   };
 };
 
+/** 年収（円）から、1年の手取り（円） */
+const netOf = (gross: number) => calcSalary(Math.floor(gross / 12)).employee.takeHome.annual;
+
 export const homeBudgetPage = (): PageSpec => {
+  const REPAYMENTS = [6, 7, 8, 9, 10, 12, 15, 20].map((man) => {
+    const income = incomeForRepayment(man * MAN, 0.25, 0, netOf) ?? 0;
+    return { man, income, net: Math.floor(netOf(income * MAN) / 12) };
+  });
+  const ten = REPAYMENTS.find((r) => r.man === 10)!;
   const crumbs = [
     { name: SITE_NAME, path: '/' },
     { name: '手取り計算', path: '/' },
@@ -1383,6 +1392,10 @@ export const homeBudgetPage = (): PageSpec => {
     {
       q: '年収500万円だと住宅ローンはいくらまで借りられますか',
       a: `35年・金利${HOME_BUDGET_RATE}%で計算すると、フラット35の基準（年収の35%）では約${yen(at500.ceiling.principal / MAN)}万円です。ただし返済は手取りの${Math.round(at500.ceiling.shareOfTakeHome * 100)}%を占めます。手取りの25%に収めるなら約${yen(at500.principal / MAN)}万円です。実際に借りられる額は、金融機関の審査で決まります。`,
+    },
+    {
+      q: '住宅ローンが月々10万円だと、年収はいくら必要ですか',
+      a: `返済を手取りの25%に収めるなら、毎月の手取りは40万円、年収は約${yen(ten.income)}万円が目安です。35年・金利${HOME_BUDGET_RATE}%なら、約${yen(borrowableFor(10 * MAN, HOME_BUDGET_RATE, 35) / MAN)}万円を借りられる返済額です。`,
     },
     {
       q: '返済は手取りの何%までなら無理がないですか',
@@ -1399,7 +1412,7 @@ export const homeBudgetPage = (): PageSpec => {
   ];
   return {
     path: HOME_BUDGET_PATH,
-    title: `手取りから考える住宅ローンの借入額｜年収別の早見表と返済額の計算（${YEAR}）｜${SITE_NAME}`,
+    title: `手取りから考える住宅ローン｜月々10万円に必要な年収と、年収別の借入額（${YEAR}）｜${SITE_NAME}`,
     description: `年収から手取りを出し、無理なく返せる住宅ローンの借入額と毎月の返済額を計算。年収300万〜1,000万円の早見表、フラット35の基準まで借りた場合との差、金利が1%上がったときの返済額も比べられます。`,
     og: { kicker: '手取りから考える住宅ローン', title: '年収500万円で返せる借入額', figureLabel: '手取りの25%で返す場合', figure: `約${yen(at500.principal / MAN)}万円`, note: `毎月 ${yen(at500.monthly)}円・35年・金利${HOME_BUDGET_RATE}%で計算` },
     jsonLd: [breadcrumbLd(crumbs), toolAppLd('ZEIKIN 手取りから考える住宅ローン', HOME_BUDGET_PATH, '年収から手取りを計算し、返せる住宅ローンの借入額と毎月の返済額を出します。'), faqLd(faqs)],
@@ -1409,12 +1422,21 @@ export const homeBudgetPage = (): PageSpec => {
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[2].name }]} />
         <Intro title={`手取りから考える住宅ローンの借入額（${YEAR}）`}>
-          <p className="intro__lead">審査は額面で決まりますが、返済は手取りから払います。年収を入れると、両方の借入額を比べられます。</p>
+          <p className="intro__lead">審査は額面で決まりますが、返済は手取りから払います。年収から借入額を、毎月の返済から必要な年収を計算できます。</p>
         </Intro>
       </>
     ),
     bottom: (
       <article className="doc">
+        <Section title="毎月の返済ごとに必要な年収と手取り">
+          <NumTable
+            caption={`返済を手取りの25%に収める場合。借入額は35年・金利${HOME_BUDGET_RATE}%`}
+            head={['毎月の返済', '必要な年収', '毎月の手取り', '借りられる額']}
+            rows={REPAYMENTS.map(({ man, income, net }) => [`${man}万円`, `約${yen(income)}万円`, `${yen(net)}円`, `${yen(borrowableFor(man * MAN, HOME_BUDGET_RATE, 35) / MAN)}万円`])}
+          />
+          <p>月々10万円の返済なら、毎月の手取りは40万円、年収は約{yen(ten.income)}万円が目安です。手取りの30%まで使うなら、年収は約{yen(incomeForRepayment(10 * MAN, 0.3, 0, netOf) ?? 0)}万円に下がります。</p>
+          <p className="doc__note">東京都・40歳未満・扶養なし・賞与なしの会社員で、ほかの借入れがない場合。</p>
+        </Section>
         <Section title="年収別の早見表">
           <div className="doc__scroll">
             <table className="doc__table">

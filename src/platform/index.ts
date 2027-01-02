@@ -36,6 +36,25 @@ export const shareLink = async (url: string, title: string): Promise<void> => {
   await Share.share({ title, url, dialogTitle: title });
 };
 
+/**
+ * 計算機の結果を、短い文とページの URL で送る。スマホとアプリでは共有シートを出し、ないときは文をコピーする。
+ * 結果の文に何を入れるかは、呼ぶ側で決める（年収などの額は、利用者が気づかずに送らないよう入れない）
+ */
+export const shareResult = async (text: string, path: string): Promise<'shared' | 'copied'> => {
+  const url = webPageUrl(path);
+  if (isNativeApp()) {
+    const { Share } = await import('@capacitor/share');
+    await Share.share({ text, url, dialogTitle: text });
+    return 'shared';
+  }
+  if (typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches) {
+    await navigator.share({ text, url });
+    return 'shared';
+  }
+  await copyText(`${text}\n${url}`);
+  return 'copied';
+};
+
 const toBase64 = (data: string | Uint8Array): string => {
   const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
   let binary = '';

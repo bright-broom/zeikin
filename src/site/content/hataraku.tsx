@@ -6,6 +6,7 @@ import { MAN, salaryIncome, STANDARD_MONTHLY_GRADES, standardMonthly, HEALTH_INS
 import type { TaxToolId } from '@domain/taxes';
 import { CHILDCARE_WAGE, childcareBenefit, COMPANY_DAYS, MATERNITY_DAYS, overtimePay, OWN_DAYS, sicknessDaily, unemploymentDailyFromSalary } from '@domain/benefits';
 import { kokuho as kokuhoOf } from '@domain/household';
+import { AVERAGE_SALARY, incomeForTop, placeIn100, SALARY_BY_AGE, topShare } from '@domain/income-rank';
 import { formatYen as yen } from '@utils';
 import { LinkList, Section } from '../blocks';
 import type { Faq } from '../blocks';
@@ -532,12 +533,8 @@ const meisai = (): PageSpec => {
 };
 
 /* ───────── 平均年収 ───────── */
-/** 国税庁「令和7年分 民間給与実態統計調査」第14図（万円）。[年齢, 計, 男, 女] */
-const BY_AGE = [
-  ['20〜24歳', 280, 294, 265], ['25〜29歳', 425, 460, 383], ['30〜34歳', 462, 529, 376], ['35〜39歳', 503, 598, 362],
-  ['40〜44歳', 531, 648, 370], ['45〜49歳', 550, 683, 377], ['50〜54歳', 568, 715, 376], ['55〜59歳', 573, 734, 357], ['60〜64歳', 481, 613, 307],
-] as const;
-const AVERAGE = 487;
+const BY_AGE = SALARY_BY_AGE;
+const AVERAGE = AVERAGE_SALARY.all;
 /** 同じ調査の第16表（男女計・%） */
 const CLASSES = [
   ['100万円以下', 7.2], ['100万円超〜200万円', 11.3], ['200万円超〜300万円', 13.1], ['300万円超〜400万円', 15.5], ['400万円超〜500万円', 15.3],
@@ -552,16 +549,23 @@ const heikin = (): PageSpec => {
     { q: '平均年収の手取りはいくらですか', a: `年収${AVERAGE}万円の手取りは、1年で${man(net(AVERAGE))}、12で割ると月${man(net(AVERAGE) / 12)}です（${COND}、賞与なしで計算）。` },
     { q: '正社員だけの平均年収はいくらですか', a: '559万円です。正社員以外は210万円です。どちらも、1年を通じて勤めた人の2025年の平均です。' },
     { q: '年収1,000万円を超える人は何%ですか', a: '6.6%です。およそ15人に1人にあたります。' },
+    { q: '年収600万円は上位何%ですか', a: `約${Math.round(topShare(600))}%です。1年を通じて勤めた人を年収の多い順に100人並べると、前から${placeIn100(600)}番目くらいになります。` },
+    { q: '上位10%に入る年収はいくらですか', a: `約${yen(incomeForTop(10))}万円です。上位20%は約${yen(incomeForTop(20))}万円、上位5%は約${yen(incomeForTop(5))}万円が目安です。` },
   ];
-  return guidePage({
+  return withTool(guidePage({
     path: P.HEIKIN_PATH,
-    title: `平均年収と手取り（2026年発表の統計）｜20代・30代・40代・50代の男女別と中央値`,
-    h1: '平均年収と手取り',
-    description: `日本の平均年収は${AVERAGE}万円（2025年分）、手取りは${man(net(AVERAGE))}。20代から60代の年代別・男女別の平均年収と手取り、中央値の目安、年収ごとの人の割合を、国税庁の統計でまとめました。`,
-    lead: `会社などで1年を通じて働いた人の平均は、${AVERAGE}万円です。手取りにすると、1年で${man(net(AVERAGE))}、月${man(net(AVERAGE) / 12)}になります。`,
+    title: `年収は上位何%？順位の計算と平均年収（2026年発表の統計）｜20代〜50代の男女別`,
+    h1: '年収の順位と平均年収',
+    description: `年収を入れると、日本で働く100人のうち前から何番目かが分かります。平均年収は${AVERAGE}万円（2025年分）、上位10%は約${yen(incomeForTop(10))}万円から。20代から60代の年代別・男女別の平均と手取り、年収ごとの人の割合も、国税庁の統計で。`,
+    lead: `年収を入れると、働く人100人の中での順位が出ます。平均は${AVERAGE}万円です。手取りにすると、1年で${man(net(AVERAGE))}、月${man(net(AVERAGE) / 12)}になります。`,
     faqs,
     body: (
       <>
+        <Section title="年収ごとの順位の早見表">
+          <NumTable caption="1年を通じて勤めた人の中での位置の目安（2025年分）" head={['年収', '上位', '100人の中で']} rows={[300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500, 2000].map((m) => [<a key="n" href={P.nenshuPath(m)}>{yen(m)}万円</a>, `約${topShare(m) < 10 ? topShare(m).toFixed(1) : Math.round(topShare(m))}%`, `前から${placeIn100(m)}番目`])} />
+          <p>上位10%に入るのは約{yen(incomeForTop(10))}万円、上位20%は約{yen(incomeForTop(20))}万円、上位30%は約{yen(incomeForTop(30))}万円からです。</p>
+          <p className="doc__note">統計は100万円ごとなどの区切りで人数が出ています。区切りの中は均等に散らばっているとみなして計算しました。</p>
+        </Section>
         <Section title="年代別の平均年収と手取り">
           <NumTable caption="2025年分。手取りは男女計の平均から計算した目安（東京都・扶養なし・賞与なし。40歳からは介護保険を含む）" head={['年齢', '平均年収', '手取り（1年）', '手取り（月）', '男性', '女性']} rows={BY_AGE.map(([age, all, m, w], i) => { const n = net(all, i >= 4); return [age, `${all}万円`, man(n), man(n / 12), `${m}万円`, `${w}万円`]; })} />
           <p>男性は55〜59歳の734万円がいちばん高く、女性は25〜29歳の383万円がいちばん高くなっています。女性は、年齢による差があまりありません。</p>
@@ -585,7 +589,7 @@ const heikin = (): PageSpec => {
         </Section>
       </>
     ),
-  });
+  }), 'nenshu-rank', '年収の順位チェック');
 };
 
 export const hatarakuPages = (): PageSpec[] => [zangyo(), shitsugyo(), ikukyu(), shobyo(), shussan(), taishoku(), hyojun(), meisai(), heikin()];
