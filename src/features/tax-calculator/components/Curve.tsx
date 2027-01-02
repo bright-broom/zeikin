@@ -26,7 +26,7 @@ const BANDS = [
   { key: 'takeHome', color: 'var(--ai)', low: () => 0, high: (p: CurvePoint) => Math.max(0, p.takeHome) },
   {
     key: 'tax',
-    color: 'var(--shu)',
+    color: 'var(--tsuchi)',
     low: (p: CurvePoint) => Math.max(0, p.takeHome),
     high: (p: CurvePoint) => Math.max(0, p.takeHome) + p.tax,
   },
@@ -178,7 +178,7 @@ export const Curve = memo(({ salary, base, onSelect }: CurveProps) => {
                 <dt>{texts.slip.split.takeHome}</dt>
                 <dd className="num">{yen(shown.takeHome)}</dd>
               </div>
-              <div style={{ '--c': 'var(--shu)' } as CSSProperties}>
+              <div style={{ '--c': 'var(--tsuchi)' } as CSSProperties}>
                 <dt>{texts.slip.split.tax}</dt>
                 <dd className="num">{yen(shown.tax)}</dd>
               </div>

@@ -356,7 +356,7 @@ li .num:only-child {
 }
 
 .catalog__counts > div:nth-child(2) {
-  border-left-color: var(--shu);
+  border-left-color: var(--mat-deep);
 }
 
 .catalog__counts > div:nth-child(3) {
@@ -748,7 +748,7 @@ li .num:only-child {
 }
 
 .catalog__auth--national {
-  color: var(--shu);
+  color: var(--mat-deep);
 }
 
 .catalog__auth--prefectural {
@@ -921,10 +921,8 @@ li .num:only-child {
   min-height: var(--control-h);
   margin-top: 0.4rem;
   padding: 0 var(--control-px);
-  border: 1px solid var(--shu);
+  border: 1px solid var(--gold);
   border-radius: var(--radius);
-  background: var(--shu-tint);
-  color: var(--shu);
   font-size: var(--fs-xs);
   font-weight: 700;
   text-decoration: none;
@@ -965,11 +963,6 @@ li .num:only-child {
   position: absolute;
   bottom: 0;
   left: 0;
-}
-
-.affiliate__cta:hover {
-  background: var(--shu);
-  color: #fff;
 }
 
 /* ───────── 計算直下の動的「次の一手」パネル（PR） ───────── */
@@ -1025,7 +1018,7 @@ li .num:only-child {
   align-items: center;
   gap: 0.25rem;
   margin-left: auto;
-  color: var(--shu);
+  color: var(--ai);
   font-size: var(--fs-xs);
   font-weight: 700;
   text-decoration: none;
@@ -1087,12 +1080,6 @@ li .num:only-child {
 
 .next-action__actions .affiliate__cta {
   margin-top: 0;
-}
-
-/* 最初の1件だけ地を塗り、どれから見ればよいかを示す */
-.next-action__item:first-child .affiliate__cta {
-  background: var(--shu);
-  color: #fff;
 }
 
 .next-action__compare {
@@ -1193,7 +1180,7 @@ li .num:only-child {
 }
 
 .diagnosis__rank {
-  color: var(--shu);
+  color: var(--ai);
   font-size: var(--fs-s);
   font-weight: 700;
 }

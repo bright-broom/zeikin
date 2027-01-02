@@ -110,11 +110,12 @@
 
 .split__bar {
   display: flex;
+  gap: 2px; /* 色だけに頼らず、境目を白い線で見せる */
   height: 1.15rem;
   overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  background: var(--rule-faint);
+  background: var(--paper);
 }
 
 .split__seg {

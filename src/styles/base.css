@@ -6,32 +6,34 @@
  */
 
 :root {
-  /* 水色の地に白い紙。青はひとつの色相で、濃さだけを変える。手取り＝青、社会保険＝水色、税金＝珊瑚、会社負担＝鈍色（色の決まりは color.css と docs/design.md） */
-  --desk: #f5fafc;
+  /* 水色の地に白い紙。青はひとつの色相で、濃さだけを変える。手取り＝青、税金＝赤土、社会保険＝水色、会社負担＝鈍色の順に明るくなる（根拠は docs/design.md「色の根拠」） */
+  --desk: #f6f9fb;
   --paper: #ffffff;
   --rule: #c6dae6;
   --rule-faint: #e0ecf3;
   --ink: #10283a;
-  --ink-soft: #456072;
-  --ink-faint: #567083;
-  --ai: #0b639f;
-  --ai-tint: #dff1f9;
-  --shu: #c8452f;
-  --shu-tint: #fbe8e4;
-  --mizu: #52aed6;
-  --mizu-tint: #e6f5fb;
-  --nibi: #5a7184;
+  --ink-soft: #3f5a6c;
+  --ink-faint: #4d6678;
+  --ai: #0a5891;
+  --ai-tint: #e2eff7;
+  --tsuchi: #a35a2b; /* 税金。赤にすると損や警告に見えるので、落ち着いた赤土にする */
+  --shu: #b3261e; /* 入力の誤りだけ */
+  --shu-tint: #fbeae8;
+  --mizu: #3f97c3;
+  --mizu-tint: #e8f3f9;
+  --nibi: #62737f;
 
   /* 大きな面。帯の水色、結果の欄の青、フッターの紺 */
-  --band-tint: #d3ecf7;
-  --mat: #0b5c93;
+  --band-tint: #d9ebf5;
+  --mat: #0a4e80;
   --mat-deep: #0a3d66;
-  --mat-soft: #c5e3f3;
-  --mat-rule: #3479a8;
+  --mat-soft: #cfe6f2;
+  --mat-rule: #3a78a1;
 
-  /* 金は「押すところ」にだけ使う */
+  /* 濃い金は「次に押すところ」だけ。計算できるページの絵は、ボタンと競わない薄い金 */
   --gold: #ffc940;
   --gold-deep: #f2b41c;
+  --gold-soft: #ffe08c;
 
   --font-text: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
   --font-num: 'ZEIKIN Num', 'BIZ UDPGothic', 'Hiragino Sans', system-ui, sans-serif;
