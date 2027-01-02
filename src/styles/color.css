@@ -1,7 +1,8 @@
-/* ───────── 配色（2026-12-25 青に変更） ─────────
+/* ───────── 配色（2026-12-25 青に変更、2027-01-02 段を分けた） ─────────
  * 水色の地に、白い給与明細を置いた色合わせ。色相は青ひとつにしぼる。
- *   大きな面：水色の帯（全ページの頭）、青（手取りの欄）、紺（フッター）
+ *   大きな面：水色の帯（全ページの頭）、濃い青（手取りの欄だけ）、紺（フッター）
  *   中くらい：白い紙
+ *   選択中：淡い青の面に青い枠と太字。濃い青で塗らない（手取りの欄と競うため）
  *   小さな面：金。次に押してほしいボタンだけに使う。計算できるページの絵は薄い金
  * 図の色の意味：手取り＝青、税金＝赤土、社会保険＝水色、会社の負担＝鈍色。赤（--shu）は入力の誤りだけに使う。
  * 分野ごとに色を変えない。分野は絵と写真で見分ける。
@@ -75,7 +76,7 @@
 }
 
 .lede--home .slipmap__net {
-  background: var(--ai);
+  background: var(--mat);
 }
 
 .lede--home .slipmap__net:hover {
@@ -88,24 +89,24 @@
 }
 
 .lede--home .quick__unit span {
-  border-color: var(--ai);
+  border-color: var(--field);
   background: transparent;
-  color: var(--ai);
+  color: var(--ink);
 }
 
 .lede--home .quick__unit input:checked + span {
   border-color: var(--ai);
-  background: var(--ai);
-  color: #fff;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .lede--home .amount {
-  border-color: var(--paper);
+  border-color: var(--field);
   color: var(--ink);
 }
 
 .lede--home .amount__input::placeholder {
-  color: #7d95a5;
+  color: var(--hint);
 }
 
 .lede--home :focus-visible,
@@ -136,6 +137,14 @@
   border-color: var(--gold-deep);
   background: var(--gold-deep);
   color: var(--ink);
+}
+
+.quick .button--primary:active,
+.affiliate__cta:active,
+.next-action__item:first-child .affiliate__cta:active,
+.furusato__go .affiliate__cta:active {
+  border-color: var(--gold-press);
+  background: var(--gold-press);
 }
 
 .next-action__fp-link {
@@ -254,6 +263,8 @@
 
 /* 契約先のサイトに置く計算機では、契約先の色に合わせる */
 .embed {
+  --ai-tint: color-mix(in srgb, var(--ai) 10%, #fff);
+  --ai-press: color-mix(in srgb, var(--ai) 24%, #fff);
   --mat: var(--ai);
   --mat-soft: #fff;
   --mat-rule: #fff;

@@ -53,13 +53,21 @@
   background: var(--ai-tint);
 }
 
+.button:active {
+  background: var(--ai-press);
+}
+
 .button--primary {
   background: var(--ai);
   color: #fff;
 }
 
 .button--primary:hover {
-  background: var(--ink);
+  background: var(--mat);
+}
+
+.button--primary:active {
+  background: var(--mat-deep);
 }
 
 @media (min-width: 900px) {
@@ -185,7 +193,8 @@
 }
 
 .chapters a:hover { border-color: var(--ai); }
-.chapters a[aria-current] { border-color: var(--ai); background: var(--ai); color: #fff; font-weight: 700; }
+.chapters a:active { background: var(--ai-press); }
+.chapters a[aria-current] { border-color: var(--ai); background: var(--ai-tint); box-shadow: inset 0 0 0 1px var(--ai); color: var(--ink); font-weight: 700; }
 
 /* ページの終わりの、前と次 */
 .readnext {
@@ -254,7 +263,8 @@
 }
 
 .tabs__tab[data-hovered] { border-color: var(--ai); color: var(--ai); }
-.tabs__tab[data-selected] { border-color: var(--ai); background: var(--ai); color: #fff; font-weight: 700; }
+.tabs__tab[data-pressed] { border-color: var(--ai); background: var(--ai-press); }
+.tabs__tab[data-selected] { border-color: var(--ai); background: var(--ai-tint); box-shadow: inset 0 0 0 1px var(--ai); color: var(--ink); font-weight: 700; }
 .tabs__tab[data-focus-visible] { outline: 3px solid var(--ai); outline-offset: 2px; }
 .tabs__panel { min-width: 0; outline: none; }
 .tabs__panel[data-inert] { display: none; }
@@ -337,17 +347,17 @@
 }
 
 .tilemap a:hover { outline: 3px solid var(--ink); }
-.tone-0 { background: #dff1f9; color: var(--ink); }
-.tone-1 { background: #a9d8ee; color: var(--ink); }
-.tone-2 { background: #62b1d8; color: var(--ink); }
+.tone-0 { background: var(--step-1); color: var(--ink); }
+.tone-1 { background: var(--step-2); color: var(--ink); }
+.tone-2 { background: var(--step-3); color: var(--ink); }
 .tone-3 { background: var(--ai); color: #fff; }
 .tone-4 { background: var(--mat-deep); color: #fff; }
 .tone-r-hokkaido-tohoku { background: var(--mat-deep); color: #fff; }
 .tone-r-kanto { background: var(--ai); color: #fff; }
-.tone-r-chubu { background: #a9d8ee; color: var(--ink); }
-.tone-r-kinki { background: #2b78a8; color: #fff; }
-.tone-r-chugoku-shikoku { background: #62b1d8; color: var(--ink); }
-.tone-r-kyushu { background: #5a7184; color: #fff; }
+.tone-r-chubu { background: var(--step-2); color: var(--ink); }
+.tone-r-kinki { background: var(--step-4); color: #fff; }
+.tone-r-chugoku-shikoku { background: var(--step-3); color: var(--ink); }
+.tone-r-kyushu { background: var(--nibi); color: #fff; }
 
 .tilemap__legend { display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin: 1rem 0 0; font-size: var(--fs-xs); }
 .tilemap__legend i { width: 2rem; height: 0.9rem; border-radius: 2px; }
