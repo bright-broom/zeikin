@@ -11,7 +11,7 @@
 - **リポジトリ**: `bright-broom/zeikin`（最新コミットは `git log -1 main` で確認する）
 - **技術スタック**: React 19 + TypeScript 5.7 + Vite 6 + Vitest + `react-aria-components` + `@icons`（Phosphor。`npm run icons`） + SSG プリレンダ（`scripts/prerender.mjs`）+ Cloudflare Pages + Capacitor iOS
 - **ページ数**: **全 524 ページ**（検索の対象は304。OGP 画像 501 枚、`sitemap.xml`、`robots.txt`、`llms.txt`・`llms-full.txt`、`/data/*.csv`、`ads.txt`、`404.html` をビルド時に自動生成）
-- **テスト**: 40 テストファイル / 307 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
+- **テスト**: 42 テストファイル / 314 テスト（`npm run check` = `npm test && npm run lint && npm run build` が常に全通過すること。GitHub Actions CI `.github/workflows/ci.yml`・`src/architecture.test.ts`・`src/security.test.ts` で自動検証）
 
 ---
 
@@ -55,6 +55,7 @@
 - **確定申告書の記入例**: `src/site/extra-filing.tsx`（医療費控除・住宅ローン控除1年目・副業・フリマ・年の途中の退職）。額は `src/domain/return-lines.ts`。欄の番号は国税庁の「令和8年分以降用」の様式で確かめた。`FILING_YEAR` を切り替えるときは、様式の番号と手引きの URL を確かめ直す
 - **都道府県別の手取りランキング**: `/tedori/prefecture/`（`areas.tsx` の `prefecturePage`、CSV は `data-files.ts` の `prefectureRanking`）。健康保険料率（`rates.ts`）を直すと、順位と文の数字も変わる。文の年度と出典の URL は手で直す
 - **年収の順位チェック**: `/kyuyo/heikin-nenshu/`（`SalaryRankTool.tsx`。計算と統計の値は `src/domain/income-rank.ts` で、毎年9月末にここだけ直す）。100人の列で位置を見せ、順位だけを共有できる（年収の額は共有の文に入れない。`platform/index.ts` の `shareResult`）。`#n=500` を付けると、その年収で始まる
+- **給与明細の答え合わせ**: `/kyuyo/meisai/`（`PayslipTool.tsx`。判定は `src/domain/payslip-check.ts`）。厚生年金の額から標準報酬月額を逆に求め、健康保険・雇用保険・所得税を確かめる。合わない項目は「間違い」と言い切らず、考えられる理由を出す。所得税の判定の幅は、国税庁の令和9年分の月額表の全行で確かめた（誤判定0件）。料率や税額表が変わったら、はじめの例 `PAYSLIP_EXAMPLE` と、年の選択肢・「2026年度の料率」の文も直す
 - **前からあるページから新しいページへの案内**: `src/site/extra.tsx` の `RELATED`
 - **検索の言葉に合わせた題名**: `src/site/titles.ts`。税目などの題名はここで決まる。題名に書いた数字は、税率を変えたら一緒に直す
 - **2人の生活費の分け方**: `/tedori/seikatsuhi/`（`src/site/content/seikatsuhi.tsx`）。割り勘アプリ WARICA（同じ運営者）への案内を含む。アフィリエイトではないので PR 枠は使わず、運営者が同じことを文で書く

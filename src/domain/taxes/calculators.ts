@@ -4,7 +4,7 @@
  */
 
 /** 休んだとき・辞めたときのお金、残業代、年収の順位の計算機。困っている人や給料に悩む人が使うので、PR を出さない */
-export type BenefitToolId = 'shitsugyo' | 'ikukyu' | 'shobyo' | 'shussan' | 'zangyo' | 'kogaku' | 'kokuho' | 'nenkin' | 'zaishoku' | 'nenshu-rank';
+export type BenefitToolId = 'shitsugyo' | 'ikukyu' | 'shobyo' | 'shussan' | 'zangyo' | 'kogaku' | 'kokuho' | 'nenkin' | 'zaishoku' | 'nenshu-rank' | 'meisai';
 
 export type TaxToolId =
   | BenefitToolId

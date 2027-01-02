@@ -1041,3 +1041,15 @@
   cursor: pointer;
 }
 .rank-share__button[data-hovered] { background: var(--ai); color: #fff; }
+
+/* 給与明細の答え合わせ：項目ごとの結果 */
+.checks { margin: 0; padding: 0.25rem 1rem 1.25rem; list-style: none; }
+.checks__item { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 0.9rem; padding: 1.1rem 0; border-top: 1px solid var(--rule); }
+.checks__item:first-child { border-top: 0; }
+.checks__item p { margin: 0; color: var(--ink-soft); font-size: var(--fs-s); line-height: 1.75; }
+.checks__mark { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--rule); color: var(--ink); }
+.checks__item--ok .checks__mark { background: var(--ai); color: #fff; }
+.checks__item--look .checks__mark { background: var(--gold); }
+.checks__item .checks__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.75rem; margin-bottom: 0.2rem; color: var(--ink); }
+.checks__head strong { margin-left: auto; color: var(--ai); }
+.checks__item--look .checks__head strong { color: var(--ink); }
