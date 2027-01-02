@@ -4,8 +4,9 @@
  */
 import { BANK_GROUPS, BANKS, BANKS_CHECKED, DEPOSIT_AVERAGE, FLAT35, JGB_RETAIL, POLICY_RATES, PRIME_RATES, TAX_INTEREST } from '@domain/banks';
 import { AUTHORITY_LABELS, getTaxCatalogStats, JAPAN_TAXES, TAX_DETAILS } from '@domain/taxes';
-import type { TaxCalculationResult } from '@domain/tax';
-import { calcGekkyu, calcNenshu, GEKKYU_LIST, gekkyuPath, NENSHU_LIST, nenshuPath, taxDetailPath } from './pages';
+import { PREFECTURES } from '@domain/tax';
+import type { Prefecture, TaxCalculationResult } from '@domain/tax';
+import { calcGekkyu, calcNenshu, GEKKYU_LIST, gekkyuPath, NENSHU_LIST, nenshuPath, prefecturePath, taxDetailPath } from './pages';
 import { SITE_NAME, SITE_URL } from './config';
 import { qaGroups } from './qa';
 
@@ -36,7 +37,21 @@ export const DATA_FILES = {
   nenshu: '/data/tedori-nenshu.csv',
   taxes: '/data/zeikin-ichiran.csv',
   banks: '/data/ginko-kinri.csv',
+  prefectures: '/data/tedori-todofuken.csv',
 } as const;
+
+/** 都道府県ランキングで比べる年収（万円） */
+export const RANKING_NENSHU = [300, 500, 700] as const;
+export interface PrefectureRank { rank: number; prefecture: Prefecture; rate: number; net: number[]; gap: number }
+/** 手取りの多い順。健康保険料率が同じ県は同じ順位にする。gap は年収500万円での1位との差 */
+export const prefectureRanking = (): PrefectureRank[] => {
+  const rows = PREFECTURES.map((prefecture) => ({
+    prefecture,
+    rate: calcGekkyu(30, { prefecture }).basis.healthRate * 100,
+    net: RANKING_NENSHU.map((m) => calcNenshu(m, { prefecture }).employee.takeHome.annual),
+  })).sort((a, b) => a.rate - b.rate);
+  return rows.map((r) => ({ ...r, rank: rows.findIndex((x) => x.rate === r.rate) + 1, gap: rows[0].net[1] - r.net[1] }));
+};
 
 export const renderDataFiles = (): { path: string; body: string }[] => [
   {
@@ -46,6 +61,13 @@ export const renderDataFiles = (): { path: string; body: string }[] => [
   {
     path: DATA_FILES.nenshu,
     body: csv([payHead('年収（円）', '年額'), ...NENSHU_LIST.map((m) => payRow(m * 10_000, calcNenshu(m).employee, 'annual', nenshuPath(m)))]),
+  },
+  {
+    path: DATA_FILES.prefectures,
+    body: csv([
+      ['順位', '都道府県', '健康保険料率（%・会社と本人の合計）', ...RANKING_NENSHU.map((m) => `年収${m}万円の手取り（年額・円）`), '年収500万円での1位との差（円）', '条件', 'ページ'],
+      ...prefectureRanking().map((r) => [r.rank, r.prefecture, r.rate.toFixed(2), ...r.net, r.gap, PAY_CONDITION.replace('東京都・', ''), `${SITE_URL}${prefecturePath(r.prefecture)}`]),
+    ]),
   },
   {
     path: DATA_FILES.taxes,
@@ -129,6 +151,7 @@ export const renderLlms = (updated: string): { index: string; full: string } => 
     '',
     `- [月給別の手取り](${SITE_URL}${DATA_FILES.gekkyu})`,
     `- [年収別の手取り](${SITE_URL}${DATA_FILES.nenshu})`,
+    `- [都道府県別の手取りランキング](${SITE_URL}${DATA_FILES.prefectures})`,
     `- [日本の税金の一覧と税率](${SITE_URL}${DATA_FILES.taxes})`,
     `- [全国の銀行の預金金利](${SITE_URL}${DATA_FILES.banks})`,
     '',

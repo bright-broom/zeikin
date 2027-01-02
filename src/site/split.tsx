@@ -123,7 +123,7 @@ const SPLITS = (): Split[] => [
     lead: '副業の所得が年20万円を超える人とフリーランスは必要です。医療費が多かった人などは、申告で税金が戻ります。', sections: /^確定申告が必要な人/,
   },
   {
-    path: `${P.KAKUTEI_HUB_PATH}fukugyo/`, from: P.KAKUTEI_HUB_PATH, title: '副業の所得ごとに増える税金（2026年分）｜確定申告の要否', h1: '副業で増える税金',
+    path: `${P.KAKUTEI_HUB_PATH}fukugyo/`, from: P.KAKUTEI_HUB_PATH, title: '副業の確定申告の書き方（2026年分）｜会社員の記入例と増える税金', h1: '副業で増える税金',
     description: '副業の所得が年5万円から300万円のとき、所得税と住民税がいくら増えるかと、確定申告が必要かどうかの一覧です。',
     lead: '20万円以下でも、住民税の申告は必要です。', sections: /^副業の所得ごと/,
   },
@@ -154,7 +154,7 @@ const SPLITS = (): Split[] => [
     lead: '戻るのは、納めている税金の範囲までです。', sections: /^年収別に|^ふるさと納税/,
   },
   {
-    path: `${P.KAKUTEI_HOUSING_PATH}shorui/`, from: P.KAKUTEI_HOUSING_PATH, title: '住宅ローン控除1年目の必要書類と申告の流れ', h1: '必要書類と申告の流れ',
+    path: `${P.KAKUTEI_HOUSING_PATH}shorui/`, from: P.KAKUTEI_HOUSING_PATH, title: '住宅ローン控除1年目の確定申告の書き方（2026年分）｜記入例と必要書類', h1: '必要書類と申告の流れ',
     description: '住宅ローン控除を受ける1年目の確定申告に必要な書類と、どこで手に入るか、申告の順番をまとめました。2年目からは年末調整で受けられます。',
     lead: '1年目は会社員も申告が必要です。書類は早めに集めます。', sections: /^1年目の必要書類|^申告の流れ/,
   },

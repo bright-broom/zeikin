@@ -3,7 +3,7 @@
  */
 import { DoorOpen, Store, HandTap, Calculator, Clock, House, CircleHelp, ClipboardCheck, HeartPulse, Umbrella, Hammer, Baby, HandHeart } from '@icons';
 import type { ReactNode } from 'react';
-import { furusatoLimitFor, MAN, PREFECTURES, TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
+import { furusatoLimitFor, MAN, TAX_YEAR, TAX_YEAR_LABEL } from '@domain/tax';
 import { formatYen as yen } from '@utils';
 import { getTaxCatalogStats, JAPAN_TAXES } from '@domain/taxes';
 import type { TaxCategory } from '@domain/taxes';
@@ -11,7 +11,10 @@ import { Breadcrumb, FaqList, Intro, LinkList, Pic, RowLinks, Section } from './
 import type { Faq } from './blocks';
 import type { PageSpec } from './content/types';
 import { SITE_NAME } from './config';
-import { Bars, BankMap, CarTimeline, DEADLINES, FurusatoFlow, HealthRateMap, healthRateOf, HouseTimeline, PaySplit, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
+import { DataLink, datasetLd, faqLd, Sources } from './content/shared';
+import { DATA_FILES, prefectureRanking, RANKING_NENSHU } from './data-files';
+import { NumTable } from './guide';
+import { Bars, BankMap, CarTimeline, DEADLINES, FurusatoFlow, HealthRateMap, HouseTimeline, PaySplit, PayslipMap, PolicyChart, Remainder, TaxTree, Timeline } from './figures';
 import * as P from './pages';
 import { TAX_ICON } from './taxIcons';
 import { AREAS, CATEGORY_PATH } from './tree';
@@ -325,10 +328,60 @@ const amounts = (title: string, list: readonly number[], to: (m: number) => stri
   <Section title={title}><LinkList items={list.map((m) => pill(to(m), name(m)))} /></Section>
 );
 
+const prefecturePage = (): PageSpec => {
+  const path = '/tedori/prefecture/';
+  const rows = prefectureRanking();
+  const [top, last] = [rows[0], rows[rows.length - 1]];
+  const tokyo = rows.find((r) => r.prefecture === '東京都')!;
+  const osaka = rows.find((r) => r.prefecture === '大阪府')!;
+  const condition = '協会けんぽ・40歳未満・扶養なし・賞与なしの会社員';
+  const faqs: Faq[] = [
+    { q: '手取りがいちばん多い都道府県はどこですか', a: `${top.prefecture}です。協会けんぽの健康保険料率が${top.rate.toFixed(2)}%で全国でいちばん低く、年収500万円の手取りは年${yen(top.net[1])}円です。いちばん少ない${last.prefecture}とは、年${yen(last.gap)}円の差があります。` },
+    { q: '東京と大阪では、手取りはどちらが多いですか', a: `年収が同じなら東京都です。年収500万円で、東京都は年${yen(tokyo.net[1])}円（${tokyo.rank}位）、大阪府は年${yen(osaka.net[1])}円（${osaka.rank}位）です。` },
+    { q: '住んでいる県と、会社のある県のどちらで決まりますか', a: '健康保険料率は、会社が入っている協会けんぽの支部で決まります。多くは本社のある都道府県です。県外に住んでいても、会社の側の料率がかかります。' },
+    { q: '大きな会社の健康保険組合でも、同じ順位ですか', a: '違います。健康保険組合や公務員の共済組合は、組合ごとに料率を決めています。料率は給与明細か、組合のホームページで確かめられます。' },
+    { q: 'なぜ都道府県で料率が違うのですか', a: 'その県の加入者にかかった医療費などをもとに決めるためです。年齢と所得の違いをならしたうえで、医療費が多い県ほど高くなります。料率は毎年見直され、例年3月分から変わります。' },
+  ];
+  return simplePage({
+    path,
+    title: `都道府県別の手取りランキング（${YEAR}）｜47都道府県の健康保険料率と年収別の差`,
+    h1: '都道府県別の手取りランキング',
+    description: `同じ年収でも、会社のある都道府県で手取りが変わります。1位は${top.prefecture}、47位は${last.prefecture}で、年収500万円なら年${yen(last.gap)}円の差。47都道府県の順位と、年収300万・500万・700万円の手取りの一覧です（${YEAR}）。`,
+    lead: `同じ年収500万円でも、1位の${top.prefecture}と最下位の${last.prefecture}では、手取りが年${yen(last.gap)}円違います。健康保険料率が、都道府県で違うためです。`,
+    jsonLd: [
+      faqLd(faqs),
+      datasetLd(`都道府県別の手取り（${YEAR}）`, `47都道府県の協会けんぽの健康保険料率と、年収300万・500万・700万円の会社員の手取り。${condition}。`, path, DATA_FILES.prefectures, ['順位', '都道府県', '健康保険料率', '年収300万円の手取り', '年収500万円の手取り', '年収700万円の手取り', '1位との差']),
+    ],
+    body: (
+      <>
+        <section className="doc__section"><HealthRateMap /></section>
+        <Section title="47都道府県の手取り早見表">
+          <NumTable
+            caption={`1年の手取り。${condition}。料率は会社と本人の合計`}
+            head={['都道府県', '順位', '料率', ...RANKING_NENSHU.map((m) => `年収${m}万円`), '1位との差（500万円）']}
+            rows={rows.map((r) => [<a key="p" href={P.prefecturePath(r.prefecture)}>{r.prefecture}</a>, `${r.rank}位`, `${r.rate.toFixed(2)}%`, ...r.net.map((n) => `${yen(n)}円`), r.gap === 0 ? '—' : `−${yen(r.gap)}円`])}
+          />
+          <DataLink files={[{ href: DATA_FILES.prefectures, label: '都道府県別の手取り' }]} />
+        </Section>
+        <Section title="差がつくしくみ">
+          <ul className="doc__list">
+            <li>健康保険料は、会社と本人が半分ずつ払う。料率が1%違うと、本人の負担は給料の0.5%変わる</li>
+            <li>保険料が高い県では、そのぶん所得税と住民税が少し下がる。手取りの差は、保険料の差より小さくなる</li>
+            <li>厚生年金、雇用保険、所得税の率は全国で同じ</li>
+            <li>住民税は標準の率で計算した。県や市が独自に決めた上乗せや引き下げは入れていない</li>
+          </ul>
+          <p>順位は、健康保険料率の低い順です。税金は端数を切り捨てて計算するので、順位の近い県では手取りが数百円ほど前後することがあります。家賃や物価の違いは入っていません。</p>
+          <Sources keys={['kenpoRates']} />
+          <LinkList items={[{ href: P.SHAKAIHOKEN_PATH, label: '社会保険料のしくみ' }, { href: P.CALC_PATH, label: '自分の給料と都道府県で計算する' }]} />
+        </Section>
+        <Section title="よくある質問"><FaqList faqs={faqs} /></Section>
+      </>
+    ),
+  });
+};
+
 const listPages = (): PageSpec[] => {
   const familyList = P.FAMILY_NENSHU_LIST;
-  const health = PREFECTURES.map((p) => ({ p, rate: healthRateOf(p) })).sort((a, b) => a.rate - b.rate);
-  const REGIONS: [string, number, number][] = [['北海道・東北', 0, 7], ['関東', 7, 14], ['中部', 14, 24], ['近畿', 24, 30], ['中国・四国', 30, 39], ['九州・沖縄', 39, 47]];
   return [
     simplePage({
       path: '/tedori/jikyu/',
@@ -368,21 +421,7 @@ const listPages = (): PageSpec[] => {
         </>
       ),
     }),
-    simplePage({
-      path: '/tedori/prefecture/',
-      title: `都道府県別の手取りと健康保険料率（${YEAR}）｜47都道府県の地図`,
-      h1: '都道府県で手取りを比べる',
-      description: `協会けんぽの健康保険料率は都道府県で違います。いちばん低い${health[0].p}は${health[0].rate.toFixed(2)}%、いちばん高い${health[46].p}は${health[46].rate.toFixed(2)}%。地図から、月給別の手取りへ進めます。`,
-      lead: '会社のある都道府県で、健康保険料が変わります。色が濃いほど料率が高い県です。',
-      body: (
-        <>
-          <section className="doc__section"><HealthRateMap /></section>
-          {REGIONS.map(([name, from, to]) => (
-            <Section key={name} title={name}><LinkList items={PREFECTURES.slice(from, to).map((p) => pill(P.prefecturePath(p), p))} /></Section>
-          ))}
-        </>
-      ),
-    }),
+    prefecturePage(),
   ];
 };
 

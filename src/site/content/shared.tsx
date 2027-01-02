@@ -470,6 +470,7 @@ const NTA_SOURCES = {
   shogaiKiso: { href: 'https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150514.html', label: '日本年金機構「障害基礎年金」' },
   shogaiKosei: { href: 'https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150401-02.html', label: '日本年金機構「障害厚生年金」' },
   shobyo: { href: 'https://www.mhlw.go.jp/stf/newpage_22308.html', label: '厚生労働省「傷病手当金」' },
+  kenpoRates: { href: 'https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08', label: '協会けんぽ「令和8年度都道府県単位保険料率」' },
   niniKeizoku: { href: 'https://www.kyoukaikenpo.or.jp/benefit/voluntary_continuation/index.html', label: '協会けんぽ「任意継続」' },
   niniJogen: { href: 'https://www.kyoukaikenpo.or.jp/news/r07_dec/1259.html', label: '協会けんぽ「任意継続の標準報酬月額の上限」（令和8年度）' },
   kaigyoTokurei: { href: 'https://www.mhlw.go.jp/content/11607000/000954820.pdf', label: '厚生労働省「離職後に事業を開始等した方の受給期間の特例」' },
