@@ -1,9 +1,10 @@
-import { BookOpen, Calculator, Globe, House, LayoutGrid, Menu, Search, Signpost, Table2, X } from '@icons';
+import { BookOpen, Calculator, Globe, House, LayoutGrid, Menu, PiggyBank, Search, Signpost, Table2, X } from '@icons';
 import { ZeikinMascot } from '../../components/ZeikinMascot';
 import { Pic } from '../blocks';
 import { APP_STORE_URL, SITE_NAME } from '../config';
-import { EN_HOME_PATH, EN_TAXES_PATH, enSalaryPath, SEISAKU_PATH, EMBED_PATH, KO_HOME_PATH, METHOD_PATH, PRIVACY_PATH, PT_HOME_PATH, SUPPORT_PATH, VI_HOME_PATH, ZH_HOME_PATH, POLICY_PATH, QA_PATH, CALC_PATH, NAVI_PATH } from '../pages';
+import { EN_HOME_PATH, EN_REFUND_PATH, EN_TAXES_PATH, koSalaryPath, PT_REFUND_PATH, VI_REFUND_PATH, ZH_REFUND_PATH, zhSalaryPath, enSalaryPath, SEISAKU_PATH, EMBED_PATH, KO_HOME_PATH, METHOD_PATH, PRIVACY_PATH, PT_HOME_PATH, SUPPORT_PATH, VI_HOME_PATH, ZH_HOME_PATH, POLICY_PATH, QA_PATH, CALC_PATH, NAVI_PATH } from '../pages';
 import { areaOf, AREAS } from '../tree';
+import type { WorldLang } from '@features/world-tools';
 
 interface NavItem { href: string; label: string; full: string; active: boolean; Icon: typeof Calculator }
 
@@ -75,6 +76,15 @@ const JaHeader = ({ currentPath, navItems }: { currentPath: string; navItems: Na
   );
 };
 
+/** 日本語以外のページの案内。金額のページがない言語は、入口の早見表へ */
+const WORLD_NAV: Record<WorldLang, { home: string; pay: string; salary: string; salaryLabel: string; refund?: { href: string; label: string }; menu: string; calculate: string }> = {
+  en: { home: EN_HOME_PATH, pay: 'Salary Calculator', salary: enSalaryPath(5), salaryLabel: '5M JPY Net', refund: { href: EN_REFUND_PATH, label: 'Pension Refund' }, menu: 'Menu', calculate: 'Calculate' },
+  'zh-Hans': { home: ZH_HOME_PATH, pay: '工资计算', salary: zhSalaryPath(5), salaryLabel: '年薪500万', refund: { href: ZH_REFUND_PATH, label: '年金退还' }, menu: '菜单', calculate: '计算' },
+  ko: { home: KO_HOME_PATH, pay: '실수령액 계산', salary: koSalaryPath(5), salaryLabel: '연봉 500만엔', menu: '메뉴', calculate: '계산' },
+  vi: { home: VI_HOME_PATH, pay: 'Tính lương', salary: enSalaryPath(5), salaryLabel: '5M JPY (EN)', refund: { href: VI_REFUND_PATH, label: 'Tính Nenkin' }, menu: 'Menu', calculate: 'Tính' },
+  pt: { home: PT_HOME_PATH, pay: 'Salário líquido', salary: enSalaryPath(5), salaryLabel: '5M JPY (EN)', refund: { href: PT_REFUND_PATH, label: 'Nenkin' }, menu: 'Menu', calculate: 'Calcular' },
+};
+
 export const SiteHeader = ({
   currentPath = '',
   lang = 'ja',
@@ -85,40 +95,42 @@ export const SiteHeader = ({
   alternateHref?: string;
 }) => {
   const isEn = lang !== 'ja';
+  const world = WORLD_NAV[lang === 'ja' ? 'en' : lang];
   const navItems = isEn
     ? [
-        { href: EN_HOME_PATH, label: 'Salary Calculator', full: 'Salary Calculator', active: currentPath === EN_HOME_PATH, Icon: Calculator },
-        { href: EN_TAXES_PATH, label: 'All 53 Taxes', full: 'All 53 Taxes', active: currentPath === EN_TAXES_PATH, Icon: BookOpen },
-        { href: enSalaryPath(5), label: '5M JPY Net', full: '5M JPY Net', active: currentPath.startsWith('/en/salary-'), Icon: Table2 },
+        { href: world.home, label: world.pay, full: world.pay, active: currentPath === world.home, Icon: Calculator },
+        ...(world.refund ? [{ href: world.refund.href, label: world.refund.label, full: world.refund.label, active: currentPath === world.refund.href, Icon: PiggyBank }] : []),
+        ...(lang === 'en' ? [{ href: EN_TAXES_PATH, label: 'All 53 Taxes', full: 'All 53 Taxes', active: currentPath === EN_TAXES_PATH, Icon: BookOpen }] : []),
+        { href: world.salary, label: world.salaryLabel, full: world.salaryLabel, active: currentPath.includes('/salary-'), Icon: Table2 },
       ]
     : [
         { href: CALC_PATH, label: '計算', full: '手取りを計算', active: currentPath === CALC_PATH, Icon: Calculator },
         ...AREAS.map((a) => ({ href: a.path, label: a.short, full: a.name, active: currentPath !== CALC_PATH && areaOf(currentPath)?.path === a.path, Icon: a.Icon })),
       ];
 
-  const switchHref = alternateHref ?? (isEn ? '/' : EN_HOME_PATH);
+  const switchHref = alternateHref ?? '/';
 
   if (!isEn) return <JaHeader currentPath={currentPath} navItems={navItems} />;
 
   return (
     <header className="masthead">
       <div className="masthead__top">
-        <a className="masthead__brand" href={isEn ? EN_HOME_PATH : '/'}>
+        <a className="masthead__brand" href={world.home}>
           <ZeikinMascot variant="icon" size={34} className="masthead__mascot" />
           <span className="masthead__name">{SITE_NAME}</span>
         </a>
       </div>
       <div className="masthead__buttons">
-        {currentPath !== CALC_PATH && currentPath !== EN_HOME_PATH && (
-          <a className="masthead__button" href={isEn ? EN_HOME_PATH : CALC_PATH} aria-label={isEn ? 'Calculate' : '手取りを計算'}>
+        {currentPath !== world.home && (
+          <a className="masthead__button" href={world.home} aria-label={world.calculate}>
             <Calculator size={26} aria-hidden="true" />
           </a>
         )}
-        <button type="button" className="masthead__button" popoverTarget="site-menu" aria-label={isEn ? 'Menu' : 'メニュー'}>
+        <button type="button" className="masthead__button" popoverTarget="site-menu" aria-label={world.menu}>
           <Menu size={24} aria-hidden="true" />
         </button>
       </div>
-      <nav className="masthead__nav" id="site-menu" popover="auto" aria-label={isEn ? 'Main navigation' : '主なページ'}>
+      <nav className="masthead__nav" id="site-menu" popover="auto" aria-label={world.menu}>
         <ul>
           {navItems.map(({ href, label, full, active, Icon }) => (
             <li key={href}>
@@ -134,9 +146,9 @@ export const SiteHeader = ({
             </li>
           ))}
           <li className="masthead__lang-item">
-            <a href={switchHref} className="masthead__link" hrefLang={isEn ? 'ja' : 'en'} aria-label={isEn ? '日本語' : 'English'}>
+            <a href={switchHref} className="masthead__link" hrefLang="ja">
               <Globe size={22} aria-hidden="true" />
-              <span className="masthead__full">{isEn ? '日本語' : 'English'}</span>
+              <span className="masthead__full">日本語</span>
             </a>
           </li>
         </ul>
@@ -177,7 +189,8 @@ const FOOTER_LINKS = {
 /** 足。分野は絵の入口だけにし、分野の中のページは並べない（分野のページから進む） */
 export const SiteFooter = ({ currentPath = '', lang = 'ja' }: { currentPath?: string; lang?: Lang }) => {
   const isJa = lang === 'ja';
-  const calcPath = isJa ? CALC_PATH : EN_HOME_PATH;
+  const world = WORLD_NAV[lang === 'ja' ? 'en' : lang];
+  const calcPath = isJa ? CALC_PATH : world.home;
   const here = areaOf(currentPath)?.path;
   return (
     <footer className="site-footer">
@@ -185,11 +198,11 @@ export const SiteFooter = ({ currentPath = '', lang = 'ja' }: { currentPath?: st
       <div className="site-footer__mat">
         <div className="site-footer__top">
           <div className="site-footer__lead">
-            <a className="site-footer__brand" href={isJa ? '/' : EN_HOME_PATH}>{SITE_NAME}</a>
+            <a className="site-footer__brand" href={isJa ? '/' : world.home}>{SITE_NAME}</a>
             {currentPath !== calcPath && (
               <a className="site-footer__cta" href={calcPath}>
                 <Calculator size={20} aria-hidden="true" />
-                {isJa ? '手取りを計算' : 'Salary Calculator'}
+                {isJa ? '手取りを計算' : world.pay}
               </a>
             )}
           </div>
@@ -211,7 +224,7 @@ export const SiteFooter = ({ currentPath = '', lang = 'ja' }: { currentPath?: st
         </div>
         <nav className="site-footer__links" aria-label={isJa ? 'サイトの案内' : 'Site navigation'}>
           <ul>
-            {FOOTER_LINKS[isJa ? 'ja' : 'en'].map((l) => <li key={l.href}><a href={l.href}>{l.label}</a></li>)}
+            {[...(!isJa && world.refund ? [world.refund] : []), ...FOOTER_LINKS[isJa ? 'ja' : 'en']].map((l) => <li key={l.href}><a href={l.href}>{l.label}</a></li>)}
           </ul>
         </nav>
         <div className="site-footer__end">

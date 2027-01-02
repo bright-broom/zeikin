@@ -1,13 +1,17 @@
 import { splitDeductions, takeHomeRate } from '@domain/tax';
 import { getTaxCatalogStats, JAPAN_TAXES } from '@domain/taxes';
 import type { TaxItem } from '@domain/taxes';
+import { moneyFor } from '@features/world-tools';
 import { formatYen as yen } from '@utils';
 import { absoluteUrl, SITE_NAME } from '../config';
 import { Breadcrumb, FaqList, Intro, Section, LinkList } from '../blocks';
 import type { Faq } from '../blocks';
-import { calcNenshu, EN_HOME_PATH, EN_SALARY_LIST, EN_TAXES_PATH, enSalaryPath, KO_HOME_PATH, koSalaryPath, nenshuPath, PT_HOME_PATH, taxDetailPath, VI_HOME_PATH, ZH_HOME_PATH, zhSalaryPath, CALC_PATH, CATALOG_PATH } from '../pages';
+import { calcNenshu, EN_HOME_PATH, EN_REFUND_PATH, EN_SALARY_LIST, PT_REFUND_PATH, VI_REFUND_PATH, ZH_REFUND_PATH, EN_TAXES_PATH, enSalaryPath, KO_HOME_PATH, koSalaryPath, nenshuPath, PT_HOME_PATH, taxDetailPath, VI_HOME_PATH, ZH_HOME_PATH, zhSalaryPath, CALC_PATH, CATALOG_PATH } from '../pages';
 import type { PageSpec } from './types';
-import { YEAR, YEAR_NUM, defaultInputs, annualInputs, breadcrumbLd, faqLd, toolAppLd, AffiliateSection } from './shared';
+import { YEAR, YEAR_NUM, breadcrumbLd, faqLd, toolAppLd, AffiliateSection } from './shared';
+
+/** ベトナム語とポルトガル語の桁区切り */
+const dot = moneyFor('vi');
 
 const EN_AUTHORITY: Record<TaxItem['authority'], string> = {
   national: 'National Tax',
@@ -67,9 +71,9 @@ export const enHomePage = (): PageSpec => {
       faqLd(faqs),
     ],
     priority: 1,
-    app: defaultInputs(42),
+    world: { tool: 'pay', lang: 'en', annual: 5_000_000 },
     top: (
-      <Intro title={`Japan Salary & Take-Home Pay Calculator (${YEAR_NUM})`}>
+      <Intro title={`Japan Take-Home Pay Calculator (${YEAR_NUM})`}>
         <p className="intro__lead">
           Calculate your 2027 Japanese take-home pay, income tax, resident tax, and social insurance (Tokyo & all 47
           prefectures). The numbers you enter are calculated in your browser and never sent to our servers.
@@ -116,9 +120,10 @@ export const enHomePage = (): PageSpec => {
             </table>
           </div>
         </Section>
-        <Section title="Explore All Taxes in Japan">
+        <Section title="More Japan Tax and Pension Tools">
           <LinkList
             items={[
+              { href: EN_REFUND_PATH, label: 'Pension Refund Calculator (Lump-Sum Withdrawal)' },
               { href: EN_TAXES_PATH, label: `All ${taxStats.total} Taxes in Japan (English Directory)` },
               { href: taxDetailPath('shohizei'), label: 'Consumption Tax Calculator (10% / 8%)' },
               { href: taxDetailPath('zoyozei'), label: 'Gift Tax Calculator' },
@@ -254,7 +259,7 @@ export const enSalaryPage = (million: number): PageSpec => {
     description: `${million}M JPY salary in Japan (${YEAR_NUM}, Tokyo): ${yen(e.takeHome.annual)} JPY/year net (${yen(e.takeHome.monthly)} JPY/month, ${rate}%). Full income tax, resident tax & social insurance breakdown.`,
     jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
     priority: 0.8,
-    app: annualInputs(man),
+    world: { tool: 'pay', lang: 'en', annual: man * 10_000 },
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
@@ -362,9 +367,9 @@ export const zhHomePage = (): PageSpec => {
     alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `日本工资税后计算器（${YEAR}）｜年薪到手・所得税・社保与日本全税金｜${SITE_NAME}`,
     description: desc,
-    jsonLd: [toolAppLd(`${SITE_NAME} 日本工资税后计算器`, ZH_HOME_PATH, desc), faqLd(faqs)],
+    jsonLd: [toolAppLd(`${SITE_NAME} 日本工资税后计算器`, ZH_HOME_PATH, desc, 'zh-Hans'), faqLd(faqs)],
     priority: 0.9,
-    app: defaultInputs(42),
+    world: { tool: 'pay', lang: 'zh-Hans', annual: 5_000_000 },
     top: (
       <Intro title={`日本工资税后计算器（${YEAR}・令和9年最新税率）`}>
         <p className="intro__lead">
@@ -404,6 +409,9 @@ export const zhHomePage = (): PageSpec => {
             </table>
           </div>
         </Section>
+        <Section title="离开日本时">
+          <LinkList items={[{ href: ZH_REFUND_PATH, label: '日本年金退还（脱退一时金）计算器' }]} />
+        </Section>
         <Section title="常见问题">
           <FaqList faqs={faqs} />
         </Section>
@@ -432,9 +440,9 @@ export const koHomePage = (): PageSpec => {
     alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `일본 연봉 실수령액 계산기 (${YEAR_NUM}년)｜일본 세금・사회보험료 계산｜${SITE_NAME}`,
     description: desc,
-    jsonLd: [toolAppLd(`${SITE_NAME} 일본 연봉 실수령액 계산기`, KO_HOME_PATH, desc), faqLd(faqs)],
+    jsonLd: [toolAppLd(`${SITE_NAME} 일본 연봉 실수령액 계산기`, KO_HOME_PATH, desc, 'ko'), faqLd(faqs)],
     priority: 0.9,
-    app: defaultInputs(42),
+    world: { tool: 'pay', lang: 'ko', annual: 5_000_000 },
     top: (
       <Intro title={`일본 연봉 실수령액 계산기 (${YEAR_NUM}년 최신 세율)`}>
         <p className="intro__lead">
@@ -501,7 +509,7 @@ export const zhSalaryPage = (million: number): PageSpec => {
     description: `2027年日本年薪${man}万日元（东京都・单身・40岁以下）：年度税后到手${yen(e.takeHome.annual)}日元（每月${yen(e.takeHome.monthly)}日元・到手率${rate}%）。含所得税・住民税・社保明细。`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.7,
-    app: annualInputs(man),
+    world: { tool: 'pay', lang: 'zh-Hans', annual: man * 10_000 },
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
@@ -547,7 +555,7 @@ export const koSalaryPage = (million: number): PageSpec => {
     description: `2027년 일본 연봉 ${man}만엔(도쿄・40세 미만 미혼): 연간 실수령액 ${yen(e.takeHome.annual)}엔(월 ${yen(e.takeHome.monthly)}엔・실수령률 ${rate}%). 소득세・주민세・사회보험 상세 내역.`,
     jsonLd: [breadcrumbLd(crumbs)],
     priority: 0.7,
-    app: annualInputs(man),
+    world: { tool: 'pay', lang: 'ko', annual: man * 10_000 },
     top: (
       <>
         <Breadcrumb items={[crumbs[0], { name: crumbs[1].name }]} />
@@ -580,7 +588,7 @@ export const viHomePage = (): PageSpec => {
   const faqs: Faq[] = [
     {
       q: 'Lương 5 triệu yên/năm tại Nhật Bản năm 2027 thực nhận bao nhiêu?',
-      a: `Với nhân viên độc thân dưới 40 tuổi tại Tokyo (không thưởng), lương 5.000.000 JPY/năm thực nhận khoảng ${yen(calcNenshu(500).employee.takeHome.annual)} JPY/năm (khoảng ${yen(calcNenshu(500).employee.takeHome.monthly)} JPY/tháng).`,
+      a: `Với nhân viên độc thân dưới 40 tuổi tại Tokyo (không thưởng), lương 5.000.000 JPY/năm thực nhận khoảng ${dot(calcNenshu(500).employee.takeHome.annual)} JPY/năm (khoảng ${dot(calcNenshu(500).employee.takeHome.monthly)} JPY/tháng).`,
     },
     {
       q: 'Năm đầu tiên sang Nhật có phải đóng thuế thị dân (Juminzei) không?',
@@ -594,9 +602,9 @@ export const viHomePage = (): PageSpec => {
     alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR_NUM})｜Tedori Calculator｜${SITE_NAME}`,
     description: desc,
-    jsonLd: [toolAppLd(`${SITE_NAME} Tính lương thực nhận Nhật Bản`, VI_HOME_PATH, desc), faqLd(faqs)],
+    jsonLd: [toolAppLd(`${SITE_NAME} Tính lương thực nhận Nhật Bản`, VI_HOME_PATH, desc, 'vi'), faqLd(faqs)],
     priority: 0.9,
-    app: defaultInputs(25),
+    world: { tool: 'pay', lang: 'vi', annual: 3_000_000 },
     top: (
       <Intro title={`Tính Lương Thực Nhận & Thuế Tại Nhật Bản (${YEAR_NUM})`}>
         <p className="intro__lead">
@@ -624,8 +632,8 @@ export const viHomePage = (): PageSpec => {
                   return (
                     <tr key={m}>
                       <th scope="row" className="num">{m}M JPY</th>
-                      <td className="num">{yen(e.takeHome.annual)} JPY</td>
-                      <td className="num">{yen(e.takeHome.monthly)} JPY</td>
+                      <td className="num">{dot(e.takeHome.annual)} JPY</td>
+                      <td className="num">{dot(e.takeHome.monthly)} JPY</td>
                       <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
                     </tr>
                   );
@@ -633,6 +641,9 @@ export const viHomePage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+        </Section>
+        <Section title="Khi về nước">
+          <LinkList items={[{ href: VI_REFUND_PATH, label: 'Tính tiền Nenkin lần 1 và lần 2' }]} />
         </Section>
         <Section title="Câu hỏi thường gặp">
           <FaqList faqs={faqs} />
@@ -648,7 +659,7 @@ export const ptHomePage = (): PageSpec => {
   const faqs: Faq[] = [
     {
       q: 'Quanto é o salário líquido no Japão para 5 milhões de ienes em 2027?',
-      a: `Para um funcionário solteiro com menos de 40 anos em Tóquio (sem bônus), 5.000.000 JPY/ano resulta em cerca de ${yen(calcNenshu(500).employee.takeHome.annual)} JPY líquidos por ano (aprox. ${yen(calcNenshu(500).employee.takeHome.monthly)} JPY/mês).`,
+      a: `Para um funcionário solteiro com menos de 40 anos em Tóquio (sem bônus), 5.000.000 JPY/ano resulta em cerca de ${dot(calcNenshu(500).employee.takeHome.annual)} JPY líquidos por ano (aprox. ${dot(calcNenshu(500).employee.takeHome.monthly)} JPY/mês).`,
     },
     {
       q: 'Recém-chegados ao Japão pagam imposto residencial (Juminzei) no primeiro ano?',
@@ -662,9 +673,9 @@ export const ptHomePage = (): PageSpec => {
     alternates: { ja: CALC_PATH, en: EN_HOME_PATH, 'zh-Hans': ZH_HOME_PATH, ko: KO_HOME_PATH, vi: VI_HOME_PATH, pt: PT_HOME_PATH },
     title: `Calculadora de Salário Líquido e Impostos no Japão (${YEAR_NUM})｜${SITE_NAME}`,
     description: desc,
-    jsonLd: [toolAppLd(`${SITE_NAME} Calculadora Salário Japão`, PT_HOME_PATH, desc), faqLd(faqs)],
+    jsonLd: [toolAppLd(`${SITE_NAME} Calculadora Salário Japão`, PT_HOME_PATH, desc, 'pt'), faqLd(faqs)],
     priority: 0.9,
-    app: defaultInputs(30),
+    world: { tool: 'pay', lang: 'pt', annual: 3_000_000 },
     top: (
       <Intro title={`Calculadora de Salário Líquido e Impostos no Japão (${YEAR_NUM})`}>
         <p className="intro__lead">
@@ -692,8 +703,8 @@ export const ptHomePage = (): PageSpec => {
                   return (
                     <tr key={m}>
                       <th scope="row" className="num">{m}M JPY</th>
-                      <td className="num">{yen(e.takeHome.annual)} JPY</td>
-                      <td className="num">{yen(e.takeHome.monthly)} JPY</td>
+                      <td className="num">{dot(e.takeHome.annual)} JPY</td>
+                      <td className="num">{dot(e.takeHome.monthly)} JPY</td>
                       <td className="num">{takeHomeRate(e.takeHome.annual, e.grossIncome.annual)}%</td>
                     </tr>
                   );
@@ -701,6 +712,9 @@ export const ptHomePage = (): PageSpec => {
               </tbody>
             </table>
           </div>
+        </Section>
+        <Section title="Ao sair do Japão">
+          <LinkList items={[{ href: PT_REFUND_PATH, label: 'Calculadora do Nenkin (Dattai Ichijikin)' }]} />
         </Section>
         <Section title="Perguntas Frequentes">
           <FaqList faqs={faqs} />

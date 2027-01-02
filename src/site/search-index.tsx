@@ -23,6 +23,7 @@ const WORDS: Record<string, string> = {
   [P.SHUSSAN_PATH]: 'しゅっさん 産休 妊娠 出産',
   [P.KOGAKU_PATH]: 'こうがくりょうようひ 入院 手術 限度額',
   [P.ZAISHOKU_PATH]: 'ざいしょく 年金 働きながら 65歳',
+  [P.DATTAI_PATH]: 'だったいいちじきん 外国人 帰国 年金 返金 nenkin pension refund',
   [P.TAISHOKU_PATH]: 'たいしょく 退職 辞める 会社を辞めた 任意継続 国保',
   [P.KABE_PATH]: 'かべ 扶養 パート 103万 106万 130万 150万 160万 178万 年収の壁',
   [P.SHAKAIHOKEN_PATH]: 'しゃかいほけん 健康保険 厚生年金',

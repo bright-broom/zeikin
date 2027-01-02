@@ -537,7 +537,7 @@ const RELATED: Record<string, [string, string][]> = {
   [P.KABE_PATH]: [[P.HAIGUSHA_PATH, '配偶者控除・配偶者特別控除の早見表'], [P.GAKUSEI_PATH, '学生のアルバイトは年収いくらまで'], [P.KOKUHO_PATH, '扶養から外れたときの国民健康保険料']],
   [P.KAKUTEI_HUB_PATH]: [[P.KANPU_PATH, '1月から出せる還付申告'], [P.KIGENGO_PATH, '期限に間に合わないとき・忘れたとき'], [P.NENKIN_PATH, '年金の手取りと確定申告'], [P.FURIMA_PATH, 'フリマアプリの売上と申告']],
   [P.KAKUTEI_PATH]: [[P.KANPU_PATH, '申告すると税金が戻る人'], [P.KIGENGO_PATH, '申告を忘れたとき']],
-  [P.GENSEN_PATH]: [[P.KANPU_PATH, '年末調整を受けていない人の還付申告'], [P.MODORU_PATH, '控除でいくら戻るかの早見表'], [P.HAIGUSHA_PATH, '配偶者控除の早見表']],
+  [P.GENSEN_PATH]: [[P.MEISAI_PATH, '毎月の給与明細の答え合わせ'], [P.KANPU_PATH, '年末調整を受けていない人の還付申告'], [P.MODORU_PATH, '控除でいくら戻るかの早見表'], [P.HAIGUSHA_PATH, '配偶者控除の早見表']],
   [P.FREELANCE_PATH]: [[P.KOKUHO_PATH, '国民健康保険料の計算'], [P.INVOICE_PATH, 'インボイスの2割特例・3割特例']],
   [P.KAKUTEI_KOJIN_PATH]: [[P.INVOICE_PATH, '消費税の2割特例・3割特例・簡易課税'], [P.KIGENGO_PATH, '期限に遅れたときの加算税と延滞税']],
   [P.taxDetailPath('kokumin-kenko-hokenzei')]: [[P.KOKUHO_PATH, '年収別・人数別の保険料の早見表'], [P.TAISHOKU_PATH, '退職したときの任意継続との比べ']],
@@ -545,7 +545,14 @@ const RELATED: Record<string, [string, string][]> = {
   [P.taxDetailPath('shotokuzei')]: [[P.KANPU_PATH, '払いすぎた所得税を取り戻す還付申告'], [P.MODORU_PATH, '控除で減る税金の早見表'], [P.NENKIN_PATH, '年金にかかる所得税']],
   [P.IDECO_PATH]: [[P.MODORU_PATH, 'ほかの控除で減る税金'], [P.NENKIN_PATH, '年金の手取りの早見表']],
   [P.TAISHOKUKIN_PATH]: [[P.TAISHOKU_PATH, '退職後の健康保険と住民税'], [P.SHITSUGYO_PATH, '失業保険の計算'], [P.NENKIN_PATH, '年金の手取りの早見表'], [P.ZAISHOKU_PATH, '働きながらもらう年金']],
-  [P.SHAKAIHOKEN_PATH]: [[P.KOGAKU_PATH, '高額療養費の計算'], [P.ZAISHOKU_PATH, '働きながらもらう年金']],
+  [P.SHAKAIHOKEN_PATH]: [[P.MEISAI_PATH, '給与明細の保険料の答え合わせ'], [P.KOGAKU_PATH, '高額療養費の計算'], [P.ZAISHOKU_PATH, '働きながらもらう年金'], [P.DATTAI_PATH, '日本を出る外国人の脱退一時金']],
+  [P.HYOJUN_PATH]: [[P.MEISAI_PATH, '給与明細から、自分の等級を確かめる'], [P.DATTAI_PATH, '脱退一時金の計算（平均標準報酬額×支給率）']],
+  [P.CALC_PATH]: [[P.MEISAI_PATH, '給与明細の答え合わせ'], [P.HEIKIN_PATH, '年収は上位何%か'], [P.NAVI_PATH, '状況から探す手続きと期限']],
+  [P.KANPU_PATH]: [[`${P.KAKUTEI_HUB_PATH}hitsuyo/`, '確定申告が必要な人・したほうがよい人'], [`${P.KAKUTEI_HUB_PATH}etax/`, 'スマホとe-Taxで出す手順'], [P.IRYOUHI_PATH, '医療費控除で戻る額の計算']],
+  [P.FUKUGYO_PATH]: [[`${P.KAKUTEI_HUB_PATH}fukugyo/`, '副業の所得ごとの確定申告'], [P.FURIMA_PATH, 'フリマアプリの売上と申告']],
+  [P.SHITSUGYO_PATH]: [[P.NAVI_PATH, '会社を辞めた後にすることと期限'], [P.KANPU_PATH, '年の途中で辞めた人の還付申告'], [P.TAISHOKU_PATH, '退職後の健康保険と住民税']],
+  [P.TAISHOKU_PATH]: [[P.NAVI_PATH, '会社を辞めた後にすることと期限'], [P.KANPU_PATH, '年の途中で辞めた人の還付申告'], [P.DATTAI_PATH, '日本を出る人の脱退一時金']],
+  [P.NENKIN_PATH]: [[P.DATTAI_PATH, '日本を出る外国人の脱退一時金'], [P.KAKUTEI_HUB_PATH, '確定申告の期限とやり方']],
 };
 const related = (items: [string, string][]) => <S title="あわせて確かめる計算"><LinkList items={items.map(([href, label]) => ({ href, label }))} /></S>;
 

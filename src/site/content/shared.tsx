@@ -183,14 +183,14 @@ export const websiteLd = () => ({
   },
 });
 
-export const toolAppLd = (name: string, path: string, description: string) => ({
+export const toolAppLd = (name: string, path: string, description: string, lang = 'ja') => ({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name,
   url: absoluteUrl(path),
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
-  inLanguage: 'ja',
+  inLanguage: lang,
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
   description,
